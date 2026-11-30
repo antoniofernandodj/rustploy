@@ -304,6 +304,12 @@ function test_logs__log_execution_rows_monta_a_lista_de_execucoes() — - lista 
 function test_logs__join_log_lines_com_data_completa() — - a data completa só entra nas linhas quando pedida (janela de uma execução - passada)
 function test_logs__fachada_format_exporta_execution_rows_e_date_time_full() — - a fachada `format` reexporta o que a aba Logs usa (o bug da 0.1.41: faltar - aqui)
 
+### shared_databases.test.luau — Banco compartilhado do lado de quem usa (aba Databases num serviço comum): docs/plano-banco-comparti…
+local par(id, nome, projeto, proj_nome, extras)
+function test_banco_compartilhado__opcoes_sao_os_servidores() — - só servidores compartilhados entram no <select>, com o projeto de onde vêm
+function test_banco_compartilhado__linhas_do_projeto() — - só os databases do projeto do serviço, com o servidor de origem e os limites em texto
+function test_banco_compartilhado__servidor_desconhecido_pelo_id() — - servidor que não está no snapshot aparece pelo id (não some)
+
 ### state_git.test.luau
 function test_state_git__sem_status_ou_desligado_nao_ha_aviso() — - sem status ou desligado: nenhum aviso
 function test_state_git__avisos_por_prioridade() — - pausa, commit recusado e commits suspensos viram aviso (nessa ordem de - prioridade)
@@ -690,6 +696,8 @@ function test_acoes_do_servico_viram_icones_quando_estreito() — - as ações d
 function test_acao_em_andamento_trava_o_botao() — - o botão de uma ação suspensa num fetch fica travado até ela terminar O init semeia `busy_<ação>` e…
 function test_projeto_mover_so_destrava_com_destino() — - projeto: o ↓ de mover só destrava com um serviço de destino escolhido (a - opção nula "escolha…" o…
 function test_job_env_tela() — - a tela do job avalia e mostra envs, secrets e os mesmos botões do serviço
+function test_databases_lado_de_quem_usa() — - num serviço comum, a aba Databases mostra o uso do projeto e "usar um banco"
+function test_databases_lado_do_servidor() — - no servidor compartilhado, cada database ganha Editar e o "usar" some
 
 ### running.test.luau
 local service(overrides)

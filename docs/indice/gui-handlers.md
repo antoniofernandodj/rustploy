@@ -316,7 +316,13 @@ function copy_ctx(key) — Botões "Copiar" da markup: copia o valor da chave de
 function open_service(service_id) — Abrir o detalhe de um serviço: navega e dispara o fetch (spec + logs + deployments + provedores Git)…
 function M.fetch_service_detail(service_id) — One-shot: monta TODAS as chaves svc_*/f_* do painel de detalhe (equivalente a net/services.rs::fetch…
 local with_spec(mutate) — Busca o spec fresco, aplica `mutate(spec)`, envia ServiceUpdate e refaz o fetch do detalhe.
-function M.load_shared_state(spec, service_id) — Preenche service_can_share / service_shared e, se compartilhado, a lista de databases e de projetos …
+function M.load_shared_state(spec, service_id) — Preenche service_can_share / service_shared e a aba Databases.
+local shared_database_row(shared_database_id) — A linha (servidor ou consumidor) com esse id, das duas listas da aba.
+function shared_database_edit_reset()
+function shared_database_edit(shared_database_id) — Abre o formulário de edição com os valores atuais (nas duas pontas).
+function shared_database_edit_cancel()
+function shared_database_edit_save() — Grava: env var (renomeia sem perder o valor) e limites.
+function shared_database_use() — Lado de quem usa: cria o database no servidor escolhido para o projeto deste serviço (o mesmo Manage…
 function shared_enable()
 function shared_disable()
 function shared_database_show(shared_database_id)

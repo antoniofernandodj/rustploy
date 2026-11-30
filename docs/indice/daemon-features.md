@@ -216,7 +216,9 @@ struct MigrationContext { db, docker, secrets, deploy }
 ### env_switch.rs — Troca de uma env var de conexão (`DATABASE_URL`…) num projeto, com o valor antigo guardado para roll…
 fn is_defined(db, project_id, key) -> Result<bool> — A chave já está definida no projeto ou em algum serviço dele?
 fn switch(db, project_id, key, value) -> Result<Vec<EnvChange>> — Grava `value` (Plain) em todo lugar onde `key` existe; se em nenhum, no projeto.
+fn remove_if_value(db, project_id, key, value) -> Result<usize> — Tira `key` do projeto e dos serviços **só onde o valor ainda é `value`** (Plain).
 fn restore(db, project_id, changes) -> Result<()> — Desfaz [`switch`]: devolve o valor antigo (ou remove a chave criada).
+(1 testes)
 
 ### managed_view.rs — Visão de um banco gerenciado: monta a connection URL como o projeto consumidor a enxerga.
 fn host_for(svc, project_id) -> String — Como o projeto consumidor enxerga o servidor: o alias global (outro projeto) ou a chave do YAML (o p…
@@ -255,11 +257,12 @@ impl Engine
 fn validate_name(name) -> Result<()> — Nome de database/usuário: `[a-z][a-z0-9_]*`, até 32 chars (limite do usuário no MySQL).
 fn generate_password() -> Result<String> — Senha aleatória alfanumérica (segura em SQL, JS e URL sem escapes).
 fn create_script(e, name, pass, conn_limit, stmt_timeout_ms) -> String — Script de criação: database, usuário com acesso só a ele e limites.
+fn alter_script(e, name, conn_limit, stmt_timeout_ms) -> Option<String> — Script de edição dos limites de um database que já existe (não toca nos dados).
 fn drop_script(e, name) -> String — Script de remoção (**apaga os dados**).
 fn wait_ready(e, container, tries) -> Result<()> — Espera o administrador do servidor responder.
 fn exec(e, container, script) -> Result<String> — Roda `script` no cliente de administração dentro de `container`.
 fn exec_sh(e, container, sh, script) -> Result<String> — Como [`exec`], com o comando `sh -c` escolhido por quem chama.
-(3 testes)
+(4 testes)
 
 ## rustploy-daemon/crates/daemon/src/features/iac/
 

@@ -55,6 +55,7 @@
 - settings.json
 
 ### docs/
+- comparacao-dokploy.md — Rustploy × Dokploy: quem tem o quê, e o que falta para alcançar
 - conectar-agente-mcp.md — Conectar um agente (Claude Code) ao MCP de um rustploy
 - estudo-seguranca-e-desempenho.md — Estudo: segurança, desempenho e economia de recursos (daemon, GUI e glacier-ui)
 - explicacao-chaves-de-segredos.md — As chaves do Rustploy, explicadas do zero (e repetidas de propósito)
@@ -64,6 +65,8 @@
 - licoes-aprendidas.md — Lições aprendidas — erros, causas e soluções
 - limites-dos-testes-luau.md — Limites dos testes Luau do rustploy-gui
 - plano-ajustes-da-recuperacao.md — Plano: ajustes da recuperação de servidor (achados no teste de 2026-11-13)
+- plano-banco-compartilhado-nas-duas-pontas.md — Banco compartilhado nas duas pontas: configurar pelo servidor **e** pelo serviço…
+- plano-capturas-en.md — Capturas em inglês para o site en (levantamento)
 - plano-convergencia-templates-gui-webui.md — Plano: convergência dos templates (GUI iced ↔ web UI)
 - plano-evolucao-do-backend-grafico.md — Plano (preliminar): tirar o glacier-ui de dentro do iced, sem reescrever o que é…
 - plano-geracao-e-rotacao-de-segredos.md — Geração e rotação de segredos (senha de banco, broker, storage, token JWT, par V…
@@ -198,7 +201,7 @@
 - service_backup_restore.rs — `Command::ServiceBackupRestore`: restaura um backup do S3 **substituindo** os da…
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/databases/ → daemon-api.md
-- managed_database.rs — `Command::ManagedDatabase{List,Create,Delete}`: databases (com usuário próprio) …
+- managed_database.rs — `Command::ManagedDatabase{List,Create,Update,Delete}`: databases (com usuário pr…
 - migration.rs — `Command::Migration*`: assistente de migração para banco compartilhado (ver `cra…
 - mod.rs — Handlers de databases: o `dispatch` recebe os `Command` da seção e chama o handl…
 - shared_access.rs — `Command::SharedAccess{List,Grant,Revoke}`: quais projetos alcançam um servidor …
@@ -1774,6 +1777,7 @@
 - jobs.test.luau
 - links.test.luau — Vínculos (aba Advanced): docs/plano-recursos-e-vinculos.md.
 - service_detail.test.luau
+- shared_databases.test.luau — Banco compartilhado do lado de quem usa (aba Databases num serviço comum): docs/…
 - state_git.test.luau
 - time.test.luau
 - util.test.luau

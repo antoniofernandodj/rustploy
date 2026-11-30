@@ -111,9 +111,10 @@ fn all_rows(db) -> Vec<Row>
 fn insert(db, r) -> Result<Row>
 fn list(db, server_id) -> Result<Vec<Row>>
 fn get(db, id) -> Result<Option<Row>>
+fn update(db, id, env_var, connection_limit, statement_timeout_ms) -> Result<()> — Grava a env var e os limites de um database (a senha, o nome e o projeto não mudam).
 fn delete(db, id) -> Result<()>
 fn delete_for_server(db, server_id) -> Result<()>
-(1 testes)
+(2 testes)
 
 ### migration.rs — Tabela `migration`: estado do assistente de migração (passos, log, o que foi parado e as env vars tr…
 struct Record { m, env_changes, stopped_services } — Linha completa: a `Migration` pública + o que só o daemon precisa.

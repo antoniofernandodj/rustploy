@@ -187,12 +187,14 @@ fn handle(state, service_id, key, confirm) -> Response
 
 ## rustploy-daemon/crates/daemon/src/api/handlers/databases/
 
-### managed_database.rs — `Command::ManagedDatabase{List,Create,Delete}`: databases (com usuário próprio) dentro de um servido…
+### managed_database.rs — `Command::ManagedDatabase{List,Create,Update,Delete}`: databases (com usuário próprio) dentro de um …
 fn server(state, id) -> Result<(Service, Engine), RpResponse>
 fn views(state, svc, engine) -> RpResponse
 fn open_views(state, svc, engine, rows) — As linhas viram visões (com a connection URL): a senha é aberta aqui, só em memória.
 fn list(state, server_service_id) -> RpResponse
 fn create(state, req) -> RpResponse
+fn valid_env_name(name) -> bool
+fn update(state, req) -> RpResponse — Edita sem apagar dados: limites no servidor (só se mudaram), depois a env var (a nova recebe a URL; …
 fn delete(state, id) -> RpResponse
 fn list_all(state) -> RpResponse
 
@@ -685,7 +687,7 @@ fn seed_connected(page) — Semeia a sessão (bypassa login/SSE, mesma ideia de 
 fn eval_str(page, js) -> String — Avalia `js` (uma expressão, possivelmente uma Promise) e devolve o resultado como `String` — os test…
 fn visible(page, selector) -> bool — `true` se o elemento existir e estiver de fato visível (`x-show` escreve `display:none` inline; `off…
 fn errors(page) -> Vec<String>
-(31 testes)
+(32 testes)
 
 ### mod.rs — Servidor de estáticos da web UI/PWA (`crates/daemon/webui/`) — alternativa ao client iced (`rustploy…
 type ApiBody = BoxBody<Bytes, std::convert::Infallible>

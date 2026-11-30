@@ -122,6 +122,9 @@ ManagedDatabaseCreate — Cria database + usuário, autoriza o projeto e grava a
 ## / Remove database + usuário do servidor (**apaga os dados**).
 ManagedDatabaseDelete — Remove database + usuário do servidor (**apaga os dados**). | daemon: databases/managed_database::delete | gui: handlers/services | web: screens/service_detail
 
+## / ela ainda tem esta connection string) e aplica limite de conexões / timeout no servidor.
+ManagedDatabaseUpdate — Edita um database gerenciado sem apagar dados: renomeia a env var (tir… | daemon: databases/managed_database::update | gui: handlers/services | web: screens/service_detail
+
 ## / Todos os databases gerenciados (de todos os servidores).
 ManagedDatabaseListAll — Todos os databases gerenciados (de todos os servidores). | daemon: databases/managed_database::list_all | gui: handlers/services | web: screens/service_detail
 
