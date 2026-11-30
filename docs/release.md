@@ -1757,3 +1757,40 @@ foi contornada — atualize por Settings → Atualizações. Os servidores reais
 leva vários minutos. (3) Docker não está instalado aqui; o teste do `debian:12` roda igual com `podman run
 docker.io/library/debian:12`. (4) O `install.ps1` num contêiner Linux precisa de `TEMP`/`LOCALAPPDATA` no ambiente,
 senão para antes ("Cannot bind argument to parameter 'Path'").
+
+## v0.1.105 (2026-11-30): banco compartilhado na tela do projeto
+
+Daemon **0.1.87** (só a webui mudou), app **0.1.96**; `rustploy-update-core` e `glacier-ui` sem mudança. Daemon e app no
+crates.io. Entrega autônoma; plano em `docs/plano-banco-compartilhado-na-tela-do-projeto.md`.
+
+- **Correção de lugar da v0.1.104:** o lado de quem usa um banco compartilhado (lista do projeto, URL, Editar, ✕ e
+  "Usar um banco compartilhado") saiu da aba Databases de cada serviço e virou a aba **Bancos compartilhados (N)** da
+  **tela do projeto**, nos dois clientes. O database gerenciado é do projeto (a env var é do projeto), então no
+  serviço a mesma lista aparecia repetida em todos os serviços. Sem servidor compartilhado, a aba avisa no lugar do
+  formulário.
+- A aba **Databases** do serviço volta a existir **só no servidor compartilhado**, com o Editar da v0.1.104.
+- GUI: `shell/project_databases.component.gv` + `handlers/project_databases.luau`; webui: `project_detail.js`. Os
+  comandos são os mesmos (`ManagedDatabaseListAll`/`Create`/`Update`/`Delete`).
+
+**Atualizar a produção com dados é seguro:** nenhum comando, formato ou dado mudou; só as telas. Um app desktop antigo
+contra o daemon novo continua mostrando o lado de quem usa no serviço, como na v0.1.104. Conferido pelo MCP, só leitura,
+no Itemize (daemon 0.1.86): os 2 databases do `pg-central` continuam. O teste de atualização com dados não se aplica.
+
+**Verificado:** daemon `cargo test --workspace` **766** ok (+ os demais crates), headless novo
+`project_side_shared_database` (lista só do projeto aberto, Create com o projeto aberto, Update, serviço comum sem a aba)
+e os antigos do servidor; clippy e fmt limpos; GUI `glacier test` **509**, `--layout` sem nó colapsado, `cargo test`,
+clippy, `busy_actions --check`; **GUI vista rodando** num Xvfb contra um daemon de teste: a aba "Bancos compartilhados
+(1)" no projeto, o formulário de edição preenchido, o serviço comum sem a aba Databases e o `pg-central` com ela (o
+`single_instance` do `app.gv` foi desligado só localmente porque o app instalado estava aberto, e revertido); CI sem tag
+verde (run 46393608271) com `rustployd_0.1.87-1` amd64/arm64 e `rustploy-gui_0.1.96-1`; tag `v0.1.105` (run
+46398051596) → rascunho → assinada com a chave desta máquina → publicada; 9 arquivos da URL pública com `sha256sum -c` e
+`minisign -V` OK; `releases/latest` = v0.1.105; comando de uma linha num `debian:12` limpo: daemon `0.1.87-1` e app
+`0.1.96-1`; `install.ps1` até o SHA-256 conferido (para no `minisign.exe` no Linux, esperado); docs reimplantadas (939
+páginas, 0 links quebrados; guia do banco compartilhado e `interface/projetos` pt e en com o texto novo).
+
+**Não verificado:** a webui num navegador de verdade (coberta pelo teste no Chrome sem janela). **Esta máquina não foi
+atualizada:** o daemon local (0.1.81) recusou `ApplyUpdate` e `ApplyAppUpdate` pelo agente (`allow_agent_apply`
+desligado); a trava não foi contornada.
+
+**Achado:** durante a suíte do daemon (Chrome headless) a carga desta máquina chega a ~33 e o daemon de teste para de
+entregar o snapshot à GUI; para a captura visual, espere a suíte terminar.
