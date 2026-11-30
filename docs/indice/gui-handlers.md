@@ -164,6 +164,19 @@ function select_provider_tab(tab_name)
 function field(key, value) — Setter genérico de campo (on_change="field:<chave>").
 function search_changed(search_text)
 
+### project_databases.luau — aba "Bancos compartilhados" do projeto (shell/project_databases.component.gv): os databases gerencia…
+local reset_edit()
+local reset_form()
+function M.seed() — Semeia as chaves que a aba lê (antes do primeiro load).
+function M.load() — Recarrega a lista do projeto aberto e os servidores que ele pode usar.
+local row_by_id(database_id)
+function project_database_show(database_id)
+function project_database_edit(database_id)
+function project_database_edit_cancel()
+function project_database_edit_save() — Limite/timeout vazio = sem limite (a chave some do JSON e o daemon lê None).
+function project_database_use()
+function project_database_delete(database_id)
+
 ### projects.luau — grade de projetos: criar/editar/remover projeto, variáveis de ambiente de projeto, ações de serviço …
 function open_project(project_id) — Abrir a lista de serviços de um projeto (grade read-only via snapshot).
 function open_new_project_window() — Abre a janela de cadastro de projeto (motor Glacier próprio, isolado).
@@ -316,15 +329,12 @@ function copy_ctx(key) — Botões "Copiar" da markup: copia o valor da chave de
 function open_service(service_id) — Abrir o detalhe de um serviço: navega e dispara o fetch (spec + logs + deployments + provedores Git)…
 function M.fetch_service_detail(service_id) — One-shot: monta TODAS as chaves svc_*/f_* do painel de detalhe (equivalente a net/services.rs::fetch…
 local with_spec(mutate) — Busca o spec fresco, aplica `mutate(spec)`, envia ServiceUpdate e refaz o fetch do detalhe.
-function M.load_shared_state(spec, service_id) — Preenche service_can_share / service_shared e a aba Databases.
+function M.load_shared_state(spec, service_id) — Preenche service_can_share / service_shared e, se compartilhado, a aba Databases: os databases dele …
 local shared_database_row(shared_database_id) — A linha (servidor ou consumidor) com esse id, das duas listas da aba.
 function shared_database_edit_reset()
 function shared_database_edit(shared_database_id) — Abre o formulário de edição com os valores atuais (nas duas pontas).
 function shared_database_edit_cancel()
 function shared_database_edit_save() — Grava: env var (renomeia sem perder o valor) e limites.
-function shared_database_use() — Lado de quem usa: cria o database no servidor escolhido para o projeto deste serviço (o mesmo Manage…
-function shared_enable()
-function shared_disable()
 function shared_database_show(shared_database_id)
 function shared_database_create()
 function shared_database_delete(shared_database_id)

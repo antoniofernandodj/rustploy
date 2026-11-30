@@ -117,16 +117,16 @@ SharedAccessRevoke | daemon: databases/shared_access::revoke | gui: — | web: �
 ManagedDatabaseList — Databases gerenciados de um servidor compartilhado. | daemon: databases/managed_database::list | gui: handlers/services | web: screens/service_detail
 
 ## / Cria database + usuário, autoriza o projeto e grava a env var nele.
-ManagedDatabaseCreate — Cria database + usuário, autoriza o projeto e grava a env var nele. | daemon: databases/managed_database::create | gui: handlers/services | web: screens/service_detail
+ManagedDatabaseCreate — Cria database + usuário, autoriza o projeto e grava a env var nele. | daemon: databases/managed_database::create | gui: handlers/project_databases, handlers/services | web: screens/project_detail, screens/service_detail
 
 ## / Remove database + usuário do servidor (**apaga os dados**).
-ManagedDatabaseDelete — Remove database + usuário do servidor (**apaga os dados**). | daemon: databases/managed_database::delete | gui: handlers/services | web: screens/service_detail
+ManagedDatabaseDelete — Remove database + usuário do servidor (**apaga os dados**). | daemon: databases/managed_database::delete | gui: handlers/project_databases, handlers/services | web: screens/project_detail, screens/service_detail
 
 ## / ela ainda tem esta connection string) e aplica limite de conexões / timeout no servidor.
-ManagedDatabaseUpdate — Edita um database gerenciado sem apagar dados: renomeia a env var (tir… | daemon: databases/managed_database::update | gui: handlers/services | web: screens/service_detail
+ManagedDatabaseUpdate — Edita um database gerenciado sem apagar dados: renomeia a env var (tir… | daemon: databases/managed_database::update | gui: handlers/project_databases, handlers/services | web: screens/project_detail, screens/service_detail
 
 ## / Todos os databases gerenciados (de todos os servidores).
-ManagedDatabaseListAll — Todos os databases gerenciados (de todos os servidores). | daemon: databases/managed_database::list_all | gui: handlers/services | web: screens/service_detail
+ManagedDatabaseListAll — Todos os databases gerenciados (de todos os servidores). | daemon: databases/managed_database::list_all | gui: handlers/project_databases, handlers/services | web: screens/project_detail, screens/service_detail
 
 ## / Inicia a migração (corre em segundo plano; acompanhe com `MigrationGet`).
 MigrationStart — Inicia a migração (corre em segundo plano; acompanhe com `MigrationGet… | daemon: databases/migration::start | gui: handlers/services | web: screens/service_detail

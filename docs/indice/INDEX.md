@@ -65,6 +65,7 @@
 - licoes-aprendidas.md — Lições aprendidas — erros, causas e soluções
 - limites-dos-testes-luau.md — Limites dos testes Luau do rustploy-gui
 - plano-ajustes-da-recuperacao.md — Plano: ajustes da recuperação de servidor (achados no teste de 2026-11-13)
+- plano-banco-compartilhado-na-tela-do-projeto.md — Banco compartilhado: o lado de quem usa vai para a tela do **projeto**
 - plano-banco-compartilhado-nas-duas-pontas.md — Banco compartilhado nas duas pontas: configurar pelo servidor **e** pelo serviço…
 - plano-capturas-en.md — Capturas em inglês para o site en (levantamento)
 - plano-convergencia-templates-gui-webui.md — Plano: convergência dos templates (GUI iced ↔ web UI)
@@ -1950,6 +1951,7 @@
 - jobs.luau — ações da tela global "Schedules" (sidebar) e da aba "Jobs" do projeto: rodar ago…
 - language.luau — idioma da interface: restaura o escolhido da última vez, troca ao vivo e lembra.
 - nav.luau — navegação da sidebar/tabs e busca do topbar.
+- project_databases.luau — aba "Bancos compartilhados" do projeto (shell/project_databases.component.gv): o…
 - projects.luau — grade de projetos: criar/editar/remover projeto, variáveis de ambiente de projet…
 - recover.luau — Settings → Recuperar: recuperar este servidor a partir do git + chave de recuper…
 - recovery_key.luau — Settings → Chave de recuperação (docs/arquivo/plano-chave-de-recuperacao.md).
@@ -1990,6 +1992,7 @@
 ### rustploy-gui/views/shell/ → gui-views.md
 - deployments.component.gv
 - job_env.component.gv
+- project_databases.component.gv
 - project_env.component.gv
 - project_environments.component.gv
 - project_jobs.component.gv

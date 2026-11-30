@@ -160,6 +160,8 @@
 
 ### job_env.component.gv
 
+### project_databases.component.gv
+
 ### project_env.component.gv
 
 ### project_environments.component.gv

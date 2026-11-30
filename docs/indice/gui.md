@@ -696,7 +696,8 @@ function test_acoes_do_servico_viram_icones_quando_estreito() — - as ações d
 function test_acao_em_andamento_trava_o_botao() — - o botão de uma ação suspensa num fetch fica travado até ela terminar O init semeia `busy_<ação>` e…
 function test_projeto_mover_so_destrava_com_destino() — - projeto: o ↓ de mover só destrava com um serviço de destino escolhido (a - opção nula "escolha…" o…
 function test_job_env_tela() — - a tela do job avalia e mostra envs, secrets e os mesmos botões do serviço
-function test_databases_lado_de_quem_usa() — - num serviço comum, a aba Databases mostra o uso do projeto e "usar um banco"
+function test_databases_aba_do_projeto() — - o lado de quem usa fica na tela do PROJETO (o database é do projeto)
+function test_databases_sem_aba_no_servico_comum() — - num serviço comum, a aba Databases não aparece mais
 function test_databases_lado_do_servidor() — - no servidor compartilhado, cada database ganha Editar e o "usar" some
 
 ### running.test.luau
