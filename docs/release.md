@@ -1704,3 +1704,56 @@ primeiro arquivo. O shim tem de despejar a senha duas vezes (`{ cat senha; echo;
 pode usar `exec` dentro do pipeline (`{...} | exec minisign` sob `/bin/sh` cai no mesmo erro). (2) `make test` para no
 primeiro repo que falha: as falhas de carga do Chrome no daemon deixam GUI e shared sem rodar — rode cada um à parte.
 (3) `cargo publish` do app é o passo longo (~20 min de verificação); o do daemon, ~5.
+
+## v0.1.104 (2026-11-30): banco compartilhado nas duas pontas
+
+Daemon **0.1.86**, app **0.1.95**; `rustploy-update-core` e `glacier-ui` sem mudança. Daemon e app no crates.io.
+Entrega autônoma; plano em `docs/plano-banco-compartilhado-nas-duas-pontas.md`.
+
+- **`Command::ManagedDatabaseUpdate`** (novo; nada foi removido nem renomeado): edita um database gerenciado **sem
+  apagar dados**. Renomeia a env var (a nova recebe a connection string; a antiga sai **só onde ainda tem esta
+  connection string**, um valor escrito à mão fica), recusa sobrescrever sem `overwrite_env`, aplica limite de conexões
+  e timeout no servidor (`ALTER ROLE … CONNECTION LIMIT`/`SET`/`RESET statement_timeout`; MySQL/MariaDB
+  `MAX_USER_CONNECTIONS`) só quando mudam, e `skip_env` muda só o registro. Nível Admin no agente, como o Create.
+- **Os dois clientes:** a aba **Databases** aparece também num serviço comum quando há servidor compartilhado (ou o
+  projeto já usa um): "Bancos compartilhados deste projeto" (database ← servidor · projeto, env var, URL, Editar, ✕) e
+  "Usar um banco compartilhado" (o `ManagedDatabaseCreate` com o projeto do serviço). O lado do servidor ganhou
+  **Editar** por database. O modelo não mudou: o database é do **projeto** consumidor, então o uso aparece em todos
+  os serviços dele.
+- **Teste headless da descrição longa** (`long_project_description_truncates_with_popover`) falhava **nesta máquina
+  já no HEAD anterior** (fonte mais estreita: 90 caracteres cabiam em duas linhas mesmo com o grid a 300px; o card tem
+  `minmax(340px)`). O teste agora estreita o próprio texto (`max-width: 160px`).
+
+**Atualizar a produção com dados é seguro:** nenhum formato mudou (YAML de infra, SQLite, comandos existentes), nenhum
+nome de rede/stack/volume/container mudou, as respostas antigas são as mesmas; os databases existentes só mudam se
+alguém usar o Editar. Conferido pelo MCP, só leitura, no Itemize: 2 databases no `pg-central` (`rdo_itemize` →
+`URL_BANCO_DADOS`, `gestao` → `DATABASE_URL`), sem limite nem timeout. Um daemon anterior lê o estado depois do uso
+(só valores de campos que já existiam). O teste de atualização a partir da versão anterior não se aplica (nada de
+proxy, volume, rede ou nomes).
+
+**Verificado:** daemon `cargo test --workspace` 765 ok + o teste da descrição corrigido (rodado sozinho), 3 unitários
+novos (`alter_script`, `remove_if_value`, `update` do store) e o headless novo `consumer_side_shared_database`; fmt e
+clippy `-D warnings` limpos nos dois; GUI `glacier test` **509** (3 de `format/shared_databases`, 2 de render das duas
+pontas, `missing` atualizado), `--layout` sem nó colapsado, `cargo test` (16+14+7+4), `luau-lsp` limpo; **ponta a
+ponta num daemon isolado com Postgres 18 de verdade (Podman)**: criar pelo lado do consumidor, editar (env renomeada,
+limite `-1` e `statement_timeout=5000ms` conferidos no `pg_roles`, linha gravada antes continua lá), conflito
+recusado, valor escrito à mão preservado, `skip_env` e `RESET`; **GUI vista rodando** num Xvfb contra esse daemon: as
+duas pontas da aba, o formulário de edição preenchido e o Salvar ("Database atualizado"); `make index`; CI sem tag
+verde (run 46355316784) com `rustployd_0.1.86-1` amd64/arm64 `libc6 >= 2.34` e `rustploy-gui_0.1.95-1` conferidos;
+tag `v0.1.104` (run 46356957160) → rascunho → assinada com a chave **desta máquina** (`keys/rustploy-update.pub`) →
+publicada; 9 arquivos baixados da URL pública com `sha256sum -c` e `minisign -V` OK; `releases/latest` = v0.1.104;
+comando de uma linha num `debian:12` limpo (Podman): daemon `0.1.86-1` e app `0.1.95-1`; `install.ps1` no PowerShell
+de Linux conferiu o SHA-256 e parou no `minisign.exe` (Exec format error, esperado); docs reimplantadas (939 páginas, 0
+links quebrados; `guias/banco-compartilhado` e `referencia/comandos` pt e en respondem 200 com o texto novo).
+
+**Não verificado:** a **webui** não foi aberta num navegador de verdade (o teste headless no Chrome cobre a lógica, a
+visibilidade dos formulários e a ausência de erros de JS); MySQL/MariaDB/Mongo na edição (só os scripts, por teste
+unitário); capturas novas nas docs (o guia não tinha imagens). **Esta máquina não foi atualizada:** o daemon local
+(0.1.81) recusou `ApplyUpdate` e `ApplyAppUpdate` pelo agente (`allow_agent_apply` desligado); pela regra, a trava não
+foi contornada — atualize por Settings → Atualizações. Os servidores reais seguem nas versões que estavam.
+
+**Achados:** (1) `glacier-cli` desta máquina estava na 0.28.3 (motor 0.152) e não entendia o `.gv` novo nem tinha
+`glacier check`; instalada a 0.29.1 (motor 0.169). (2) O `glacier check` roda `cargo run` do app: com o `target/` limpo
+leva vários minutos. (3) Docker não está instalado aqui; o teste do `debian:12` roda igual com `podman run
+docker.io/library/debian:12`. (4) O `install.ps1` num contêiner Linux precisa de `TEMP`/`LOCALAPPDATA` no ambiente,
+senão para antes ("Cannot bind argument to parameter 'Path'").
