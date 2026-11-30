@@ -535,6 +535,11 @@ function test_state_git_clear__recusar_nao_envia() — - recusar a confirmação
 function test_state_git_clear__confirmar_desliga_e_limpa_o_formulario() — - confirmar manda StateGitConfigure em `off` sem repositório/branch/conta e - limpa o formulário
 function test_project_title__digitar_marca_pendente_sem_gravar_na_hora() — - projeto: digitar o nome marca "pendente" (o stream não pisa no campo) e não - grava na hora
 
+## rustploy-gui/tests/layout/
+
+### abas_do_projeto.test.luau — As abas do projeto têm ÁREA (largura e altura) quando abertas.
+local projeto()
+
 ## rustploy-gui/tests/lib/
 
 ### access_key.test.luau
@@ -662,6 +667,7 @@ function test_agenda_job_parado() — - job parado: estado frio e todas as açõ
 function test_agenda_job_rodando() — - job rodando: quente, cancelável, e não oferece rodar de novo
 local projeto()
 function test_projeto_cada_aba() — - cada aba do projeto avalia
+function test_projeto_abas_variaveis_e_secrets_mostram_o_conteudo() — - as abas Variáveis e Secrets mostram o conteúdo (o contador "Secrets (2)" - aparecia, mas a área da…
 function test_projeto_aba_jobs_mostra_estado_e_acoes() — - a aba Jobs do projeto mostra o estado e as ações
 function test_projeto_env_em_modo_secret_e_sem_secrets() — - variáveis em modo secret, e sem nenhum secret cadastrado
 function test_projeto_linha_editavel_no_lugar() — - linha editável no lugar: chave e valor são campos ligados às chaves da - PRÓPRIA linha; o OK só ap…

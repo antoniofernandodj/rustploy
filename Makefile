@@ -43,8 +43,13 @@ dev-rustploy: ## Roda o rustploy em modo debug (para desenvolvimento)
 # ── Qualidade ─────────────────────────────────────────────────────────────────
 
 .PHONY: test
-test: ## Roda os testes de daemon, gui e shared
+test: ## Roda os testes de daemon, gui e shared (e o layout estrito das abas da GUI)
 	$(call for_each_repo,cargo test --workspace)
+	$(MAKE) test-gui-layout
+
+.PHONY: test-gui-layout
+test-gui-layout: ## Layout medido e estrito das telas que já colapsaram (glacier test --layout --strict)
+	cd $(GUI_DIR) && glacier test --layout --strict tests/layout
 
 .PHONY: fmt
 fmt: ## Formata todo o código com rustfmt (os três repos)

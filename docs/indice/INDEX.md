@@ -64,6 +64,7 @@
 - inventario-paridade-telas.md — Inventário de paridade — GUI iced × webui
 - licoes-aprendidas.md — Lições aprendidas — erros, causas e soluções
 - limites-dos-testes-luau.md — Limites dos testes Luau do rustploy-gui
+- plano-abas-variaveis-secrets-vazias.md — Abas Variáveis e Secrets do projeto vazias na GUI
 - plano-ajustes-da-recuperacao.md — Plano: ajustes da recuperação de servidor (achados no teste de 2026-11-13)
 - plano-banco-compartilhado-na-tela-do-projeto.md — Banco compartilhado: o lado de quem usa vai para a tela do **projeto**
 - plano-banco-compartilhado-nas-duas-pontas.md — Banco compartilhado nas duas pontas: configurar pelo servidor **e** pelo serviço…
@@ -1800,6 +1801,9 @@
 - service_backup.test.luau — Aba Dados → Backup no S3: sem conexão os handlers são inertes (o botão pode ser …
 - service_description.test.luau — Descrição do serviço no cabeçalho (handlers/service_description.luau): grava soz…
 - state_git_clear.test.luau — Settings → Sincronização → "Limpar configuração" (`state_git_clear`) e o projeto…
+
+### rustploy-gui/tests/layout/ → gui.md
+- abas_do_projeto.test.luau — As abas do projeto têm ÁREA (largura e altura) quando abertas.
 
 ### rustploy-gui/tests/lib/ → gui.md
 - access_key.test.luau
