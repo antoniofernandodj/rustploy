@@ -12,6 +12,19 @@ servidores provaram na prática desde então (Chiquitos, Itemize e Itemize dev r
 Os planos concluídos foram para `docs/arquivo/`; o que eles ainda tinham por fazer e fazia sentido entrou aqui.
 Em `docs/` ficaram só os guias de referência e os planos que ainda não terminaram.
 
+- [ ] **Podman e Docker no mesmo servidor: nenhum contêiner sai para a internet.** Visto no itemize-ms em 2026-12-01:
+  o Docker (sobra de antes da migração para o Podman) seguia ativo e punha `-P FORWARD DROP` no iptables; o tráfego de
+  saída das redes `rp_net_*` do Podman era descartado (o TDO não alcançava o Flow; SMTP e SEFAZ também não sairiam).
+  O host e o DNS dos contêineres funcionavam, o que esconde a causa. O `install.sh --engine podman`/migração e o
+  `rustploy-podman-ufw` cuidam do ufw, mas não detectam o Docker ativo: avisar (ou parar o docker.service, com
+  confirmação) e checar a saída dos contêineres no diagnóstico. Remédio aplicado lá: `apt purge docker-ce
+  docker-ce-rootless-extras` (mantendo `containerd.io`, que traz o `runc` usado pelo Podman, e o
+  `docker-compose-plugin`, que é o provedor do `podman compose`), `systemctl disable --now containerd`,
+  `iptables -P FORWARD ACCEPT`.
+- [ ] **A fila travou depois de cancelar deploys pela tela** (rustploy-dev, 2026-12-01 ~04:19 UTC): com nada rodando e
+  nada pausado, o deploy seguinte ficou em `Pending`; pausar/retomar não destravou (não era aviso perdido), só o
+  restart do daemon. Ver `journalctl -u rustployd` de 04:10–04:25 no rustploy-dev; o caminho de abort em
+  `features/deploy/queue.rs` parece soltar a vaga, então o vazamento deve estar em outro detentor.
 - [ ] **A fila parece parada quando o aquecimento (ou backup/limpeza) segura a vaga.** Visto no Itemize dev em
   2026-12-01: depois da limpeza diária das 03:00, o aquecimento reconstruiu worker e scheduler do Flow
   (`service_warm::run_warm` → `acquire_job_slot`, até 30 min cada) e a Deploy Engine mostrava "nada rodando"
