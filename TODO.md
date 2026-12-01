@@ -12,6 +12,14 @@ servidores provaram na prática desde então (Chiquitos, Itemize e Itemize dev r
 Os planos concluídos foram para `docs/arquivo/`; o que eles ainda tinham por fazer e fazia sentido entrou aqui.
 Em `docs/` ficaram só os guias de referência e os planos que ainda não terminaram.
 
+- [ ] **A fila parece parada quando o aquecimento (ou backup/limpeza) segura a vaga.** Visto no Itemize dev em
+  2026-12-01: depois da limpeza diária das 03:00, o aquecimento reconstruiu worker e scheduler do Flow
+  (`service_warm::run_warm` → `acquire_job_slot`, até 30 min cada) e a Deploy Engine mostrava "nada rodando"
+  com um deploy e um job em `Pending`; a tela de agendamentos mostrava o job "rodando...". Quem pega a vaga
+  por fora da lista (`service_warm`, `service_backup`, `docker_cleanup`, `maintenance::scheduler`) precisa
+  aparecer como o item ativo da fila (com nome e tempo), e o job enfileirado deve aparecer como "na fila", não
+  "rodando". Junto: **o stderr do contêiner de um job não aparece no log do job** — o `tdo-conciliar` saiu com
+  código 1 (ModuleNotFoundError) e o log só dizia "exited with code 1".
 - [ ] **Recuperação de servidor: a chave errada inutiliza o servidor** (e os outros cinco achados do teste de
   2026-11-13). Uma tentativa com a chave errada deixa um commit no repositório local e toda tentativa seguinte falha,
   inclusive com a chave certa; a mensagem culpa o repositório. Fazer os itens 2, 3 e 4 juntos (conferir a chave antes
