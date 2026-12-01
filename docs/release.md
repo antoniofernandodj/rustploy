@@ -1794,3 +1794,56 @@ desligado); a trava não foi contornada.
 
 **Achado:** durante a suíte do daemon (Chrome headless) a carga desta máquina chega a ~33 e o daemon de teste para de
 entregar o snapshot à GUI; para a captura visual, espere a suíte terminar.
+
+## v0.1.106 (2026-12-01): HTTPS opcional numa porta TCP do host
+
+Daemon **0.1.88**, app **0.1.97**; `rustploy-update-core` e `glacier-ui` sem mudança. Daemon e app no crates.io.
+Entrega autônoma; plano em `docs/plano-porta-tcp-com-https.md`. O app leva também a correção das abas Variáveis e
+Secrets vazias (commit `3a3d733`, que estava na `main` sem release).
+
+- **HTTPS numa porta TCP, sem domínio próprio.** `TcpPortRoute.tls`: ligado, o proxy da porta faz o TLS na entrada e
+  repassa ao container em texto puro. O certificado é o do nome pedido; sem nome (acesso pelo IP), o do domínio da API
+  (`[api] domain`). Uso: `https://<domínio da API>:<porta>`, com certificado válido e sem registro DNS.
+- Nos dois clientes, aba Domínios: caixinha "HTTPS (usa o certificado do servidor)" ao adicionar a porta e, em cada
+  porta, botão com o modo (**TCP puro** / **HTTPS**) que alterna com confirmação; com HTTPS a linha mostra a URL.
+- `IngressRoutes` traz `tls` em cada porta. Manual do agente atualizado.
+
+**Atualizar a produção com dados é seguro:** o campo é opcional e ausente em tudo que já existe, e ausente é o repasse
+puro de antes (o mesmo `copy_bidirectional`). Nada muda de nome. Um app desktop antigo que salva o serviço sem o campo
+mantém o HTTPS gravado (`None` = não informado). Conferido pelo MCP, só leitura, em `ingress_routes`: Chiquitos
+(20000 Postgres, 20001 RabbitMQ), Itemize (20000/20003 Postgres, 20004 HTTP) e o dev Itemize (20000 MySQL, 20001
+MongoDB): todas continuam repasse puro.
+
+**Teste de atualização com dados (feito, porque mexe no proxy):** daemon **0.1.87** (binário do `.deb` da v0.1.105)
+isolado, com um nginx com volume nomeado, domínio e duas portas TCP; arquivo gravado no volume; servido pela porta.
+Parado; o binário novo subiu no mesmo `db_path`: serviço `Running`, mesmas rotas, o arquivo da 0.1.87 servido pela
+porta. Ligado o HTTPS numa porta por `ServiceUpdate`: `https://<nome da API>:21005` com o certificado verificado,
+pelo IP cai no certificado da API, HTTP puro na porta TLS é recusado, a outra porta continua em texto puro. Um
+`ServiceUpdate` sem o campo (como o app antigo) manteve `tls: true`. Redeploy `Live` e reinício do daemon: dado e
+HTTPS continuam. O daemon de teste rodou dentro do `podman unshare --rootless-netns` (sem isso o proxy não alcança o
+IP do container no Podman rootless desta máquina).
+
+**Voltar de versão:** o daemon 0.1.87 sobe com o estado gravado pela 0.1.88 (testado): serviço `Running`, a porta
+volta a ser repasse puro; se ele regravar o YAML, o `tls` some. Nada se perde.
+
+**Verificado:** daemon `cargo test --workspace` **769** ok, entre eles dois de ponta a ponta do proxy com TLS de
+verdade (decifra e repassa, reserva da API para nome desconhecido, alternar sem reabrir o listener), o do merge e o
+headless da webui (confirmação recusada não salva, aceita liga só a porta clicada, URL); clippy e fmt limpos; GUI
+`glacier test` **517**, layout estrito, `busy_actions --check`; **GUI vista rodando** num Xvfb contra um daemon de
+teste: a lista de portas com HTTPS e a URL, a caixinha nova, a confirmação "Ligar HTTPS na porta 21006?" e o daemon
+gravando só aquela porta; site: 939 páginas, 0 links quebrados.
+
+**Publicação:** CI sem tag verde (run 46748626707: `rustployd_0.1.88-1` amd64/arm64, `rustploy-gui_0.1.97-1`, zip);
+tag `v0.1.106` (run 46751288526) → rascunho → assinada com a chave desta máquina (shim com `minisign.pass`, apagado
+depois) → publicada; 9 arquivos da URL pública com `sha256sum -c` e `minisign -V` OK; `releases/latest` = v0.1.106;
+comando de uma linha num `debian:12` limpo: daemon `0.1.88-1` e app `0.1.97-1`, assinaturas conferidas pelo
+`install.sh`; `install.ps1` até o SHA-256 conferido (para no `minisign.exe` no Linux, esperado; no contêiner do
+PowerShell é preciso `TEMP` e `LOCALAPPDATA`, senão para antes com "Path is null"); docs reimplantadas (939 páginas,
+0 links quebrados; guia de domínios e tela do serviço, pt e en, com a seção nova; o endereço sem parâmetro ainda
+serviu o cache do Cloudflare por alguns instantes).
+
+**Não verificado:** HTTPS numa porta num servidor real com certificado do Let's Encrypt (o teste usou um
+autoassinado no lugar do da API); a webui num navegador de verdade (coberta pelo teste no Chrome sem janela); a
+captura da aba Domínios no site continua a antiga (sem a caixinha nova). **Esta máquina não foi atualizada:** o daemon
+local (0.1.87) recusou `ApplyUpdate` e `ApplyAppUpdate` pelo agente (`allow_agent_apply` desligado); a trava não foi
+contornada.
