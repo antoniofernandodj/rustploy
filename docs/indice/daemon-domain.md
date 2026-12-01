@@ -109,7 +109,7 @@ struct GitBranch { name } — A branch listed from a provider's API.
 
 ### ingress.rs
 struct IngressDomainRoute { domain, backends, service_id } — One Docker container on the host (running or stopped), for the Docker tab's Containers sub-tab.
-struct IngressPortRoute { host_port, backends } — Uma rota de porta TCP viva (`host_port` → backends).
+struct IngressPortRoute { host_port, backends, tls } — Uma rota de porta TCP viva (`host_port` → backends).
 struct IngressSnapshot { domains, ports } — Foto da tabela de rotas do ingress (resposta de `Command::IngressRoutes`).
 (6 testes)
 
@@ -217,9 +217,10 @@ impl DomainRoute
   fn container_port(default) -> u16 — Porta de container efetiva (a própria, ou a `port` padrão do serviço).
 struct PortSuggestion { port, label, sources, internal } — Uma porta do container que o serviço provavelmente tem, sugerida ao configurar as portas TCP.
 const MAX_TCP_PORTS — Máximo de portas TCP por serviço: uma lista longa por engano abriria meia faixa de portas no firewal…
-struct TcpPortRoute { host_port, container_port, label } — Uma porta TCP do host ligada a uma porta do container.
+struct TcpPortRoute { host_port, container_port, label, tls } — Uma porta TCP do host ligada a uma porta do container.
 impl TcpPortRoute
   fn container_port(default) -> u16 — Porta de container efetiva (a própria, ou a `port` padrão do serviço).
+  fn tls_enabled() -> bool — A porta termina TLS? Só com `tls: Some(true)`.
 impl Service
   fn compose_project_name() -> String — Nome da stack Compose: o gravado; na falta (banco ainda não migrado, ou serviço que virou Compose de…
 impl ServiceSpec

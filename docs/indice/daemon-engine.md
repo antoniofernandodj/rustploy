@@ -166,7 +166,7 @@ fn find_compose_ingress_container(docker, project_name, ingress_service, want_po
 const AUTO_PORT — Sentinela em `TcpPortRoute.host_port` (e no `host_port` legado) que pede alocação automática.
 fn resolve_host_port(db, spec, exclude_id) -> Result<(), String> — Resolve as portas TCP do spec antes de persistir: - move o `host_port` legado para `tcp_ports` (e es…
 fn assign(routes, used, alloc) -> Result<(), String> — Confere as portas manuais e aloca as automáticas (`0`), atualizando `used`.
-fn tcp_targets(spec, ips) -> Vec<(u16, Vec<String>)> — Para cada porta TCP do spec: a porta do host e os destinos `ip:porta_do_container` (um por IP em `ip…
+fn tcp_targets(spec, ips) -> Vec<(u16, Vec<String>, bool)> — Para cada porta TCP do spec: a porta do host e os destinos `ip:porta_do_container` (um por IP em `ip…
 fn host_ports(spec) -> Vec<u16> — Portas de host de um spec (as automáticas ainda não resolvidas ficam de fora).
 fn port_in_use_by_other(db, port, exclude_id) -> bool — True se `port` ainda é reservada por algum serviço ≠ `exclude_id` (ou pelo próprio daemon) — usado a…
 fn used_ports(db, exclude_id) -> Result<Vec<u16>, String> — Portas de host indisponíveis: as portas TCP de todos os serviços (exceto `exclude_id`) + portas do p…
@@ -208,11 +208,12 @@ fn start_https_listener(routes, acceptor, addr)
 fn serve_https_connection(stream, routes)
 fn handle(req, routes, is_tls)
 fn forward(req, backend_addr, is_tls)
-fn serve_port_proxy(port, backend) — Listener TCP dedicado para uma porta específica de serviço.
-fn serve_port_connection(inbound, backend)
+fn serve_port_proxy(port, backend, tls) — Listener TCP dedicado para uma porta específica de serviço.
+fn serve_port_connection(port, inbound, backend, tls)
 fn empty_body() -> ProxyBody
 fn text_body(s) -> ProxyBody
 fn status_response(status) -> Response<ProxyBody>
+(2 testes)
 
 ### router.rs — Tabela de rotas do ingress (domínio → backends, porta → backends) com round-robin, lida sem lock pel…
 struct RouteEntry { domain, backends, cursor, service_id }
@@ -228,14 +229,15 @@ struct CustomRoute { domain, tls, action, basic_auth, cursor } — Uma rota pró
 enum CustomDecision { Unauthorized, Redirect, NotFound, Forward } — A decisão do proxy para uma requisição de rota própria.
 fn new_entry(table, domain, backends, service_id) -> RouteEntry — Entrada nova para `domain`, reaproveitando o cursor de round-robin da tabela atual para que a posiçã…
 type RouteHandle = Arc<ArcSwap<RouteTable>> — Shared handle to the live route table, readable lock-free from the proxy thread.
-struct PortBackends { addrs, cursor }
+struct PortBackends { addrs, cursor, tls }
 impl PortBackends
-  fn new(addrs) -> Self
+  fn new(addrs, tls) -> Self
   fn next() -> Option<String>
 type PortBackend = Arc<ArcSwap<Option<PortBackends>>> — Backend(s) atual para um listener de porta específica.
-struct IngressController { table, port_backends }
+struct IngressController { table, port_backends, tls }
 impl IngressController
   fn new() -> Self
+  fn set_tls(tls) — Liga os certificados às portas TCP com TLS.
   fn upsert_route(domain, backends, service_id)
   fn remove_route(domain)
   fn register_domains(spec, ips, service_id) — Registra as rotas de domínio de um serviço e poda as órfãs dele.
@@ -245,7 +247,7 @@ impl IngressController
   fn _lookup(domain) -> Option<RouteEntry>
   fn snapshot() -> crate::domain::IngressSnapshot — Foto da tabela de rotas viva, para `Command::IngressRoutes`.
   fn table_handle() -> RouteHandle
-  fn upsert_port_route(host_port, backends) — Aponta `host_port` para os `backends` fornecidos.
+  fn upsert_port_route(host_port, backends, tls) — Aponta `host_port` para os `backends` fornecidos; `tls` = terminar TLS na entrada.
   fn remove_port_route(host_port) — Remove o roteamento de `host_port` (conexões novas são recusadas com reset).
 impl Default for IngressController
 (4 testes)
@@ -263,10 +265,14 @@ fn domain_taken_by_route(db, domain) -> bool — Um domínio que o serviço quer
 type ChallengeStore = Arc<Mutex<HashMap<String, String>>> — token → key_authorization: compartilhado com o handler HTTP para servir challenges.
 struct SniResolver { certs }
 impl ResolvesServerCert for SniResolver: resolve
-struct TlsManager { cert_dir, challenges, resolver, server_config, acme_config }
+struct PortResolver { inner, fallback_domain } — Resolvedor das **portas TCP com TLS** (`TcpPortRoute.tls`): o mesmo do proxy HTTPS (certificado pelo…
+impl ResolvesServerCert for PortResolver: resolve
+struct TlsManager { cert_dir, challenges, resolver, server_config, port_resolver, port_server_config, acme_config }
 impl TlsManager
   fn new(cert_dir, acme_config) -> Result<Self>
   fn tls_acceptor() -> tokio_rustls::TlsAcceptor — Retorna um TlsAcceptor que reutiliza o ServerConfig imutável.
+  fn port_tls_acceptor() -> tokio_rustls::TlsAcceptor — Acceptor das portas TCP com TLS (`TcpPortRoute.tls`).
+  fn set_port_fallback_domain(domain) — O certificado que as portas TCP com TLS usam quando o cliente não pede um nome conhecido: o do domín…
   fn enable_acme(email) — Ativa ACME dinamicamente — sem precisar reiniciar o daemon.
   fn disable_acme() — Desativa ACME (chamado quando o e-mail é removido).
   fn ensure_cert(domain) -> Result<()> — Garante que exista um certificado válido para `domain`.
@@ -278,4 +284,5 @@ impl TlsManager
   fn parse_certified_key(cert_pem, key_pem) -> Result<Arc<CertifiedKey>>
   fn load_all_from_disk()
   fn remove_challenges(pending)
+impl std::fmt::Debug for PortResolver
 impl std::fmt::Debug for SniResolver

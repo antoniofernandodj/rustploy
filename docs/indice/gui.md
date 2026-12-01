@@ -277,6 +277,7 @@ function test_deployments_e_dominios__todo_estado_terminal_pode_ser_apagado() �
 function test_deployments_e_dominios__a_rota_sem_porta_propria_herda_a_do() — - a rota sem porta própria herda a do serviço
 function test_deployments_e_dominios__sem_dominio_da() — - sem domínio dá []
 function test_deployments_e_dominios__portas_tcp_lista_e_legado() — - portas TCP: a lista nova, ou o host_port legado virando uma porta para a - porta do serviço
+function test_deployments_e_dominios__porta_tcp_com_https() — - HTTPS na porta: rótulo do modo e a URL com o host do daemon (sem a porta - da API); sem TLS, sem U…
 function test_deployments_e_dominios__sugestoes_de_porta() — - sugestões: o texto do botão traz porta, nome e "escutando agora" ou - "interna"
 function test_nomes_e_hosts__safe_name_minusculas_nao_alfanumerico_vira() — - safe_name: minúsculas, não-alfanumérico vira _ colapsado e sem bordas
 function test_nomes_e_hosts__compose_host_ingress_service_declarado_vence() — - compose_host: ingress_service declarado vence
