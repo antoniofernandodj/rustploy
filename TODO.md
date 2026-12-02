@@ -118,10 +118,6 @@ Em `docs/` ficaram só os guias de referência e os planos que ainda não termin
   volumes, redes, parar o `rustployd` e os `rp_*`, rollback se falhar, trocar o `socket_path`, remover os drop-ins do
   Podman, reiniciar e redeployar o que estava no ar. O `migrate_to_podman` do `install.sh` serve de base.
 
-- [ ] **Tela de Ingress: mostrar o TLS das portas TCP.** Desde a v0.1.106 a resposta de `IngressRoutes` traz `tls` em
-  cada porta (`IngressPortRoute.tls`), mas as telas de Ingress (GUI e webui) ainda não mostram a coluna. A aba Domínios do
-  serviço já mostra. `docs/plano-porta-tcp-com-https.md`.
-
 - [ ] **Tirar o glacier-ui de dentro do iced (proposta, nada feito).** (A) o glacier-ui manda no layout (Taffy) e nos
   eventos e o iced vira só backend de desenho e entrada; (B) depois, spikes de outros backends atrás do mesmo
   `trait Backend`. `docs/plano-evolucao-do-backend-grafico.md`.

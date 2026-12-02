@@ -157,6 +157,7 @@ function on_back() — Voltar uma visão: Backspace, Alt+← e o botão "voltar"
 function nav(view) — Genérico p/ NavItem que usa action="nav" com value=target (se algum usar).
 function project_tab(tab_name) — Abas (TabButton dispara `project_tab:services`, `docker_tab:images`, …).
 function docker_tab(tab_name)
+function ingress_tab(tab_name) — Abas da tela Ingress: domains, ports, custom.
 function deploy_engine_tab(tab_name)
 function deploy_tab(tab_name)
 function tab(tab_name) — Abas do service detail e do healthcheck kind.

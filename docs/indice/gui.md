@@ -169,6 +169,7 @@ function test_ingress_portas_e_monitoramento__ingress_uma_linha_por_rota_com() �
 function test_ingress_portas_e_monitoramento__ingress_ignora_dominio_em() — - ingress ignora domínio em branco e entende o campo legado
 function test_ingress_portas_e_monitoramento__portas_de_host_so_quem_tem_host() — - portas de host: só quem tem host_port, em ordem numérica
 function test_ingress_portas_e_monitoramento__uma_linha_por_porta_tcp() — - portas de host: uma linha por porta da lista nova, com a porta do container - e o rótulo
+function test_ingress_portas_e_monitoramento__coluna_tls_das_portas() — - portas de host: a coluna TLS diz HTTPS só quando a porta tem tls ligado
 function test_ingress_portas_e_monitoramento__monitoramento_so_servicos_com() — - monitoramento: só serviços com métricas vivas, com valores crus
 local info(estado, extras)
 local status_dos_passos(i)
@@ -468,6 +469,7 @@ local nova()
 function test_visoes__a_sidebar_troca_a_visao_e_limpa_o_servico_selecionado() — - a sidebar troca a visão e limpa o serviço selecionado
 function test_visoes__projetos_tambem_limpa_o_projeto_selecionado() — - projetos também limpa o projeto selecionado
 function test_visoes__o_deploy_engine_abre_na_aba_da_fila_sem_pisar_numa_aba() — - o Deploy Engine abre na aba da fila, sem pisar numa aba já escolhida
+function test_visoes__o_ingress_abre_na_aba_de_dominios() — - o Ingress abre na aba de domínios, sem pisar numa aba já escolhida
 function test_visoes__as_configuracoes_abrem_na_aba_web_e_semeiam_o_provedor() — - as configurações abrem na aba web e semeiam o provedor Git sem pisar no - escolhido
 function test_visoes__nav_generico_vai_para_a_visao_pedida_e_ignora_valor() — - nav genérico vai para a visão pedida e ignora valor vazio
 function test_abas_e_campos__cada_aba_grava_a_sua_chave() — - cada aba grava a sua chave

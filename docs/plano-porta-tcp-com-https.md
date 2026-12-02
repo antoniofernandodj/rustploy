@@ -108,8 +108,8 @@ O certificado é o ponto delicado: o Let's Encrypt emite certificado para um
 - **Sem ALPN nas portas com TLS**: o que passa por dentro pode não ser HTTP/1.1.
 - **Ligar e desligar pede confirmação** nos dois clientes: troca o modo de
   quem já conecta na porta.
-- A tela de **Ingress** (lista de rotas vivas) ainda não mostra a coluna TLS
-  das portas; o dado já vem na resposta (`IngressPortRoute.tls`). Fica para depois.
+- A tela de **Ingress** ganhou a coluna TLS das portas na entrega seguinte
+  (`docs/plano-tela-ingress-em-abas.md`, v0.1.107).
 
 ## Atualizar um servidor em produção
 

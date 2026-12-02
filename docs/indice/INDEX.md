@@ -74,6 +74,7 @@
 - plano-geracao-e-rotacao-de-segredos.md — Geração e rotação de segredos (senha de banco, broker, storage, token JWT, par V…
 - plano-porta-tcp-com-https.md — Plano: HTTPS numa porta TCP do host (sem domínio próprio)
 - plano-recursos-e-vinculos.md — Plano: vínculos entre serviços (e confirmação em toda ação destrutiva)
+- plano-tela-ingress-em-abas.md — Plano: tela de Ingress em abas, com a coluna TLS das portas TCP
 - release.md — Como publicar uma release
 - secrets.md — Secrets — Gerenciamento de Credenciais
 - services.md
