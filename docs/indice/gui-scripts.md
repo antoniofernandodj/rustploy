@@ -206,7 +206,6 @@ local project_card(project, service_pairs)
 function M.docker_rows(service_pairs, term) — Linhas Docker (containers gerenciados) derivadas dos serviços, ordenadas.
 function M.docker_containers(containers, term) — Containers do host (DockerContainerInfo): todos, rodando + parados.
 function M.ingress(service_pairs) — Ingress: uma linha por rota de domínio (não filtrado pela busca).
-function M.host_ports(service_pairs) — Portas TCP de host: uma linha por porta TCP de cada serviço (a lista `tcp_ports`, ou o `host_port` l…
 local deploy_step_index(state)
 local deploy_stepper(info)
 local iso_to_epoch_seconds(iso_timestamp)
@@ -329,6 +328,7 @@ function M.in_use_kind(in_use)
 function M.container_state(state) — Estado bruto de um container Docker ("running"/"exited"/… ) → (rótulo, kind).
 function M.container_stopped(state) — `true` quando o container está PARADO (removível sem force).
 function M.source_summary(source) — ServiceSource → texto de "imagem/origem" (source_summary().1).
+function M.tcp_url(api_url, route) — tcp_url(): a URL https de uma porta TCP com HTTPS (TcpPortRoute.tls): https://<host do daemon>:<port…
 function M.tcp_routes(spec) — tcp_routes(): a lista `tcp_ports` nova, ou o legado `host_port` (uma porta para a `port` do serviço)…
 function M.domain_routes(spec) — domain_routes(): a lista `domains` nova, ou o legado `domain`/`tls_enabled`.
 function M.pre_deploy_checks(spec) — Fila efetiva de pré-deploy check: `pre_deploy_job_ids` quando não vazia, senão cai no `pre_deploy_jo…

@@ -170,6 +170,7 @@ function test_ingress_portas_e_monitoramento__ingress_ignora_dominio_em() — - 
 function test_ingress_portas_e_monitoramento__portas_de_host_so_quem_tem_host() — - portas de host: só quem tem host_port, em ordem numérica
 function test_ingress_portas_e_monitoramento__uma_linha_por_porta_tcp() — - portas de host: uma linha por porta da lista nova, com a porta do container - e o rótulo
 function test_ingress_portas_e_monitoramento__coluna_tls_das_portas() — - portas de host: a coluna TLS diz HTTPS só quando a porta tem tls ligado
+function test_ingress_portas_e_monitoramento__url_https_das_portas() — - portas de host: a URL https só nas portas com tls, com o host da conexão
 function test_ingress_portas_e_monitoramento__monitoramento_so_servicos_com() — - monitoramento: só serviços com métricas vivas, com valores crus
 local info(estado, extras)
 local status_dos_passos(i)

@@ -269,7 +269,7 @@ function servicePairList(services) — `msg.services` (`[{project_name, service}
 function domainRoutes(spec) — `spec.domains` se houver, senão o legado `domain`/`tls_enabled`.
 function ingressRows(pairs) — Ingress: uma linha por rota de domínio (não filtrado pela busca).
 function tcpRoutes(spec) — Portas TCP efetivas de um spec: a lista `tcp_ports`, ou o `host_port` legado (uma porta para a `port…
-function hostPortRows(pairs) — Portas TCP de host: uma linha por porta TCP de cada serviço.
+function hostPortRows(pairs, host) — Portas TCP de host: uma linha por porta TCP de cada serviço.
 function monitoringRows(pairs, metricsById) — Monitoring: uma linha por serviço COM métricas vivas (`metricsById[id]` só existe depois do primeiro…
 function deployStepIndex(state)
 function deployStepper(info) — Linha de passos: [{label, status}] com status done|current|failed|pending.
