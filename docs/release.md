@@ -1882,3 +1882,37 @@ da URL pública com `sha256sum -c` e `minisign -V` OK; `releases/latest` = v0.1.
 
 **Não verificado:** a webui em captura de tela (coberta pelo teste no Chrome sem janela). **Esta máquina não foi
 atualizada:** `ApplyUpdate` e `ApplyAppUpdate` recusados pelo agente (`allow_agent_apply` desligado); não contornado.
+
+## v0.1.108 (2026-12-02): URL https das portas com TLS na aba Portas TCP
+
+Daemon **0.1.90** (só a webui embutida mudou), app **0.1.99**; `rustploy-update-core` e `glacier-ui` sem mudança.
+Daemon e app no crates.io. Entrega autônoma; seção nova em `docs/plano-tela-ingress-em-abas.md`.
+
+- Na tela **Ingress → Portas TCP**, a coluna **TLS** mostra a URL `https://<servidor>:<porta>` nas portas com HTTPS
+  (app: host da conexão atual; webui: `location.hostname`, o mesmo critério da aba Domínios do serviço), `HTTPS` se o
+  host não é conhecido e `—` no repasse puro (sem URL: ali o daemon não sabe o protocolo).
+- Uma coluna só: a primeira versão, com TLS e URL separadas, vista na GUI, cortava a URL em "http" por falta de
+  largura. O app passou a usar um helper só (`Util.tcp_url`) aqui e na aba Domínios do serviço.
+- O teste headless das abas esperava 30 ms fixos pela troca de aba e falhou uma vez com a suíte inteira rodando;
+  agora espera a condição (até 3 s).
+
+**Atualizar a produção com dados é seguro:** só interface; nada muda no daemon, no proxy nem no estado gravado.
+Nenhuma porta de produção tem HTTPS (conferido na v0.1.106), então elas continuam com `—`. Teste de atualização com
+dados não se aplica (não toca proxy, volumes, rede nem nomes). Voltar de versão: não há estado novo.
+
+**Verificado:** `make lint` e `make test` verdes (daemon **769**, com o headless da webui: URL só na porta com HTTPS,
+com o nome por onde a página foi aberta; tirar o host da chamada faz o teste falhar); GUI `glacier test` **520**
+(URL com o host da conexão, `HTTPS` sem host, `—` no repasse), layout estrito, `busy_actions --check`; **GUI vista
+rodando** num Xvfb contra um daemon de teste: `https://127.0.0.1:21005` e `:21006` na coluna TLS (o app instalado
+estava aberto; a trava de instância única foi desligada só localmente no `app.gv` e revertida). Site: 939 páginas,
+0 links quebrados; captura nova.
+
+**Publicação:** CI sem tag verde (run 46814923651: `rustployd_0.1.90-1` amd64/arm64, `rustploy-gui_0.1.99-1`, zip);
+tag `v0.1.108` (run 46816484154) → rascunho → assinada (shim com `minisign.pass`, apagado) → publicada; 9 arquivos
+da URL pública com `sha256sum -c` e `minisign -V` OK; `releases/latest` = v0.1.108; comando de uma linha num
+`debian:12` limpo: daemon `0.1.90-1` e app `0.1.99-1`, assinaturas conferidas; `install.ps1` até o SHA-256; docs
+reimplantadas, páginas conferidas com `curl` (pt e en).
+
+**Não verificado:** a webui em captura de tela (coberta pelo teste no Chrome sem janela); a URL num servidor real com
+o domínio da API. **Esta máquina não foi atualizada:** `ApplyUpdate` e `ApplyAppUpdate` recusados ao agente
+(`allow_agent_apply` desligado); não contornado.
