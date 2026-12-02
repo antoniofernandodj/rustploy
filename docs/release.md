@@ -1847,3 +1847,38 @@ autoassinado no lugar do da API); a webui num navegador de verdade (coberta pelo
 captura da aba Domínios no site continua a antiga (sem a caixinha nova). **Esta máquina não foi atualizada:** o daemon
 local (0.1.87) recusou `ApplyUpdate` e `ApplyAppUpdate` pelo agente (`allow_agent_apply` desligado); a trava não foi
 contornada.
+
+## v0.1.107 (2026-12-01): tela de Ingress em abas, com a coluna TLS das portas
+
+Daemon **0.1.89** (só a webui embutida mudou), app **0.1.98**; `rustploy-update-core` e `glacier-ui` sem mudança.
+Daemon e app no crates.io. Entrega autônoma; plano em `docs/plano-tela-ingress-em-abas.md`.
+
+- **Ingress em três abas**, nos dois clientes e na mesma ordem: **Domínios (N)** · **Portas TCP (N)** ·
+  **Rotas próprias (N)**. Abre em Domínios. O editor de rota própria fica dentro da aba dele e não esconde mais a
+  tabela de domínios.
+- **Coluna TLS na aba Portas TCP**: `HTTPS` quando `TcpPortRoute.tls` está ligado, `—` no repasse puro. Fecha o item
+  do `TODO.md` deixado pela v0.1.106.
+- Webui: a chave de linha da tabela de portas era o nome do serviço (repetia num serviço com duas portas); agora é
+  serviço + porta.
+
+**Atualizar a produção com dados é seguro:** só interface. Sem campo, comando, migração ou mudança no proxy; as
+tabelas saem do snapshot que os clientes já recebem. O teste de atualização com dados não se aplica (não toca proxy,
+volumes, rede nem nomes). Portas de produção sem `tls` (conferidas na v0.1.106) aparecem com `—`. Um app desktop
+antigo continua com a tela antiga contra o daemon novo. Voltar de versão: não há estado novo.
+
+**Verificado:** `make lint` limpo; daemon **769** testes ok, entre eles o headless da webui no Chrome (abre em
+Domínios, cada aba mostra só a sua tabela, rótulos `Domains (1)`/`TCP ports (2)`/`Custom routes (0)`, linhas
+`20002|9000|HTTPS` e `20003|9001|—`; trocar a expectativa faz o teste falhar, então ele roda de verdade); GUI
+`glacier test` **519** (tela/missing, render das três abas, nav, coluna TLS), locales e layout estrito; **GUI vista
+rodando** num Xvfb contra um daemon de teste: as três abas, a coluna TLS com HTTPS e o editor de rota dentro da aba.
+O primeiro `make test` pegou a chave `ingress.host_tcp_ports` sem uso; removida. Site: 939 páginas, 0 links
+quebrados; captura nova da tela (aba Portas TCP, dados de teste).
+
+**Publicação:** CI sem tag verde (run 46776324127: `rustployd_0.1.89-1` amd64/arm64, `rustploy-gui_0.1.98-1`, zip);
+tag `v0.1.107` (run 46778384239) → rascunho → assinada (shim com `minisign.pass`, apagado) → publicada; 9 arquivos
+da URL pública com `sha256sum -c` e `minisign -V` OK; `releases/latest` = v0.1.107; comando de uma linha num
+`debian:12` limpo: daemon `0.1.89-1` e app `0.1.98-1`, assinaturas conferidas; `install.ps1` até o SHA-256 (para no
+`minisign.exe` no Linux, esperado); docs reimplantadas, páginas novas conferidas com `curl`.
+
+**Não verificado:** a webui em captura de tela (coberta pelo teste no Chrome sem janela). **Esta máquina não foi
+atualizada:** `ApplyUpdate` e `ApplyAppUpdate` recusados pelo agente (`allow_agent_apply` desligado); não contornado.
