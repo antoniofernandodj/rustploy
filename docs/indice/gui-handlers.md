@@ -91,7 +91,6 @@ local release_label(number)
 local note_label(note) — O que a tela diz quando um par não tem botão (ou o que o botão vai fazer).
 local change_rows(changes)
 function M.load()
-function environment_name_change(value)
 function environment_create()
 function environment_open(project_id)
 function environment_open_origin()
@@ -464,7 +463,7 @@ local git_provider_users(provider_id) — Quem (serviço ou job) ainda clona com
 function git_provider_delete(provider_id)
 function infra_download()
 local docker_cleanup_unpack_recurrence(recurrence) — Recorrência (Option<Recurrence>, externally-tagged) → (kind, hours, hour, minute, weekday) — mesmo f…
-local docker_cleanup_apply_config(config)
+local docker_cleanup_apply_config(config) — As flags vão como bool (Frente 1 da glacier-ui): o template testa `if = @x`, e quem lê no Luau passa…
 local warm_targets_publish() — Republica no ctx tudo que lê `State.warm_targets`: a lista da Manutenção e o toggle da aba Advanced …
 local warm_targets_apply(response)
 function M.warm_targets_load()

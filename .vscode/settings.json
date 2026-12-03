@@ -1,7 +1,7 @@
 {
     "luau-lsp.platform.type": "standard",
-    "luau-lsp.types.definitionFiles": [
-        "rustploy-gui/views/scripts/glacier.d.luau",
-        "rustploy-gui/views/scripts/ctx.d.luau"
-    ]
+    "luau-lsp.types.definitionFiles": {
+        "glacier": "rustploy-gui/views/scripts/glacier.d.luau",
+        "ctx": "rustploy-gui/views/scripts/ctx.d.luau"
+    }
 }

@@ -541,6 +541,18 @@ aninhamento e `@theme`); o porquê de cada decisão, em
   (no lugar do trio `form_control` + `:value` + `on_change = field:x`, que só fica
   quando o campo tem `rules`); `:attr = expr` é uma via; `class = [a, b]` é a lista de
   classes; `@x ?? "padrão"`. `glacier fmt --check` deve ficar limpo em `views/`.
+- **A partir do glacier-ui 0.171 a forma antiga é erro de parse** (a tela não
+  carrega): ação sem `()`, `:attr = nome`, `class:x = …`, `{x|padrão}`,
+  `template(if/:for_each)`, `equals =` & cia. e a expressão composta sem `:`
+  (`disabled = @a && @b` → `:disabled = @a && @b`). `views/` já está na forma nova;
+  `GLACIER_FORMAS_ANTIGAS=aviso` só serve para carregar algo que ainda não migrou.
+  **Nome × valor:** num atributo que é ligação do widget, `::value = @chave` (ou
+  `:value = @k`, com `k` guardando o NOME da chave, como em `:value = @e.bind_key`);
+  num atributo que **não** é ligação mas recebe nome de chave, `attr = nome` sem `:`
+  e sem `@`. `:attr = @nome` fora da tabela entrega o **valor** — o widget fica vazio.
+- **Cor do CSS** (`app(gss_color = css)`, padrão a partir da 0.171): `background` é o
+  fundo e `color` é o conteúdo em **todo** widget, inclusive `button`, `select`,
+  `comboedit` e `menu`. `text_color` não se escreve mais (zero em `views/`).
 - **Vírgula de seletor funciona** (`.a, .b { }`, inclusive dentro de `@media`, e
   misturada com estado ou combinador): cada parte recebe a mesma regra, como no
   CSS. Isso vale desde o glacier-ui 0.38; o aviso antigo de que "falha em
@@ -558,8 +570,13 @@ aninhamento e `@theme`); o porquê de cada decisão, em
   (`equals =`/`not_equals =`/`one_of =`, `template(if)`, `:for_each`, `"acao:{x}"`,
   `"{t('k')}"`) foram migradas pelo `glacier fmt --migrate` e não devem voltar: o
   `glacier check` (na pasta `views/`) acusa as que aparecerem.
-- **Verdade:** todo texto não vazio é verdadeiro, exceto `false`, `0`, `no`/`não`,
-  `off`, `null`, `[]` e `{}`. `is empty` cobre ausente, `""`, `null`, `[]` e `{}`.
+- **Verdade tipada** (`app(truthy = typed)`, ligada no `app.gv`): falso é `false`,
+  `0`, `null`, `""`, `[]` e `{}`; qualquer outro texto é verdadeiro, **inclusive**
+  `"no"`, `"não"` e `"off"`. Uma flag se testa como `if = @x` / `if = !@x` — nunca
+  `@x == "true"` (zero em `views/`). Flag nova no Luau vai como bool (`ctx.x = true`);
+  quem lê no Luau usa `Helpers.is_true`, que aceita bool e texto. O `glacier check`
+  acusa um teste nu numa chave que recebe texto livre (`textinput`, `select`…): ali
+  compare (`@x != ""`). `is empty` cobre ausente, `""`, `null`, `[]` e `{}`.
   `in` aceita lista literal, array JSON ou texto separado por vírgula/espaço.
 - **`fill` num container sem `width`** enche desde a 0.169 (antes o bloco sumia
   deixando um buraco do tamanho da altura). Continua valendo para um ancestral com
