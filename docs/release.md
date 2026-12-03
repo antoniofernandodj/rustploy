@@ -1916,3 +1916,61 @@ reimplantadas, páginas conferidas com `curl` (pt e en).
 **Não verificado:** a webui em captura de tela (coberta pelo teste no Chrome sem janela); a URL num servidor real com
 o domínio da API. **Esta máquina não foi atualizada:** `ApplyUpdate` e `ApplyAppUpdate` recusados ao agente
 (`allow_agent_apply` desligado); não contornado.
+
+## v0.1.109 (2026-12-03): as views na linguagem do glacier-ui 0.171 e os tipos do ctx no editor
+
+Só o app: **0.1.100** (glacier-ui 0.170.1 → **0.171.1** do crates.io); daemon **0.1.90** sem
+mudança; `rustploy-update-core` sem mudança. Entrega autônoma (continuação da sessão
+10cddef7 do Claude, cortada no limite de uso); plano em `docs/plano-glacier-0.171.md`.
+
+- **Cor do CSS** (`gss_color = css`, padrão da 0.171): `color` é o texto e `background` o
+  fundo em todo widget; `--migrate-color` em 8 arquivos, desenho idêntico.
+- **Verdade tipada** (`truthy = typed`): os 166 `@x == "true"`/`== "false"` dos `.gv` viraram
+  `@x` / `!@x`; as flags `docker_cleanup_*`, `export_values` e `data_backup_enabled` passaram
+  a bool no Luau.
+- **Forma antiga como erro de parse**: o app já estava na forma nova (migrada na 0.170);
+  conferido com o parser da 0.171 nos 77 `.gv`.
+- **Os tipos do `ctx` no editor** (a pendência que fechou a sessão anterior): a causa dos
+  "ctx marcado como erro" era o `luau-lsp.types.definitionFiles` do `.vscode/settings.json`
+  na **lista** antiga — o luau-lsp 1.70 pede um **mapa** `pacote → caminho` e ignorava tudo.
+  Consertado no agregador; `ctx` **não** foi para `globals` do `.luaurc` (nome ali é `any` e
+  anula o `ctx.d.luau`); o `ctx.d.luau` foi regerado pela 0.171.1 com a reserva
+  `[string]: any` reaberta. Os mesmos arquivos+formato saíram publicados no template do
+  `glacier new` (glacier-cli 0.30.3).
+- **6 erros reais que o ctx tipado achou**, corrigidos: quatro `x == true or x == "true"` em
+  Luau (`environments`, `routes` ×3, `services`) via `Helpers.is_true`; `policy_from_values`
+  recebia `{ [string]: string }` e agora aceita o `data_backup_enabled` bool; `open_window`
+  no `glacier.d.luau` cobriu a forma `(nome, opts)` do prelúdio. Nos testes: helpers sem
+  anotação, um `nil` em campo `string`, `tonumber` sem fallback.
+
+**Atualizar a produção com dados é seguro:** só o app desktop muda; o daemon é o mesmo
+0.1.90, nenhum comando, campo de protocolo, YAML ou tabela foi tocado (detalhes no plano).
+Teste de atualização com dados não se aplica (não há daemon novo). Voltar de versão:
+reinstalar o `.deb` 0.1.99 do app basta.
+
+**Verificado:** `make lint` e `make test` verdes (daemon **769** — os 4 headless da webui
+que falharam numa rodada foram `LaunchTimeout` do Chrome por saturação com builds
+paralelos: re-rodados sozinhos, 32/32; shared **64**; GUI `cargo test` + `app_manifest`
+**7** (um teste esperava o `on_validation_error` com parênteses; a 0.171 resolve a chamada
+e entrega o nome — atualizado) + `glacier test` **505** + layout estrito **6**);
+`luau-lsp analyze` com os dois `.d.luau`: **zero achados** em `views/` e `tests/`;
+`glacier check`: 65 achados, **zero novos** contra a árvore da 0.170 com o mesmo motor
+(33 sumiram com a migração; os 65 são dívida antiga — classes órfãs, handlers chamados só
+do Luau), `--strict` reprova só por eles; **GUI vista rodando** num Xvfb contra um daemon de
+teste isolado: login → Conectar → Deployments, Ingress em abas e Settings, desenho igual ao
+da 0.170.
+
+**Publicação:** CI verde no push (run 47192612516, com um re-run dos headless flaky);
+pré-check sem tag (run 47193875466, 6 artefatos); tag `v0.1.109` (run 47196502998) →
+rascunho → assinada (shim com `minisign.pass`, apagado) → publicada; 9 arquivos da URL
+pública com `sha256sum -c` e `minisign -V` OK (comentários confiáveis por pacote);
+`releases/latest` = v0.1.109; comando de uma linha num `debian:12` limpo (podman): daemon
+`0.1.90-1` e app `0.1.100-1`; `install.ps1` até o SHA-256 conferido (para no
+`minisign.exe` no Linux, esperado); `rustploy-gui 0.1.100` no crates.io. Docs do site:
+nenhuma página cita versão e nenhum comportamento visível mudou — nada a reimplantar.
+
+**Não verificado:** o HTTPS/TLS em servidor real (nada do daemon mudou); as capturas do
+site continuam as antigas (o desenho não mudou). **Esta máquina não foi atualizada:** a
+sessão não tem o MCP `rustploy-localhost` e as duas últimas releases já tiveram
+`ApplyAppUpdate` recusado pela trava `allow_agent_apply` do dono — não contornado; o app
+instalado segue na 0.1.99 até rodar o updater ou reinstalar o `.deb`.
