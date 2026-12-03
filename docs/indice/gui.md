@@ -122,12 +122,6 @@ function init()
 ### compose_host.luau — Fixture do teste `format_service_detail.rs`: exercita `compose_host` e `internal_url` de `format/ser…
 function init()
 
-### saved_action.gv
-
-### saved_action.luau — Fixture do teste `busy.rs`.
-function init() — Fixture do teste `busy.rs`.
-function salvar()
-
 ### time.gv
 
 ### time.luau — Fixture do teste `format_time.rs`: exercita o `format/time.luau` de verdade, através do motor, e dei…
@@ -573,26 +567,6 @@ function test_auth_headers__so_com_token_vira_bearer() — - sem token não há 
 function test_failure_text__mensagem_do_motor_ou_status() — - a mensagem do motor vence; sem ela, o status HTTP
 function test_new__guarda_base_e_trata_token_vazio() — - o cliente guarda a base e o token; token vazio vira nil
 
-### busy.test.luau — busy.luau envolve handlers globais numa trava: enquanto um roda, a chave `busy_<nome>` do ctx fica "…
-local ambiente()
-function test_key_monta_o_nome_da_chave() — - key monta o nome da chave
-function test_a_chave_fica_true_durante_o_handler_e_false_depois() — - a chave fica true durante o handler e false depois
-function test_repassa_argumentos_e_valores_de_retorno() — - repassa argumentos e valores de retorno
-function test_um_segundo_disparo_durante_a_execucao_e_descartado() — - um segundo disparo durante a execução é descartado
-function test_depois_de_terminar_o_handler_pode_rodar_de_novo() — - depois de terminar, o handler pode rodar de novo
-function test_erro_no_handler_se_propaga_e_mesmo_assim_solta_a_trava() — - erro no handler se propaga e mesmo assim solta a trava
-function test_toast_solta_a_trava_de_quem_o_chamou_a_acao_ja_deu_o_retorno() — - toast solta a trava de quem o chamou (a ação já deu o retorno)
-function test_o_toast_original_continua_sendo_chamado_com_as_opcoes() — - o toast original continua sendo chamado com as opções
-function test_init_semeia_false_em_todas_as_chaves_e_chama_o_init_original() — - init semeia false em todas as chaves e chama o init original
-function test_init_funciona_mesmo_sem_um_init_original() — - init funciona mesmo sem um init original
-function test_nome_sem_funcao_global_nao_ganha_trava_nem_semente() — - nome sem função global não ganha trava nem semente
-
-### busy_actions.test.luau — A lista de ações com trava é mantida por `tools/busy_actions.py --check` contra os templates; este t…
-function test_nao_esta_vazia() — - não está vazia
-function test_so_tem_nomes_de_funcao_validos_em_luau() — - só tem nomes de função válidos em Luau
-function test_nao_repete_nome_a_segunda_trava_envolveria_a_primeira() — - não repete nome (a segunda trava envolveria a primeira)
-function test_esta_em_ordem_alfabetica_para_o_diff_do_check_ser_legivel() — - está em ordem alfabética, para o diff do --check ser legível
-
 ### helpers.test.luau
 function test_trim__apara_as_pontas_e_aceita_nil_e_nao_texto() — - apara as pontas e aceita nil e não-texto
 function test_referencia_a_segredo__aceita_secret_x_e_secret_x() — - aceita <secret:x> e secret:x
@@ -703,7 +677,7 @@ function test_nav_item_aceso_recolore_os_filhos_pelo_combinador() — - o item a
 function test_sidebar_e_uma_gaveta_ligada_a_chave_menu() — - a sidebar é uma <drawer> ligada à chave `menu`
 function test_servico_aba_logs_lista_execucoes_anteriores() — - aba Logs: a lista "Execuções anteriores" só aparece com execuções, e cada - linha tem Ver logs / E…
 function test_acoes_do_servico_viram_icones_quando_estreito() — - as ações do serviço viram ícones quando a janela estreita
-function test_acao_em_andamento_trava_o_botao() — - o botão de uma ação suspensa num fetch fica travado até ela terminar O init semeia `busy_<ação>` e…
+function test_acao_em_andamento_trava_o_botao() — - o botão de uma ação suspensa num fetch fica travado até ela terminar O motor (`app(busy_buttons = …
 function test_projeto_mover_so_destrava_com_destino() — - projeto: o ↓ de mover só destrava com um serviço de destino escolhido (a - opção nula "escolha…" o…
 function test_job_env_tela() — - a tela do job avalia e mostra envs, secrets e os mesmos botões do serviço
 function test_databases_aba_do_projeto() — - o lado de quem usa fica na tela do PROJETO (o database é do projeto)

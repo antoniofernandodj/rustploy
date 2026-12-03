@@ -71,7 +71,7 @@ O que isso quer dizer na prática:
    - Daemon (protocolo, handler, store) **e** GUI (`.gv`/`.gss`/Luau) **e** webui (`webui/`): toda
      feature de interface entra nos dois clientes.
    - **Toda ação destrutiva pede confirmação**, nos dois clientes (apagar, remover, esquecer, parar,
-     limpar, revogar, sobrescrever). Ação nova na GUI entra na lista `busy_actions`.
+     limpar, revogar, sobrescrever). Na GUI, a trava do botão é do motor (`app(busy_buttons = true)`): nada a acrescentar.
    - **Modelo de dados:** campo novo com `#[serde(default)]`; mudança de formato no YAML de infra ou no
      SQLite exige migração no boot (`store/infra/migrate.rs`, migrações do sqlx) que não perde nada e é
      testada com um estado antigo de verdade. Diga no plano se a versão anterior consegue ler o novo.

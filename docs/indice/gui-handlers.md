@@ -336,6 +336,8 @@ function shared_database_edit_reset()
 function shared_database_edit(shared_database_id) — Abre o formulário de edição com os valores atuais (nas duas pontas).
 function shared_database_edit_cancel()
 function shared_database_edit_save() — Grava: env var (renomeia sem perder o valor) e limites.
+function shared_enable()
+function shared_disable()
 function shared_database_show(shared_database_id)
 function shared_database_create()
 function shared_database_delete(shared_database_id)

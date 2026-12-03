@@ -16,14 +16,7 @@ function M.hint(url, key) — - Dica `host:porta · cnVzdH…TjQ=` de a qual ser
 
 ### app.luau — ponto de entrada do `<script>` de app.gv.
 
-### busy.luau — trava de "ação em andamento" para os handlers de on_click/on_submit.
-function M.key(name)
-local seed(names) — Semeia `busy_<nome> = "false"` para toda ação instalada.
-local owner()
-local release(thread)
-function M.install(names)
-
-### busy_actions.luau — ações (on_click/on_submit) que ganham a trava de busy.luau.
+### ctx.d.luau — GERADO POR `glacier check --tipos` — não edite à mão: a próxima geração apaga.
 
 ### download.luau — salvar um arquivo "para baixar" (chave de recuperação, token do registry): vai direto para a pasta D…
 

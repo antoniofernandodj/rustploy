@@ -221,14 +221,14 @@ a mais. Não se faz à mão por botão:
 - **webui**: `webui/busy.js` embrulha os métodos do `Alpine.store`/`Alpine.data`;
   se o método devolve Promise, o botão clicado fica `data-busy` até ela assentar
   (CSS em `app.css`). Handler novo só precisa ser `async`/devolver a Promise.
-- **GUI**: `scripts/busy.luau` embrulha as funções globais listadas em
-  `scripts/busy_actions.luau` (mantida por `tools/busy_actions.py --check`) e
-  mantém `ctx.busy_<ação>`; o template liga `disabled = @busy_<ação>` no botão.
-  Ação nova em `on_click`/`on_submit` → adicionar à lista e o `disabled`.
-  O glacier-ui 0.169 tem `app(busy_buttons = true)`, que faz isso sozinho, mas libera o
-  botão quando o handler **termina**, não no primeiro toast. Trocar exige decidir se o
-  botão pode ficar travado durante as releituras depois da resposta; até lá, o mecanismo
-  daqui fica (`busy_buttons` desligado).
+- **GUI**: é do motor — `app(busy_buttons = true, busy_release = toast)` no
+  `views/app.gv` (glacier-ui 0.170). O botão de uma ação suspensa (num `fetch`, num
+  `confirm`) fica desabilitado sem nada no template, o `button(type = submit)` é
+  ocupado pelo `on_submit` do `form`, um segundo clique na mesma ação é descartado, e
+  o PRIMEIRO `toast` da corrotina libera (ou `busy.release()` no handler). O estado
+  fica em `__busy.<ação>` (bool), para um `spinner(if = @__busy.salvar)`. Ação nova
+  não precisa de lista nem de `disabled`; `busy = false` num nó tira a trava dele.
+  O `busy.luau`/`busy_actions.luau`/`tools/busy_actions.py` de antes saíram.
 
 ### glacier-ui: nunca `path`, nunca `[patch]`
 
@@ -448,8 +448,9 @@ regras abaixo.
 | `host_` | CPU/memória/disco do host |
 
 **Derivados que nascem do nome do handler** — renomeie os dois juntos:
-`busy_<handler>` (trava de botão) e `error_<campo>` (o motor deriva de
-`form_control`). `tools/busy_actions.py --check` confere a lista de handlers.
+`__busy.<handler>` (o botão ocupado do motor) e `error_<campo>` (o motor deriva de
+`form_control`). O `glacier check` confere que todo handler chamado num `.gv` existe,
+com aridade e tipo (o `--!strict` do script).
 
 **Como renomear com segurança.** Nunca por busca-e-troca de texto. Para Luau,
 confira com `luau-lsp analyze` em modo strict (pega nome inexistente) e rode
@@ -463,9 +464,19 @@ o mapa completo estão em `docs/arquivo/plano-nomes-descritivos.md`.
 **Ferramental.** Type-check toda mudança antes de considerá-la pronta:
 
 ```bash
-luau-lsp analyze --base-luaurc=.luaurc \
-  --definitions=rustploy-gui/views/scripts/glacier.d.luau <arquivo(s)>
+cd rustploy-gui && luau-lsp analyze --base-luaurc=.luaurc \
+  --definitions=views/scripts/glacier.d.luau \
+  --definitions=views/scripts/ctx.d.luau <arquivo(s)>
 ```
+
+**O `ctx` é tipado e fechado.** `views/scripts/ctx.d.luau` é gerado por `glacier check
+--tipos` (glacier-ui 0.170) com o tipo de cada chave que os scripts escrevem e os `.gv`
+leem, **sem** a reserva `[string]: any`: escrever numa chave que nenhum arquivo declara
+é erro no editor, e `ctx.x = "texto"` numa chave `number` também. Chave nova → rode
+`glacier check --tipos` (o arquivo regerado continua fechado) e faça o commit dele;
+`glacier check --tipos-check` falha se ele estiver desatualizado. O `ctx` **não** está em
+`globals` do `.luaurc` (estar lá o torna `any` e anula o tipo) nem tem `declare` no
+`glacier.d.luau` (dois `declare ctx` são erro).
 
 Não substitui `glacier test` e `cargo test --test app_manifest` (no rustploy-gui) (o runtime
 `mlua` de verdade), mas pega erro de caminho de módulo e de tipo em segundos.
@@ -519,10 +530,17 @@ aninhamento e `@theme`); o porquê de cada decisão, em
   O modificador vai **junto** do base no markup (`class = "btn btn--danger"`).
   O `.gss` aceita `.a > .b` (filho direto), `.a .b` (descendente), `row.a`, `.a.b`
   e, desde a 0.169, `:not(…)`, `:is(…)`, `:first-child`/`:last-child`/`:nth-child`
-  e aninhamento com `&`; `+`, `~`, `[attr]`, `::x` e `:estado` num ancestral são
-  **erro de parse**, com o motivo. Uso real: `.nav-item--active > .nav-item__icon`
+  e aninhamento com `&`; desde a 0.170, `:hover` num ancestral (`.card:hover .card__title`).
+  `+`, `~`, `[attr]`, `::x` e os outros `:estado` num ancestral são **erro de parse**,
+  com o motivo. Uso real: `.nav-item--active > .nav-item__icon`
   (`nav_item.component.gv`) e `.state-cell--ok > text` (`state_cell.component.gv`); o teste
   `nav_item_aceso_recolore_os_filhos_por_combinador` guarda o efeito.
+- **A escrita da 0.170** (migrada por `glacier fmt --migrate`; a gramática em
+  `glacier-ui/docs/LINGUAGEM.md`): ação é sempre chamada (`on_click = salvar()`,
+  `window.minimize()`, `field("nome")`); `::value = @x` é o vínculo nos dois sentidos
+  (no lugar do trio `form_control` + `:value` + `on_change = field:x`, que só fica
+  quando o campo tem `rules`); `:attr = expr` é uma via; `class = [a, b]` é a lista de
+  classes; `@x ?? "padrão"`. `glacier fmt --check` deve ficar limpo em `views/`.
 - **Vírgula de seletor funciona** (`.a, .b { }`, inclusive dentro de `@media`, e
   misturada com estado ou combinador): cada parte recebe a mesma regra, como no
   CSS. Isso vale desde o glacier-ui 0.38; o aviso antigo de que "falha em
@@ -586,8 +604,11 @@ de estado vazio (`fallback`) vão para o arquivo que os usa. O que aprendemos fa
 - **O `href` do `link(rel = import)` é relativo ao arquivo que importa**, não à
   raiz de `views/`: de `service.component.gv` é `"service/logs.component.gv"`, mas de dentro de
   `service/general.component.gv` é só `"general_git.component.gv"`.
-- **Os nomes importados são globais.** Quem importou primeiro registra; os
-  arquivos extraídos usam `StatCard`, `LoadingRow`, `StateCell`… sem reimportar.
+- **Cada arquivo importa o que usa.** Desde a migração para o glacier-ui 0.170, todo
+  `.gv` tem no `resources` o `link(rel = import, …)` dos componentes que ele usa
+  (`StatCard`, `LoadingRow`, `StateCell`…), e o `glacier check` acusa o que faltar. O
+  registro ainda é global em tempo de execução (o `app(imports = local)` não está
+  ligado), mas não se usa componente "de carona" no import de outro arquivo.
   O `style` inline também é **global** (só `style(scoped = true)` restringe), então o
   CSS pode ficar no arquivo-mãe. Já os `component(name = SemX)` de estado vazio
   (`fallback`) migram para o arquivo que os usa.
@@ -738,7 +759,7 @@ handlers que falam HTTP não dão para exercitar. A referência completa (asser�
 
 **Mapa de `rustploy-gui/tests/`** (o `*.test.luau` novo entra na pasta do assunto; o runner
 desce em subpastas): `format/` (um arquivo por módulo de `views/scripts/format/`) e `lib/`
-(`helpers`, `access_key`, `busy`, `busy_actions`, `manifest_zip`) são lógica pura;
+(`helpers`, `access_key`, `manifest_zip`) são lógica pura;
 `handlers/` e `windows/` chamam handlers por `component("views/app.gv")` (ou pelo `.gv` da
 janela) sem conexão; `tela/running` idem para a visão de rodando, e `tela/missing` usa
 `tela:missing()` (glacier-ui ≥ 0.127) para cruzar as chaves que cada visão do shell e cada

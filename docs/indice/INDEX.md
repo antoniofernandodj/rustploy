@@ -72,6 +72,7 @@
 - plano-convergencia-templates-gui-webui.md — Plano: convergência dos templates (GUI iced ↔ web UI)
 - plano-evolucao-do-backend-grafico.md — Plano (preliminar): tirar o glacier-ui de dentro do iced, sem reescrever o que é…
 - plano-geracao-e-rotacao-de-segredos.md — Geração e rotação de segredos (senha de banco, broker, storage, token JWT, par V…
+- plano-glacier-0.170.md — Plano — o rustploy-gui no glacier-ui 0.170
 - plano-porta-tcp-com-https.md — Plano: HTTPS numa porta TCP do host (sem domínio próprio)
 - plano-recursos-e-vinculos.md — Plano: vínculos entre serviços (e confirmação em toda ação destrutiva)
 - plano-tela-ingress-em-abas.md — Plano: tela de Ingress em abas, com a coluna TLS das portas TCP
@@ -1756,8 +1757,6 @@
 - access_key_fixture.luau — Fixture do teste `access_key.rs` (nome diferente do módulo, senão o `require` re…
 - compose_host.gv
 - compose_host.luau — Fixture do teste `format_service_detail.rs`: exercita `compose_host` e `internal…
-- saved_action.gv
-- saved_action.luau — Fixture do teste `busy.rs`.
 - time.gv
 - time.luau — Fixture do teste `format_time.rs`: exercita o `format/time.luau` de verdade, atr…
 
@@ -1810,8 +1809,6 @@
 ### rustploy-gui/tests/lib/ → gui.md
 - access_key.test.luau
 - api.test.luau
-- busy.test.luau — busy.luau envolve handlers globais numa trava: enquanto um roda, a chave `busy_<…
-- busy_actions.test.luau — A lista de ações com trava é mantida por `tools/busy_actions.py --check` contra …
 - helpers.test.luau
 
 ### rustploy-gui/tests/tela/ → gui.md
@@ -1911,8 +1908,7 @@
 ### rustploy-gui/views/scripts/ → gui-scripts.md
 - access_key.luau — o token de conexão: endereço do daemon + token da API numa string só, para o log…
 - app.luau — ponto de entrada do `<script>` de app.gv.
-- busy.luau — trava de "ação em andamento" para os handlers de on_click/on_submit.
-- busy_actions.luau — ações (on_click/on_submit) que ganham a trava de busy.luau.
+- ctx.d.luau — GERADO POR `glacier check --tipos` — não edite à mão: a próxima geração apaga.
 - download.luau — salvar um arquivo "para baixar" (chave de recuperação, token do registry): vai d…
 - format.luau — fachada: reexporta os builders de views/scripts/fmt_*.luau sob um único módulo, …
 - glacier.d.luau — Definições dos globais que o motor glacier-ui injeta no interpretador Luau em ru…
@@ -2156,7 +2152,6 @@
 - LoginView.vue
 
 ### tools/
-- busy_actions.py
 - sign-release.sh
 
 ### tools/indexer/
