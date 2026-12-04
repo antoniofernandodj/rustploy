@@ -55,7 +55,6 @@
 - settings.json
 
 ### docs/
-- comparacao-dokploy.md — Rustploy × Dokploy: quem tem o quê, e o que falta para alcançar
 - conectar-agente-mcp.md — Conectar um agente (Claude Code) ao MCP de um rustploy
 - estudo-seguranca-e-desempenho.md — Estudo: segurança, desempenho e economia de recursos (daemon, GUI e glacier-ui)
 - explicacao-chaves-de-segredos.md — As chaves do Rustploy, explicadas do zero (e repetidas de propósito)
@@ -68,7 +67,6 @@
 - plano-ajustes-da-recuperacao.md — Plano: ajustes da recuperação de servidor (achados no teste de 2026-11-13)
 - plano-banco-compartilhado-na-tela-do-projeto.md — Banco compartilhado: o lado de quem usa vai para a tela do **projeto**
 - plano-banco-compartilhado-nas-duas-pontas.md — Banco compartilhado nas duas pontas: configurar pelo servidor **e** pelo serviço…
-- plano-capturas-en.md — Capturas em inglês para o site en (levantamento)
 - plano-convergencia-templates-gui-webui.md — Plano: convergência dos templates (GUI iced ↔ web UI)
 - plano-evolucao-do-backend-grafico.md — Plano (preliminar): tirar o glacier-ui de dentro do iced, sem reescrever o que é…
 - plano-flags-e-contadores-tipados.md — Flags e contadores com tipo na GUI
@@ -77,6 +75,7 @@
 - plano-glacier-0.171.md — Plano — o rustploy-gui no glacier-ui 0.171
 - plano-porta-tcp-com-https.md — Plano: HTTPS numa porta TCP do host (sem domínio próprio)
 - plano-recursos-e-vinculos.md — Plano: vínculos entre serviços (e confirmação em toda ação destrutiva)
+- plano-settings-responsivo.md — Settings responsivo: menu vertical na janela larga, abas na estreita
 - plano-tela-ingress-em-abas.md — Plano: tela de Ingress em abas, com a coluna TLS das portas TCP
 - release.md — Como publicar uma release
 - secrets.md — Secrets — Gerenciamento de Credenciais
