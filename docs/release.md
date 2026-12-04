@@ -1974,3 +1974,35 @@ site continuam as antigas (o desenho não mudou). **Esta máquina não foi atual
 sessão não tem o MCP `rustploy-localhost` e as duas últimas releases já tiveram
 `ApplyAppUpdate` recusado pela trava `allow_agent_apply` do dono — não contornado; o app
 instalado segue na 0.1.99 até rodar o updater ou reinstalar o `.deb`.
+
+## v0.1.110 (2026-12-04): flags e contadores com tipo (app 0.1.101, daemon 0.1.90 sem mudança)
+
+**O que entrou:** na GUI, as flags `"1"`/`"0"` viraram booleanos, os contadores do `ctx` viraram
+número e as views testam `@x`, `!@x`, `@x_count == 0`; quatro props passaram a `type = bool`
+(`docs/plano-flags-e-contadores-tipados.md`). No glacier-ui ficou só o item no `TODO.md`
+(texto `"0"` passar a ser verdadeiro e o `app(truthy = …)` sair da API), commit `7642b3c`.
+
+**Dá para atualizar a produção sem medo:** sim. O daemon não mudou (mesma versão 0.1.90, nenhum
+arquivo dele tocado); a mudança vive no contexto das janelas do app e nada dela é gravado em disco
+ou enviado ao servidor. Por isso não houve teste de atualização com dados nem consulta aos
+servidores remotos. Voltar à versão anterior do app é seguro.
+
+**Verificado:** `make lint` e `make test` (1051 testes Rust, 0 falhas; layout estrito 6);
+`glacier test` 506; `luau-lsp analyze` sem erro além dos `FunctionUnused` dos testes;
+`glacier check` com os mesmos 65 achados de antes; `glacier fmt --check` limpo; GUI vista num Xvfb
+contra um daemon de teste isolado (Ingress: contadores, editor de rota abrindo e fechando;
+Projects: cartões; Runtime → Images: "Remover" nas imagens sem uso), sem erro no log; CI e
+pré-check sem tag verdes; release assinada (shim, apagado) e publicada; 5 arquivos da URL pública
+com `sha256sum -c` e `minisign -V`; `releases/latest` = v0.1.110; comando de uma linha num
+`debian:12` (podman): daemon `0.1.90-1` e app `0.1.101-1`; `install.ps1` até o SHA-256 (para no
+`minisign.exe` no Linux, esperado); `rustploy-gui 0.1.101` no crates.io.
+
+**Aprendido:** na rodada da tag, o job do Windows ficou mais de 1h20 parado em "Install LLVM 20
+toolchain and NASM"; `gh run cancel` + `gh run rerun --failed` resolveu em menos de 10 minutos.
+
+**Não verificado / pendente:** nenhuma página do site mudou (sem deploy das docs; capturas
+antigas). O app desta máquina **não** foi atualizado: `ApplyAppUpdate` recusado pela trava
+`allow_agent_apply` do dono (não contornada) — atualize em Settings → Atualizações ou com o `.deb`
+da release. Visto de passagem, sem relação com esta versão: na primeira visita à tela Runtime
+nenhuma aba vem escolhida, e o `DockerImages` desta máquina leva ~39 s, segurando o primeiro
+carregamento.
