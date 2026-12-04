@@ -683,6 +683,7 @@ function test_job_env_tela() — - a tela do job avalia e mostra envs, secrets e
 function test_databases_aba_do_projeto() — - o lado de quem usa fica na tela do PROJETO (o database é do projeto)
 function test_databases_sem_aba_no_servico_comum() — - num serviço comum, a aba Databases não aparece mais
 function test_databases_lado_do_servidor() — - no servidor compartilhado, cada database ganha Editar e o "usar" some
+function test_ingress_rotas_proprias__contador_e_editor_tipados() — - contador ainda carregando não afirma vazio; o editor segue o booleano
 
 ### running.test.luau
 local service(overrides)

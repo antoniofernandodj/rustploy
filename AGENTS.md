@@ -573,7 +573,9 @@ aninhamento e `@theme`); o porquê de cada decisão, em
 - **Verdade tipada** (`app(truthy = typed)`, ligada no `app.gv`): falso é `false`,
   `0`, `null`, `""`, `[]` e `{}`; qualquer outro texto é verdadeiro, **inclusive**
   `"no"`, `"não"` e `"off"`. Uma flag se testa como `if = @x` / `if = !@x` — nunca
-  `@x == "true"` (zero em `views/`). Flag nova no Luau vai como bool (`ctx.x = true`);
+  `@x == "true"` nem `@x == "1"` (zero em `views/`). Flag nova no Luau vai como bool
+  (`ctx.x = true`) e contador como número (`ctx.x_count = #rows`, comparado com `== 0`; os
+  que nascem `"…"` não se testam com `!@x_count`, que seria verdadeiro durante a carga);
   quem lê no Luau usa `Helpers.is_true`, que aceita bool e texto. O `glacier check`
   acusa um teste nu numa chave que recebe texto livre (`textinput`, `select`…): ali
   compare (`@x != ""`). `is empty` cobre ausente, `""`, `null`, `[]` e `{}`.

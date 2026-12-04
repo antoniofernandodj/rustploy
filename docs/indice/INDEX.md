@@ -71,6 +71,7 @@
 - plano-capturas-en.md — Capturas em inglês para o site en (levantamento)
 - plano-convergencia-templates-gui-webui.md — Plano: convergência dos templates (GUI iced ↔ web UI)
 - plano-evolucao-do-backend-grafico.md — Plano (preliminar): tirar o glacier-ui de dentro do iced, sem reescrever o que é…
+- plano-flags-e-contadores-tipados.md — Flags e contadores com tipo na GUI
 - plano-geracao-e-rotacao-de-segredos.md — Geração e rotação de segredos (senha de banco, broker, storage, token JWT, par V…
 - plano-glacier-0.170.md — Plano — o rustploy-gui no glacier-ui 0.170
 - plano-glacier-0.171.md — Plano — o rustploy-gui no glacier-ui 0.171
