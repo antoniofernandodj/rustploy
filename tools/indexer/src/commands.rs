@@ -138,8 +138,8 @@ pub fn render(root: &Path, files: &[String]) -> Result<String, String> {
     Ok(s)
 }
 
-/// Variantes na ordem de declaração, com o grupo dado pelo último comentário
-/// `// Grupo` visto acima delas (o `syn` descarta comentários comuns, então o
+/// Variantes na ordem de declaração, com o grupo dado pelo último bloco de comentário
+/// `// Grupo` (`//`, não `///`) visto acima delas (o `syn` descarta comentários comuns, então o
 /// grupo sai de uma leitura por linha do mesmo trecho).
 fn variants(root: &Path) -> Result<Vec<Variant>, String> {
     let text = fs::read_to_string(root.join(PROTOCOL)).map_err(|e| format!("{PROTOCOL}: {e}"))?;
@@ -153,21 +153,29 @@ fn variants(root: &Path) -> Result<Vec<Variant>, String> {
 
     let mut groups: BTreeMap<String, String> = BTreeMap::new();
     let variant_line = Regex::new(r"^    (\w+)\b").unwrap();
-    let group_line = Regex::new(r"^    //\s*(.+?)\s*$").unwrap();
+    // `//` comum, nunca `///` (doc da variante): o `[^/]` impede que a
+    // continuação de uma doc vire grupo.
+    let group_line = Regex::new(r"^    //(?:[^/].*)?$").unwrap();
     let body = text
         .split_once("pub enum Command {")
         .map(|(_, b)| b)
         .unwrap_or("");
     let mut group = String::new();
+    // Um comentário de grupo pode ter várias linhas; o título é a primeira.
+    let mut in_group_comment = false;
     for line in body.lines() {
         if line.starts_with('}') {
             break;
         }
-        if let Some(c) = group_line.captures(line) {
-            group = c[1]
-                .trim_matches(|c: char| c == '─' || c == '-' || c.is_whitespace())
-                .to_owned();
-        } else if let Some(c) = variant_line.captures(line) {
+        if group_line.is_match(line) {
+            if !in_group_comment {
+                group = group_title(&line[6..]);
+            }
+            in_group_comment = true;
+            continue;
+        }
+        in_group_comment = false;
+        if let Some(c) = variant_line.captures(line) {
             groups
                 .entry(c[1].to_owned())
                 .or_insert_with(|| group.clone());
@@ -186,6 +194,20 @@ fn variants(root: &Path) -> Result<Vec<Variant>, String> {
             doc: doc_summary(&v.attrs),
         })
         .collect())
+}
+
+/// Título de um comentário de grupo: só o nome do assunto, sem o que vem
+/// depois de ` (` ou ` — ` (explicação, "ver docs/…") nem enfeites `─`/`-`.
+fn group_title(comment: &str) -> String {
+    let mut title = comment;
+    for sep in [" (", " — "] {
+        if let Some((head, _)) = title.split_once(sep) {
+            title = head;
+        }
+    }
+    title
+        .trim_matches(|c: char| c == '─' || c == '-' || c == '.' || c.is_whitespace())
+        .to_owned()
 }
 
 /// Variante → `assunto/arquivo` (ou `assunto/arquivo::fn`) do handler, dos braços do `dispatch` de
@@ -279,4 +301,24 @@ fn callers(
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::group_title;
+
+    #[test]
+    fn group_title_keeps_only_the_subject() {
+        assert_eq!(group_title(" Projects"), "Projects");
+        assert_eq!(group_title(" ── Docker cleanup ──"), "Docker cleanup");
+        assert_eq!(
+            group_title(" Jobs (tarefas one-shot via docker-compose)"),
+            "Jobs"
+        );
+        assert_eq!(
+            group_title(" Ingress proxy — a tabela de rotas viva"),
+            "Ingress proxy"
+        );
+        assert_eq!(group_title(""), "");
+    }
 }
