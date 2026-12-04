@@ -2006,3 +2006,48 @@ antigas). O app desta máquina **não** foi atualizado: `ApplyAppUpdate` recusad
 da release. Visto de passagem, sem relação com esta versão: na primeira visita à tela Runtime
 nenhuma aba vem escolhida, e o `DockerImages` desta máquina leva ~39 s, segurando o primeiro
 carregamento.
+
+## v0.1.111 (2026-12-04): Settings vira abas na janela estreita (app 0.1.102, daemon 0.1.91)
+
+**O que entrou:** a tela **Settings** troca de arranjo pela largura da janela, igual nos dois clientes
+(`docs/plano-settings-responsivo.md`). Acima de 1100px, menu vertical à esquerda da seção (como o app já
+era); até 1100px, as seções viram abas acima do conteúdo, que passa a usar a largura toda, com rolagem
+horizontal se não couberem. Antes, numa janela de ~930px com a barra lateral aberta, o formulário ficava com
+~350px e cada ajuda quebrava em cinco ou seis linhas. A webui, que só tinha as abas, ganhou o menu vertical
+na janela larga. Na GUI a tela tem as duas navegações e o `@media` esconde uma (o motor não troca
+`row`↔`column`); na webui é uma navegação só, que o CSS vira de coluna em linha.
+
+**Dá para atualizar a produção sem medo:** sim. Só interface: nenhum comando, campo do protocolo, tabela,
+YAML de infra, volume, rede, nome ou rota muda; o daemon sobe de versão só porque a webui vem embutida nele.
+A aba escolhida não é gravada em disco. Por isso não houve consulta aos servidores remotos nem teste de
+atualização com dados (não há nada gravado que a versão nova leia de outro jeito). Voltar de versão é seguro.
+
+**Verificado:** `make lint` e `make test` (1052 testes Rust, 0 falhas; layout estrito 6); `glacier test` 507,
+com o teste novo dos dois arranjos (em 1400px menu visível e abas ocultas; em 980px o contrário, clique troca a
+seção); `glacier check` com os mesmos 65 achados de antes; headless da webui 33/33, com o teste novo que mede
+pelo `getBoundingClientRect` o menu ao lado da seção (1400px) e acima dela (980px) e a aba ativa azul (a regra
+do fundo das inativas apagava o azul; restrita a `:not(--active)`); capturas da webui no Chrome sem janela nas
+duas larguras. **GUI vista rodando** no display, com `app id` de teste e `single_instance = false` só
+localmente (revertidos; armazenamento do app de teste apagado), contra um daemon de teste isolado 0.1.91: 1280px
+com o menu, 934px com as abas e o formulário na largura toda, clique em Git troca a seção, de volta a 1280px o
+menu volta com Git aceso. Foi a tela que mostrou a barra de rolagem encostando nas abas (respiro de 10px).
+
+**Publicação:** CI sem tag verde (run 47399708716: `rustployd_0.1.91-1` amd64/arm64 com `libc6 >= 2.34`,
+`rustploy-gui_0.1.102-1`, zip); `rustploy` 0.1.91 e `rustploy-gui` 0.1.102 no crates.io (`--dry-run` antes);
+tag `v0.1.111` (run 47403852981, sem travar no LLVM desta vez) → rascunho → assinada com a chave da máquina 2
+(shim com `minisign.key`, `--dry-run` antes, shim apagado) → publicada; 9 arquivos da URL pública com
+`sha256sum -c` e `minisign -V` OK; `releases/latest` = v0.1.111; comando de uma linha num `debian:12` (Docker):
+daemon `0.1.91-1` e app `0.1.102-1`, assinaturas conferidas pelo `install.sh`; `install.ps1` até o SHA-256 (para
+no `minisign.exe` no Linux, esperado); docs reimplantadas (939 páginas, 0 links quebrados), `interface/configuracoes`
+pt e en com o texto novo conferidas com `curl`.
+
+**Aprendido:** o `install.ps1` no contêiner `mcr.microsoft.com/powershell` cai antes do download com "Cannot bind
+argument to parameter 'Path' because it is null": é o `$env:LOCALAPPDATA`, que só existe no Windows. Rode com
+`docker run -e LOCALAPPDATA=/root/appdata …`.
+
+**Não verificado / pendente:** a webui servida por um daemon instalado (coberta pelo headless com os mesmos bytes
+embutidos). **Esta máquina não foi atualizada:** a sessão não tinha o MCP `rustploy-localhost`, e chegar à API
+local exigiria tirar o token do `config.toml` (root) ou do armazenamento do app — não contornado. O daemon
+local está na **0.1.67** e o app na 0.1.101; atualize pelo botão em Settings → Atualizações ou pelo `install.sh`.
+Visto de passagem, sem relação com esta versão: na webui em ~980px a barra do topo aperta ("Stop All" em duas
+linhas).
