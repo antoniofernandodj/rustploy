@@ -7,11 +7,11 @@
 
 ## rustploy-shared/update-core/src/
 
-### dpkg_version.rs — Comparação de versões de **pacote Debian** (`1:0.1.10-1`), pelo algoritmo da política Debian (o mesm…
+### dpkg_version.rs — Comparação de versões de **pacote Debian** (`1:0.1.10-1`), pelo algoritmo da política Debian (o…
 struct DpkgVersionError { input }
 struct Parts { epoch, upstream, revision }
 fn split(version) -> Result<Parts<'_>, DpkgVersionError>
-fn order(byte) -> i32 — Peso de um caractere que não é dígito: `~` vem antes de tudo (até do fim da string), letras vêm ante…
+fn order(byte) -> i32 — Peso de um caractere que não é dígito: `~` vem antes de tudo (até do fim da string), letras vêm…
 fn compare_part(left, right) -> Ordering
 fn compare(left, right) -> Result<Ordering, DpkgVersionError> — Compara duas versões de pacote Debian (época, depois upstream, depois revisão).
 fn is_newer(candidate, installed) -> Result<bool, DpkgVersionError> — `true` se `candidate` é **estritamente** mais nova que `installed`.
@@ -38,7 +38,7 @@ impl Updater<'_, S>
   fn binaries_match_backup(backup_dir) -> bool — Todo binário gerenciado que tem cópia no backup é igual a ela (e há pelo menos uma).
   fn execute(prepared) -> UpdateOutcome
   fn prepare_rollback() -> Result<RollbackPlan, String> — Fase 1 do rollback: só **recusa** (trava e backup existente), sem mexer em nada.
-  fn execute_rollback(plan) -> UpdateOutcome — Fase 2: volta os binários para os do último backup (o único caminho que aceita uma versão menor), re…
+  fn execute_rollback(plan) -> UpdateOutcome — Fase 2: volta os binários para os do último backup (o único caminho que aceita uma versão menor)…
   fn rollback() -> Result<UpdateOutcome, String> — As duas fases juntas (nos testes não há cliente esperando uma resposta no meio).
   fn finish(prepared, version, kind, message) -> UpdateOutcome
   fn record(version, kind, message) — Grava o resultado.
@@ -48,28 +48,28 @@ impl Updater<'_, S>
   fn service_name() -> &str
   fn wait_until_stable() -> bool — `true` se o serviço ficou `active` por `stable_polls` checagens seguidas.
 fn backup_file(backup_dir, binary) -> Option<PathBuf>
-fn replace_atomically(source, target) -> io::Result<()> — Troca `target` por uma cópia de `source` sem nunca deixá-lo pela metade: copia para um nome ao lado …
+fn replace_atomically(source, target) -> io::Result<()> — Troca `target` por uma cópia de `source` sem nunca deixá-lo pela metade: copia para um nome ao lado…
 fn restore_note(restored) -> String
 fn tail(output) -> String — Últimas linhas do que o comando disse, para a mensagem que a pessoa vai ler.
 const MAX_SIGNATURE_BYTES
 (14 testes)
 
-### lib.rs — Lógica de atualização comum ao daemon e ao app: um só lugar decide se uma versão é mais nova que out…
+### lib.rs — Lógica de atualização comum ao daemon e ao app: um só lugar decide se uma versão é mais nova que…
 
-### outcome.rs — O resultado da última atualização, gravado pelo updater (root) e lido pelo daemon depois de reinicia…
+### outcome.rs — O resultado da última atualização, gravado pelo updater (root) e lido pelo daemon depois de…
 enum OutcomeKind { InProgress, Installed, Failed, RolledBack }
 struct UpdateOutcome { package, version, kind, message, at_unix }
 impl UpdateOutcome
   fn new(package, version, kind, message) -> Self
-fn write_outcome(path, outcome) -> io::Result<()> — Grava de forma atômica (arquivo temporário + `rename`) e legível por todos: o daemon (usuário `rustp…
+fn write_outcome(path, outcome) -> io::Result<()> — Grava de forma atômica (arquivo temporário + `rename`) e legível por todos: o daemon (usuário…
 fn read_outcome(path) -> io::Result<Option<UpdateOutcome>> — `None` se ainda não houve nenhuma atualização; erro se o arquivo existir e estiver ilegível.
 (3 testes)
 
-### package.rs — A decisão "este pacote assinado pode ser instalado aqui?", como função pura: cruza o que a **assinat…
+### package.rs — A decisão "este pacote assinado pode ser instalado aqui?", como função pura: cruza o que a…
 struct PackageFacts { package, version, architecture } — Campos lidos do `.deb` com `dpkg-deb -f <arquivo> Package Version Architecture`.
 struct Expectations { package, machine_architecture, installed_version } — O que este updater aceita instalar.
 enum PackageError { WrongPackage, ClaimsMismatch, WrongArchitecture, NotNewer, BadVersion, UnreadableFields }
-fn parse_dpkg_fields(output) -> Result<PackageFacts, PackageError> — Lê a saída de `dpkg-deb -f <arquivo> Package Version Architecture` (linhas `Campo: valor`, em qualqu…
+fn parse_dpkg_fields(output) -> Result<PackageFacts, PackageError> — Lê a saída de `dpkg-deb -f <arquivo> Package Version Architecture` (linhas `Campo: valor`, em…
 fn check_package(claims, facts, expectations) -> Result<(), PackageError> — Recusa se qualquer regra falhar.
 impl fmt::Display, std::error::Error for PackageError
 (7 testes)
@@ -82,16 +82,16 @@ struct AssetPayload { name, browser_download_url }
 fn parse_release(json) -> Result<ReleaseInfo, String> — Lê o JSON de `GET /repos/{repo}/releases/latest`.
 fn debian_architecture() -> Result<&'static str, String> — Arquitetura no vocabulário do Debian, a que aparece no nome do `.deb`.
 fn debian_architecture_of(rust_architecture) -> Result<&'static str, String>
-fn select_package_assets(assets, repo, package, architecture, tag) — O `.deb` de `package` para `architecture` e a `.minisig` dele, **dentro do repositório dado** (uma U…
+fn select_package_assets(assets, repo, package, architecture, tag) — O `.deb` de `package` para `architecture` e a `.minisig` dele, **dentro do repositório dado** (uma…
 struct PackageVersion { full, upstream } — A versão de um pacote, como a release a anuncia no nome do arquivo.
-fn package_version(assets, repo, package, architecture) -> Option<PackageVersion> — A versão do `.deb` de `package` para `architecture` que a release traz, lida do **nome do arquivo** …
+fn package_version(assets, repo, package, architecture) -> Option<PackageVersion> — A versão do `.deb` de `package` para `architecture` que a release traz, lida do **nome do arquivo**…
 (10 testes)
 
 ### signature.rs — Verificação da assinatura minisign de um pacote e leitura do comentário confiável.
 const TRUSTED_PUBLIC_KEYS — Chaves públicas em que os updaters confiam; qualquer uma delas basta.
 struct SignedClaims { package, version, arch } — O que a assinatura afirma sobre o arquivo assinado.
 enum SignatureError { NoTrustedKeys, BadTrustedKey, MalformedSignature, NotTrusted, MissingClaims }
-fn verify(data, signature_text, public_keys) -> Result<SignedClaims, SignatureError> — Confere `data` contra `signature_text` (o conteúdo do `.minisig`) usando as chaves dadas e devolve o…
+fn verify(data, signature_text, public_keys) -> Result<SignedClaims, SignatureError> — Confere `data` contra `signature_text` (o conteúdo do `.minisig`) usando as chaves dadas e devolve…
 fn parse_claims(trusted_comment) -> Result<SignedClaims, SignatureError>
 impl fmt::Display, std::error::Error for SignatureError
 (10 testes)
@@ -103,7 +103,7 @@ fn stage_file(source, allowed_dir, staging_dir, max_bytes) -> Result<PathBuf, St
 impl fmt::Display, std::error::Error, From<io::Error> for StagingError
 (9 testes)
 
-### system.rs — Tudo que o updater pede ao sistema (rodar comando, esperar) passa por aqui, para os testes trocarem …
+### system.rs — Tudo que o updater pede ao sistema (rodar comando, esperar) passa por aqui, para os testes trocarem…
 struct CommandOutput { success, stdout, stderr }
 trait System
   fn run(program, args, envs) -> io::Result<CommandOutput> — Roda `program` com `args`, num ambiente limpo (só `PATH`, `LANG` e `envs`).

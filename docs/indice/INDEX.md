@@ -16,13 +16,26 @@
 - `daemon-features.md` — daemon: bancos, IaC, observabilidade, backup, templates e wizard (rustploy-daemon/crates/daemon/src/features/)
 - `webui.md` — webui (HTML + Alpine.js) servida pelo daemon (rustploy-daemon/crates/daemon/webui/)
 - `daemon-core.md` — daemon: main, bootstrap, platform (config, eventos, segredos) e o resto (rustploy-daemon/crates/daemon/)
-- `gui-handlers.md` — rustploy-gui: handlers Luau (as ações que os .gvb disparam) (rustploy-gui/views/scripts/handlers/)
+- `gui-handlers.md` — rustploy-gui: handlers Luau (as ações que os .gv disparam) (rustploy-gui/views/scripts/handlers/)
 - `gui-scripts.md` — rustploy-gui: demais scripts Luau (estado, rede, formatação, janelas) (rustploy-gui/views/scripts/)
-- `gui-views.md` — rustploy-gui: telas e componentes .gvb, estilos (rustploy-gui/views/)
+- `gui-views.md` — rustploy-gui: telas e componentes .gv, estilos (rustploy-gui/views/)
 - `gui.md` — rustploy-gui (Rust) (rustploy-gui/)
 - `importer.md` — importer (rustploy-daemon/crates/importer/)
 - `tools.md` — ferramentas do repositório (tools/)
 - `comandos.md` — cada `Command`: handler no daemon + quem chama na GUI e na webui, e a paridade
+
+## Documentação de dependências (fora do repo)
+
+`glacier-ui` 0.171.1 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.171.1/`:
+- README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
+- docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
+- docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
+- docs/PRIMITIVAS.md — como as primitivas renderizam e o que custa num quadro
+- docs/BUILTINS.md — builtins (`badge`, `tabs`…) e quando algo é primitiva
+- docs/TEXTO.md — `text` × `prose`: texto rico, links, seleção
+- docs/I18N.md — `t("chave")` e os locales
+- docs/TROUBLESHOOTING.md — armadilhas conhecidas
+- src/widget.rs — o render de cada nó (`NodeType::X =>`) — a fonte quando a doc não basta
 
 ## Árvore
 
@@ -66,11 +79,11 @@
 - plano-abas-variaveis-secrets-vazias.md — Abas Variáveis e Secrets do projeto vazias na GUI
 - plano-ajustes-da-recuperacao.md — Plano: ajustes da recuperação de servidor (achados no teste de 2026-11-13)
 - plano-banco-compartilhado-na-tela-do-projeto.md — Banco compartilhado: o lado de quem usa vai para a tela do **projeto**
-- plano-banco-compartilhado-nas-duas-pontas.md — Banco compartilhado nas duas pontas: configurar pelo servidor **e** pelo serviço…
+- plano-banco-compartilhado-nas-duas-pontas.md — Banco compartilhado nas duas pontas: configurar pelo servidor **e** pelo serviço que usa
 - plano-convergencia-templates-gui-webui.md — Plano: convergência dos templates (GUI iced ↔ web UI)
-- plano-evolucao-do-backend-grafico.md — Plano (preliminar): tirar o glacier-ui de dentro do iced, sem reescrever o que é…
+- plano-evolucao-do-backend-grafico.md — Plano (preliminar): tirar o glacier-ui de dentro do iced, sem reescrever o que é difícil
 - plano-flags-e-contadores-tipados.md — Flags e contadores com tipo na GUI
-- plano-geracao-e-rotacao-de-segredos.md — Geração e rotação de segredos (senha de banco, broker, storage, token JWT, par V…
+- plano-geracao-e-rotacao-de-segredos.md — Geração e rotação de segredos (senha de banco, broker, storage, token JWT, par VAPID)
 - plano-glacier-0.170.md — Plano — o rustploy-gui no glacier-ui 0.170
 - plano-glacier-0.171.md — Plano — o rustploy-gui no glacier-ui 0.171
 - plano-porta-tcp-com-https.md — Plano: HTTPS numa porta TCP do host (sem domínio próprio)
@@ -92,7 +105,7 @@
 - conceitos-tls-csr-acme.md — Conceitos: TLS, Certificados, CSR, CN, SANs, ACME e rcgen
 - correcao-persistencia-geometria-janela.md — Correção: a janela não reabria no último tamanho (glacier 0.49.0 → 0.49.1)
 - embedded-docker-registry.md — Rustploy — Registry Docker embutido, Fase 3 (integração com o deploy executor)
-- empacotamento-styles-e-cross-compile-windows.md — Empacotamento do rustploy-gui: mover styles/ e cross-compile Windows (cargo-xwin…
+- empacotamento-styles-e-cross-compile-windows.md — Empacotamento do rustploy-gui: mover styles/ e cross-compile Windows (cargo-xwin)
 - env-backup.md — Backup automático de env vars
 - estudo-consumo-de-ram.md — Estudo: consumo de RAM (daemon, GUI e glacier-ui)
 - example-iced-system-tray.md
@@ -103,13 +116,13 @@
 - migracao-http-luau.md — Plano: migrar RWP → HTTP/SSE + lógica de rede em Luau (rustploy.chiquitos.tech)
 - migration.md — Migração de Outras Plataformas
 - notificacao-so.md — Notificação nativa do SO ao concluir um deploy
-- plano-acao-banco-compartilhado.md — Plano de ação: implementar o banco compartilhado (Postgres) e migrar rdo-itemize…
-- plano-ambientes-ajustes.md — Ambientes: explicar os botões, comparar por nomes, trazer o que está no ar e des…
+- plano-acao-banco-compartilhado.md — Plano de ação: implementar o banco compartilhado (Postgres) e migrar rdo-itemize e gestão
+- plano-ambientes-ajustes.md — Ambientes: explicar os botões, comparar por nomes, trazer o que está no ar e destruir
 - plano-aquecer-job.md — Aquecer job: saber se o cache existe e deixá-lo pronto antes de rodar
 - plano-arquivo-de-recuperacao.md — Plano: arquivo de recuperação (`.rpkit`)
 - plano-atritos-do-agente.md — Plano: os atritos que um agente encontrou subindo um projeto do zero
 - plano-backend-podman.md — Plano: backend Podman (alternativa ao Docker)
-- plano-backup-de-dados-para-s3.md — Backup dos dados dos serviços para S3, com restauração por uma tela de recuperaç…
+- plano-backup-de-dados-para-s3.md — Backup dos dados dos serviços para S3, com restauração por uma tela de recuperação
 - plano-backup-estado-em-git.md — Plano: YAML como fonte da verdade da infra, com git e religamento em ordem
 - plano-banco-compartilhado.md — Plano: banco compartilhado entre projetos + migração dos bancos antigos
 - plano-cancelamento-de-jobs.md — Cancelamento de `job_run` em andamento
@@ -121,7 +134,7 @@
 - plano-dashboard-servicos-em-execucao.md — Plano: dashboard "o que está rodando agora"
 - plano-dependencias-e-autostart.md — Dependências entre serviços + auto-restart no boot do daemon
 - plano-descricao-do-servico.md — Descrição do serviço: um texto livre que diz para que cada serviço existe
-- plano-erro-de-deploy-invisivel.md — Erro de deploy invisível: a causa da falha é gravada, mas nunca chega no log que…
+- plano-erro-de-deploy-invisivel.md — Erro de deploy invisível: a causa da falha é gravada, mas nunca chega no log que o usuário lê
 - plano-exportar-importar-dados-de-servico.md — Exportar e importar os dados de um serviço
 - plano-fila-deploys.md — Plano: fila global de deploys (um por vez), visível e gerenciável
 - plano-file-io-luau-e-geometria.md — Plano: I/O de arquivo no Luau + geometria da janela fora do Rust
@@ -150,7 +163,7 @@
 - plano-webui-janelas-e-polimento.md — Plano: webui com acabamento da GUI, janelas arrastáveis e paridade total
 - plano-widgets-glacier-0.68.md — Widgets novos do glacier-ui (0.63 → 0.68): o que dá pra aproveitar no rustploy
 - prompt-depurar-infra-com-agente.md — Prompt: depurar a infra pela API de agente
-- relatorio-porta-externa-automatica.md — Relatório: URL de conexão externa sem burocracia — porta automática + firewall g…
+- relatorio-porta-externa-automatica.md — Relatório: URL de conexão externa sem burocracia — porta automática + firewall gerenciado pelo…
 - status-2026-05-26.md — Status do Projeto — 26 de maio de 2026
 
 ### keys/
@@ -167,183 +180,183 @@
 
 ### rustploy-daemon/crates/daemon/ → daemon-core.md
 - Cargo.toml — Rustploy PaaS daemon — lightweight self-hosted deployment platform
-- build.rs — Gera, em tempo de compilação, os assets estáticos da web UI/PWA (`crates/daemon/…
+- build.rs — Gera, em tempo de compilação, os assets estáticos da web UI/PWA (`crates/daemon/webui/`, ver…
 
 ### rustploy-daemon/crates/daemon/build/ → daemon-core.md
-- templates_catalog.rs — Gera, em tempo de compilação, o catálogo estático de templates a partir dos blue…
+- templates_catalog.rs — Gera, em tempo de compilação, o catálogo estático de templates a partir dos blueprints escritos à…
 
 ### rustploy-daemon/crates/daemon/src/ → daemon-core.md
-- main.rs — Ponto de entrada do `rustployd`: delega tudo à montagem do sistema em `bootstrap…
+- main.rs — Ponto de entrada do `rustployd`: delega tudo à montagem do sistema em `bootstrap`.
 
 ### rustploy-daemon/crates/daemon/src/api/ → daemon-api.md
-- dispatch.rs — `dispatch`: o `match` que manda cada `Command` para o seu handler em `handlers/`…
-- mod.rs — API do daemon: adaptadores (HTTP, web UI, agente MCP) que traduzem pedidos em ch…
+- dispatch.rs — `dispatch`: o `match` que manda cada `Command` para o seu handler em `handlers/`.
+- mod.rs — API do daemon: adaptadores (HTTP, web UI, agente MCP) que traduzem pedidos em chamadas às features.
 
 ### rustploy-daemon/crates/daemon/src/api/agent/ → daemon-api.md
 - access_key.rs — Token de conexão: o endereço do daemon e o token da API numa string só.
 - manual.md — Rustploy — manual do agente
-- mcp.rs — Servidor MCP em `POST /mcp` — transporte Streamable HTTP, sempre respondendo `ap…
-- mod.rs — Acesso de agente servido pelo próprio daemon: a chave de acesso, o `POST /api/lo…
-- policy.rs — Níveis da chave de **visitante** (docs/arquivo/plano-limites-do-agente-mcp.md, i…
+- mcp.rs — Servidor MCP em `POST /mcp` — transporte Streamable HTTP, sempre respondendo `application/json` (o…
+- mod.rs — Acesso de agente servido pelo próprio daemon: a chave de acesso, o `POST /api/login`, o manual e o…
+- policy.rs — Níveis da chave de **visitante** (docs/arquivo/plano-limites-do-agente-mcp.md, itens 0 e D).
 - redigir.rs — Redação de segredos nas respostas que vão para o **agente** (MCP/`rpc`).
-- tools.rs — As ferramentas do agente: os caminhos frequentes já resolvidos ("deployou? por q…
+- tools.rs — As ferramentas do agente: os caminhos frequentes já resolvidos ("deployou? por quê não?", "qual é o…
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/ → daemon-api.md
 - 2 arquivos, um arquivo por `Command` (exceto `mod.rs`); o que cada um faz está em `comandos.md` e `daemon-api.md`: mod, state_git
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/data_backup/ → daemon-api.md
-- backup_destination_clear.rs — `Command::BackupDestinationClear`: apaga o destino gravado (os backups já enviad…
+- backup_destination_clear.rs — `Command::BackupDestinationClear`: apaga o destino gravado (os backups já enviados ficam no S3).
 - backup_destination_get.rs — `Command::BackupDestinationGet`: o destino S3 dos backups, sem a chave secreta.
 - backup_destination_set.rs — `Command::BackupDestinationSet`: grava o destino S3 (chave secreta cifrada).
 - backup_destination_test.rs — `Command::BackupDestinationTest`: grava, lê e apaga um objeto pequeno no S3.
-- mod.rs — Handlers do backup de dados para S3: o `dispatch` recebe os `Command` da seção e…
-- recovery_key_generate.rs — `Command::RecoveryKeyGenerate`: gera a chave de recuperação; a privada sai só ne…
-- recovery_key_status.rs — `Command::RecoveryKeyStatus`: há chave de recuperação e qual é a pública (nunca …
-- server_recover.rs — Handlers `Command::ServerRecover*`: recuperar um servidor limpo (git + chave de …
+- mod.rs — Handlers do backup de dados para S3: o `dispatch` recebe os `Command` da seção e chama o handler…
+- recovery_key_generate.rs — `Command::RecoveryKeyGenerate`: gera a chave de recuperação; a privada sai só nesta resposta…
+- recovery_key_status.rs — `Command::RecoveryKeyStatus`: há chave de recuperação e qual é a pública (nunca a privada).
+- server_recover.rs — Handlers `Command::ServerRecover*`: recuperar um servidor limpo (git + chave de recuperação + S3).
 - service_backup_delete.rs — `Command::ServiceBackupDelete`: apaga um backup do S3.
-- service_backup_list.rs — `Command::ServiceBackupList`: os backups de dados de um serviço no S3 e a última…
-- service_backup_now.rs — `Command::ServiceBackupNow`: começa o backup dos dados do serviço (em segundo pl…
-- service_backup_policy_set.rs — `Command::ServiceBackupPolicySet`: grava a política de backup automático do serv…
-- service_backup_restore.rs — `Command::ServiceBackupRestore`: restaura um backup do S3 **substituindo** os da…
+- service_backup_list.rs — `Command::ServiceBackupList`: os backups de dados de um serviço no S3 e a última operação.
+- service_backup_now.rs — `Command::ServiceBackupNow`: começa o backup dos dados do serviço (em segundo plano).
+- service_backup_policy_set.rs — `Command::ServiceBackupPolicySet`: grava a política de backup automático do serviço.
+- service_backup_restore.rs — `Command::ServiceBackupRestore`: restaura um backup do S3 **substituindo** os dados atuais (em…
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/databases/ → daemon-api.md
-- managed_database.rs — `Command::ManagedDatabase{List,Create,Update,Delete}`: databases (com usuário pr…
-- migration.rs — `Command::Migration*`: assistente de migração para banco compartilhado (ver `cra…
-- mod.rs — Handlers de databases: o `dispatch` recebe os `Command` da seção e chama o handl…
-- shared_access.rs — `Command::SharedAccess{List,Grant,Revoke}`: quais projetos alcançam um servidor …
+- managed_database.rs — `Command::ManagedDatabase{List,Create,Update,Delete}`: databases (com usuário próprio) dentro de um…
+- migration.rs — `Command::Migration*`: assistente de migração para banco compartilhado (ver…
+- mod.rs — Handlers de databases: o `dispatch` recebe os `Command` da seção e chama o handler certo.
+- shared_access.rs — `Command::SharedAccess{List,Grant,Revoke}`: quais projetos alcançam um servidor de banco…
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/deploys/ → daemon-api.md
 - deploy_abort.rs — `Command::DeployAbort`: aborta um deploy.
-- deploy_delete.rs — `Command::DeployDelete`: apaga um deployment terminado e seus logs de build; rec…
-- deploy_engine_status.rs — `Command::DeployEngineStatus`: estado da tela Deploy Engine: fila (na ordem da f…
-- deploy_history.rs — `Command::DeployHistory`: últimos deployments de um serviço, com o `live` velho …
+- deploy_delete.rs — `Command::DeployDelete`: apaga um deployment terminado e seus logs de build; recusa um em andamento.
+- deploy_engine_status.rs — `Command::DeployEngineStatus`: estado da tela Deploy Engine: fila (na ordem da fila), o que está…
+- deploy_history.rs — `Command::DeployHistory`: últimos deployments de um serviço, com o `live` velho corrigido por…
 - deploy_queue_pause.rs — `Command::DeployQueuePause`: pausa/retoma a fila global de deploys.
 - deploy_queue_promote.rs — `Command::DeployQueuePromote`: fura a fila (move um enfileirado para o início).
 - deploy_queue_reorder.rs — `Command::DeployQueueReorder`: reordena a fila global (arrastar na GUI).
-- deploy_rollback.rs — `Command::DeployRollback`: acha o deploy Live anterior de um serviço (só consult…
+- deploy_rollback.rs — `Command::DeployRollback`: acha o deploy Live anterior de um serviço (só consulta; não redeploya).
 - get_build_logs.rs — `Command::GetBuildLogs`: linhas do log de build de um deployment.
-- mod.rs — Handlers de deploys: o `dispatch` recebe os `Command` da seção e chama o handler…
-- recent_deployments.rs — `Command::RecentDeployments`: deployments recentes de todos os serviços, com o L…
-- reconcile.rs — Corrige deployments marcados Live que já não estão no ar (`fix_stale_live`), sem…
+- mod.rs — Handlers de deploys: o `dispatch` recebe os `Command` da seção e chama o handler certo.
+- recent_deployments.rs — `Command::RecentDeployments`: deployments recentes de todos os serviços, com o Live velho corrigido…
+- reconcile.rs — Corrige deployments marcados Live que já não estão no ar (`fix_stale_live`), sem tocar em serviço…
 - releases.rs — `Command::ReleaseList`, `ReleaseDiff` e `ReleaseRollback`.
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/docker/ → daemon-api.md
-- docker_cleanup.rs — `Command::DockerCleanupConfig*` e `DockerCleanupRunNow`: config e disparo manual…
-- docker_inventory.rs — Docker-wide inventory for the Docker tab: every image/volume/network on the host…
-- docker_prune.rs — `Command::Prune*`: limpeza manual de containers, volumes, imagens, build cache e…
-- docker_remove.rs — Remoção INDIVIDUAL de um recurso Docker (o par por-item dos `docker_prune`): um …
-- mod.rs — Handlers de docker: o `dispatch` recebe os `Command` da seção e chama o handler …
+- docker_cleanup.rs — `Command::DockerCleanupConfig*` e `DockerCleanupRunNow`: config e disparo manual da limpeza…
+- docker_inventory.rs — Docker-wide inventory for the Docker tab: every image/volume/network on the host (not just…
+- docker_prune.rs — `Command::Prune*`: limpeza manual de containers, volumes, imagens, build cache e redes; a lógica…
+- docker_remove.rs — Remoção INDIVIDUAL de um recurso Docker (o par por-item dos `docker_prune`): um container, imagem…
+- mod.rs — Handlers de docker: o `dispatch` recebe os `Command` da seção e chama o handler certo.
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/git/ → daemon-api.md
 - git_branch_list.rs — `Command::GitBranchList`: branches de um repositório num provedor git conectado.
-- git_oauth_start.rs — `Command::GitOAuthStart`: monta a URL de autorização OAuth do provedor git e gua…
-- git_provider_create.rs — `Command::GitProviderCreate`: conecta um provedor git (Gitea/GitHub) por OAuth o…
+- git_oauth_start.rs — `Command::GitOAuthStart`: monta a URL de autorização OAuth do provedor git e guarda o `state` CSRF.
+- git_provider_create.rs — `Command::GitProviderCreate`: conecta um provedor git (Gitea/GitHub) por OAuth ou token pessoal.
 - git_provider_delete.rs — `Command::GitProviderDelete`: desconecta (apaga) um provedor git.
 - git_provider_list.rs — `Command::GitProviderList`: provedores git conectados, sem os tokens.
-- git_repo_list.rs — `Command::GitRepoList`: repositórios de um provedor git, com um refresh OAuth e …
-- mod.rs — Handlers de git: o `dispatch` recebe os `Command` da seção e chama o handler cer…
+- git_repo_list.rs — `Command::GitRepoList`: repositórios de um provedor git, com um refresh OAuth e nova tentativa se o…
+- mod.rs — Handlers de git: o `dispatch` recebe os `Command` da seção e chama o handler certo.
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/iac/ → daemon-api.md
-- mod.rs — `Command`s de IaC (manifesto e pacote de serviço): só roteia para `features::iac…
+- mod.rs — `Command`s de IaC (manifesto e pacote de serviço): só roteia para `features::iac`.
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/jobs/ → daemon-api.md
 - get_job_logs.rs — `Command::GetJobLogs`: linhas do log de uma execução de job.
 - job_create.rs — `Command::JobCreate`: cria um job one-shot (Schedules) de um projeto.
-- job_delete.rs — `Command::JobDelete`: apaga um job (e o registro de aquecimento dele) e limpa o …
+- job_delete.rs — `Command::JobDelete`: apaga um job (e o registro de aquecimento dele) e limpa o `pre_deploy_job_id`…
 - job_list.rs — `Command::JobList`: jobs (Schedules) de um projeto.
-- job_list_all.rs — `Command::JobListAll`: jobs de todos os projetos, com nomes de projeto/serviço r…
-- job_run_cancel.rs — `Command::JobRunCancel`: sinaliza o cancelamento de uma execução de job em andam…
+- job_list_all.rs — `Command::JobListAll`: jobs de todos os projetos, com nomes de projeto/serviço resolvidos.
+- job_run_cancel.rs — `Command::JobRunCancel`: sinaliza o cancelamento de uma execução de job em andamento.
 - job_run_history.rs — `Command::JobRunHistory`: últimas execuções de um job.
-- job_run_now.rs — `Command::JobRunNow`: dispara uma execução avulsa de um job (`jobs::runner::spaw…
-- job_update.rs — `Command::JobUpdate`: edita um job (compose ou fonte git, serviço principal, env…
-- job_warm.rs — `Command::JobWarm`: aquece um job (baixa as imagens que faltam e popula o cache …
-- job_warm_status.rs — `Command::JobWarmStatus`: se as imagens e o cache de build de um job já estão no…
-- mod.rs — Handlers de jobs: o `dispatch` recebe os `Command` da seção e chama o handler ce…
+- job_run_now.rs — `Command::JobRunNow`: dispara uma execução avulsa de um job (`jobs::runner::spawn`).
+- job_update.rs — `Command::JobUpdate`: edita um job (compose ou fonte git, serviço principal, env, recorrência…
+- job_warm.rs — `Command::JobWarm`: aquece um job (baixa as imagens que faltam e popula o cache de build) sem…
+- job_warm_status.rs — `Command::JobWarmStatus`: se as imagens e o cache de build de um job já estão no host — a fonte…
+- mod.rs — Handlers de jobs: o `dispatch` recebe os `Command` da seção e chama o handler certo.
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/observability/ → daemon-api.md
 - apply_update.rs — `Command::ApplyUpdate`: atualiza o daemon para a última release estável.
-- check_update.rs — `Command::CheckUpdate`: há release mais nova que este daemon? Só consulta, nunca…
+- check_update.rs — `Command::CheckUpdate`: há release mais nova que este daemon? Só consulta, nunca instala.
 - daemon_status.rs — `Command::DaemonStatus`: versão, uptime e contagem de serviços rodando/total.
 - ingress.rs — Leitura e conserto da tabela de rotas do ingress proxy.
-- logs_executions.rs — `Command::LogsExecutions` e `Command::LogsExecutionDelete`: as execuções (um con…
-- logs_get.rs — `Command::LogsGet`: últimas linhas de log de um serviço, do container ou (Compos…
-- logs_history.rs — `Command::LogsHistory`: o log de runtime **persistido** do serviço (sobrevive à …
-- mod.rs — Handlers de observability: o `dispatch` recebe os `Command` da seção e chama o h…
+- logs_executions.rs — `Command::LogsExecutions` e `Command::LogsExecutionDelete`: as execuções (um container = uma…
+- logs_get.rs — `Command::LogsGet`: últimas linhas de log de um serviço, do container ou (Compose) via `docker…
+- logs_history.rs — `Command::LogsHistory`: o log de runtime **persistido** do serviço (sobrevive à troca de container…
+- mod.rs — Handlers de observability: o `dispatch` recebe os `Command` da seção e chama o handler certo.
 - ping.rs — `Command::Ping`: responde `Pong` com o uptime.
-- update_status.rs — `Command::UpdateStatus`: o passo da atualização em curso, ou o resultado da últi…
+- update_status.rs — `Command::UpdateStatus`: o passo da atualização em curso, ou o resultado da última.
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/projects/ → daemon-api.md
-- environments.rs — `Command::EnvironmentCreate`, `EnvironmentList`, `EnvironmentCompare`, `Environm…
-- mod.rs — Handlers de projects: o `dispatch` recebe os `Command` da seção e chama o handle…
+- environments.rs — `Command::EnvironmentCreate`, `EnvironmentList`, `EnvironmentCompare`, `EnvironmentPromote` e…
+- mod.rs — Handlers de projects: o `dispatch` recebe os `Command` da seção e chama o handler certo.
 - project_create.rs — `Command::ProjectCreate`: cria um projeto.
-- project_delete.rs — `Command::ProjectDelete`: apaga um projeto; recusa se ainda tiver serviços ou jo…
-- project_env_set.rs — `Command::ProjectEnvSet`: substitui as env vars (e comentários) de nível de proj…
+- project_delete.rs — `Command::ProjectDelete`: apaga um projeto; recusa se ainda tiver serviços ou jobs.
+- project_env_set.rs — `Command::ProjectEnvSet`: substitui as env vars (e comentários) de nível de projeto.
 - project_list.rs — `Command::ProjectList`: todos os projetos.
 - project_services_reorder.rs — `Command::ProjectServicesReorder`: ordem de exibição dos serviços de um projeto.
 - project_update.rs — `Command::ProjectUpdate`: renomeia/redescreve um projeto.
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/registry/ → daemon-api.md
-- commands.rs — Sub-aba Docker > Registry: navegação (repositórios/tags), delete e GC do registr…
-- mod.rs — Handlers de registry: o `dispatch` recebe os `Command` da seção e chama o handle…
+- commands.rs — Sub-aba Docker > Registry: navegação (repositórios/tags), delete e GC do registry OCI embutido…
+- mod.rs — Handlers de registry: o `dispatch` recebe os `Command` da seção e chama o handler certo.
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/secrets/ → daemon-api.md
-- env_key_rename.rs — `Command::EnvKeyRename`: renomeia a chave de uma env (projeto ou serviço) manten…
-- env_value_set.rs — `Command::EnvValueSet`: troca só o valor de uma env (projeto ou serviço), na mes…
+- env_key_rename.rs — `Command::EnvKeyRename`: renomeia a chave de uma env (projeto ou serviço) mantendo o valor.
+- env_value_set.rs — `Command::EnvValueSet`: troca só o valor de uma env (projeto ou serviço), na mesma posição.
 - infra_audit.rs — `Command::InfraAudit`: o que está em claro no estado de infra (sem os valores).
-- infra_download.rs — `Command::InfraDownload`: a infra como os arquivos que o `state_git` grava no re…
-- mod.rs — Handlers de secrets: o `dispatch` recebe os `Command` da seção e chama o handler…
+- infra_download.rs — `Command::InfraDownload`: a infra como os arquivos que o `state_git` grava no repositório.
+- mod.rs — Handlers de secrets: o `dispatch` recebe os `Command` da seção e chama o handler certo.
 - secret_delete.rs — `Command::SecretDelete`: apaga um secret (do projeto, ou de um serviço).
-- secret_generate.rs — `Command::SecretGenerate`: sorteia e grava um secret cifrado sem que o valor sai…
-- secret_list.rs — `Command::SecretList`: nomes (nunca valores) dos secrets de um projeto, ou de um…
+- secret_generate.rs — `Command::SecretGenerate`: sorteia e grava um secret cifrado sem que o valor saia do daemon.
+- secret_list.rs — `Command::SecretList`: nomes (nunca valores) dos secrets de um projeto, ou de um serviço.
 - secret_move.rs — `Command::SecretMove`: mover entre env e secret, ou entre escopos (R5 do plano).
-- secret_rename.rs — `Command::SecretRename`: renomeia um secret e reaponta as envs que o referenciam…
+- secret_rename.rs — `Command::SecretRename`: renomeia um secret e reaponta as envs que o referenciam.
 - secret_reveal.rs — `Command::SecretReveal`: o valor de um secret ("ver valor").
-- secret_set.rs — `Command::SecretSet`: cria/sobrescreve um secret cifrado (do projeto, ou de um s…
+- secret_set.rs — `Command::SecretSet`: cria/sobrescreve um secret cifrado (do projeto, ou de um serviço).
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/services/ → daemon-api.md
-- get_webhook_url.rs — `Command::GetWebhookUrl`: URL de webhook de deploy de um serviço; `build_url` mo…
-- mod.rs — Handlers de services: o `dispatch` recebe os `Command` da seção e chama o handle…
-- regenerate_webhook_token.rs — `Command::RegenerateWebhookToken`: gera um token novo de webhook para o serviço …
-- service_archive_upload.rs — Upload de `.zip` para serviço com fonte Archive: valida o tamanho e extrai com p…
-- service_connection_info.rs — `Command::ServiceConnectionInfo`: host e connection string internos de um serviç…
+- get_webhook_url.rs — `Command::GetWebhookUrl`: URL de webhook de deploy de um serviço; `build_url` monta…
+- mod.rs — Handlers de services: o `dispatch` recebe os `Command` da seção e chama o handler certo.
+- regenerate_webhook_token.rs — `Command::RegenerateWebhookToken`: gera um token novo de webhook para o serviço e devolve a URL…
+- service_archive_upload.rs — Upload de `.zip` para serviço com fonte Archive: valida o tamanho e extrai com proteção contra path…
+- service_connection_info.rs — `Command::ServiceConnectionInfo`: host e connection string internos de um serviço (ver…
 - service_get.rs — `Command::ServiceGet`: um serviço pelo id.
 - service_list.rs — `Command::ServiceList`: serviços de um projeto.
-- service_reload.rs — `Command::ServiceReload`: reinicia o container live de um serviço (stop gracioso…
-- wizard.rs — Wizard "Novo serviço" server-side: catálogos (`WizardCatalog`) e criação (`Wizar…
+- service_reload.rs — `Command::ServiceReload`: reinicia o container live de um serviço (stop gracioso + start) sem…
+- wizard.rs — Wizard "Novo serviço" server-side: catálogos (`WizardCatalog`) e criação (`WizardCreate`).
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/settings/ → daemon-api.md
-- env_backup.rs — `Command::EnvBackupList`/`EnvBackupRestore`: lista e restaura snapshots de env v…
-- get_daemon_settings.rs — `Command::GetDaemonSettings`: e-mail ACME, domínio do registry e a URL pública d…
-- mod.rs — Handlers de settings: o `dispatch` recebe os `Command` da seção e chama o handle…
-- set_daemon_settings.rs — `Command::SetDaemonSettings`: grava e-mail ACME e domínio do registry, ligando/d…
+- env_backup.rs — `Command::EnvBackupList`/`EnvBackupRestore`: lista e restaura snapshots de env vars…
+- get_daemon_settings.rs — `Command::GetDaemonSettings`: e-mail ACME, domínio do registry e a URL pública derivada de `[api]`.
+- mod.rs — Handlers de settings: o `dispatch` recebe os `Command` da seção e chama o handler certo.
+- set_daemon_settings.rs — `Command::SetDaemonSettings`: grava e-mail ACME e domínio do registry, ligando/desligando ACME e a…
 
 ### rustploy-daemon/crates/daemon/src/api/http/ → daemon-api.md
-- dashboard.rs — O painel "Em execução" (`dashboard` no snapshot): só os projetos que têm serviço…
+- dashboard.rs — O painel "Em execução" (`dashboard` no snapshot): só os projetos que têm serviço rodando e, dentro…
 - mod.rs — HTTP/JSON + SSE control API — the daemon's remote administrative channel.
-- public_routes.rs — Rotas HTTP **públicas** (sem Bearer): o webhook de deploy e o callback OAuth do …
-- snapshot.rs — O snapshot do painel (o `kind:"snapshot"` do SSE `/api/events` e o `Command::Sna…
+- public_routes.rs — Rotas HTTP **públicas** (sem Bearer): o webhook de deploy e o callback OAuth do Gitea.
+- snapshot.rs — O snapshot do painel (o `kind:"snapshot"` do SSE `/api/events` e o `Command::Snapshot`): calculado…
 
 ### rustploy-daemon/crates/daemon/src/api/web_ui/ → daemon-api.md
-- headless_tests.rs — Testes da web UI num Chrome sem cabeça (exigem `google-chrome` instalado): login…
-- mod.rs — Servidor de estáticos da web UI/PWA (`crates/daemon/webui/`) — alternativa ao cl…
+- headless_tests.rs — Testes da web UI num Chrome sem cabeça (exigem `google-chrome` instalado): login, telas, janelas e…
+- mod.rs — Servidor de estáticos da web UI/PWA (`crates/daemon/webui/`) — alternativa ao client iced…
 
 ### rustploy-daemon/crates/daemon/src/bin/ → daemon-core.md
-- rustploy-cli.rs — `rustploy-cli`: ferramentas de linha de comando que **não precisam do daemon rod…
+- rustploy-cli.rs — `rustploy-cli`: ferramentas de linha de comando que **não precisam do daemon rodando**.
 - rustployd-fw.rs — `rustployd-fw` — helper privilegiado de firewall do rustploy.
 
 ### rustploy-daemon/crates/daemon/src/bin/rustployd-update/ → daemon-core.md
-- main.rs — `rustployd-update` — o helper root que instala pacotes **assinados** do rustploy…
+- main.rs — `rustployd-update` — o helper root que instala pacotes **assinados** do rustploy.
 - protocol.rs — O protocolo do socket: uma linha JSON por pedido, uma de resposta.
 
 ### rustploy-daemon/crates/daemon/src/bootstrap/ → daemon-core.md
-- config.rs — Resolução de diretórios (banco, chave age) com fallback para o home e inicializa…
-- listeners.rs — Listeners do daemon: registry OCI embutido (storage e rota), proxy de ingress e …
-- mod.rs — Montagem do `rustployd`: config e diretórios, banco, Docker, ingress, `AppState`…
+- config.rs — Resolução de diretórios (banco, chave age) com fallback para o home e inicialização do log.
+- listeners.rs — Listeners do daemon: registry OCI embutido (storage e rota), proxy de ingress e API HTTP.
+- mod.rs — Montagem do `rustployd`: config e diretórios, banco, Docker, ingress, `AppState`, recuperação de…
 - state.rs — Estado compartilhado do daemon (`AppState`) e os caches do inventário Docker.
-- workers.rs — Tarefas de fundo do daemon: backup de env, métricas, logs, GC do registry, watch…
+- workers.rs — Tarefas de fundo do daemon: backup de env, métricas, logs, GC do registry, watchdog, agendadores…
 
 ### rustploy-daemon/crates/daemon/src/domain/ → daemon-domain.md
-- audit.rs — Auditoria de valores em claro no estado de infra (plano `docs/arquivo/plano-back…
+- audit.rs — Auditoria de valores em claro no estado de infra (plano…
 - data_backup.rs — Backup dos dados dos serviços para um S3.
 - database.rs
 - deployment.rs
@@ -354,238 +367,238 @@
 - ingress.rs
 - job.rs
 - metrics.rs
-- mod.rs — Modelos de domínio: projeto, serviço e suas fontes, deployment, jobs, bancos, re…
-- naming.rs — Nomes derivados de um projeto ou serviço: containers, redes, stacks Compose e al…
+- mod.rs — Modelos de domínio: projeto, serviço e suas fontes, deployment, jobs, bancos, registry e inventário…
+- naming.rs — Nomes derivados de um projeto ou serviço: containers, redes, stacks Compose e aliases DNS.
 - project.rs
 - registry.rs
-- release.rs — **Release**: o que rodou num deploy que chegou a Live — a imagem fixada e a conf…
+- release.rs — **Release**: o que rodou num deploy que chegou a Live — a imagem fixada e a configuração congelada…
 - route.rs — **Rota**: o que o proxy faz com um domínio, fora do serviço.
 - service.rs
 - service_bundle.rs
 - service_data.rs — Dados de um serviço (volumes) que podem ser exportados e importados.
 - source.rs
-- state_git.rs — Sincronização do estado de infra com um repositório git (plano `docs/arquivo/pla…
+- state_git.rs — Sincronização do estado de infra com um repositório git (plano…
 - update.rs — Verificação de versão: o que o daemon responde a `Command::CheckUpdate`.
 - wizard.rs
 
 ### rustploy-daemon/crates/daemon/src/engine/ → daemon-engine.md
-- images.rs — Imagens: pull (com credenciais) e build a partir de um contexto empacotado em ta…
+- images.rs — Imagens: pull (com credenciais) e build a partir de um contexto empacotado em tar, com progresso no…
 - inventory_cache.rs — Cache do inventário do host (imagens, volumes, redes), que é lento de consultar.
 - mod.rs — Cliente Docker (`DockerClient`, via bollard) e os submódulos por recurso.
 - networks.rs — Rede Docker por projeto: nome e criação sob demanda.
 
 ### rustploy-daemon/crates/daemon/src/engine/compose/ → daemon-engine.md
 - down.rs — `compose down` de uma stack.
-- jobs.rs — Execução de jobs one-shot via compose: arquivos, imagens, aquecimento e cancelam…
+- jobs.rs — Execução de jobs one-shot via compose: arquivos, imagens, aquecimento e cancelamento.
 - logs.rs — Leitura e limpeza da saída do compose, linha a linha, para o log do job/deploy.
-- mod.rs — Serviços e jobs Docker Compose: `up` de stack com a rede do projeto injetada, ex…
-- up.rs — `compose up` de uma stack de serviço: login no registry, rede do projeto e volum…
+- mod.rs — Serviços e jobs Docker Compose: `up` de stack com a rede do projeto injetada, execução one-shot de…
+- up.rs — `compose up` de uma stack de serviço: login no registry, rede do projeto e volumes externos.
 
 ### rustploy-daemon/crates/daemon/src/engine/containers/ → daemon-engine.md
 - inspect.rs — Inspeção de um container: IP, logs e metadados.
-- lifecycle.rs — Ciclo de vida de um container: criar o staging, start, stop, rename, remover e a…
-- mod.rs — Containers de serviços Application: nomes (live, staging, réplicas, legado), bus…
-- naming.rs — Nomes dos containers de serviços Application: live, staging, réplicas e o format…
+- lifecycle.rs — Ciclo de vida de um container: criar o staging, start, stop, rename, remover e alias de rede.
+- mod.rs — Containers de serviços Application: nomes (live, staging, réplicas, legado), busca por label…
+- naming.rs — Nomes dos containers de serviços Application: live, staging, réplicas e o formato legado.
 - query.rs — Busca de containers por label, nome e prefixo, e o índice dos gerenciados.
 
 ### rustploy-daemon/crates/daemon/src/features/ → daemon-features.md
-- environments.rs — **Ambientes** (homologação, preview…): criar a partir de um projeto, comparar co…
-- mod.rs — Um diretório por assunto de produto; a camada `api` só adapta pedidos para estas…
-- wizard.rs — Lógica do wizard "Novo serviço" (Application / Database / Broker / Storage / Com…
+- environments.rs — **Ambientes** (homologação, preview…): criar a partir de um projeto, comparar com a origem e…
+- mod.rs — Um diretório por assunto de produto; a camada `api` só adapta pedidos para estas funcionalidades.
+- wizard.rs — Lógica do wizard "Novo serviço" (Application / Database / Broker / Storage / Compose /Template)…
 
 ### rustploy-daemon/crates/daemon/src/features/backup/ → daemon-features.md
-- mod.rs — Backup periódico das env vars de projetos e serviços em snapshots JSON, com list…
+- mod.rs — Backup periódico das env vars de projetos e serviços em snapshots JSON, com listagem, restauração e…
 
 ### rustploy-daemon/crates/daemon/src/features/data_backup/ → daemon-features.md
 - destination.rs — O destino S3 dos backups.
 - mod.rs — Backup dos **dados** dos serviços (volumes e bancos) para um S3.
-- policy.rs — A política de backup automático de cada serviço e a conta de "está na hora?" (`d…
-- recover.rs — **Recuperar este servidor** (`docs/arquivo/plano-backup-de-dados-para-s3.md`, Fa…
-- recovery_kit.rs — Arquivo de recuperação (`.rpkit`): a chave privada de recuperação junto com o qu…
-- scheduler.rs — O agendador dos backups automáticos (`docs/arquivo/plano-backup-de-dados-para-s3…
-- service_backup.rs — Backup dos dados de **um serviço** para o S3 e a restauração a partir dele (`doc…
+- policy.rs — A política de backup automático de cada serviço e a conta de "está na hora?"…
+- recover.rs — **Recuperar este servidor** (`docs/arquivo/plano-backup-de-dados-para-s3.md`, Fase 4): num servidor…
+- recovery_kit.rs — Arquivo de recuperação (`.rpkit`): a chave privada de recuperação junto com o que a tela Recuperar…
+- scheduler.rs — O agendador dos backups automáticos (`docs/arquivo/plano-backup-de-dados-para-s3.md`, Fase 3): a…
+- service_backup.rs — Backup dos dados de **um serviço** para o S3 e a restauração a partir dele…
 
 ### rustploy-daemon/crates/daemon/src/features/databases/ → daemon-features.md
 - context.rs — O que a migração de banco precisa do resto do daemon.
-- env_switch.rs — Troca de uma env var de conexão (`DATABASE_URL`…) num projeto, com o valor antig…
-- managed_view.rs — Visão de um banco gerenciado: monta a connection URL como o projeto consumidor a…
-- migration.rs — Assistente de migração: banco antigo (serviço Compose do projeto) → database ger…
-- mod.rs — Bancos de dados gerenciados: assistente de migração, acesso compartilhado e troc…
-- shared_db.rs — Provisionamento de database + usuário dentro de um servidor de banco compartilha…
+- env_switch.rs — Troca de uma env var de conexão (`DATABASE_URL`…) num projeto, com o valor antigo guardado para…
+- managed_view.rs — Visão de um banco gerenciado: monta a connection URL como o projeto consumidor a enxerga.
+- migration.rs — Assistente de migração: banco antigo (serviço Compose do projeto) → database gerenciado de um…
+- mod.rs — Bancos de dados gerenciados: assistente de migração, acesso compartilhado e troca de variável de…
+- shared_db.rs — Provisionamento de database + usuário dentro de um servidor de banco compartilhado, por motor, via…
 
 ### rustploy-daemon/crates/daemon/src/features/deploy/ → daemon-deploy.md
-- autostart.rs — Orquestrador de **subida em ordem**: religa serviços respeitando as dependências…
-- context.rs — O que o motor de deploy (fila, executor, start, stop) precisa do resto do daemon…
-- deps.rs — Grafo de dependências entre serviços: ordenação em **ondas**, detecção de ciclo …
-- env_resolve.rs — Resolução de env vars com secrets decifradas — extraído de `DeployExecutor::reso…
-- git.rs — Clone de repositório git para build, com progresso, credenciais de provedor cone…
-- mod.rs — Motor de deploy: fila global, executor, recuperação no boot, clone git e resoluç…
+- autostart.rs — Orquestrador de **subida em ordem**: religa serviços respeitando as dependências.
+- context.rs — O que o motor de deploy (fila, executor, start, stop) precisa do resto do daemon.
+- deps.rs — Grafo de dependências entre serviços: ordenação em **ondas**, detecção de ciclo e validação.
+- env_resolve.rs — Resolução de env vars com secrets decifradas — extraído de `DeployExecutor::resolve_env` pra ser…
+- git.rs — Clone de repositório git para build, com progresso, credenciais de provedor conectado ou secret, e…
+- mod.rs — Motor de deploy: fila global, executor, recuperação no boot, clone git e resolução de env vars.
 - queue.rs — Fila **global** de deploys: no máximo um deploy rodando por vez no daemon.
-- recovery.rs — Recuperação no boot: aborta deploys interrompidos, reconcilia status com o Docke…
-- release.rs — Releases fora do executor: a lista com o estado de cada uma (é a atual? a imagem…
-- shared_net.rs — Servidor de banco compartilhado: conecta o container dele às redes dos projetos …
-- start.rs — Iniciar um deploy (`Command::DeployStart`): valida a fonte do serviço, cria o de…
-- stop.rs — Parar um serviço (`Command::ServiceStop`): para um serviço (todas as réplicas li…
-- tree.rs — Deploy com a árvore de dependências (`Command::DeployWithDependencies` e `Comman…
+- recovery.rs — Recuperação no boot: aborta deploys interrompidos, reconcilia status com o Docker e restaura as…
+- release.rs — Releases fora do executor: a lista com o estado de cada uma (é a atual? a imagem ainda existe?) e o…
+- shared_net.rs — Servidor de banco compartilhado: conecta o container dele às redes dos projetos autorizados, sob o…
+- start.rs — Iniciar um deploy (`Command::DeployStart`): valida a fonte do serviço, cria o deployment e o…
+- stop.rs — Parar um serviço (`Command::ServiceStop`): para um serviço (todas as réplicas live, ou a stack…
+- tree.rs — Deploy com a árvore de dependências (`Command::DeployWithDependencies` e `Command::ProjectDeploy`).
 
 ### rustploy-daemon/crates/daemon/src/features/deploy/executor/ → daemon-deploy.md
 - compose_flow.rs — Caminho Compose: `compose up` da stack e espera do healthcheck.
 - drain.rs — Estágio `Draining`: espera as conexões do container antigo terminarem.
 - healthcheck.rs — Estágio de healthcheck: espera o staging (ou a stack Compose) ficar saudável.
-- mod.rs — `DeployExecutor`: roda um deployment pela máquina de estados (clone/pull/build, …
+- mod.rs — `DeployExecutor`: roda um deployment pela máquina de estados (clone/pull/build, staging…
 - promote.rs — Estágios de promoção: troca do tráfego para o container novo e promoção a live.
-- provision.rs — Recursos dos vínculos (`ServiceLink::resource`): no deploy do consumidor, antes …
-- release.rs — Releases no executor: gravar a release quando o deploy chega a Live e, num deplo…
-- resolve.rs — Estágios iniciais: rede do projeto, pré-deploy checks e escolha do caminho pela …
-- rollback.rs — Estágio `RollingBack`: remove o staging e restaura o estado anterior, guardando …
+- provision.rs — Recursos dos vínculos (`ServiceLink::resource`): no deploy do consumidor, antes dos pré-deploy…
+- release.rs — Releases no executor: gravar a release quando o deploy chega a Live e, num deploy que é um "voltar…
+- resolve.rs — Estágios iniciais: rede do projeto, pré-deploy checks e escolha do caminho pela fonte do serviço.
+- rollback.rs — Estágio `RollingBack`: remove o staging e restaura o estado anterior, guardando a causa.
 - source.rs — Estágios de obtenção da imagem: pull do registry, clone do Git e build.
 - staging.rs — Estágio `Staging`: sobe o container novo ao lado do live.
-- state_machine.rs — Máquina de estados do deploy: o laço `execute` e o despacho de cada `DeployState…
+- state_machine.rs — Máquina de estados do deploy: o laço `execute` e o despacho de cada `DeployState` para o seu…
 - tests.rs
 
 ### rustploy-daemon/crates/daemon/src/features/git_providers/ → daemon-registry.md
-- gitea.rs — Minimal Gitea API client: OAuth2 token exchange/refresh plus the few REST endpoi…
-- github.rs — Minimal GitHub API client: OAuth2 token exchange/refresh plus the few REST endpo…
+- gitea.rs — Minimal Gitea API client: OAuth2 token exchange/refresh plus the few REST endpoints the UI needs…
+- github.rs — Minimal GitHub API client: OAuth2 token exchange/refresh plus the few REST endpoints the UI needs…
 - mod.rs — Clients for hosted Git providers.
 
 ### rustploy-daemon/crates/daemon/src/features/iac/ → daemon-features.md
-- context.rs — O que o manifesto e o pacote de serviço (export/import) precisam do resto do dae…
+- context.rs — O que o manifesto e o pacote de serviço (export/import) precisam do resto do daemon.
 - manifest.rs — Infra-as-Code: structs do manifesto declarativo (`rustploy.yml`).
-- mod.rs — Infraestrutura como código: manifesto de projeto/servidor e pacote de serviço (e…
-- service_bundle.rs — Pacote de serviço: UM serviço (mais as variáveis do projeto que o usuário escolh…
-- service_export.rs — `Command::ServiceExportPlan` e `Command::ServiceExport`: o lado de cá de copiar …
-- service_import.rs — `Command::ServiceImport`: cria UM serviço novo a partir de um [`crate::features:…
+- mod.rs — Infraestrutura como código: manifesto de projeto/servidor e pacote de serviço (export/import).
+- service_bundle.rs — Pacote de serviço: UM serviço (mais as variáveis do projeto que o usuário escolheu levar) num…
+- service_export.rs — `Command::ServiceExportPlan` e `Command::ServiceExport`: o lado de cá de copiar um serviço para…
+- service_import.rs — `Command::ServiceImport`: cria UM serviço novo a partir de um…
 
 ### rustploy-daemon/crates/daemon/src/features/ingress/ → daemon-engine.md
-- external_ports.rs — Alocação automática de portas externas (`ServiceSpec.tcp_ports`, e o `host_port`…
+- external_ports.rs — Alocação automática de portas externas (`ServiceSpec.tcp_ports`, e o `host_port` legado).
 - firewall.rs — Cliente do helper privilegiado de firewall (`rustployd-fw`).
 - mod.rs — Ingress: proxy reverso HTTP/HTTPS embutido, tabela de rotas e TLS/ACME.
-- port_suggestions.rs — Sugestões de porta do container para as portas TCP de um serviço (`Command::Serv…
+- port_suggestions.rs — Sugestões de porta do container para as portas TCP de um serviço…
 - proxy.rs — Proxy reverso HTTP/1.1 embutido, construído sobre hyper.
-- router.rs — Tabela de rotas do ingress (domínio → backends, porta → backends) com round-robi…
-- routes.rs — Rotas próprias (`domain::Route`): gravar no estado de infra, apagar, listar sem …
-- tls.rs — Certificados TLS: resolução por SNI, emissão e renovação ACME (Let's Encrypt) e …
+- router.rs — Tabela de rotas do ingress (domínio → backends, porta → backends) com round-robin, lida sem lock…
+- routes.rs — Rotas próprias (`domain::Route`): gravar no estado de infra, apagar, listar sem a senha e compilar…
+- tls.rs — Certificados TLS: resolução por SNI, emissão e renovação ACME (Let's Encrypt) e os desafios HTTP-01.
 
 ### rustploy-daemon/crates/daemon/src/features/jobs/ → daemon-deploy.md
 - context.rs — O que os jobs (runner, agendador, aquecimento) precisam do resto do daemon.
 - mod.rs — Jobs one-shot (Schedules): execução (`runner`) e agendamento (`scheduler`).
-- runner.rs — Execução de um `Job` (tarefa one-shot via docker-compose): resolve rede + env va…
-- scheduler.rs — Ticker de agendamento dos jobs one-shot — mesmo formato de `metrics.rs`/`env_bac…
-- source.rs — Checkout do repositório de um job git-sourced, compartilhado pela execução (`run…
-- warm.rs — Aquecimento de jobs: deixar no host as imagens e o cache de build que um job usa…
+- runner.rs — Execução de um `Job` (tarefa one-shot via docker-compose): resolve rede + env vars do serviço…
+- scheduler.rs — Ticker de agendamento dos jobs one-shot — mesmo formato de `metrics.rs`/`env_backup.rs`…
+- source.rs — Checkout do repositório de um job git-sourced, compartilhado pela execução (`runner`) e pelo…
+- warm.rs — Aquecimento de jobs: deixar no host as imagens e o cache de build que um job usa, para a próxima…
 
 ### rustploy-daemon/crates/daemon/src/features/maintenance/ → daemon-deploy.md
 - context.rs — O que a limpeza do Docker precisa do resto do daemon.
-- mod.rs — Limpeza automática (agendada) de recursos Docker não usados — ver `docs/arquivo/…
-- prune.rs — Limpeza de containers, volumes, imagens, build cache e redes do Docker: o miolo …
-- run.rs — Execução de uma limpeza (agendada ou "Executar agora"): roda os recursos marcado…
-- scheduler.rs — Ticker que verifica se a limpeza automática de Docker está devida — mesmo idioma…
-- service_warm.rs — Aquecimento de serviços: deixar no host o cache de build da imagem de um serviço…
-- warm_targets.rs — Quem a limpeza aquece em seguida: a lista de serviços (com build) e jobs, com a …
+- mod.rs — Limpeza automática (agendada) de recursos Docker não usados — ver…
+- prune.rs — Limpeza de containers, volumes, imagens, build cache e redes do Docker: o miolo que o botão manual…
+- run.rs — Execução de uma limpeza (agendada ou "Executar agora"): roda os recursos marcados em…
+- scheduler.rs — Ticker que verifica se a limpeza automática de Docker está devida — mesmo idioma de…
+- service_warm.rs — Aquecimento de serviços: deixar no host o cache de build da imagem de um serviço com fonte Git ou…
+- warm_targets.rs — Quem a limpeza aquece em seguida: a lista de serviços (com build) e jobs, com a escolha de cada um.
 
 ### rustploy-daemon/crates/daemon/src/features/observability/ → daemon-features.md
-- container_logs.rs — Streaming dos logs dos containers gerenciados para o event bus, reconectando e e…
+- container_logs.rs — Streaming dos logs dos containers gerenciados para o event bus, reconectando e encerrando streams…
 - context.rs — O que o watchdog precisa do resto do daemon.
-- metrics.rs — Coleta periódica de métricas de CPU/memória/disco do host e por container, publi…
-- mod.rs — Observabilidade: watchdog dos serviços, métricas do host e transmissão de logs d…
-- watchdog.rs — Watchdog dos serviços no ar: checa se o container roda e passa no healthcheck, r…
+- metrics.rs — Coleta periódica de métricas de CPU/memória/disco do host e por container, publicadas no event bus.
+- mod.rs — Observabilidade: watchdog dos serviços, métricas do host e transmissão de logs de container.
+- watchdog.rs — Watchdog dos serviços no ar: checa se o container roda e passa no healthcheck, reinicia com limite…
 
 ### rustploy-daemon/crates/daemon/src/features/registry/ → daemon-registry.md
-- auth.rs — Basic auth do registry OCI embutido — checada em TODA rota (inclusive `GET /v2/`…
-- error.rs — Envelope de erro da OCI Distribution Spec: `{"errors":[{"code","message","detail…
+- auth.rs — Basic auth do registry OCI embutido — checada em TODA rota (inclusive `GET /v2/`), sem bypass mesmo…
+- error.rs — Envelope de erro da OCI Distribution Spec: `{"errors":[{"code","message","detail"}]}`, sempre com o…
 - gc.rs — Garbage collection do registry: libera do disco o que nenhuma tag alcança.
-- http.rs — Rotas HTTP da OCI Distribution API v2 — dispatch manual (hyper cru não tem route…
-- internal_token.rs — Token interno usado pelo próprio deploy executor pra puxar imagens do registry e…
-- mod.rs — Registry Docker OCI Distribution API v2 embutido — push/pull, GC e Basic auth po…
-- name.rs — Validação de `<name>`, `<reference>` (tag) e `<digest>` da OCI Distribution Spec…
-- push_deploy.rs — Push-to-deploy: cada tag publicada no registry embutido redeploya os serviços qu…
-- retention.rs — Retenção de tags do registry embutido: antes de cada GC, apaga as tags mais anti…
-- storage.rs — CAS (content-addressable store) do registry: blobs em disco, sessões de upload e…
+- http.rs — Rotas HTTP da OCI Distribution API v2 — dispatch manual (hyper cru não tem router)…
+- internal_token.rs — Token interno usado pelo próprio deploy executor pra puxar imagens do registry embutido, sem ação…
+- mod.rs — Registry Docker OCI Distribution API v2 embutido — push/pull, GC e Basic auth por token.
+- name.rs — Validação de `<name>`, `<reference>` (tag) e `<digest>` da OCI Distribution Spec — implementada…
+- push_deploy.rs — Push-to-deploy: cada tag publicada no registry embutido redeploya os serviços que apontam para ela…
+- retention.rs — Retenção de tags do registry embutido: antes de cada GC, apaga as tags mais antigas de cada…
+- storage.rs — CAS (content-addressable store) do registry: blobs em disco, sessões de upload em memória com hash…
 
 ### rustploy-daemon/crates/daemon/src/features/service_data/ → daemon-features.md
-- compose_volumes.rs — O que um arquivo Compose diz sobre volumes: quais a stack monta, onde, e quais s…
-- database.rs — Dump lógico de banco (Postgres, MySQL/MariaDB, MongoDB), feito **dentro do conta…
+- compose_volumes.rs — O que um arquivo Compose diz sobre volumes: quais a stack monta, onde, e quais são **externos**…
+- database.rs — Dump lógico de banco (Postgres, MySQL/MariaDB, MongoDB), feito **dentro do container do próprio…
 - mod.rs — Exportar e importar os **dados** de um serviço (volumes).
-- pack.rs — O pacote `.rpdata`: um tar aberto com `manifest.json` **primeiro**, depois `part…
+- pack.rs — O pacote `.rpdata`: um tar aberto com `manifest.json` **primeiro**, depois `parts/<arquivo>`, um…
 - parts.rs — Quais volumes pertencem a um serviço.
-- stream.rs — Roda um comando do motor ligando o stdin/stdout a **arquivos por cópia explícita…
-- transfer.rs — Mover os bytes: tirar o tar de cada volume (exportar) e devolvê-los (importar), …
+- stream.rs — Roda um comando do motor ligando o stdin/stdout a **arquivos por cópia explícita** (pipes), em vez…
+- transfer.rs — Mover os bytes: tirar o tar de cada volume (exportar) e devolvê-los (importar), com rede de…
 
 ### rustploy-daemon/crates/daemon/src/features/services/ → daemon-deploy.md
 - context.rs — O que criar, atualizar e remover um serviço precisam do resto do daemon.
-- create.rs — `Command::ServiceCreate`: cria um serviço, alocando a porta externa automática e…
-- delete.rs — `Command::ServiceDelete`: para e REMOVE os containers do serviço (ou a stack Com…
-- description.rs — `Command::ServiceDescriptionSet`: grava só a descrição do serviço, sem reenviar …
-- links.rs — Validação dos **vínculos** de um spec que vai ser gravado (`ServiceSpec::links`)…
-- mod.rs — Ciclo de vida de um serviço: criar, atualizar (com a sincronização do firewall) …
-- update.rs — `Command::ServiceUpdate`: grava um ServiceSpec novo (porta externa, TLS dos domí…
-- volumes.rs — Montar e desmontar volumes de um serviço Application (`ServiceVolumeAttach`/`Det…
+- create.rs — `Command::ServiceCreate`: cria um serviço, alocando a porta externa automática e liberando-a no…
+- delete.rs — `Command::ServiceDelete`: para e REMOVE os containers do serviço (ou a stack Compose), apaga o…
+- description.rs — `Command::ServiceDescriptionSet`: grava só a descrição do serviço, sem reenviar o spec.
+- links.rs — Validação dos **vínculos** de um spec que vai ser gravado (`ServiceSpec::links`).
+- mod.rs — Ciclo de vida de um serviço: criar, atualizar (com a sincronização do firewall) e remover.
+- update.rs — `Command::ServiceUpdate`: grava um ServiceSpec novo (porta externa, TLS dos domínios, firewall) sem…
+- volumes.rs — Montar e desmontar volumes de um serviço Application (`ServiceVolumeAttach`/`Detach`): o jeito de…
 
 ### rustploy-daemon/crates/daemon/src/features/state_git/ → daemon-features.md
-- git.rs — Invólucro fino do binário `git` do sistema (decisão da R9.0: nada de `git2`/`req…
-- mod.rs — Sincronização do estado de infra com um repositório git (Fase 6 do plano `docs/a…
+- git.rs — Invólucro fino do binário `git` do sistema (decisão da R9.0: nada de `git2`/`reqwest`).
+- mod.rs — Sincronização do estado de infra com um repositório git (Fase 6 do plano…
 
 ### rustploy-daemon/crates/daemon/src/features/templates/ → daemon-features.md
-- mod.rs — Catálogo de templates de aplicações (formato Dokploy), lido dos blueprints em `t…
+- mod.rs — Catálogo de templates de aplicações (formato Dokploy), lido dos blueprints em…
 
 ### rustploy-daemon/crates/daemon/src/features/update/ → daemon-features.md
-- apply.rs — `ApplyUpdate`: baixa o pacote assinado e o entrega ao helper root `rustployd-upd…
+- apply.rs — `ApplyUpdate`: baixa o pacote assinado e o entrega ao helper root `rustployd-update`.
 - checker.rs — `UpdateChecker`: compara a versão do daemon com a última release, com cache.
-- github_release.rs — A última release estável de um repositório do GitHub (`GET /repos/{repo}/release…
-- mod.rs — Verificação de versão: pergunta ao GitHub qual é a última release e compara com …
+- github_release.rs — A última release estável de um repositório do GitHub (`GET /repos/{repo}/releases/latest`).
+- mod.rs — Verificação de versão: pergunta ao GitHub qual é a última release e compara com a do daemon.
 
 ### rustploy-daemon/crates/daemon/src/platform/ → daemon-core.md
-- age_format.rs — O formato `ENC[age:<base64>]` dos segredos, **sem nenhuma dependência do daemon*…
-- config.rs — Configuração do daemon (`config.toml`): structs de cada seção com defaults e o s…
+- age_format.rs — O formato `ENC[age:<base64>]` dos segredos, **sem nenhuma dependência do daemon** (nada de banco…
+- config.rs — Configuração do daemon (`config.toml`): structs de cada seção com defaults e o singleton `CONFIG`.
 - connection.rs — Connection string de banco/broker, montada num lugar só.
-- env_validation.rs — Validação das env vars gravadas por serviço, projeto e job: nome válido e sem ch…
+- env_validation.rs — Validação das env vars gravadas por serviço, projeto e job: nome válido e sem chave repetida.
 - errors.rs — Mensagens de erro amigáveis para o usuário.
-- event_bus.rs — Bus de eventos em memória (broadcast): o que alimenta o SSE `/api/events` dos cl…
+- event_bus.rs — Bus de eventos em memória (broadcast): o que alimenta o SSE `/api/events` dos clientes.
 - health.rs — Checagens de saúde HTTP e TCP usadas pelo healthcheck do deploy e pelo watchdog.
 - https_client.rs — Cliente HTTPS de saída mínimo: um GET, hyper cru sobre `tokio-rustls`.
-- log_sink.rs — Destino das linhas de log de build/job: o motor de containers escreve aqui sem s…
-- log_store.rs — Armazenamento do **log de runtime** dos containers (plano: `docs/arquivo/plano-l…
-- mod.rs — Infraestrutura transversal (barramento de eventos, segredos, health checks), sem…
-- s3.rs — Cliente S3 mínimo, em hyper cru (o daemon não usa `reqwest`), para o backup dos …
+- log_sink.rs — Destino das linhas de log de build/job: o motor de containers escreve aqui sem saber que existe…
+- log_store.rs — Armazenamento do **log de runtime** dos containers (plano…
+- mod.rs — Infraestrutura transversal (barramento de eventos, segredos, health checks), sem regra de negócio.
+- s3.rs — Cliente S3 mínimo, em hyper cru (o daemon não usa `reqwest`), para o backup dos dados dos serviços…
 - secrets.rs — `SecretsManager`: cifra e decifra os segredos do daemon.
-- ttl_cache.rs — Cache de um valor só, com TTL, que junta chamadas concorrentes numa só ida à fon…
+- ttl_cache.rs — Cache de um valor só, com TTL, que junta chamadas concorrentes numa só ida à fonte lenta.
 
 ### rustploy-daemon/crates/daemon/src/protocol/ → daemon-domain.md
 - command.rs — `Command`: tudo o que o cliente pede ao daemon.
 - event.rs — `Event`: o que o SSE entrega ao cliente.
 - logs.rs — Linhas de log: stream de origem e entradas de container/build.
-- mod.rs — Protocolo da API: `Command` (o que o cliente pede), `Response` e `Event` (o que …
+- mod.rs — Protocolo da API: `Command` (o que o cliente pede), `Response` e `Event` (o que o SSE entrega).
 - response.rs — `Response`: a resposta a cada `Command`.
 
 ### rustploy-daemon/crates/daemon/src/store/ → daemon-store.md
 - build_logs.rs — Tabela `build_log`: linhas do log de build de cada deployment.
-- daemon_settings.rs — Tabela chave-valor de configurações do daemon editáveis pela UI (ACME, registry,…
-- deployments.rs — Tabela `deployment`: criar, transicionar de estado, histórico por serviço e esta…
+- daemon_settings.rs — Tabela chave-valor de configurações do daemon editáveis pela UI (ACME, registry, limpeza do Docker).
+- deployments.rs — Tabela `deployment`: criar, transicionar de estado, histórico por serviço e estatísticas de 24h.
 - git_providers.rs — Persistence for connected Git providers (Gitea OAuth2 / PAT).
-- job.rs — Tabela `job`: jobs one-shot (Schedules), incluindo quais estão vencidos para o a…
+- job.rs — Tabela `job`: jobs one-shot (Schedules), incluindo quais estão vencidos para o agendador.
 - job_log.rs — Tabela `job_log`: linhas de log (stdout/stderr) de cada execução de job.
 - job_run.rs — Tabela `job_run`: cada execução de um job e seu exit code.
 - log_sink.rs — Grava as linhas de log de build/job nas tabelas `build_log` e `job_log`.
 - managed_database.rs — Tabela `managed_database`: databases criados em servidores compartilhados.
-- migration.rs — Tabela `migration`: estado do assistente de migração (passos, log, o que foi par…
-- mod.rs — Conexão SQLite (`Db`) e as migrações do schema, feitas à mão com `add_column_if_…
-- orphan_volumes.rs — Tabela `orphan_volume`: os volumes que ficaram para trás quando um serviço foi a…
+- migration.rs — Tabela `migration`: estado do assistente de migração (passos, log, o que foi parado e as env vars…
+- mod.rs — Conexão SQLite (`Db`) e as migrações do schema, feitas à mão com `add_column_if_missing`.
+- orphan_volumes.rs — Tabela `orphan_volume`: os volumes que ficaram para trás quando um serviço foi apagado sem "apagar…
 - projects.rs — Tabela `project`: CRUD de projetos e suas env vars de nível de projeto.
-- registry.rs — Wrappers SQL do registry OCI embutido (metadados; os bytes de blob/manifest vive…
-- registry_tokens.rs — Tokens de acesso do registry OCI embutido (Basic auth — ver `crate::features::re…
-- releases.rs — Tabela `release`: o que rodou em cada deploy que chegou a Live (imagem fixada + …
-- services.rs — Serviços: o `ServiceSpec` e o nome da stack Compose moram no **YAML de infra** (…
-- shared_access.rs — Tabela `shared_access`: quais projetos podem alcançar cada servidor de banco com…
-- state_git_marks.rs — Marcas de runtime da sincronização com o git (Fase 7): o que o `pull` deixou **p…
+- registry.rs — Wrappers SQL do registry OCI embutido (metadados; os bytes de blob/manifest vivem no CAS em disco…
+- registry_tokens.rs — Tokens de acesso do registry OCI embutido (Basic auth — ver `crate::features::registry::auth`).
+- releases.rs — Tabela `release`: o que rodou em cada deploy que chegou a Live (imagem fixada + configuração…
+- services.rs — Serviços: o `ServiceSpec` e o nome da stack Compose moram no **YAML de infra** (`store::infra`); o…
+- shared_access.rs — Tabela `shared_access`: quais projetos podem alcançar cada servidor de banco compartilhado.
+- state_git_marks.rs — Marcas de runtime da sincronização com o git (Fase 7): o que o `pull` deixou **pendente de decisão…
 - webhook_tokens.rs — Tabela de tokens de webhook de deploy, um por serviço.
 
 ### rustploy-daemon/crates/daemon/src/store/infra/ → daemon-store.md
-- audit.rs — **Auditoria de valores em claro** no estado de infra (plano `docs/arquivo/plano-…
+- audit.rs — **Auditoria de valores em claro** no estado de infra (plano…
 - migrate.rs — A migração **única** SQL → YAML (Fase 4 do plano, seção R4).
-- mod.rs — Camada de repositório da **infraestrutura** declarada (projetos, serviços, jobs……
-- model.rs — O **estado de infra tipado** (Fase 4 do plano `docs/arquivo/plano-backup-estado-…
-- rekey.rs — Recifra **tudo** o que está cifrado (`ENC[age:…]`) na infra para a identidade de…
-- repo.rs — O **repositório** do estado de infra: o `InfraState` em memória (as leituras vêm…
+- mod.rs — Camada de repositório da **infraestrutura** declarada (projetos, serviços, jobs…), que passa a…
+- model.rs — O **estado de infra tipado** (Fase 4 do plano `docs/arquivo/plano-backup-estado-em-git.md`, R2/R3)…
+- rekey.rs — Recifra **tudo** o que está cifrado (`ENC[age:…]`) na infra para a identidade deste servidor e a…
+- repo.rs — O **repositório** do estado de infra: o `InfraState` em memória (as leituras vêm daqui) mais a…
 - seal.rs — Cifra no lugar o que a migração SQL → YAML deixou em claro.
 - txn.rs — Transação de "tudo ou nada" sobre um conjunto de arquivos num diretório.
 - yaml.rs — Serialização YAML **determinística** do estado de infra.
@@ -607,13 +620,13 @@
 - app.js — único <script type="module"> carregado por index.html.
 - busy.js — feedback imediato e trava de clique para toda ação assíncrona.
 - directives.js — diretivas Alpine próprias da webui.
-- env_rows.js — a linha de variável editável no lugar, nas abas Variáveis do projeto e Environme…
+- env_rows.js — a linha de variável editável no lugar, nas abas Variáveis do projeto e Environment do serviço e na…
 - format.js
-- i18n.js — idioma da webui: inglês por padrão, português (pt-BR) a um clique, escolha lembr…
-- icons.js — conjunto de ícones SVG inline (traço 1.75, estilo Lucide) e a diretiva `x-icon="…
-- index.html — Casca única da webui (Alpine.js): login, shell e todas as telas, uma seção por v…
+- i18n.js — idioma da webui: inglês por padrão, português (pt-BR) a um clique, escolha lembrada.
+- icons.js — conjunto de ícones SVG inline (traço 1.75, estilo Lucide) e a diretiva `x-icon="'nome'"`.
+- index.html — Casca única da webui (Alpine.js): login, shell e todas as telas, uma seção por view, cada uma com o…
 - manifest.webmanifest
-- recovery_kit.js — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Sett…
+- recovery_kit.js — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
 - sw.js — service worker do PWA Rustploy.
 - wm.js
 - zip.js — monta um `.zip` no navegador, sem biblioteca.
@@ -628,38 +641,38 @@
 
 ### rustploy-daemon/crates/daemon/webui/screens/ → webui.md
 - dashboard.js — tela "Deployments" (view padrão do shell).
-- deploy_engine.js — tela "Deploy Engine": fila global (um deploy por vez), execução em andamento e h…
-- docker.js — tela "Docker": containers/imagens/volumes/networks do host inteiro (não só recur…
-- ingress.js — tela "Ingress": rotas ativas no reverse proxy (por domínio) e portas TCP de host…
-- job_env.js — janela "Variáveis do job": as envs e os secrets de UM job, com os mesmos botões …
+- deploy_engine.js — tela "Deploy Engine": fila global (um deploy por vez), execução em andamento e histórico das…
+- docker.js — tela "Docker": containers/imagens/volumes/networks do host inteiro (não só recursos geridos pelo…
+- ingress.js — tela "Ingress": rotas ativas no reverse proxy (por domínio) e portas TCP de host expostas…
+- job_env.js — janela "Variáveis do job": as envs e os secrets de UM job, com os mesmos botões da aba Environment…
 - login.js — tela de login.
 - monitoring.js — tela "Monitoring": uso de CPU/memória do host e por container.
 - new_service.js
-- project_detail.js — projeto aberto (view=project_services no client iced): sub-abas Serviços/Variáve…
+- project_detail.js — projeto aberto (view=project_services no client iced): sub-abas Serviços/Variáveis/Secrets/Jobs.
 - projects.js
-- running.js — tela "Em execução": só os projetos com serviço rodando e, dentro de cada um, só …
-- schedules.js — tela "Schedules": jobs one-shot (docker-compose) agendados ou manuais, de todos …
+- running.js — tela "Em execução": só os projetos com serviço rodando e, dentro de cada um, só os serviços rodando.
+- schedules.js — tela "Schedules": jobs one-shot (docker-compose) agendados ou manuais, de todos os projetos.
 - service_bundle.js
 - service_detail.js — detalhe de um serviço.
 - settings.js — tela "Settings": Web Server / Git / Sync / Manutenção / Updates.
-- volumes.js — tela "Volumes": os volumes que guardam dados, com quem monta cada um (serviço e …
+- volumes.js — tela "Volumes": os volumes que guardam dados, com quem monta cada um (serviço e caminho; emprestado…
 
 ### rustploy-daemon/crates/importer/
 - Cargo.toml — Migration importer tool for the Rustploy PaaS platform
 
 ### rustploy-daemon/crates/importer/src/ → importer.md
-- main.rs — CLI do importer: migra projetos e serviços de outra plataforma (hoje, Dokploy) p…
-- warnings.rs — `Report` do importer: problemas encontrados na migração, por severidade (bloquea…
+- main.rs — CLI do importer: migra projetos e serviços de outra plataforma (hoje, Dokploy) para o rustploy.
+- warnings.rs — `Report` do importer: problemas encontrados na migração, por severidade (bloqueante, aviso…
 
 ### rustploy-daemon/crates/importer/src/sink/ → importer.md
-- mod.rs — Grava os dados transformados no banco do rustploy (ou num arquivo SQL), casando …
+- mod.rs — Grava os dados transformados no banco do rustploy (ou num arquivo SQL), casando projetos pelo nome.
 
 ### rustploy-daemon/crates/importer/src/source/ → importer.md
-- dokploy.rs — Leitura dos projetos, aplicações, stacks Compose e domínios direto do Postgres d…
+- dokploy.rs — Leitura dos projetos, aplicações, stacks Compose e domínios direto do Postgres do Dokploy.
 - mod.rs — Fontes de dados do importer, uma por plataforma de origem.
 
 ### rustploy-daemon/crates/importer/src/transform/ → importer.md
-- dokploy.rs — Converte os dados do Dokploy em projetos e serviços do rustploy, anotando o que …
+- dokploy.rs — Converte os dados do Dokploy em projetos e serviços do rustploy, anotando o que não dá para migrar…
 - mod.rs — Conversão dos dados de origem para os modelos do rustploy (`TransformedData`).
 
 ### rustploy-daemon/packaging/
@@ -716,6 +729,7 @@
 ### rustploy-docs/src/content/docs/
 - faq.mdx
 - index.mdx
+- templates/ — site de docs (pt): uma página por template de app do catálogo (387 arquivos, não indexados)
 
 ### rustploy-docs/src/content/docs/agentes/
 - conectar-claude-code.mdx
@@ -747,6 +761,7 @@
 ### rustploy-docs/src/content/docs/en/
 - faq.mdx
 - index.mdx
+- templates/ — site de docs (en): uma página por template de app do catálogo (387 arquivos, não indexados)
 
 ### rustploy-docs/src/content/docs/en/agentes/
 - conectar-claude-code.mdx
@@ -846,395 +861,6 @@
 - paridade.md
 - respostas.md
 
-### rustploy-docs/src/content/docs/en/templates/
-- ackee.md
-- activepieces.md
-- actualbudget.md
-- adguardhome.md
-- adminer.md
-- adventurelog.md
-- affinepro.md
-- agentdvr.md
-- akaunting.md
-- alist.md
-- alltube.md
-- ampache.md
-- anonupload.md
-- anse.md
-- answer.md
-- anubis.md — Unconmment in case you want to connect the anubis container to dokploy-network
-- anythingllm.md
-- anytype.md — Example: Any-Sync-Bundle with embedded MongoDB and Redis (all-in-one image)
-- appflowy.md
-- apprise-api.md
-- appsmith.md
-- appwrite.md
-- aptabase.md
-- arangodb.md
-- argilla.md
-- audiobookshelf.md
-- authelia.md
-- authentik.md
-- authorizer.md
-- autobase.md
-- automatisch.md
-- azuracast.md
-- babybuddy.md
-- backrest.md
-- baikal.md
-- barrage.md
-- baserow.md
-- bazarr.md
-- bentopdf.md
-- beszel.md
-- bigcapital.md
-- blender.md
-- blinko.md
-- bluesky-pds.md
-- bolt-diy.md
-- booklore.md
-- bookstack.md
-- borgitory.md
-- botpress.md
-- browserless.md
-- budget-board.md
-- budibase.md
-- bugsink.md
-- bytebase.md
-- bytestash.md
-- calcom.md
-- calibre-web.md
-- calibre.md
-- capso.md
-- carbone.md
-- casdoor.md
-- changedetection.md
-- chatwoot.md
-- checkcle.md
-- checkmate.md
-- chevereto.md
-- chibisafe.md — https://chibisafe.app/docs/intro
-- chiefonboarding.md
-- chirpstack.md
-- chromium.md
-- classicpress.md
-- clickhouse.md
-- cloud9.md
-- cloudcommander.md
-- cloudflare-ddns.md — For more details, see:
-- cloudflared.md
-- cloudreve.md
-- cockpit.md
-- coder.md
-- codex-docs.md
-- colanode.md
-- collabora-office.md
-- commafeed.md
-- commento.md
-- commentoplusplus.md
-- conduit.md — From Conduit's official documentation: https://docs.conduit.rs/deploying/docker.…
-- conduwuit.md — conduwuit
-- confluence.md
-- convertx.md
-- convex.md
-- cookie-cloud.md
-- coralproject.md
-- couchdb.md
-- crawl4ai.md
-- crowdsec.md — --------------------------------------------------------------------------------
-- cup.md
-- cyberchef.md
-- dashy.md
-- datalens.md
-- directory-lister.md
-- directus.md
-- discord-tickets.md
-- discourse.md
-- docling-serve.md
-- docmost.md
-- documenso.md
-- docuseal.md
-- dokploy-prom-monitoring-extension.md
-- dolibarr.md
-- domain-locker.md
-- doublezero.md
-- dozzle.md
-- dragonfly-db.md
-- drawio.md
-- drawnix.md
-- drizzle-gateway.md
-- dumbassets.md
-- dumbbudget.md
-- dumbdrop.md
-- dumbpad.md
-- easyappointments.md
-- elastic-search.md
-- emby.md
-- emqx.md — This templates requires additional traefik port mapping and entry point
-- enshrouded.md
-- erpnext.md
-- etherpad.md
-- evershop.md
-- evolutionapi.md
-- excalidraw.md
-- ezbookkeeping.md
-- filebrowser.md
-- filestash.md
-- firecrawl.md
-- fivem.md — docker-compose.yml
-- flagsmith.md — See https://docs.flagsmith.com/deployment/docker for more information on running…
-- flaresolverr.md
-- flatnotes-totp.md
-- flatnotes.md
-- flowise.md
-- fmd-server.md
-- focalboard.md
-- fonoster.md
-- forgejo.md
-- formbricks.md
-- frappe-hr.md
-- freescout.md
-- freshrss.md
-- garage-with-ui.md
-- garage.md
-- ghost.md
-- gitea-mirror.md
-- gitea-mysql.md
-- gitea-postgres.md
-- gitea-sqlite.md
-- gitingest.md
-- gitlab-ce.md
-- glance.md
-- glitchtip.md
-- glpi.md
-- go-whatsapp-web-multidevice.md
-- gotenberg.md
-- grafana.md
-- grimoire.md
-- grist.md
-- habitica.md
-- heyform.md
-- hi-events.md
-- hoarder.md
-- homarr.md
-- homeassistant.md
-- homebridge.md
-- hoppscotch.md
-- hortusfox.md
-- huly.md
-- i18n-blog.md
-- ihatemoney.md
-- imgproxy.md
-- immich.md
-- index.md
-- infisical.md
-- influxdb.md
-- inngest.md
-- instantdb.md
-- invoiceshelf.md
-- ipfs.md
-- it-tools.md
-- java.md
-- jellyfin.md
-- jenkins.md
-- kaneo.md
-- karakeep.md
-- kener.md
-- kestra.md
-- keycloak.md
-- kimai.md
-- kitchenowl.md
-- kokoro-tts.md
-- kokoro-web.md
-- komari-monitor.md
-- kutt.md
-- langflow.md
-- lavalink.md
-- letterfeed.md
-- librechat.md — LibreChat Docker Compose for Dokploy Template
-- libredesk.md
-- libretranslate.md
-- linkding.md
-- linkstack.md
-- linkwarden.md
-- listmonk.md
-- litellm.md
-- livekit.md
-- lobe-chat.md
-- lodestone.md
-- logto.md
-- lowcoder.md
-- macos.md
-- mage-ai.md — https://docs.mage.ai/getting-started/setup#docker-compose
-- mailpit.md
-- mattermost.md
-- mautic.md
-- maybe.md
-- mazanoke.md
-- mcsmanager.md
-- mealie.md
-- mediacms.md
-- mediafetch.md
-- meilisearch.md
-- memos.md
-- metabase.md
-- metube.md
-- minepanel.md
-- minio.md — comment the line below if you specified a local directory in the volumes section…
-- misaka-danmu-server.md
-- mixpost.md
-- moltbot.md
-- morphos.md
-- movary.md
-- mulesoft-esb.md
-- mumble.md
-- n8n-runner-postgres-ollama.md
-- n8n-with-postgres.md
-- n8n.md
-- navidrome.md
-- neko.md
-- netdata.md
-- networking-toolbox.md
-- nextcloud-aio.md
-- nginx.md
-- nocodb.md
-- notifuse.md
-- ntfy.md
-- obsidian-livesync.md
-- odoo_17.md
-- odoo_18.md
-- odoo_19.md
-- ojs.md
-- omni-tools.md
-- onedev.md
-- onetimesecret.md
-- ontime.md
-- open-fiesta.md
-- open-webui.md — This is the main service for the Open WebUI interface.
-- open_notebook.md
-- openclaw.md
-- opengist.md — docker-compose.yml
-- openhands.md — The 'version' attribute is obsolete and has been removed.
-- openinary.md
-- openpanel.md
-- openresty-manager.md
-- openspeedtest.md
-- otterwiki.md
-- outline.md
-- owncast.md
-- palmr.md
-- parseable.md
-- passbolt.md — =============================================================================
-- pastefy.md
-- paymenter.md
-- peerdb.md
-- penpot.md — demo-users
-- peppermint.md
-- pgadmin.md
-- photoprism.md
-- phpmyadmin.md
-- picsur.md
-- pinchflat.md
-- plane.md
-- plark.md
-- plausible.md
-- plunk.md — IMPORTANT: Plunk requires HTTPS to work properly
-- pocket-id.md
-- pocketbase.md — IMPORTANT: Please update the admin credentials in your .env file
-- poke.md
-- portainer.md
-- poste-io.md
-- postgres-pgdog.md
-- postgresus.md
-- postiz.md
-- prometheus.md
-- pterodactyl.md
-- pulse.md
-- pyrodactyl.md
-- qbittorrent.md — docker-compose.yml
-- qbitwebui.md
-- qdrant.md
-- quant-ux.md
-- rabbitmq.md
-- reactive-resume.md
-- registry.md
-- rocketchat.md
-- rote.md
-- roundcube.md
-- rss-bridge.md
-- rsshub.md
-- rustdesk.md
-- rustfs.md
-- rutorrent.md
-- rybbit.md — https://www.rybbit.io/docs/self-hosting-advanced
-- ryot.md
-- scrutiny.md — PROXMOX USERS: Proxmox LXCs don't have access to S.M.A.R.T data, while this may …
-- scrypted.md
-- seafile.md — https://manual.seafile.com/12.0/setup/setup_ce_by_docker
-- searxng.md
-- seaweedfs.md
-- shlink.md
-- signoz.md
-- silverbullet.md
-- slash.md
-- snapp.md
-- soketi.md
-- spacedrive.md
-- stack-auth.md
-- stalwart.md
-- statping-ng.md
-- stirling.md
-- storyden.md
-- strapi.md — Self-host guide:
-- streamflow.md
-- supabase.md — Self-hosted Supabase, tracking the official compose from
-- superset.md — This is an UNOFFICIAL production docker image build for Superset:
-- surrealdb.md
-- syncthing.md
-- tailscale-exitnode.md
-- teable.md
-- tianji.md
-- tolgee.md
-- tooljet.md
-- tor-browser.md
-- trailbase.md — IMPORTANT: The initial admin credentials will be printed in the logs after the c…
-- triggerdotdev.md
-- trilium-next.md — Running `docker-compose up` will create/use the "trilium-data" directory in the …
-- trilium.md
-- trmnl-byos-laravel.md
-- tuwunel.md
-- twenty.md
-- typebot.md
-- typecho.md
-- typesense.md
-- umami.md
-- unifi.md
-- unleash.md — The default users credentials are:
-- upsnap.md
-- uptime-kuma.md
-- usesend.md
-- valkey.md
-- vault.md
-- vaultwarden.md — the webserver can take a while to start up, so don't be alarmed if it takes a fe…
-- verdaccio.md
-- vikunja.md
-- wallos.md
-- wanderer.md
-- web-check.md
-- wg-easy.md
-- wikijs.md
-- windmill.md
-- windows.md
-- wordpress.md
-- wuzapi.md
-- xsshunter.md
-- yamtrack.md
-- yourls.md
-- yt-dlp-webui.md
-- zabbix.md
-- zipline.md
-- zitadel.md
-
 ### rustploy-docs/src/content/docs/en/tutorial/
 - primeiro-deploy.mdx
 
@@ -1310,395 +936,6 @@
 - paridade.md
 - respostas.md
 
-### rustploy-docs/src/content/docs/templates/
-- ackee.md
-- activepieces.md
-- actualbudget.md
-- adguardhome.md
-- adminer.md
-- adventurelog.md
-- affinepro.md
-- agentdvr.md
-- akaunting.md
-- alist.md
-- alltube.md
-- ampache.md
-- anonupload.md
-- anse.md
-- answer.md
-- anubis.md — Unconmment in case you want to connect the anubis container to dokploy-network
-- anythingllm.md
-- anytype.md — Example: Any-Sync-Bundle with embedded MongoDB and Redis (all-in-one image)
-- appflowy.md
-- apprise-api.md
-- appsmith.md
-- appwrite.md
-- aptabase.md
-- arangodb.md
-- argilla.md
-- audiobookshelf.md
-- authelia.md
-- authentik.md
-- authorizer.md
-- autobase.md
-- automatisch.md
-- azuracast.md
-- babybuddy.md
-- backrest.md
-- baikal.md
-- barrage.md
-- baserow.md
-- bazarr.md
-- bentopdf.md
-- beszel.md
-- bigcapital.md
-- blender.md
-- blinko.md
-- bluesky-pds.md
-- bolt-diy.md
-- booklore.md
-- bookstack.md
-- borgitory.md
-- botpress.md
-- browserless.md
-- budget-board.md
-- budibase.md
-- bugsink.md
-- bytebase.md
-- bytestash.md
-- calcom.md
-- calibre-web.md
-- calibre.md
-- capso.md
-- carbone.md
-- casdoor.md
-- changedetection.md
-- chatwoot.md
-- checkcle.md
-- checkmate.md
-- chevereto.md
-- chibisafe.md — https://chibisafe.app/docs/intro
-- chiefonboarding.md
-- chirpstack.md
-- chromium.md
-- classicpress.md
-- clickhouse.md
-- cloud9.md
-- cloudcommander.md
-- cloudflare-ddns.md — For more details, see:
-- cloudflared.md
-- cloudreve.md
-- cockpit.md
-- coder.md
-- codex-docs.md
-- colanode.md
-- collabora-office.md
-- commafeed.md
-- commento.md
-- commentoplusplus.md
-- conduit.md — From Conduit's official documentation: https://docs.conduit.rs/deploying/docker.…
-- conduwuit.md — conduwuit
-- confluence.md
-- convertx.md
-- convex.md
-- cookie-cloud.md
-- coralproject.md
-- couchdb.md
-- crawl4ai.md
-- crowdsec.md — --------------------------------------------------------------------------------
-- cup.md
-- cyberchef.md
-- dashy.md
-- datalens.md
-- directory-lister.md
-- directus.md
-- discord-tickets.md
-- discourse.md
-- docling-serve.md
-- docmost.md
-- documenso.md
-- docuseal.md
-- dokploy-prom-monitoring-extension.md
-- dolibarr.md
-- domain-locker.md
-- doublezero.md
-- dozzle.md
-- dragonfly-db.md
-- drawio.md
-- drawnix.md
-- drizzle-gateway.md
-- dumbassets.md
-- dumbbudget.md
-- dumbdrop.md
-- dumbpad.md
-- easyappointments.md
-- elastic-search.md
-- emby.md
-- emqx.md — This templates requires additional traefik port mapping and entry point
-- enshrouded.md
-- erpnext.md
-- etherpad.md
-- evershop.md
-- evolutionapi.md
-- excalidraw.md
-- ezbookkeeping.md
-- filebrowser.md
-- filestash.md
-- firecrawl.md
-- fivem.md — docker-compose.yml
-- flagsmith.md — See https://docs.flagsmith.com/deployment/docker for more information on running…
-- flaresolverr.md
-- flatnotes-totp.md
-- flatnotes.md
-- flowise.md
-- fmd-server.md
-- focalboard.md
-- fonoster.md
-- forgejo.md
-- formbricks.md
-- frappe-hr.md
-- freescout.md
-- freshrss.md
-- garage-with-ui.md
-- garage.md
-- ghost.md
-- gitea-mirror.md
-- gitea-mysql.md
-- gitea-postgres.md
-- gitea-sqlite.md
-- gitingest.md
-- gitlab-ce.md
-- glance.md
-- glitchtip.md
-- glpi.md
-- go-whatsapp-web-multidevice.md
-- gotenberg.md
-- grafana.md
-- grimoire.md
-- grist.md
-- habitica.md
-- heyform.md
-- hi-events.md
-- hoarder.md
-- homarr.md
-- homeassistant.md
-- homebridge.md
-- hoppscotch.md
-- hortusfox.md
-- huly.md
-- i18n-blog.md
-- ihatemoney.md
-- imgproxy.md
-- immich.md
-- index.md
-- infisical.md
-- influxdb.md
-- inngest.md
-- instantdb.md
-- invoiceshelf.md
-- ipfs.md
-- it-tools.md
-- java.md
-- jellyfin.md
-- jenkins.md
-- kaneo.md
-- karakeep.md
-- kener.md
-- kestra.md
-- keycloak.md
-- kimai.md
-- kitchenowl.md
-- kokoro-tts.md
-- kokoro-web.md
-- komari-monitor.md
-- kutt.md
-- langflow.md
-- lavalink.md
-- letterfeed.md
-- librechat.md — LibreChat Docker Compose for Dokploy Template
-- libredesk.md
-- libretranslate.md
-- linkding.md
-- linkstack.md
-- linkwarden.md
-- listmonk.md
-- litellm.md
-- livekit.md
-- lobe-chat.md
-- lodestone.md
-- logto.md
-- lowcoder.md
-- macos.md
-- mage-ai.md — https://docs.mage.ai/getting-started/setup#docker-compose
-- mailpit.md
-- mattermost.md
-- mautic.md
-- maybe.md
-- mazanoke.md
-- mcsmanager.md
-- mealie.md
-- mediacms.md
-- mediafetch.md
-- meilisearch.md
-- memos.md
-- metabase.md
-- metube.md
-- minepanel.md
-- minio.md — comment the line below if you specified a local directory in the volumes section…
-- misaka-danmu-server.md
-- mixpost.md
-- moltbot.md
-- morphos.md
-- movary.md
-- mulesoft-esb.md
-- mumble.md
-- n8n-runner-postgres-ollama.md
-- n8n-with-postgres.md
-- n8n.md
-- navidrome.md
-- neko.md
-- netdata.md
-- networking-toolbox.md
-- nextcloud-aio.md
-- nginx.md
-- nocodb.md
-- notifuse.md
-- ntfy.md
-- obsidian-livesync.md
-- odoo_17.md
-- odoo_18.md
-- odoo_19.md
-- ojs.md
-- omni-tools.md
-- onedev.md
-- onetimesecret.md
-- ontime.md
-- open-fiesta.md
-- open-webui.md — This is the main service for the Open WebUI interface.
-- open_notebook.md
-- openclaw.md
-- opengist.md — docker-compose.yml
-- openhands.md — The 'version' attribute is obsolete and has been removed.
-- openinary.md
-- openpanel.md
-- openresty-manager.md
-- openspeedtest.md
-- otterwiki.md
-- outline.md
-- owncast.md
-- palmr.md
-- parseable.md
-- passbolt.md — =============================================================================
-- pastefy.md
-- paymenter.md
-- peerdb.md
-- penpot.md — demo-users
-- peppermint.md
-- pgadmin.md
-- photoprism.md
-- phpmyadmin.md
-- picsur.md
-- pinchflat.md
-- plane.md
-- plark.md
-- plausible.md
-- plunk.md — IMPORTANT: Plunk requires HTTPS to work properly
-- pocket-id.md
-- pocketbase.md — IMPORTANT: Please update the admin credentials in your .env file
-- poke.md
-- portainer.md
-- poste-io.md
-- postgres-pgdog.md
-- postgresus.md
-- postiz.md
-- prometheus.md
-- pterodactyl.md
-- pulse.md
-- pyrodactyl.md
-- qbittorrent.md — docker-compose.yml
-- qbitwebui.md
-- qdrant.md
-- quant-ux.md
-- rabbitmq.md
-- reactive-resume.md
-- registry.md
-- rocketchat.md
-- rote.md
-- roundcube.md
-- rss-bridge.md
-- rsshub.md
-- rustdesk.md
-- rustfs.md
-- rutorrent.md
-- rybbit.md — https://www.rybbit.io/docs/self-hosting-advanced
-- ryot.md
-- scrutiny.md — PROXMOX USERS: Proxmox LXCs don't have access to S.M.A.R.T data, while this may …
-- scrypted.md
-- seafile.md — https://manual.seafile.com/12.0/setup/setup_ce_by_docker
-- searxng.md
-- seaweedfs.md
-- shlink.md
-- signoz.md
-- silverbullet.md
-- slash.md
-- snapp.md
-- soketi.md
-- spacedrive.md
-- stack-auth.md
-- stalwart.md
-- statping-ng.md
-- stirling.md
-- storyden.md
-- strapi.md — Self-host guide:
-- streamflow.md
-- supabase.md — Self-hosted Supabase, tracking the official compose from
-- superset.md — This is an UNOFFICIAL production docker image build for Superset:
-- surrealdb.md
-- syncthing.md
-- tailscale-exitnode.md
-- teable.md
-- tianji.md
-- tolgee.md
-- tooljet.md
-- tor-browser.md
-- trailbase.md — IMPORTANT: The initial admin credentials will be printed in the logs after the c…
-- triggerdotdev.md
-- trilium-next.md — Running `docker-compose up` will create/use the "trilium-data" directory in the …
-- trilium.md
-- trmnl-byos-laravel.md
-- tuwunel.md
-- twenty.md
-- typebot.md
-- typecho.md
-- typesense.md
-- umami.md
-- unifi.md
-- unleash.md — The default users credentials are:
-- upsnap.md
-- uptime-kuma.md
-- usesend.md
-- valkey.md
-- vault.md
-- vaultwarden.md — the webserver can take a while to start up, so don't be alarmed if it takes a fe…
-- verdaccio.md
-- vikunja.md
-- wallos.md
-- wanderer.md
-- web-check.md
-- wg-easy.md
-- wikijs.md
-- windmill.md
-- windows.md
-- wordpress.md
-- wuzapi.md
-- xsshunter.md
-- yamtrack.md
-- yourls.md
-- yt-dlp-webui.md
-- zabbix.md
-- zipline.md
-- zitadel.md
-
 ### rustploy-docs/src/content/docs/tutorial/
 - primeiro-deploy.mdx
 
@@ -1711,7 +948,7 @@
 - Cargo.lock
 - Cargo.toml — Rustploy — desktop client (glacier-ui) for the Rustploy PaaS daemon
 - README.md — rustploy-gui por dentro
-- build.rs — Build script: logos dos blueprints para o release, `.desktop` no `cargo install`…
+- build.rs — Build script: logos dos blueprints para o release, `.desktop` no `cargo install` e recursos do…
 - glacier.jsonc
 - stylua.toml
 
@@ -1734,32 +971,32 @@
 
 ### rustploy-gui/src/ → gui.md
 - embedded.rs — Assets embutidos no binário — modo standalone (só em builds de release).
-- main.rs — Rustploy (glacier-ui) — desktop client whose UI is described in XML templates an…
+- main.rs — Rustploy (glacier-ui) — desktop client whose UI is described in XML templates and rendered by the…
 
 ### rustploy-gui/src/app/ → gui.md
-- mod.rs — Rustploy (glacier-ui) — desktop client whose UI is described in XML templates an…
-- updater.rs — A ponte nativa do "Atualizar app": o que o Luau não consegue fazer sozinho (baix…
+- mod.rs — Rustploy (glacier-ui) — desktop client whose UI is described in XML templates and rendered by the…
+- updater.rs — A ponte nativa do "Atualizar app": o que o Luau não consegue fazer sozinho (baixar o pacote pela…
 
 ### rustploy-gui/src/bin/rustploy-gui-update/ → gui.md
 - helper.rs — O helper de verdade (só Unix: `geteuid`, `getpwuid_r`, dpkg).
-- main.rs — `rustploy-gui-update` — o helper root que instala o `.deb` **assinado** do app d…
-- portable.rs — O helper no Windows: troca a pasta do app portátil (`%LOCALAPPDATA%\Rustploy`) p…
+- main.rs — `rustploy-gui-update` — o helper root que instala o `.deb` **assinado** do app desktop.
+- portable.rs — O helper no Windows: troca a pasta do app portátil (`%LOCALAPPDATA%\Rustploy`) pela do zip…
 
 ### rustploy-gui/tests/ → gui.md
-- app_manifest.rs — O que o Luau não alcança: o manifesto do `app(...)` (título, tamanho e fontes da…
-- locales.rs — Os catálogos de idioma (`locales/en.json` e `locales/pt-BR.json`) e as views que…
+- app_manifest.rs — O que o Luau não alcança: o manifesto do `app(...)` (título, tamanho e fontes das janelas), a…
+- locales.rs — Os catálogos de idioma (`locales/en.json` e `locales/pt-BR.json`) e as views que os usam.
 
 ### rustploy-gui/tests/e2e-updater-gui/
 - Containerfile
 - run.sh
 
 ### rustploy-gui/tests/fixtures/ → gui.md
-- access_key_fixture.gv
-- access_key_fixture.luau — Fixture do teste `access_key.rs` (nome diferente do módulo, senão o `require` re…
-- compose_host.gv
-- compose_host.luau — Fixture do teste `format_service_detail.rs`: exercita `compose_host` e `internal…
-- time.gv
-- time.luau — Fixture do teste `format_time.rs`: exercita o `format/time.luau` de verdade, atr…
+- access_key_fixture.gv — Fixture do teste access_key.rs: tela mínima que roda o access_key.luau e deixa os resultados no…
+- access_key_fixture.luau — Fixture do teste `access_key.rs` (nome diferente do módulo, senão o `require` resolve para ela…
+- compose_host.gv — Fixture do teste format_service_detail.rs: tela mínima que roda o format/service_detail.luau e…
+- compose_host.luau — Fixture do teste `format_service_detail.rs`: exercita `compose_host` e `internal_url` de…
+- time.gv — Fixture do teste format_time.rs: tela mínima que roda o format/time.luau e exibe o resultado.
+- time.luau — Fixture do teste `format_time.rs`: exercita o `format/time.luau` de verdade, através do motor, e…
 
 ### rustploy-gui/tests/fixtures/windows-update/
 - arm.zip.minisig
@@ -1781,28 +1018,28 @@
 - jobs.test.luau
 - links.test.luau — Vínculos (aba Advanced): docs/plano-recursos-e-vinculos.md.
 - service_detail.test.luau
-- shared_databases.test.luau — Banco compartilhado do lado de quem usa (aba Databases num serviço comum): docs/…
+- shared_databases.test.luau — Banco compartilhado do lado de quem usa (aba Databases num serviço comum)…
 - state_git.test.luau
 - time.test.luau
 - util.test.luau
 
 ### rustploy-gui/tests/handlers/ → gui.md
 - connection.test.luau — Sessão e login (handlers/connection.luau).
-- dados.test.luau — Aba Dados: sem conexão os handlers são inertes (o botão pode ser clicado quando …
+- dados.test.luau — Aba Dados: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão cai).
 - data_backup.test.luau — Settings → Backups: o destino S3 dos backups.
-- deploy_plan.test.luau — "Deploy com dependências": start_deploy pede o plano ao daemon, mostra a ordem n…
-- env_rows.test.luau — Linha de variável editável no lugar (handlers/env_rows.luau + os handlers `*_env…
-- jobs.test.luau — Painel ⋯ dos jobs (`components/job_actions.component.gv`): Remover e Reconstruir…
-- misc.test.luau — Handlers que só mexem no ctx, ou que não fazem nada sem conexão: deploy_queue, s…
+- deploy_plan.test.luau — "Deploy com dependências": start_deploy pede o plano ao daemon, mostra a ordem num `dialog`…
+- env_rows.test.luau — Linha de variável editável no lugar (handlers/env_rows.luau + os handlers `*_env_row_*` de…
+- jobs.test.luau — Painel ⋯ dos jobs (`components/job_actions.component.gv`): Remover e Reconstruir pedem confirmação…
+- misc.test.luau — Handlers que só mexem no ctx, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
 - nav.test.luau — Navegação da sidebar, abas e busca (handlers/nav.luau), sem conexão.
-- recover.test.luau — Settings → Recuperar: sem conexão os handlers são inertes (o botão pode ser clic…
-- recovery_key.test.luau — Settings → Chave de recuperação: sem conexão os handlers são inertes, a tela nas…
-- recovery_kit.test.luau — O arquivo de recuperação (`.rpkit`): o leitor em Luau abre o MESMO vetor de byte…
-- registry_picker.test.luau — Sub-aba Registry do serviço: o select de repositório/tag monta a imagem do regis…
+- recover.test.luau — Settings → Recuperar: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão…
+- recovery_key.test.luau — Settings → Chave de recuperação: sem conexão os handlers são inertes, a tela nasce sem chave, e…
+- recovery_kit.test.luau — O arquivo de recuperação (`.rpkit`): o leitor em Luau abre o MESMO vetor de bytes que o teste do…
+- registry_picker.test.luau — Sub-aba Registry do serviço: o select de repositório/tag monta a imagem do registry embutido.
 - registry_retention.test.luau — Retenção de tags do registry: o botão Salvar da sub-aba Docker > Registry.
-- service_backup.test.luau — Aba Dados → Backup no S3: sem conexão os handlers são inertes (o botão pode ser …
-- service_description.test.luau — Descrição do serviço no cabeçalho (handlers/service_description.luau): grava soz…
-- state_git_clear.test.luau — Settings → Sincronização → "Limpar configuração" (`state_git_clear`) e o projeto…
+- service_backup.test.luau — Aba Dados → Backup no S3: sem conexão os handlers são inertes (o botão pode ser clicado quando a…
+- service_description.test.luau — Descrição do serviço no cabeçalho (handlers/service_description.luau): grava sozinha depois do…
+- state_git_clear.test.luau — Settings → Sincronização → "Limpar configuração" (`state_git_clear`) e o projeto editado no lugar…
 
 ### rustploy-gui/tests/layout/ → gui.md
 - abas_do_projeto.test.luau — As abas do projeto têm ÁREA (largura e altura) quando abertas.
@@ -1818,8 +1055,8 @@
 - running.test.luau
 
 ### rustploy-gui/tests/windows/ → gui.md
-- new_job.test.luau — Janela "Novo job" (scripts/new_job_window.luau): passos do assistente, modo ediç…
-- windows.test.luau — Scripts das janelas auxiliares (cada uma é um motor isolado, aberto por open_win…
+- new_job.test.luau — Janela "Novo job" (scripts/new_job_window.luau): passos do assistente, modo edição e a validação do…
+- windows.test.luau — Scripts das janelas auxiliares (cada uma é um motor isolado, aberto por open_window com `data`).
 
 ### rustploy-gui/vendor/
 - README.md — vendor/
@@ -1843,165 +1080,165 @@
 - compositor.rs
 
 ### rustploy-gui/views/ → gui-views.md
-- app.gv
-- home.component.gv
-- log_window.screen.gv
-- login.component.gv
-- new_job_window.screen.gv
-- new_project_form.screen.gv
-- new_registry_token_window.screen.gv
-- new_service.component.gv
-- new_service_window.screen.gv
-- service.component.gv
-- service_export_window.screen.gv
-- services_reorder_window.screen.gv
-- shell.component.gv
+- app.gv — Raiz do app: a janela (tamanho, decorações), tema, fontes e bandeja, a tela principal (login →…
+- home.component.gv — Telas globais da sidebar, cada uma numa seção por valor de view: Monitoring, Ingress, Deploy…
+- log_window.screen.gv — Janela de LOGS AO VIVO (runtime OU build): motor Glacier próprio e ISOLADO do app principal, aberta…
+- login.component.gv — Tela de login: um campo, o token de conexão (base64 de host:porta::token), com um select dos…
+- new_job_window.screen.gv — Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do app principal…
+- new_project_form.screen.gv — Janela "Novo projeto": motor Glacier próprio, aberto por open_window a partir do app principal…
+- new_registry_token_window.screen.gv — Janela "Novo token do registry": motor Glacier próprio, aberto por open_window a partir do app…
+- new_service.component.gv — Wizard "Novo serviço" (view=new_service): tipo → formulário por tipo, espelhando o fluxo do antigo…
+- new_service_window.screen.gv — Janela do wizard "Novo serviço": motor Glacier próprio, aberto por open_window…
+- service.component.gv — Detalhe de um serviço: cabeçalho com ações (deploy, stop, reload) e as abas General (fonte)…
+- service_export_window.screen.gv — Janela "Exportar serviço": motor Glacier próprio, aberto por open_window a partir do app principal…
+- services_reorder_window.screen.gv — Janela "Reordenar serviços": motor Glacier próprio, aberto por open_window a partir do app…
+- shell.component.gv — Casca do app conectado: sidebar, topbar e as views de projeto (Deployments, Projects, serviços de…
 
 ### rustploy-gui/views/components/ → gui-views.md
-- badge.component.gv
-- job_actions.component.gv
-- job_env_panel.component.gv
-- loading_row.component.gv
-- nav_item.component.gv
-- picker_row.component.gv
-- project_card.component.gv
-- running_card.component.gv
-- service_card.component.gv
-- stat_card.component.gv
-- state_cell.component.gv
-- tab_button.component.gv
-- table_link.component.gv
-- template_row.component.gv
+- badge.component.gv — Variante "badge" da célula de estado (mesmo ponto + rótulo, mas com o espaçamento/estilo de crachá…
+- job_actions.component.gv — Botão "⋯" de uma linha de job, que abre o painel sobreposto com todas as ações do job.
+- job_env_panel.component.gv — Painel das envs e dos secrets de UM job, com os mesmos botões da aba Environment do serviço.
+- loading_row.component.gv — Linha "Carregando dados…" com spinner.
+- nav_item.component.gv — Item de navegação da sidebar: ícone (sempre visível) + rótulo (some abaixo de 900px de largura…
+- picker_row.component.gv — Linha de escolha do wizard "Novo serviço": título + subtítulo à esquerda e um botão de ação à…
+- project_card.component.gv — Card de projeto da grade de Projetos: nome, contagem de serviços, a descrição (cortada, com popover…
+- running_card.component.gv — Card de serviço do painel "Em execução": o resumo especializado por tipo (branch para Git, motor…
+- service_card.component.gv — Card de serviço da aba "Serviços" de um projeto — o análogo do ProjectCard.
+- stat_card.component.gv — Tile de KPI do cabeçalho (STATUS/UPTIME/SERVICES/CPU/…).
+- state_cell.component.gv — Célula de estado das tabelas: o ponto colorido "●" + o rótulo, ambos na mesma cor.
+- tab_button.component.gv — Botão de aba genérico.
+- table_link.component.gv — Hiperlink de célula de tabela: o nome de um serviço ou de um projeto que abre a tela dele (os…
+- template_row.component.gv — Linha do catálogo de templates de aplicação: logo à esquerda (vetor ou raster conforme logo_kind)…
 
 ### rustploy-gui/views/home/ → gui-views.md
-- deploy_engine.component.gv
-- docker.component.gv
-- ingress.component.gv
-- monitoring.component.gv
-- running.component.gv
-- schedules.component.gv
-- settings.component.gv
-- volumes.component.gv
+- deploy_engine.component.gv — Seção `deploy_engine` (view = deploy_engine) das telas globais; importada por home.component.gv.
+- docker.component.gv — Seção `docker` (view = docker) das telas globais; importada por home.component.gv.
+- ingress.component.gv — Seção `ingress` (view = ingress) das telas globais; importada por home.component.gv.
+- monitoring.component.gv — Seção `monitoring` (view = monitoring) das telas globais; importada por home.component.gv.
+- running.component.gv — Seção `running` (view = running) das telas globais; importada por home.component.gv.
+- schedules.component.gv — Seção `schedules` (view = schedules) das telas globais; importada por home.component.gv.
+- settings.component.gv — Seção `settings` (view = settings) das telas globais; importada por home.component.gv.
+- volumes.component.gv — Tela Volumes (handlers/volumes.luau): os volumes que guardam dados, com quem monta cada um (serviço…
 
 ### rustploy-gui/views/home/deploy_engine/ → gui-views.md
-- executando.component.gv
-- fila.component.gv
-- historico.component.gv
+- executando.component.gv — Aba "Executando" do Deploy Engine; importada por deploy_engine.component.gv.
+- fila.component.gv — Aba "Fila" do Deploy Engine; importada por deploy_engine.component.gv.
+- historico.component.gv — Aba "Histórico" do Deploy Engine; importada por deploy_engine.component.gv.
 
 ### rustploy-gui/views/home/docker/ → gui-views.md
-- containers.component.gv
-- images.component.gv
-- networks.component.gv
-- registry.component.gv
-- volumes.component.gv
+- containers.component.gv — Containers — um por serviço gerido pelo Rustploy (ligação com projeto/serviço é direta, já que o…
+- images.component.gv — Images — projeto/serviço é melhor esforço (inferido pela tag; imagens manuais/de terceiros ficam…
+- networks.component.gv — Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
+- registry.component.gv — Registry — repositórios/tags do registry OCI embutido (Fase 1: só push/pull via docker CLI; sem…
+- volumes.component.gv — Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela stack Compose) ou, se o…
 
 ### rustploy-gui/views/home/settings/ → gui-views.md
-- backups.component.gv
-- git.component.gv
-- gitsync.component.gv
-- language.component.gv
-- maintenance.component.gv
-- recover.component.gv
-- recoverykey.component.gv
-- updates.component.gv
-- web.component.gv
+- backups.component.gv — Settings → Backups: o destino S3 dos backups de dados dos serviços (plano em…
+- git.component.gv — Git: contas conectadas + formulário de conexão
+- gitsync.component.gv — Settings → Sincronização: o estado de infra (projetos, serviços, jobs, secrets cifrados) versionado…
+- language.component.gv — Idioma: escolha do idioma da interface (antes ficava na barra do topo e no login).
+- maintenance.component.gv — Manutenção: limpeza automática de recursos do runtime sem uso (ver…
+- recover.component.gv — Settings → Recuperar: recuperar este servidor (git + chave de recuperação + backups no S3), Fase 4…
+- recoverykey.component.gv — Settings → Chave de recuperação (plano em docs/arquivo/plano-chave-de-recuperacao.md).
+- updates.component.gv — Atualizações: pergunta ao daemon se há release mais nova (Command::CheckUpdate).
+- web.component.gv — Web Server (default)
 
 ### rustploy-gui/views/scripts/ → gui-scripts.md
-- access_key.luau — o token de conexão: endereço do daemon + token da API numa string só, para o log…
+- access_key.luau — o token de conexão: endereço do daemon + token da API numa string só, para o login ter um campo.
 - app.luau — ponto de entrada do `<script>` de app.gv.
 - ctx.d.luau — GERADO POR `glacier check --tipos` — não edite à mão: a próxima geração apaga.
-- download.luau — salvar um arquivo "para baixar" (chave de recuperação, token do registry): vai d…
-- format.luau — fachada: reexporta os builders de views/scripts/fmt_*.luau sob um único módulo, …
-- glacier.d.luau — Definições dos globais que o motor glacier-ui injeta no interpretador Luau em ru…
+- download.luau — salvar um arquivo "para baixar" (chave de recuperação, token do registry): vai direto para a pasta…
+- format.luau — fachada: reexporta os builders de views/scripts/fmt_*.luau sob um único módulo, para os handlers…
+- glacier.d.luau — Definições dos globais que o motor glacier-ui injeta no interpretador Luau em runtime (não existem…
 - helpers.luau — utilitários puros compartilhados pelos handlers_*.luau (sem estado, sem I/O).
-- job_env_actions.luau — as funções globais que os botões do painel das envs do job chamam (components/jo…
-- job_env_core.luau — a lógica das envs e secrets de UM job, sem depender da janela principal (sem Sta…
-- log_window.luau — script da JANELA de logs (runtime OU build) de um serviço/deployment, um motor G…
-- new_job_window.luau — script da JANELA "Novo job", um motor Glacier próprio e ISOLADO do app principal…
-- new_project_window.luau — script da JANELA de "Novo projeto", um motor Glacier próprio e ISOLADO do app pr…
-- new_registry_token_window.luau — script da JANELA "Novo token do registry", um motor Glacier próprio e ISOLADO do…
-- new_service_window.luau — script da JANELA do wizard "Novo serviço", um motor Glacier próprio e ISOLADO do…
-- recovery_kit.luau — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Sett…
-- service_export_window.luau — script da JANELA "Exportar serviço", um motor Glacier próprio e ISOLADO do app p…
-- services_reorder_window.luau — script da JANELA "Reordenar serviços", um motor Glacier próprio e ISOLADO do app…
-- state.luau — estado mutável compartilhado entre todos os handlers/*.luau (mesmo interpretador…
+- job_env_actions.luau — as funções globais que os botões do painel das envs do job chamam…
+- job_env_core.luau — a lógica das envs e secrets de UM job, sem depender da janela principal (sem State/Stream/History)…
+- log_window.luau — script da JANELA de logs (runtime OU build) de um serviço/deployment, um motor Glacier próprio e…
+- new_job_window.luau — script da JANELA "Novo job", um motor Glacier próprio e ISOLADO do app principal (aberto via…
+- new_project_window.luau — script da JANELA de "Novo projeto", um motor Glacier próprio e ISOLADO do app principal (aberto via…
+- new_registry_token_window.luau — script da JANELA "Novo token do registry", um motor Glacier próprio e ISOLADO do app principal…
+- new_service_window.luau — script da JANELA do wizard "Novo serviço", um motor Glacier próprio e ISOLADO do app principal…
+- recovery_kit.luau — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
+- service_export_window.luau — script da JANELA "Exportar serviço", um motor Glacier próprio e ISOLADO do app principal (aberto…
+- services_reorder_window.luau — script da JANELA "Reordenar serviços", um motor Glacier próprio e ISOLADO do app principal (aberto…
+- state.luau — estado mutável compartilhado entre todos os handlers/*.luau (mesmo interpretador, mesma tabela…
 - stylua.toml
 
 ### rustploy-gui/views/scripts/format/ → gui-scripts.md
-- dashboard.luau — builders de lista do dashboard (deployments/projects/ services/docker/ingress/mo…
+- dashboard.luau — builders de lista do dashboard (deployments/projects/ services/docker/ingress/monitoring/deploy…
 - docker_cleanup.luau — resumo textual da limpeza automática de Docker (Settings → Manutenção).
-- git.luau — builders dos provedores/repositórios/branches Git conectados (Gitea/GitHub) — Se…
-- jobs.luau — formata Job/JobSummary/JobRun (tarefas one-shot via docker-compose) pra exibição…
-- registry.luau — formata repositórios/tags do registry OCI embutido pra exibição na sub-aba Docke…
+- git.luau — builders dos provedores/repositórios/branches Git conectados (Gitea/GitHub) — Settings → Git e o…
+- jobs.luau — formata Job/JobSummary/JobRun (tarefas one-shot via docker-compose) pra exibição: tela global…
+- registry.luau — formata repositórios/tags do registry OCI embutido pra exibição na sub-aba Docker > Registry.
 - running.luau — painel "Em execução".
-- service_detail.luau — builders da tela de detalhe de serviço (source, healthcheck, env vars, logs, dep…
-- state_git.luau — a sincronização do estado com o git (Fases 6 e 7 de docs/arquivo/plano-backup-es…
+- service_detail.luau — builders da tela de detalhe de serviço (source, healthcheck, env vars, logs, deployments, domains…
+- state_git.luau — a sincronização do estado com o git (Fases 6 e 7 de docs/arquivo/plano-backup-estado-em-git.md)…
 - time.luau — timestamps e durações.
-- types.luau — tipos compartilhados entre os submódulos fmt_*.luau (as formas dos modelos que c…
+- types.luau — tipos compartilhados entre os submódulos fmt_*.luau (as formas dos modelos que chegam via…
 - util.luau — busca, codificação de array e mapas de estado (paleta = view.rs).
 
 ### rustploy-gui/views/scripts/handlers/ → gui-handlers.md
-- bundle.luau — copiar um serviço para outro servidor (lado do app principal): o botão "Exportar…
-- bundle_import.luau — passo "Importar" do wizard "Novo serviço": recria aqui um serviço exportado de o…
-- connection.luau — ciclo de vida da sessão: init (semeia o contexto), login/logout, configurações d…
-- data_backup.luau — Settings → Backups: o destino S3 dos backups de dados dos serviços (docs/arquivo…
-- deploy_queue.luau — gerência da fila global de deploys (um por vez) na tela Deploy Engine: cancelar/…
+- bundle.luau — copiar um serviço para outro servidor (lado do app principal): o botão "Exportar serviço" da tela…
+- bundle_import.luau — passo "Importar" do wizard "Novo serviço": recria aqui um serviço exportado de outro servidor.
+- connection.luau — ciclo de vida da sessão: init (semeia o contexto), login/logout, configurações do daemon buscadas…
+- data_backup.luau — Settings → Backups: o destino S3 dos backups de dados dos serviços…
+- deploy_queue.luau — gerência da fila global de deploys (um por vez) na tela Deploy Engine: cancelar/promover um item…
 - docker.luau — limpeza de recursos Docker sem uso (imagens, volumes, redes).
-- env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto (shell/projec…
+- env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
 - environments.luau — aba Ambientes do projeto (shell/project_environments.component.gv).
-- history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão "voltar" do mouse; o motor chama…
+- history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão "voltar" do mouse; o motor chama `on_back()`, em…
 - job_env.luau — tela "Variáveis e secrets do job" (shell/job_env.component.gv).
-- jobs.luau — ações da tela global "Schedules" (sidebar) e da aba "Jobs" do projeto: rodar ago…
+- jobs.luau — ações da tela global "Schedules" (sidebar) e da aba "Jobs" do projeto: rodar agora, aquecer…
 - language.luau — idioma da interface: restaura o escolhido da última vez, troca ao vivo e lembra.
 - nav.luau — navegação da sidebar/tabs e busca do topbar.
-- project_databases.luau — aba "Bancos compartilhados" do projeto (shell/project_databases.component.gv): o…
-- projects.luau — grade de projetos: criar/editar/remover projeto, variáveis de ambiente de projet…
-- recover.luau — Settings → Recuperar: recuperar este servidor a partir do git + chave de recuper…
+- project_databases.luau — aba "Bancos compartilhados" do projeto (shell/project_databases.component.gv): os databases…
+- projects.luau — grade de projetos: criar/editar/remover projeto, variáveis de ambiente de projeto, ações de serviço…
+- recover.luau — Settings → Recuperar: recuperar este servidor a partir do git + chave de recuperação + backups no…
 - recovery_key.luau — Settings → Chave de recuperação (docs/arquivo/plano-chave-de-recuperacao.md).
-- registry.luau — sub-aba Docker > Registry: navega repo→tags (fetch sob demanda, tags não vêm no …
-- routes.luau — rotas próprias na tela Ingress (home/ingress.component.gv): lista, editor num pa…
-- secret_rows.luau — o NOME do secret editável no lugar, nas listas de secrets do projeto (shell/proj…
-- secrets.luau — aba "Secrets" do projeto: criar/sobrescrever e apagar valores cifrados, e o atal…
-- service_backup.luau — aba Dados → "Backup no S3": os backups dos dados do serviço no S3 (docs/arquivo/…
-- service_description.luau — campo "Descrição" do cabeçalho do serviço (service.component.gv): grava só a des…
-- services.luau — detalhe do serviço (service.component.gv): fetch completo, mutações de spec/env,…
-- settings.luau — Settings (Web Server) e Settings → Git (provedores Gitea: conectar via OAuth/PAT…
-- state_git.luau — Settings → Sync: a sincronização do estado de infra com um repositório git (Fase…
-- stream.luau — consumidor do SSE de /api/events: aplica o snapshot periódico (2s) e os eventos …
-- volumes.luau — tela Volumes (home/volumes.component.gv): cada volume com quem monta (serviço e …
+- registry.luau — sub-aba Docker > Registry: navega repo→tags (fetch sob demanda, tags não vêm no snapshot…
+- routes.luau — rotas próprias na tela Ingress (home/ingress.component.gv): lista, editor num painel e apagar.
+- secret_rows.luau — o NOME do secret editável no lugar, nas listas de secrets do projeto…
+- secrets.luau — aba "Secrets" do projeto: criar/sobrescrever e apagar valores cifrados, e o atalho "usar secret" da…
+- service_backup.luau — aba Dados → "Backup no S3": os backups dos dados do serviço no S3…
+- service_description.luau — campo "Descrição" do cabeçalho do serviço (service.component.gv): grava só a descrição com…
+- services.luau — detalhe do serviço (service.component.gv): fetch completo, mutações de spec/env, ciclo de vida…
+- settings.luau — Settings (Web Server) e Settings → Git (provedores Gitea: conectar via OAuth/PAT, atualizar lista…
+- state_git.luau — Settings → Sync: a sincronização do estado de infra com um repositório git (Fases 6 e 7 de…
+- stream.luau — consumidor do SSE de /api/events: aplica o snapshot periódico (2s) e os eventos vivos do bus…
+- volumes.luau — tela Volumes (home/volumes.component.gv): cada volume com quem monta (serviço e caminho…
 - wizard.luau — wizard "Novo serviço".
 
 ### rustploy-gui/views/scripts/net/ → gui-scripts.md
 - api.luau — cliente HTTP/JSON da API do daemon.
 
 ### rustploy-gui/views/service/ → gui-views.md
-- advanced.component.gv
-- connection.component.gv
-- dados.component.gv
-- databases.component.gv
-- deployments.component.gv
-- domains.component.gv
-- environment.component.gv
-- general.component.gv
-- general_compose.component.gv
-- general_git.component.gv
-- general_gitea.component.gv
-- general_registry.component.gv
-- general_zip.component.gv
-- healthcheck.component.gv
-- logs.component.gv
-- migrar.component.gv
+- advanced.component.gv — Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências (ordem de subida) e…
+- connection.component.gv — Connection (valores copiáveis)
+- dados.component.gv — Dados do serviço: exportar/importar os volumes (ou o dump do banco)
+- databases.component.gv — Databases (só no servidor compartilhado): os databases dele, para quais projetos, com Editar.
+- deployments.component.gv — Deployments
+- domains.component.gv — Domains (editável): lista de rotas HTTP (domínio → porta de container, TLS por rota), mais o form…
+- environment.component.gv — Environment
+- general.component.gv — General (source / build, editável)
+- general_compose.component.gv — Editor do YAML de um serviço Compose (bancos/brokers); o corpo do `if @service_source_kind ==…
+- general_git.component.gv — Sub-aba Git do provider: URL/imagem crua; corpo do `if @provider_tab == "git"` de…
+- general_gitea.component.gv — Sub-aba conta conectada (Gitea/GitHub): picker conta/repo/branch; corpo do `if @provider_tab ==…
+- general_registry.component.gv — Sub-aba Registry do provider: escolhe repositório e tag do registry embutido; corpo do `if…
+- general_zip.component.gv — Sub-aba Zip do provider: upload local com Dockerfile na raiz; corpo do `if @provider_tab == "zip"`…
+- healthcheck.component.gv — Healthcheck (editável)
+- logs.component.gv — Aba Logs do detalhe do serviço (importada por service.component.gv).
+- migrar.component.gv — Migrar este banco para um servidor compartilhado
 
 ### rustploy-gui/views/shell/ → gui-views.md
-- deployments.component.gv
-- job_env.component.gv
-- project_databases.component.gv
-- project_env.component.gv
-- project_environments.component.gv
-- project_jobs.component.gv
-- project_secrets.component.gv
-- project_services.component.gv
-- projects.component.gv
+- deployments.component.gv — Lista de deployments (view = deployments); importada por shell.component.gv.
+- job_env.component.gv — Tela "Variáveis e secrets do job" (view = job_env): cabeçalho com "Voltar" e o painel das envs.
+- project_databases.component.gv — Aba "Bancos compartilhados" do projeto: os databases gerenciados que o projeto usa (a env var é do…
+- project_env.component.gv — Aba Variáveis do projeto.
+- project_environments.component.gv — Aba Ambientes do projeto (handlers/environments.luau).
+- project_jobs.component.gv — Aba Jobs do projeto.
+- project_secrets.component.gv — Aba Secrets do projeto; a condição de carregamento vai na chamada.
+- project_services.component.gv — Projeto aberto (view = project_services): cabeçalho/edição, sub-abas e grade de serviços; cada…
+- projects.component.gv — Lista de projetos (view = projects); importada por shell.component.gv.
 
 ### rustploy-gui/views/styles/ → gui-views.md
 - app.gss — Rustploy — glacier-ui stylesheet.
@@ -2012,11 +1249,11 @@
 - Cargo.toml — Shared types and protocol definitions for the Rustploy PaaS platform
 
 ### rustploy-shared/src/
-- lib.rs — Tipos compartilhados entre o daemon e os clientes: domínio, protocolo e nomes de…
-- naming.rs — Nomes derivados de um projeto ou serviço: containers, redes, stacks Compose e al…
+- lib.rs — Tipos compartilhados entre o daemon e os clientes: domínio, protocolo e nomes derivados.
+- naming.rs — Nomes derivados de um projeto ou serviço: containers, redes, stacks Compose e aliases DNS.
 
 ### rustploy-shared/src/domain/
-- audit.rs — Auditoria de valores em claro no estado de infra (plano `docs/plano-backup-estad…
+- audit.rs — Auditoria de valores em claro no estado de infra (plano `docs/plano-backup-estado-em-git.md`, R6).
 - data_backup.rs — Backup dos dados dos serviços para um S3.
 - database.rs
 - deployment.rs
@@ -2026,14 +1263,14 @@
 - ingress.rs
 - job.rs
 - metrics.rs
-- mod.rs — Modelos de domínio: projeto, serviço e suas fontes, deployment, jobs, bancos, re…
+- mod.rs — Modelos de domínio: projeto, serviço e suas fontes, deployment, jobs, bancos, registry e inventário…
 - project.rs
 - registry.rs
 - service.rs
 - service_bundle.rs
 - service_data.rs — Dados de um serviço (volumes) que podem ser exportados e importados.
 - source.rs
-- state_git.rs — Sincronização do estado de infra com um repositório git (plano `docs/plano-backu…
+- state_git.rs — Sincronização do estado de infra com um repositório git (plano…
 - update.rs — Verificação de versão: o que o daemon responde a `Command::CheckUpdate`.
 - wizard.rs
 
@@ -2041,22 +1278,22 @@
 - command.rs — `Command`: tudo o que o cliente pede ao daemon.
 - event.rs — `Event`: o que o SSE entrega ao cliente.
 - logs.rs — Linhas de log: stream de origem e entradas de container/build.
-- mod.rs — Protocolo da API: `Command` (o que o cliente pede), `Response` e `Event` (o que …
+- mod.rs — Protocolo da API: `Command` (o que o cliente pede), `Response` e `Event` (o que o SSE entrega).
 - response.rs — `Response`: a resposta a cada `Command`.
 
 ### rustploy-shared/update-core/
-- Cargo.toml — Shared update logic for the Rustploy daemon and desktop app: release version com…
+- Cargo.toml — Shared update logic for the Rustploy daemon and desktop app: release version comparison
 
 ### rustploy-shared/update-core/src/ → update-core.md
-- dpkg_version.rs — Comparação de versões de **pacote Debian** (`1:0.1.10-1`), pelo algoritmo da pol…
+- dpkg_version.rs — Comparação de versões de **pacote Debian** (`1:0.1.10-1`), pelo algoritmo da política Debian (o…
 - installer.rs — A instalação de um pacote assinado, em duas fases:
-- lib.rs — Lógica de atualização comum ao daemon e ao app: um só lugar decide se uma versão…
-- outcome.rs — O resultado da última atualização, gravado pelo updater (root) e lido pelo daemo…
-- package.rs — A decisão "este pacote assinado pode ser instalado aqui?", como função pura: cru…
-- release.rs — Os arquivos de uma release do GitHub e a escolha do pacote certo para esta máqui…
-- signature.rs — Verificação da assinatura minisign de um pacote e leitura do comentário confiáve…
+- lib.rs — Lógica de atualização comum ao daemon e ao app: um só lugar decide se uma versão é mais nova que…
+- outcome.rs — O resultado da última atualização, gravado pelo updater (root) e lido pelo daemon depois de…
+- package.rs — A decisão "este pacote assinado pode ser instalado aqui?", como função pura: cruza o que a…
+- release.rs — Os arquivos de uma release do GitHub e a escolha do pacote certo para esta máquina.
+- signature.rs — Verificação da assinatura minisign de um pacote e leitura do comentário confiável.
 - staging.rs — Cópia segura do pacote para um diretório que só o root controla.
-- system.rs — Tudo que o updater pede ao sistema (rodar comando, esperar) passa por aqui, para…
+- system.rs — Tudo que o updater pede ao sistema (rodar comando, esperar) passa por aqui, para os testes trocarem…
 - version.rs — Comparação de versões de release (semver), tolerante ao `v` das tags.
 
 ### rustploy-shared/update-core/tests/fixtures/
@@ -2078,6 +1315,7 @@
 
 ### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/
 - SKILL.md — Apps da Itemize no rustploy-ms
+- templates/ — esqueleto de app (backend + frontend) que a skill rustploy-app copia (34 arquivos, não indexados)
 
 ### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/references/
 - backend-rust-axum.md — Backend: Rust + Axum + Postgres, em camadas
@@ -2085,72 +1323,6 @@
 - erros-comuns.md — Erros que acontecem (e como evitar)
 - frontend-vue.md — Frontend: Vue 3 + Vite + TypeScript, servido por nginx
 - rustploy-mcp.md — Operar o rustploy-ms pelo MCP
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/
-- README.app.md — <Nome do app>
-- gitignore
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/backend/
-- .dockerignore
-- .env.example
-- Cargo.toml
-- Dockerfile
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/backend/migrations/
-- 20260101000001_create_users.sql
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/backend/migrator/
-- docker-compose.yml
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/backend/src/
-- config.rs — Configuração lida do ambiente.
-- error.rs — Erro único da aplicação.
-- main.rs — Ponto de entrada.
-- security.rs — Senhas (argon2) e tokens (JWT), mais o extrator `AuthUser` para rotas protegidas…
-- seed.rs — Usuário inicial.
-- state.rs — Estado compartilhado: monta repositories e services uma vez, na subida.
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/backend/src/models/
-- mod.rs — Entidades (o que vem do banco) e DTOs (o que entra e sai pela API).
-- user.rs
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/backend/src/repositories/
-- mod.rs — Camada de dados: o único lugar com SQL.
-- user_repository.rs
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/backend/src/routes/
-- auth.rs
-- health.rs
-- mod.rs — Camada HTTP: só traduz requisição → service → resposta.
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/backend/src/services/
-- auth_service.rs
-- mod.rs — Regras de negócio.
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/frontend/
-- .dockerignore
-- Dockerfile
-- vite.config.ts
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/frontend/docker/
-- default.conf.template
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/frontend/src/
-- App.vue
-- main.ts
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/frontend/src/api/
-- http.ts
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/frontend/src/router/
-- index.ts
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/frontend/src/stores/
-- auth.ts
-
-### rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/frontend/src/views/
-- HomeView.vue
-- LoginView.vue
 
 ### tools/
 - sign-release.sh
@@ -2160,6 +1332,6 @@
 - Cargo.toml — Gera docs/indice/: índice de arquivos e símbolos para busca barata por agentes
 
 ### tools/indexer/src/ → tools.md
-- commands.rs — `comandos.md`: uma linha por variante de `Command` ligando as três pontas de uma…
-- main.rs — Gera `docs/indice/`: um mapa de arquivos e símbolos pensado para um agente achar…
-- script.rs — Índice dos arquivos que não são Rust: scripts Luau e JS, templates `.gv`/`.gvb`,…
+- commands.rs — `comandos.md`: uma linha por variante de `Command` ligando as três pontas de uma feature: o handler…
+- main.rs — Gera `docs/indice/`: um mapa de arquivos e símbolos pensado para um agente achar "onde está a…
+- script.rs — Índice dos arquivos que não são Rust: scripts Luau e JS, templates `.gv` (e o nome antigo `.gvb`…

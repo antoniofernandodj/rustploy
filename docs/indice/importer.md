@@ -12,7 +12,7 @@ struct Cli { command }
 enum Commands { Dokploy }
 fn main() -> Result<()>
 
-### warnings.rs — `Report` do importer: problemas encontrados na migração, por severidade (bloqueante, aviso, informaç…
+### warnings.rs — `Report` do importer: problemas encontrados na migração, por severidade (bloqueante, aviso…
 enum Severity { Blocking, Warning, Info }
 struct Issue { severity, scope, code, message, hint }
 struct Report { issues }
@@ -27,7 +27,7 @@ impl Report
 
 ### mod.rs — Grava os dados transformados no banco do rustploy (ou num arquivo SQL), casando projetos pelo nome.
 fn write_sql_file(path, data) -> Result<()>
-fn write_to_db(data) -> Result<()> — Grava os dados transformados direto no SQLite do rustploy: atualiza ou cria projetos pelo nome e sub…
+fn write_to_db(data) -> Result<()> — Grava os dados transformados direto no SQLite do rustploy: atualiza ou cria projetos pelo nome e…
 
 ## rustploy-daemon/crates/importer/src/source/
 
@@ -46,7 +46,7 @@ impl DokploySource
 
 ## rustploy-daemon/crates/importer/src/transform/
 
-### dokploy.rs — Converte os dados do Dokploy em projetos e serviços do rustploy, anotando o que não dá para migrar n…
+### dokploy.rs — Converte os dados do Dokploy em projetos e serviços do rustploy, anotando o que não dá para migrar…
 fn transform(data, gitea_url) -> (TransformedData, Report)
 fn parse_env(env_str) -> Vec<EnvVar>
 fn normalize_path(path) -> String

@@ -174,9 +174,14 @@ fração disso.
 1. **`docs/indice/INDEX.md`** (os caminhos do índice já vêm com o repo na
    frente, ex. `rustploy-gui/views/…`): a árvore dos três repositórios, com uma linha de
    responsabilidade por arquivo, e qual índice de área cobre cada diretório.
+   No topo, **"Documentação de dependências"** aponta a doc do `glacier-ui` na
+   versão fixada (no registry do cargo): é lá que se descobre o que uma
+   primitiva do `.gv` aceita, antes de ler o código-fonte do motor.
 2. **O índice da área** (`daemon-deploy.md`, `gui-handlers.md`, `webui.md`…):
    structs com campos, enums com variantes, métodos sob `impl Tipo`, funções
-   Luau/JS e handlers dos `.gv`, cada um com a primeira frase da sua doc.
+   Luau/JS e, nos `.gv`, props, componentes usados (`usa`), handlers (funções
+   Luau) e `motor` (ações do glacier, como `window.close`), cada um com a
+   primeira frase da sua doc. Um arquivo de testes lista os nomes dos testes.
    Para seguir uma feature de ponta a ponta, **`comandos.md`** liga cada
    `Command` ao handler no daemon e a quem o chama na GUI, na webui e na API de
    agente, e lista as lacunas de paridade entre os dois clientes.
@@ -189,7 +194,9 @@ símbolo é criado, renomeado ou apagado. Nesse caso, rode **`make index`** (ou
 `cargo run -p indexer`) e commite `docs/indice/` junto com o ponteiro novo dos submodules. O indexador
 lê o toplevel git de onde roda e falha se ele não for o agregador (sem `.gitmodules`). Ele gera e checa tudo
 em memória antes de gravar: se um arquivo não parseia, se o `enum Command` some
-ou se uma área fica vazia (diretório movido), ele sai com erro dizendo o quê e
+se uma área fica vazia (diretório movido) ou se a maioria dos `.gv`/`.luau`/`.js`
+sai sem descrição nem símbolo (o formato mudou e o parser não acompanhou) ou se 3+ handlers dos `.gv` não têm
+função Luau com o nome (o extrator lendo errado; 1 ou 2 só avisam), ele sai com erro dizendo o quê e
 **não altera nada**, para o índice nunca ficar pela metade. Os arquivos são gerados:
 não edite à mão. A descrição de cada item vem do `//!`/`///` (ou do comentário
 de cabeçalho, em Luau/JS/`.gv` — neste, as linhas `//` do topo), então documentar o código melhora o índice.

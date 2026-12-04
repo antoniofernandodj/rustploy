@@ -1,178 +1,435 @@
-# Índice: rustploy-gui: telas e componentes .gvb, estilos
+# Índice: rustploy-gui: telas e componentes .gv, estilos
 
 > Gerado por `make index`; não editar à mão. Sem números de linha:
 > `grep -n "nome" <dir><arquivo>` dá a linha. Cada item: `nome(params) — doc`.
-> `.gv`: `<screen>`/`<component>`, `props`, `imports` (componentes), `script`, `views` (valores de `if="{view}" equals=`) e `handlers` (chamados em `on_*=`).
+> `.gv`: `<app>`/`<screen>`/`<component>`, `props`, `imports` (`link(rel = import)`), `usa` (componentes instanciados), `script`, `telas` (as `screen(name = …)` do app), `views` (valores de `@view ==`), `abas` (valores de `@tab`/`@*_tab`), `handlers` (`on_*` e `action`, funções Luau) e `motor` (ações do glacier: `window.close`…).
 
 ## rustploy-gui/views/
 
-### app.gv
+### app.gv — Raiz do app: a janela (tamanho, decorações), tema, fontes e bandeja, a tela principal (login →…
+<app>
+imports: Login, Shell
+script: scripts/app.luau
+telas: app, log, new_job, new_service, new_project, new_registry_token, service_export, services_reorder
+motor: notifications.toggle, tray.open, tray.quit, window.close, window.drag, window.maximize, window.minimize, window.resize
 
-### home.component.gv
+### home.component.gv — Telas globais da sidebar, cada uma numa seção por valor de view: Monitoring, Ingress, Deploy…
+<component>
+imports: HomeDeployEngine, HomeDocker, HomeIngress, HomeMonitoring, HomeRunning, HomeSchedules, HomeSettings, HomeVolumes
+views: running, monitoring, ingress, deploy_engine, docker, volumes, settings, schedules, support
 
-### log_window.screen.gv
+### log_window.screen.gv — Janela de LOGS AO VIVO (runtime OU build): motor Glacier próprio e ISOLADO do app principal, aberta…
+<screen>
+script: scripts/log_window.luau
+handlers: copy_ctx, log_window_load_older
+motor: textarea_end, textarea_top, window.close, window.drag, window.maximize, window.minimize, window.resize
 
-### login.component.gv
+### login.component.gv — Tela de login: um campo, o token de conexão (base64 de host:porta::token), com um select dos…
+<component>
+handlers: access_key_input, choose_saved_server, connect, copy_ctx, forget_server, language_select_english, language_select_portuguese, update_app_apply, update_app_cancel
 
-### new_job_window.screen.gv
+### new_job_window.screen.gv — Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do app principal…
+<screen "t(">
+imports: JobEnvPanel, PickerRow, TabButton
+usa: PickerRow, TabButton
+script: scripts/new_job_window.luau
+handlers: cancel, new_job_back, new_job_create, new_job_env_add, new_job_env_back, new_job_env_delete, new_job_env_row_key, new_job_env_row_value, new_job_env_use_secret, new_job_git_provider_pick, new_job_git_repo_pick, new_job_kind, new_job_open_env, new_job_pick_no_service, new_job_pick_project, new_job_pick_service, new_job_source
+motor: window.close, window.drag, window.minimize
 
-### new_project_form.screen.gv
+### new_project_form.screen.gv — Janela "Novo projeto": motor Glacier próprio, aberto por open_window a partir do app principal…
+<screen "t(">
+script: scripts/new_project_window.luau
+handlers: cancel, new_project_show_validation_errors, submit_project
+motor: window.close, window.drag, window.minimize
 
-### new_registry_token_window.screen.gv
+### new_registry_token_window.screen.gv — Janela "Novo token do registry": motor Glacier próprio, aberto por open_window a partir do app…
+<screen "t(">
+script: scripts/new_registry_token_window.luau
+handlers: copy_ctx, new_registry_token_create, new_registry_token_show_validation_errors
+motor: window.close, window.drag, window.minimize
 
-### new_service.component.gv
+### new_service.component.gv — Wizard "Novo serviço" (view=new_service): tipo → formulário por tipo, espelhando o fluxo do antigo…
+<component>
+imports: PickerRow, TemplateRow
+usa: PickerRow, TemplateRow
+handlers: import_analyze, import_choice, import_clear, import_create, import_pick_file, import_use_provider, new_service_back, new_service_broker, new_service_cancel, new_service_create, new_service_database, new_service_kind, new_service_pick_template, new_service_storage, new_service_template_search
+motor: field
 
-### new_service_window.screen.gv
+### new_service_window.screen.gv — Janela do wizard "Novo serviço": motor Glacier próprio, aberto por open_window…
+<screen "t(">
+imports: NewServiceWizard, PickerRow, TemplateRow
+script: scripts/new_service_window.luau
+motor: window.close, window.drag, window.minimize
 
-### service.component.gv
+### service.component.gv — Detalhe de um serviço: cabeçalho com ações (deploy, stop, reload) e as abas General (fonte)…
+<component>
+imports: ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceLogsTab, ServiceMigrarTab, TabButton
+usa: ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceLogsTab, ServiceMigrarTab, TabButton, rp-badge
+abas: general, connection, environment, domains, migrar, dados, databases, deployments, healthcheck, logs, advanced
+handlers: open_export_window, open_logs_window, open_project, service_deploy, service_description_change, service_rebuild, service_reload, service_stop, service_title_change, service_warm, tab
 
-### service_export_window.screen.gv
+### service_export_window.screen.gv — Janela "Exportar serviço": motor Glacier próprio, aberto por open_window a partir do app principal…
+<screen "t(">
+script: scripts/service_export_window.luau
+handlers: copy_ctx, export_all, export_none, export_save, export_show, export_suggested, export_toggle
+motor: field, window.close, window.drag, window.minimize
 
-### services_reorder_window.screen.gv
+### services_reorder_window.screen.gv — Janela "Reordenar serviços": motor Glacier próprio, aberto por open_window a partir do app…
+<screen "t(">
+script: scripts/services_reorder_window.luau
+handlers: cancel, services_reorder_apply, services_reorder_drag
+motor: window.close, window.drag, window.minimize
 
-### shell.component.gv
+### shell.component.gv — Casca do app conectado: sidebar, topbar e as views de projeto (Deployments, Projects, serviços de…
+<component>
+imports: DeploymentsView, HomeViews, JobActions, JobEnvView, LoadingRow, NavItem, PickerRow, ProjectCard, ProjectServicesView, ProjectsView, RunningCard, ServiceCard, ServiceDetail, StatCard, StateCell, TabButton, TableLink, TemplateRow, rp-badge
+usa: NavItem
+views: deployments, projects, project_services, job_env, service
+handlers: disconnect, nav_deploy_engine, nav_deployments, nav_docker, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_schedules, nav_settings, nav_support, nav_volumes, search_changed, state_git_open, stop_all
+motor: app:drawer::toggle:menu
 
 ## rustploy-gui/views/components/
 
-### badge.component.gv
+### badge.component.gv — Variante "badge" da célula de estado (mesmo ponto + rótulo, mas com o espaçamento/estilo de crachá…
+<component>
+props: color, label
 
-### job_actions.component.gv
+### job_actions.component.gv — Botão "⋯" de uma linha de job, que abre o painel sobreposto com todas as ações do job.
+<component>
+props: job_id, job_name, running, enabled, enabled_label, last_run_id, is_warm, is_warming, warm_kind, warm_label, warm_reason, warmed_at_label
+imports: StateCell
+usa: StateCell
+handlers: job_delete, job_env_open, job_rebuild, job_run_cancel, job_run_now, job_toggle, job_warm, open_edit_job_window, open_job_logs_window
 
-### job_env_panel.component.gv
+### job_env_panel.component.gv — Painel das envs e dos secrets de UM job, com os mesmos botões da aba Environment do serviço.
+<component>
+handlers: job_env_add, job_env_delete, job_env_import, job_env_new_use_secret, job_env_reorder, job_env_row_key, job_env_row_reset, job_env_row_save, job_env_row_secret, job_env_row_use_secret, job_env_row_value, job_env_show_validation_errors, job_env_text_cancel, job_env_text_toggle, job_env_to_project, job_env_to_secret, job_secret_add, job_secret_add_show_validation_errors, job_secret_copy, job_secret_delete, job_secret_hide, job_secret_name_change, job_secret_reveal, job_secret_to_env, job_secret_to_project
 
-### loading_row.component.gv
+### loading_row.component.gv — Linha "Carregando dados…" com spinner.
+<component>
+props: note
 
-### nav_item.component.gv
+### nav_item.component.gv — Item de navegação da sidebar: ícone (sempre visível) + rótulo (some abaixo de 900px de largura…
+<component>
+props: label, icon, target, action, badge
 
-### picker_row.component.gv
+### picker_row.component.gv — Linha de escolha do wizard "Novo serviço": título + subtítulo à esquerda e um botão de ação à…
+<component>
+props: title, subtitle, button_label, action
 
-### project_card.component.gv
+### project_card.component.gv — Card de projeto da grade de Projetos: nome, contagem de serviços, a descrição (cortada, com popover…
+<component>
+props: id, name, service_count, running_count, description, description_short, description_truncated, description_popover_key, can_delete, filler, environment_label
+handlers: delete_project, open_project
 
-### running_card.component.gv
+### running_card.component.gv — Card de serviço do painel "Em execução": o resumo especializado por tipo (branch para Git, motor…
+<component>
+props: filler, id, name, port, status_label, status_color, kind_label, branch, detail, domains, cpu, mem, checks, has_webhook, webhook, webhook_shown, reveal_label, has_warm, warm_label, warm_color
+usa: rp-badge
+handlers: copy_webhook, open_service, running_deploy, running_toggle_reveal, service_stop_id
 
-### service_card.component.gv
+### service_card.component.gv — Card de serviço da aba "Serviços" de um projeto — o análogo do ProjectCard.
+<component>
+props: id, name, description, description_whole, description_truncated, description_popover_key, port, status_color, status_label, has_warm, has_pending, warm_label, warm_color, warm_reason, cpu, mem, filler, container_name, container_id, container_name_full, container_id_full, container_extra
+usa: rp-badge
+handlers: copy_container_id, copy_container_name, open_export_window, open_service, service_card_deploy, service_stop_id, stop_delete_service
 
-### stat_card.component.gv
+### stat_card.component.gv — Tile de KPI do cabeçalho (STATUS/UPTIME/SERVICES/CPU/…).
+<component>
+props: label, value, accent
 
-### state_cell.component.gv
+### state_cell.component.gv — Célula de estado das tabelas: o ponto colorido "●" + o rótulo, ambos na mesma cor.
+<component>
+props: kind, label
 
-### tab_button.component.gv
+### tab_button.component.gv — Botão de aba genérico.
+<component>
+props: label, current, target, action
 
-### table_link.component.gv
+### table_link.component.gv — Hiperlink de célula de tabela: o nome de um serviço ou de um projeto que abre a tela dele (os…
+<component>
+props: kind, id, label
+handlers: open_project, open_service
 
-### template_row.component.gv
+### template_row.component.gv — Linha do catálogo de templates de aplicação: logo à esquerda (vetor ou raster conforme logo_kind)…
+<component>
+props: name, description, logo, logo_kind, action
 
 ## rustploy-gui/views/home/
 
-### deploy_engine.component.gv
+### deploy_engine.component.gv — Seção `deploy_engine` (view = deploy_engine) das telas globais; importada por home.component.gv.
+<component>
+imports: EngineExecutandoTab, EngineFilaTab, EngineHistoricoTab, StatCard, TabButton
+usa: EngineExecutandoTab, EngineFilaTab, EngineHistoricoTab, StatCard, TabButton
+abas: fila, executando, historico
+handlers: deploy_engine_tab
 
-### docker.component.gv
+### docker.component.gv — Seção `docker` (view = docker) das telas globais; importada por home.component.gv.
+<component>
+imports: DockerContainersTab, DockerImagesTab, DockerNetworksTab, DockerRegistryTab, DockerVolumesTab, StatCard, TabButton
+usa: DockerContainersTab, DockerImagesTab, DockerNetworksTab, DockerRegistryTab, DockerVolumesTab, StatCard, TabButton
+abas: containers, images, volumes, networks, registry
+handlers: docker_tab
 
-### ingress.component.gv
+### ingress.component.gv — Seção `ingress` (view = ingress) das telas globais; importada por home.component.gv.
+<component>
+imports: StatCard, TabButton, TableLink
+usa: StatCard, TabButton, TableLink
+abas: custom, domains, ports
+handlers: ingress_tab, route_delete, route_edit, route_editor_close, route_form_mode_forward, route_form_mode_redirect, route_form_project_change, route_new, route_rule_add, route_rule_path, route_rule_port, route_rule_remove, route_rule_service, route_rule_strip, route_save
+motor: field
 
-### monitoring.component.gv
+### monitoring.component.gv — Seção `monitoring` (view = monitoring) das telas globais; importada por home.component.gv.
+<component>
+imports: StatCard, TableLink
+usa: StatCard, TableLink
 
-### running.component.gv
+### running.component.gv — Seção `running` (view = running) das telas globais; importada por home.component.gv.
+<component>
+imports: RunningCard, StatCard
+usa: RunningCard, StatCard
+handlers: open_project
 
-### schedules.component.gv
+### schedules.component.gv — Seção `schedules` (view = schedules) das telas globais; importada por home.component.gv.
+<component>
+imports: JobActions, StatCard, StateCell
+usa: JobActions, StatCard, StateCell
+handlers: open_new_job_window
 
-### settings.component.gv
+### settings.component.gv — Seção `settings` (view = settings) das telas globais; importada por home.component.gv.
+<component>
+imports: SettingsBackupsTab, SettingsGitSyncTab, SettingsGitTab, SettingsLanguageTab, SettingsMaintenanceTab, SettingsRecoverTab, SettingsRecoveryKeyTab, SettingsUpdatesTab, SettingsWebTab
+abas: web, git, maintenance, gitsync, backups, recoverykey, recover, updates, language
+handlers: settings_tab_pick
 
-### volumes.component.gv
+### volumes.component.gv — Tela Volumes (handlers/volumes.luau): os volumes que guardam dados, com quem monta cada um (serviço…
+<component>
+imports: StatCard
+usa: StatCard
+handlers: volumes_adopt, volumes_adopt_cancel, volumes_adopt_confirm, volumes_refresh, volumes_remove, volumes_toggle
 
 ## rustploy-gui/views/home/deploy_engine/
 
-### executando.component.gv
+### executando.component.gv — Aba "Executando" do Deploy Engine; importada por deploy_engine.component.gv.
+<component>
+imports: StateCell, TableLink
+usa: StateCell, TableLink
+handlers: deploy_engine_close_detail, deploy_engine_open_detail, queue_cancel
 
-### fila.component.gv
+### fila.component.gv — Aba "Fila" do Deploy Engine; importada por deploy_engine.component.gv.
+<component>
+imports: TableLink
+usa: TableLink
+handlers: queue_cancel, queue_promote, queue_reorder, queue_toggle_pause
 
-### historico.component.gv
+### historico.component.gv — Aba "Histórico" do Deploy Engine; importada por deploy_engine.component.gv.
+<component>
+imports: StateCell, TableLink
+usa: StateCell, TableLink
 
 ## rustploy-gui/views/home/docker/
 
-### containers.component.gv
+### containers.component.gv — Containers — um por serviço gerido pelo Rustploy (ligação com projeto/serviço é direta, já que o…
+<component>
+imports: StateCell
+usa: StateCell
+handlers: docker_prune_containers, docker_remove_container, docker_stop_container
 
-### images.component.gv
+### images.component.gv — Images — projeto/serviço é melhor esforço (inferido pela tag; imagens manuais/de terceiros ficam…
+<component>
+imports: StateCell
+usa: StateCell
+handlers: docker_only_used, docker_prune_images, docker_remove_image
+motor: field
 
-### networks.component.gv
+### networks.component.gv — Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
+<component>
+imports: StateCell
+usa: StateCell
+handlers: docker_only_used, docker_prune_networks, docker_remove_network
 
-### registry.component.gv
+### registry.component.gv — Registry — repositórios/tags do registry OCI embutido (Fase 1: só push/pull via docker CLI; sem…
+<component>
+handlers: registry_close_repo, registry_gc, registry_open_repo, registry_open_token_window, registry_remove_repo, registry_remove_tag, registry_remove_token, registry_retention_save
+motor: field
 
-### volumes.component.gv
+### volumes.component.gv — Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela stack Compose) ou, se o…
+<component>
+imports: StateCell
+usa: StateCell
+handlers: docker_only_used, docker_prune_volumes, docker_remove_volume
+motor: field
 
 ## rustploy-gui/views/home/settings/
 
-### backups.component.gv
+### backups.component.gv — Settings → Backups: o destino S3 dos backups de dados dos serviços (plano em…
+<component>
+handlers: backup_destination_clear, backup_destination_save, backup_destination_test, recovery_key_open
+motor: field
 
-### git.component.gv
+### git.component.gv — Git: contas conectadas + formulário de conexão
+<component>
+imports: TabButton
+usa: TabButton
+handlers: copy_ctx, git_provider_connect, git_provider_delete, git_provider_kind, git_provider_refresh
+motor: open
 
-### gitsync.component.gv
+### gitsync.component.gv — Settings → Sincronização: o estado de infra (projetos, serviços, jobs, secrets cifrados) versionado…
+<component>
+handlers: infra_download, recovery_key_open, state_git_allow_finding, state_git_block_again, state_git_clear, state_git_dismiss_removal, state_git_provider_pick, state_git_resolve_local, state_git_resolve_remote, state_git_resume, state_git_save, state_git_sync_now
 
-### language.component.gv
+### language.component.gv — Idioma: escolha do idioma da interface (antes ficava na barra do topo e no login).
+<component>
+handlers: language_select_english, language_select_portuguese
 
-### maintenance.component.gv
+### maintenance.component.gv — Manutenção: limpeza automática de recursos do runtime sem uso (ver…
+<component>
+handlers: docker_cleanup_run_now, docker_cleanup_save, warm_target_toggle
+motor: field
 
-### recover.component.gv
+### recover.component.gv — Settings → Recuperar: recuperar este servidor (git + chave de recuperação + backups no S3), Fase 4…
+<component>
+handlers: recover_cancel, recover_load_kit, recover_run, recover_start
 
-### recoverykey.component.gv
+### recoverykey.component.gv — Settings → Chave de recuperação (plano em docs/arquivo/plano-chave-de-recuperacao.md).
+<component>
+handlers: recovery_key_copy, recovery_key_dismiss, recovery_key_generate, recovery_key_provider_pick, recovery_key_save_again
 
-### updates.component.gv
+### updates.component.gv — Atualizações: pergunta ao daemon se há release mais nova (Command::CheckUpdate).
+<component>
+handlers: copy_ctx, update_app_apply, update_app_cancel, update_apply, update_check_now, update_rollback
 
-### web.component.gv
+### web.component.gv — Web Server (default)
+<component>
+handlers: copy_ctx, settings_save
 
 ## rustploy-gui/views/service/
 
-### advanced.component.gv
+### advanced.component.gv — Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências (ordem de subida) e…
+<component>
+handlers: accept_links_toggle, advanced_save, consumer_add, consumer_delete, dependency_add, dependency_delete, link_add, link_delete, link_edit, link_edit_cancel, link_form_field, link_target_pick, pre_deploy_check_add, pre_deploy_check_delete, pre_deploy_check_reorder, service_warm_after_cleanup_toggle
+motor: field
 
-### connection.component.gv
+### connection.component.gv — Connection (valores copiáveis)
+<component>
+usa: rp-badge
+handlers: copy_ctx, shared_disable, shared_enable
 
-### dados.component.gv
+### dados.component.gv — Dados do serviço: exportar/importar os volumes (ou o dump do banco)
+<component>
+handlers: data_confirm, data_export, data_pick_file, data_preview, service_backup_delete, service_backup_now, service_backup_policy_save, service_backup_refresh, service_backup_restore, service_volume_attach, service_volume_detach
+motor: field
 
-### databases.component.gv
+### databases.component.gv — Databases (só no servidor compartilhado): os databases dele, para quais projetos, com Editar.
+<component>
+handlers: copy_ctx, shared_database_create, shared_database_delete, shared_database_edit, shared_database_edit_cancel, shared_database_edit_save, shared_database_show
+motor: field
 
-### deployments.component.gv
+### deployments.component.gv — Deployments
+<component>
+imports: StateCell
+usa: StateCell
+handlers: copy_ctx, delete_deployment, deployment_logs, regenerate_webhook, release_compare, release_diff_close, release_rollback
 
-### domains.component.gv
+### domains.component.gv — Domains (editável): lista de rotas HTTP (domínio → porta de container, TLS por rota), mais o form…
+<component>
+handlers: domain_add, domain_delete, tcp_port_add, tcp_port_delete, tcp_port_pick, tcp_port_suggest, tcp_port_tls_toggle
+motor: field
 
-### environment.component.gv
+### environment.component.gv — Environment
+<component>
+handlers: env_add, env_delete, env_export, env_import, env_new_use_secret, env_reorder, env_show_validation_errors, env_text_cancel, env_text_toggle, env_to_project, env_to_secret, secret_copy, service_env_row_key, service_env_row_reset, service_env_row_save, service_env_row_secret, service_env_row_use_secret, service_env_row_value, service_secret_add, service_secret_add_show_validation_errors, service_secret_delete, service_secret_hide, service_secret_name_change, service_secret_reveal, service_secret_to_env, service_secret_to_project
 
-### general.component.gv
+### general.component.gv — General (source / build, editável)
+<component>
+imports: GeneralCompose, GeneralGit, GeneralGitea, GeneralRegistry, GeneralZip, LoadingRow, TabButton
+usa: LoadingRow, TabButton
+abas: git, zip, registry, gitea
+handlers: general_save, select_provider_tab
 
-### general_compose.component.gv
+### general_compose.component.gv — Editor do YAML de um serviço Compose (bancos/brokers); o corpo do `if @service_source_kind ==…
+<component>
+handlers: compose_cancel, compose_save, compose_volume_cancel, compose_volume_insert, compose_volume_pick
 
-### general_git.component.gv
+### general_git.component.gv — Sub-aba Git do provider: URL/imagem crua; corpo do `if @provider_tab == "git"` de…
+<component>
+handlers: general_save
+motor: field
 
-### general_gitea.component.gv
+### general_gitea.component.gv — Sub-aba conta conectada (Gitea/GitHub): picker conta/repo/branch; corpo do `if @provider_tab ==…
+<component>
+handlers: general_save, gitea_provider_pick, gitea_repo_pick
+motor: field
 
-### general_registry.component.gv
+### general_registry.component.gv — Sub-aba Registry do provider: escolhe repositório e tag do registry embutido; corpo do `if…
+<component>
+handlers: general_save, registry_picker_repo_pick, registry_picker_tag_pick
 
-### general_zip.component.gv
+### general_zip.component.gv — Sub-aba Zip do provider: upload local com Dockerfile na raiz; corpo do `if @provider_tab == "zip"`…
+<component>
+handlers: archive_upload, archive_upload_cancel, general_save
 
-### healthcheck.component.gv
+### healthcheck.component.gv — Healthcheck (editável)
+<component>
+handlers: healthcheck_save
 
-### logs.component.gv
+### logs.component.gv — Aba Logs do detalhe do serviço (importada por service.component.gv).
+<component>
+handlers: log_exec_delete, log_exec_delete_selected, log_exec_open, log_exec_toggle, log_exec_toggle_all, open_logs_window
 
-### migrar.component.gv
+### migrar.component.gv — Migrar este banco para um servidor compartilhado
+<component>
+handlers: migration_discard, migration_refresh, migration_rollback, migration_start
 
 ## rustploy-gui/views/shell/
 
-### deployments.component.gv
+### deployments.component.gv — Lista de deployments (view = deployments); importada por shell.component.gv.
+<component>
+imports: StatCard, StateCell, TableLink
+usa: StatCard, StateCell, TableLink
+handlers: deployments_clear_finished
 
-### job_env.component.gv
+### job_env.component.gv — Tela "Variáveis e secrets do job" (view = job_env): cabeçalho com "Voltar" e o painel das envs.
+<component>
+imports: JobEnvPanel
+handlers: job_env_back
 
-### project_databases.component.gv
+### project_databases.component.gv — Aba "Bancos compartilhados" do projeto: os databases gerenciados que o projeto usa (a env var é do…
+<component>
+handlers: copy_ctx, project_database_delete, project_database_edit, project_database_edit_cancel, project_database_edit_save, project_database_show, project_database_use
+motor: field
 
-### project_env.component.gv
+### project_env.component.gv — Aba Variáveis do projeto.
+<component>
+handlers: move_target_pick, project_env_add, project_env_delete, project_env_export, project_env_import, project_env_new_use_secret, project_env_reorder, project_env_row_key, project_env_row_reset, project_env_row_save, project_env_row_secret, project_env_row_use_secret, project_env_row_value, project_env_show_validation_errors, project_env_text_cancel, project_env_text_toggle, project_env_to_secret, project_env_to_service, project_secret_to_env
 
-### project_environments.component.gv
+### project_environments.component.gv — Aba Ambientes do projeto (handlers/environments.luau).
+<component>
+handlers: environment_bring_from_origin, environment_create, environment_destroy_ask, environment_destroy_cancel, environment_destroy_confirm, environment_destroy_here, environment_open, environment_open_origin, environment_promote_to_origin, environment_refresh
+motor: field
 
-### project_jobs.component.gv
+### project_jobs.component.gv — Aba Jobs do projeto.
+<component>
+imports: JobActions, StateCell
+usa: JobActions, StateCell
+handlers: open_new_job_window
 
-### project_secrets.component.gv
+### project_secrets.component.gv — Aba Secrets do projeto; a condição de carregamento vai na chamada.
+<component>
+handlers: move_target_pick, project_secret_name_change, project_secret_to_env, project_secret_to_service, secret_add, secret_add_show_validation_errors, secret_copy, secret_delete, secret_hide, secret_reveal
 
-### project_services.component.gv
+### project_services.component.gv — Projeto aberto (view = project_services): cabeçalho/edição, sub-abas e grade de serviços; cada…
+<component>
+imports: ProjectDatabasesTab, ProjectEnvTab, ProjectEnvironmentsTab, ProjectJobsTab, ProjectSecretsTab, ServiceCard, TabButton
+usa: ProjectEnvTab, ProjectSecretsTab, ServiceCard, TabButton
+abas: env, secrets, jobs, environments, databases, services
+handlers: delete_project, nav_projects, open_new_service_window, open_services_reorder_window, project_deploy, project_description_change, project_tab, project_title_change
 
-### projects.component.gv
+### projects.component.gv — Lista de projetos (view = projects); importada por shell.component.gv.
+<component>
+imports: ProjectCard, StatCard
+usa: ProjectCard, StatCard
+handlers: open_new_project_window
 
 ## rustploy-gui/views/styles/
 

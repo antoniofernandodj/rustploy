@@ -92,7 +92,7 @@ const AREAS: &[(&str, &str, &[&str])] = &[
     ),
     (
         "gui-handlers.md",
-        "rustploy-gui: handlers Luau (as ações que os .gvb disparam)",
+        "rustploy-gui: handlers Luau (as ações que os .gv disparam)",
         &["rustploy-gui/views/scripts/handlers/"],
     ),
     (
@@ -102,7 +102,7 @@ const AREAS: &[(&str, &str, &[&str])] = &[
     ),
     (
         "gui-views.md",
-        "rustploy-gui: telas e componentes .gvb, estilos",
+        "rustploy-gui: telas e componentes .gv, estilos",
         &["rustploy-gui/views/"],
     ),
     ("gui.md", "rustploy-gui (Rust)", &["rustploy-gui/"]),
@@ -111,16 +111,52 @@ const AREAS: &[(&str, &str, &[&str])] = &[
 ];
 
 /// Diretórios de dados que viram uma linha só no INDEX.md.
-const COLLAPSE: &[(&str, &str)] = &[(
-    "rustploy-daemon/crates/daemon/templates/blueprints/",
-    "catálogo de templates de app (formato Dokploy), compilado pelo build.rs do daemon",
-)];
+/// Cada um listado arquivo por arquivo só gastaria token: as páginas de template
+/// do site eram ~40% do INDEX.md, um nome por app e repetido nas duas línguas.
+const COLLAPSE: &[(&str, &str)] = &[
+    (
+        "rustploy-daemon/crates/daemon/templates/blueprints/",
+        "catálogo de templates de app (formato Dokploy), compilado pelo build.rs do daemon",
+    ),
+    (
+        "rustploy-docs/src/content/docs/templates/",
+        "site de docs (pt): uma página por template de app do catálogo",
+    ),
+    (
+        "rustploy-docs/src/content/docs/en/templates/",
+        "site de docs (en): uma página por template de app do catálogo",
+    ),
+    (
+        "rustploy-skills/plugins/rustploy-apps/skills/rustploy-app/templates/",
+        "esqueleto de app (backend + frontend) que a skill rustploy-app copia",
+    ),
+];
 
 /// Diretórios que o INDEX.md lista só por nome, numa linha: a descrição de
 /// cada arquivo repetiria um índice que já cobre o diretório melhor.
 const NAMES_ONLY: &[(&str, &str)] = &[(
     "rustploy-daemon/crates/daemon/src/api/handlers/",
     "um arquivo por `Command` (exceto `mod.rs`); o que cada um faz está em `comandos.md` e `daemon-api.md`",
+)];
+
+/// Documentação de uma dependência que só existe no registry do cargo:
+/// (crate, `Cargo.toml` que fixa a versão, [(arquivo, para que serve)]).
+/// O caminho sai da versão fixada, então o INDEX.md acompanha um bump sem
+/// depender de a crate estar baixada na máquina que roda o indexador.
+const EXTERNAL_DOCS: &[(&str, &str, &[(&str, &str)])] = &[(
+    "glacier-ui",
+    "rustploy-gui/Cargo.toml",
+    &[
+        ("README.md", "tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)"),
+        ("docs/LINGUAGEM.md", "sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`"),
+        ("docs/GSS_MODERNO.md", "o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis"),
+        ("docs/PRIMITIVAS.md", "como as primitivas renderizam e o que custa num quadro"),
+        ("docs/BUILTINS.md", "builtins (`badge`, `tabs`…) e quando algo é primitiva"),
+        ("docs/TEXTO.md", "`text` × `prose`: texto rico, links, seleção"),
+        ("docs/I18N.md", "`t(\"chave\")` e os locales"),
+        ("docs/TROUBLESHOOTING.md", "armadilhas conhecidas"),
+        ("src/widget.rs", "o render de cada nó (`NodeType::X =>`) — a fonte quando a doc não basta"),
+    ],
 )];
 
 const BINARY_EXT: &[&str] = &[
@@ -211,6 +247,8 @@ fn run() -> Result<(), Vec<String>> {
             render_area(&root, title, paths, &mut errors),
         ));
     }
+    check_parsers(&root, &files, &mut errors);
+    check_handlers(&root, &files, &mut errors);
     match commands::render(&root, &files) {
         Ok(text) => outputs.push((COMMANDS_MD.into(), text)),
         Err(e) => errors.push(e),
@@ -246,6 +284,78 @@ fn run() -> Result<(), Vec<String>> {
         );
     }
     Ok(())
+}
+
+/// Tipos de arquivo lidos por regex: se a maioria sai sem descrição **e** sem
+/// símbolo, o formato mudou e o parser não acompanhou. Foi o que aconteceu com
+/// o `.gv` quando ele trocou o XML pela sintaxe nova — e o índice passou meses
+/// listando 77 telas só pelo nome, sem ninguém notar.
+fn check_parsers(root: &Path, files: &[String], errors: &mut Vec<String>) {
+    for ext in ["gv", "luau", "js"] {
+        let paths: Vec<&String> = files
+            .iter()
+            .filter(|p| ext_of(p) == ext && area_of(p).is_some())
+            .collect();
+        let empty = paths
+            .iter()
+            .filter(|p| {
+                let text = fs::read_to_string(root.join(p.as_str())).unwrap_or_default();
+                script::describe(p, &text).is_none() && script::render(p, &text).trim().is_empty()
+            })
+            .count();
+        if paths.len() >= 10 && empty * 2 > paths.len() {
+            errors.push(format!(
+                "{empty} de {} arquivos `.{ext}` saíram sem descrição nem símbolo: \
+                 o formato mudou? ajuste o parser em tools/indexer/src/script.rs",
+                paths.len()
+            ));
+        }
+    }
+}
+
+/// Quantos handlers dos `.gv` podem ficar sem função Luau com o nome antes de
+/// o indexador recusar gravar. O normal é zero. Um ou dois podem ser bug do app
+/// (quem cuida é o `glacier check`): viram aviso. Três ou mais é o extrator
+/// lendo errado. Em 2026-12-04 os defeitos foram `t` (do `:action = t(…)`, 4
+/// nomes), `window` (de `window.close()`, uns 10) e `project_tab:env` lido como
+/// um nome só (~50): um limite em fração (10%) deixava passar os dois primeiros.
+const MAX_HANDLERS_SEM_FUNCAO: usize = 2;
+
+/// Cruza os `handlers:` que o índice vai publicar com as funções globais dos
+/// `.luau` do repo (ver `MAX_HANDLERS_SEM_FUNCAO`).
+fn check_handlers(root: &Path, files: &[String], errors: &mut Vec<String>) {
+    let read = |p: &String| fs::read_to_string(root.join(p)).unwrap_or_default();
+    let globals: std::collections::BTreeSet<String> = files
+        .iter()
+        .filter(|p| ext_of(p) == "luau")
+        .flat_map(|p| script::luau_globals(&read(p)))
+        .collect();
+    // (arquivo, handler): o mesmo handler em dois `.gv` conta duas vezes.
+    let mut missing: Vec<String> = Vec::new();
+    for path in files.iter().filter(|p| ext_of(p) == "gv" && area_of(p).is_some()) {
+        for handler in script::gv_handlers(&read(path)).0 {
+            if !globals.contains(&handler) {
+                missing.push(format!("`{handler}` ({})", split_dir(path).1));
+            }
+        }
+    }
+    if missing.is_empty() {
+        return;
+    }
+    if missing.len() <= MAX_HANDLERS_SEM_FUNCAO {
+        eprintln!(
+            "indexer: aviso: handler sem função Luau (bug do app? veja o `glacier check`): {}",
+            missing.join(", ")
+        );
+        return;
+    }
+    let n = missing.len();
+    missing.truncate(6);
+    errors.push(format!(
+        "{n} handlers dos `.gv` sem função Luau com o nome (o normal é zero): o extrator \
+         (GVB_HANDLER/ACOES_DO_MOTOR em script.rs) está lendo errado? ex.: {}",
+        missing.join(", ")
+    ));
 }
 
 /// Raiz do **agregador** (onde moram `docs/` e os submodules): o toplevel git de
@@ -368,6 +478,7 @@ fn render_index(root: &Path, files: &[String]) -> String {
         s,
         "- `{COMMANDS_MD}` — cada `Command`: handler no daemon + quem chama na GUI e na webui, e a paridade"
     );
+    render_external_docs(root, &mut s);
     s.push_str("\n## Árvore\n");
 
     let mut dirs: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
@@ -423,7 +534,7 @@ fn render_index(root: &Path, files: &[String]) -> String {
             let path = format!("{dir}{name}");
             match describe_file(root, &path) {
                 Some(d) => {
-                    let _ = writeln!(s, "- {name} — {}", short(&d, 80));
+                    let _ = writeln!(s, "- {name} — {}", short(&d, 100));
                 }
                 None => {
                     let _ = writeln!(s, "- {name}");
@@ -442,6 +553,43 @@ fn render_index(root: &Path, files: &[String]) -> String {
         }
     }
     s
+}
+
+/// Seção com a doc das dependências que não moram no repo (ver `EXTERNAL_DOCS`).
+fn render_external_docs(root: &Path, s: &mut String) {
+    s.push_str("\n## Documentação de dependências (fora do repo)\n");
+    for (krate, manifest, docs) in EXTERNAL_DOCS {
+        let version = fs::read_to_string(root.join(manifest))
+            .ok()
+            .and_then(|text| pinned_version(&text, krate));
+        let Some(version) = version else {
+            let _ = writeln!(s, "\n- `{krate}`: versão não achada em `{manifest}`");
+            continue;
+        };
+        let _ = writeln!(
+            s,
+            "\n`{krate}` {version} (fixada em `{manifest}`), em \
+             `~/.cargo/registry/src/*/{krate}-{version}/`:"
+        );
+        for (file, what) in *docs {
+            let _ = writeln!(s, "- {file} — {what}");
+        }
+    }
+}
+
+/// `nome = "1.2"` ou `nome = { version = "1.2", … }` num `Cargo.toml`.
+fn pinned_version(manifest: &str, krate: &str) -> Option<String> {
+    let line = manifest
+        .lines()
+        .find(|l| l.trim_start().starts_with(&format!("{krate} ")) || l.trim_start().starts_with(&format!("{krate}=")))?;
+    let value = line.split_once('=')?.1;
+    let value = match value.find("version") {
+        Some(i) => &value[i..],
+        None => value,
+    };
+    let start = value.find('"')? + 1;
+    let len = value[start..].find('"')?;
+    Some(value[start..start + len].trim_start_matches(['=', '^', '~']).to_owned())
 }
 
 /// Uma linha de descrição por arquivo, só de fontes baratas e confiáveis.
@@ -531,8 +679,12 @@ fn render_area(root: &Path, title: &str, paths: &[&String], errors: &mut Vec<Str
                     }
                 }
                 s.push_str(&r.out);
-                if r.tests > 0 {
-                    let _ = writeln!(s, "({} testes)", r.tests);
+                // Num arquivo de testes os nomes são o conteúdo (e dizem onde
+                // testar uma tela); no meio de código, só a contagem.
+                if is_test_file(path) && !r.tests.is_empty() {
+                    let _ = writeln!(s, "testes: {}", r.tests.join(", "));
+                } else if !r.tests.is_empty() {
+                    let _ = writeln!(s, "({} testes)", r.tests.len());
                 }
             }
             Err(e) => errors.push(format!("{path}: não parseou: {e}")),
@@ -544,7 +696,14 @@ fn render_area(root: &Path, title: &str, paths: &[&String], errors: &mut Vec<Str
 #[derive(Default)]
 struct Renderer {
     out: String,
-    tests: usize,
+    /// Nomes das funções de teste, na ordem do arquivo.
+    tests: Vec<String>,
+}
+
+/// `foo_tests.rs`, `foo_test.rs`, `tests.rs` ou qualquer `.rs` sob `tests/`.
+fn is_test_file(path: &str) -> bool {
+    let name = split_dir(path).1.trim_end_matches(".rs");
+    name == "tests" || name.ends_with("_tests") || name.ends_with("_test") || path.contains("/tests/")
 }
 
 impl Renderer {
@@ -569,7 +728,7 @@ impl Renderer {
             match item {
                 Fn(f) => {
                     if is_test(&f.attrs) {
-                        self.tests += 1;
+                        self.tests.push(f.sig.ident.to_string());
                     } else {
                         self.line(indent, format!("fn {}", signature(&f.sig)), &f.attrs);
                     }
@@ -627,7 +786,7 @@ impl Renderer {
                 Mod(m) => {
                     if is_cfg_test(&m.attrs) {
                         if let Some((_, inner)) = &m.content {
-                            self.tests += count_tests(inner);
+                            collect_tests(inner, &mut self.tests);
                         }
                     } else if let Some((_, inner)) = &m.content {
                         self.line(indent, format!("mod {}", m.ident), &m.attrs);
@@ -685,7 +844,7 @@ impl Renderer {
             let inner = format!("{indent}  ");
             for f in fns {
                 if is_test(&f.attrs) {
-                    self.tests += 1;
+                    self.tests.push(f.sig.ident.to_string());
                 } else {
                     self.line(&inner, format!("fn {}", signature(&f.sig)), &f.attrs);
                 }
@@ -714,15 +873,18 @@ impl Renderer {
     }
 }
 
-fn count_tests(items: &[syn::Item]) -> usize {
-    items
-        .iter()
-        .map(|i| match i {
-            syn::Item::Fn(f) if is_test(&f.attrs) => 1,
-            syn::Item::Mod(m) => m.content.as_ref().map(|(_, c)| count_tests(c)).unwrap_or(0),
-            _ => 0,
-        })
-        .sum()
+fn collect_tests(items: &[syn::Item], out: &mut Vec<String>) {
+    for item in items {
+        match item {
+            syn::Item::Fn(f) if is_test(&f.attrs) => out.push(f.sig.ident.to_string()),
+            syn::Item::Mod(m) => {
+                if let Some((_, inner)) = &m.content {
+                    collect_tests(inner, out);
+                }
+            }
+            _ => {}
+        }
+    }
 }
 
 /// `#[test]`, `#[tokio::test]` e afins.
@@ -789,8 +951,14 @@ fn short(s: &str, max: usize) -> String {
     if s.chars().count() <= max {
         s.to_owned()
     } else {
+        // Corta na última palavra inteira ("on_click/on_submit…", não
+        // "on_click/on_sub…"), salvo se isso jogaria fora mais da metade.
         let cut: String = s.chars().take(max).collect();
-        format!("{cut}…")
+        let cut = match cut.rfind(' ') {
+            Some(i) if i >= cut.len() / 2 => &cut[..i],
+            _ => &cut[..],
+        };
+        format!("{}…", cut.trim_end_matches([',', ';', ':', ' ', '(', '—']))
     }
 }
 
@@ -846,4 +1014,186 @@ fn summarize<'a>(lines: impl Iterator<Item = &'a str>) -> Option<String> {
         None => &para,
     };
     Some(short(sentence.trim(), 100))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn short_corta_na_palavra() {
+        assert_eq!(short("curto", 10), "curto");
+        assert_eq!(
+            short("handlers de on_click/on_submit ganham a trava", 30),
+            "handlers de on_click/on_submit…"
+        );
+        // Pontuação solta no fim do corte não fica pendurada antes do "…".
+        assert_eq!(short("um, dois, três, quatro", 9), "um, dois…");
+        // Sem espaço na metade final: corta seco em vez de perder quase tudo.
+        assert_eq!(short("a palavrasemespacoalgum", 12), "a palavrasem…");
+    }
+
+    #[test]
+    fn pinned_version_nas_duas_formas() {
+        let toml = r#"
+[dependencies]
+glacier-ui = { version = "0.171.1", features = ["tray"] }
+glacier-ui-extra = "9.9"
+serde = "^1.0.200"
+"#;
+        assert_eq!(pinned_version(toml, "glacier-ui").as_deref(), Some("0.171.1"));
+        assert_eq!(pinned_version(toml, "serde").as_deref(), Some("1.0.200"));
+        // Prefixo igual não confunde uma crate com outra.
+        assert_eq!(pinned_version(toml, "glacier-ui-extra").as_deref(), Some("9.9"));
+        assert_eq!(pinned_version(toml, "tokio"), None);
+    }
+
+    #[test]
+    fn arquivos_de_teste() {
+        assert!(is_test_file("rustploy-daemon/crates/daemon/src/api/web_ui/headless_tests.rs"));
+        assert!(is_test_file("a/b/tests.rs"));
+        assert!(is_test_file("a/b/foo_test.rs"));
+        assert!(is_test_file("rustploy-gui/tests/templates_render.rs"));
+        assert!(!is_test_file("rustploy-daemon/crates/daemon/src/store/services.rs"));
+        assert!(!is_test_file("a/b/contests_helper.rs"));
+    }
+
+    #[test]
+    fn testes_viram_lista_de_nomes() {
+        let file = syn::parse_file(
+            "fn ajuda() {}\n#[test]\nfn um() {}\n#[tokio::test]\nasync fn dois() {}\n\
+             #[cfg(test)]\nmod tests { #[test] fn tres() {} }\n",
+        )
+        .unwrap();
+        let mut r = Renderer::default();
+        r.items(&file.items, "");
+        assert_eq!(r.tests, ["um", "dois", "tres"]);
+        assert!(r.out.contains("fn ajuda()"), "{}", r.out);
+        assert!(!r.out.contains("um("), "{}", r.out);
+    }
+
+    /// Diretório temporário com a estrutura que `area_of` espera.
+    fn repo_falso(nome: &str, arquivos: &[(&str, &str)]) -> (PathBuf, Vec<String>) {
+        let root = std::env::temp_dir().join(format!("indexer-teste-{nome}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let mut paths = Vec::new();
+        for (path, text) in arquivos {
+            let full = root.join(path);
+            fs::create_dir_all(full.parent().unwrap()).unwrap();
+            fs::write(full, text).unwrap();
+            paths.push(path.to_string());
+        }
+        (root, paths)
+    }
+
+    fn gvs(n: usize, conteudo: &str) -> Vec<(String, String)> {
+        (0..n)
+            .map(|i| (format!("rustploy-gui/views/tela_{i}.component.gv"), conteudo.to_owned()))
+            .collect()
+    }
+
+    #[test]
+    fn check_parsers_reprova_formato_irreconhecivel() {
+        let velhos = gvs(12, "<component>\n  <prop name=\"x\"/>\n</component>\n");
+        let refs: Vec<(&str, &str)> = velhos.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+        let (root, files) = repo_falso("velho", &refs);
+        let mut errors = Vec::new();
+        check_parsers(&root, &files, &mut errors);
+    check_handlers(&root, &files, &mut errors);
+        let _ = fs::remove_dir_all(&root);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert!(errors[0].contains("12 de 12 arquivos `.gv`"), "{errors:?}");
+    }
+
+    #[test]
+    fn check_parsers_aceita_o_formato_atual_e_poucos_vazios() {
+        let mut atuais = gvs(12, "// Uma tela.\ncomponent {\n  prop(name = x)\n}\n");
+        // Uns poucos sem nada (ex.: um .gv só de layout) não reprovam.
+        atuais.push(("rustploy-gui/views/vazio_a.component.gv".into(), "component {}\n".into()));
+        atuais.push(("rustploy-gui/views/vazio_b.component.gv".into(), "component {}\n".into()));
+        let refs: Vec<(&str, &str)> = atuais.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+        let (root, files) = repo_falso("atual", &refs);
+        let mut errors = Vec::new();
+        check_parsers(&root, &files, &mut errors);
+    check_handlers(&root, &files, &mut errors);
+        let _ = fs::remove_dir_all(&root);
+        assert!(errors.is_empty(), "{errors:?}");
+    }
+
+    fn tela_com_handlers(i: usize, handlers: &[&str]) -> (String, String) {
+        let botoes: String = handlers
+            .iter()
+            .map(|h| format!("  button(on_click = {h}(@id))\n"))
+            .collect();
+        (
+            format!("rustploy-gui/views/tela_{i}.component.gv"),
+            format!("// Tela {i}.\ncomponent {{\n{botoes}}}\n"),
+        )
+    }
+
+    #[test]
+    fn check_handlers_aceita_quando_os_handlers_existem() {
+        let mut arquivos: Vec<(String, String)> =
+            (0..10).map(|i| tela_com_handlers(i, &["salvar", "abrir"])).collect();
+        // Um handler sem função (bug do app, não do índice) não reprova.
+        arquivos.push(tela_com_handlers(10, &["esquecido"]));
+        arquivos.push((
+            "rustploy-gui/views/scripts/handlers/a.luau".into(),
+            "-- Handlers.\nfunction salvar(id)\nend\nabrir = function(id)\nend\nlocal function privada()\nend\n".into(),
+        ));
+        let refs: Vec<(&str, &str)> = arquivos.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+        let (root, files) = repo_falso("handlers-ok", &refs);
+        let mut errors = Vec::new();
+        check_handlers(&root, &files, &mut errors);
+        let _ = fs::remove_dir_all(&root);
+        assert!(errors.is_empty(), "{errors:?}");
+    }
+
+    #[test]
+    fn check_handlers_reprova_extrator_lendo_errado() {
+        // Simula o extrator devolvendo nomes que não são funções: a maioria
+        // dos handlers não acha função Luau.
+        let mut arquivos: Vec<(String, String)> =
+            (0..10).map(|i| tela_com_handlers(i, &["salvar", "inexistente"])).collect();
+        arquivos.push((
+            "rustploy-gui/views/scripts/a.luau".into(),
+            "function salvar()\nend\nfunction M.inexistente()\nend\n".into(),
+        ));
+        let refs: Vec<(&str, &str)> = arquivos.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+        let (root, files) = repo_falso("handlers-errado", &refs);
+        let mut errors = Vec::new();
+        check_handlers(&root, &files, &mut errors);
+        let _ = fs::remove_dir_all(&root);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert!(errors[0].contains("`inexistente`"), "{errors:?}");
+    }
+
+    #[test]
+    fn check_handlers_tres_sem_funcao_ja_reprovam() {
+        // O caso do `:action = t(…)`: poucos nomes falsos, mas mais que o
+        // ruído normal de zero.
+        let mut arquivos: Vec<(String, String)> =
+            (0..3).map(|i| tela_com_handlers(i, &["salvar", "t"])).collect();
+        arquivos.push(("rustploy-gui/views/scripts/a.luau".into(), "function salvar()\nend\n".into()));
+        let refs: Vec<(&str, &str)> = arquivos.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+        let (root, files) = repo_falso("handlers-tres", &refs);
+        let mut errors = Vec::new();
+        check_handlers(&root, &files, &mut errors);
+        let _ = fs::remove_dir_all(&root);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert!(errors[0].starts_with("3 handlers"), "{errors:?}");
+    }
+
+    #[test]
+    fn check_parsers_ignora_amostra_pequena() {
+        // Menos de 10 arquivos: pouco para concluir que o formato mudou.
+        let velhos = gvs(5, "<component/>\n");
+        let refs: Vec<(&str, &str)> = velhos.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+        let (root, files) = repo_falso("pequeno", &refs);
+        let mut errors = Vec::new();
+        check_parsers(&root, &files, &mut errors);
+    check_handlers(&root, &files, &mut errors);
+        let _ = fs::remove_dir_all(&root);
+        assert!(errors.is_empty(), "{errors:?}");
+    }
 }

@@ -1,9 +1,9 @@
-//! Índice dos arquivos que não são Rust: scripts Luau e JS, templates `.gv`/`.gvb`,
-//! `index.html` da webui e folhas de estilo.
+//! Índice dos arquivos que não são Rust: scripts Luau e JS, templates `.gv`
+//! (e o nome antigo `.gvb`, da mesma sintaxe), `index.html` da webui e folhas de estilo.
 //!
 //! Aqui não há parser de verdade, só leitura linha a linha com regex. Esses
 //! arquivos são pequenos e seguem padrões regulares (`function x(`,
-//! `local function x(`, `Alpine.data("x", …)`, `on_click="handler:…"`), e o
+//! `local function x(`, `Alpine.data("x", …)`, `on_click = handler(…)`), e o
 //! que interessa deles é pouco: o comentário de cabeçalho, as funções com o
 //! comentário logo acima e, nos templates, quem chama quem.
 
@@ -22,14 +22,13 @@ pub fn notation(ext: &str) -> Option<&'static str> {
             "> Luau: `function x(a)` = global (handler que o `.gv` chama pelo nome), \
              `local x(a)` = privada, `function M.x(a)` = exportada pelo módulo.\n"
         }
-        "gv" => {
-            "> `.gv`: `<screen>`/`<component>`, `props`, `imports` (componentes), `script`, \
-             `views` (valores de `if=\"{view}\" equals=`) e `handlers` (chamados em `on_*=`).\n"
-        }
-        "gvb" => {
-            "> `.gvb`: `<app>`/`<screen>`/`<component>`, `props`, `imports` (`link(rel = import)`), \
-             `script`, `telas` (as `screen(name = …)` do app), `views` (valores de `@view ==`), \
-             `abas` (valores de `@tab`/`@*_tab`) e `handlers` (`on_*` e `action`).\n"
+        // `.gvb` foi o nome da sintaxe nova enquanto ela convivia com o `.gv`
+        // em XML; desde o glacier-ui 0.169 o `.gv` É essa sintaxe.
+        "gv" | "gvb" => {
+            "> `.gv`: `<app>`/`<screen>`/`<component>`, `props`, `imports` (`link(rel = import)`), \
+             `usa` (componentes instanciados), `script`, `telas` (as `screen(name = …)` do app), \
+             `views` (valores de `@view ==`), `abas` (valores de `@tab`/`@*_tab`), `handlers` \
+             (`on_*` e `action`, funções Luau) e `motor` (ações do glacier: `window.close`…).\n"
         }
         "js" => {
             "> JS: `Alpine.store/data(\"x\")` abre um bloco com seus métodos indentados; \
@@ -63,9 +62,9 @@ pub fn describe(path: &str, text: &str) -> Option<String> {
                 l
             }
         }
-        "gvb" => line_comment_header(text, "//", &[]),
+        "gv" | "gvb" => line_comment_header(text, "//", &[]),
         "gss" | "css" => block_comment_header(text, "/*", "*/"),
-        "gv" | "html" => block_comment_header(text, "<!--", "-->"),
+        "html" => block_comment_header(text, "<!--", "-->"),
         _ => return None,
     };
     let name = path.rsplit('/').next().unwrap_or(path);
@@ -128,8 +127,7 @@ pub fn render(path: &str, text: &str) -> String {
     match path.rsplit('.').next().unwrap_or("") {
         "luau" => render_luau(text),
         "js" => render_js(text),
-        "gv" => render_gv(text),
-        "gvb" => render_gvb(text),
+        "gv" | "gvb" => render_gvb(text),
         "html" => render_html(text),
         _ => String::new(),
     }
@@ -318,52 +316,6 @@ fn render_js(text: &str) -> String {
     out
 }
 
-static GV_ROOT: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"<(screen|component)\b(?:[^>]*\btitle="([^"]*)")?"#));
-static GV_PROP: LazyLock<Regex> = LazyLock::new(|| re(r#"<prop\s+name="(\w+)""#));
-static GV_IMPORT: LazyLock<Regex> = LazyLock::new(|| re(r#"rel="import"[^>]*\bas="(\w+)""#));
-static GV_SCRIPT: LazyLock<Regex> = LazyLock::new(|| re(r#"<script\s+src="([^"]+)""#));
-static GV_VIEW: LazyLock<Regex> = LazyLock::new(|| re(r#"if="\{view\}"\s+equals="(\w+)""#));
-static GV_HANDLER: LazyLock<Regex> = LazyLock::new(|| re(r#"\bon_\w+="([A-Za-z_][\w.]*)"#));
-
-fn render_gv(text: &str) -> String {
-    let mut out = String::new();
-    // Comentários podem citar tags/atributos: ignorá-los evita falso positivo.
-    let text = strip_blocks(text, "<!--", "-->");
-    if let Some(c) = GV_ROOT.captures(&text) {
-        match c.get(2) {
-            Some(t) => {
-                let _ = writeln!(out, "<{} \"{}\">", &c[1], t.as_str());
-            }
-            None => {
-                let _ = writeln!(out, "<{}>", &c[1]);
-            }
-        }
-    }
-    let list = |re: &Regex, sorted: bool| -> Vec<String> {
-        let mut v: Vec<String> = re.captures_iter(&text).map(|c| c[1].to_owned()).collect();
-        if sorted {
-            v = v.into_iter().collect::<BTreeSet<_>>().into_iter().collect();
-        } else {
-            let mut seen = BTreeSet::new();
-            v.retain(|x| seen.insert(x.clone()));
-        }
-        v
-    };
-    for (label, items) in [
-        ("props", list(&GV_PROP, false)),
-        ("imports", list(&GV_IMPORT, true)),
-        ("script", list(&GV_SCRIPT, false)),
-        ("views", list(&GV_VIEW, false)),
-        ("handlers", list(&GV_HANDLER, true)),
-    ] {
-        if !items.is_empty() {
-            let _ = writeln!(out, "{label}: {}", items.join(", "));
-        }
-    }
-    out
-}
-
 static GVB_ROOT: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*(app|screen|component)\b"));
 static GVB_SCREEN_TITLE: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?m)^\s*screen\([^)]*\btitle = "?([^",)]+)"#));
@@ -377,8 +329,31 @@ static GVB_VIEW: LazyLock<Regex> = LazyLock::new(|| re(r#"@view\s*==\s*"(\w+)""#
 static GVB_TAB: LazyLock<Regex> = LazyLock::new(|| {
     re(r#"@\w*tab\s*==\s*"(\w+)"|\bif = @\w*tab,\s*equals = "?(\w+)"#)
 });
-static GVB_HANDLER: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\b(?:on_\w+|action) = (?:app:)?([A-Za-z_]\w*)"));
+/// Componente instanciado: `ProjectCard(…)`/`Sidebar {` (PascalCase) ou um
+/// builtin com hífen (`rp-badge(…)`), no começo da linha.
+static GVB_USES: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?m)^\s*([A-Z]\w*|[a-z]\w*(?:-\w+)+)\s*[({]"));
+/// `on_click = salvar(@id)` / `action = nav_a`. O `:` antes exclui a ligação
+/// `:action = t("…")` (o rótulo de um botão, não uma ação). O nome vem com os
+/// pontos (`window.close`) para separar as ações do motor dos handlers Luau.
+static GVB_HANDLER: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?:^|[^:\w])(?:on_\w+|action) = ([A-Za-z_](?:[\w.:]*\w)?)")
+});
+
+/// As ações que o motor resolve em Rust, sem handler Luau: cópia de
+/// `EMBUTIDAS` em `glacier-ui/src/handlers.rs` (o `.gv` as chama como
+/// `window.close()`, `open("chave")`, `app:drawer::toggle:menu`). Uma que
+/// faltar aqui só aparece em `handlers` em vez de `motor` — e a conferência
+/// do índice (handler sem função Luau) mostra qual.
+const ACOES_DO_MOTOR: &[&str] = &[
+    "window", "field", "tray", "notifications", "dialog", "style", "open", "clipboard",
+    "textarea_end", "textarea_top", "whatsthis", "audio", "app", "rules", "form",
+];
+
+fn e_acao_do_motor(nome: &str) -> bool {
+    let prefixo = nome.split(['.', ':']).next().unwrap_or(nome);
+    ACOES_DO_MOTOR.contains(&prefixo)
+}
 
 /// Tira os comentários (`//` e `/* */`) de um `.gvb` sem tocar no que está dentro
 /// de uma string (`"…"`, `"""…"""`, `l"""…"""`): um `https://` ou um CSS num
@@ -431,9 +406,90 @@ fn strip_gvb_comments(text: &str) -> String {
     out
 }
 
+/// O conteúdo de cada string (`"…"`, `"""…"""`) trocado por espaços, aspas
+/// mantidas: um texto de tela que cita `on_click = x` não é um handler. Só para
+/// o que nunca mora numa string (handlers, componentes usados); `views` e
+/// `script` leem o valor de dentro das aspas.
+fn blank_strings(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(i) = rest.find('"') {
+        out.push_str(&rest[..i]);
+        let triple = rest[i..].starts_with("\"\"\"");
+        let quote = if triple { "\"\"\"" } else { "\"" };
+        out.push_str(quote);
+        let body = &rest[i + quote.len()..];
+        // Num `"…"` simples, `\"` não fecha a string.
+        let end = if triple {
+            body.find(quote)
+        } else {
+            let mut escaped = false;
+            body.char_indices().find_map(|(k, c)| {
+                let fecha = c == '"' && !escaped;
+                escaped = c == '\\' && !escaped;
+                fecha.then_some(k)
+            })
+        };
+        let Some(end) = end else {
+            out.push_str(&" ".repeat(body.len()));
+            return out;
+        };
+        out.extend(body[..end].chars().map(|c| if c == '\n' { '\n' } else { ' ' }));
+        out.push_str(quote);
+        rest = &body[end + quote.len()..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Os handlers de um `.gv`: (do app, isto é, funções Luau; ações do motor).
+/// Os do app saem sem o argumento (`project_tab:env` → `project_tab`). É o
+/// mesmo par das linhas `handlers:`/`motor:` do índice, e o que a checagem
+/// `check_handlers` do main.rs cruza com as funções Luau.
+pub fn gv_handlers(text: &str) -> (Vec<String>, Vec<String>) {
+    split_handlers(&blank_strings(&strip_gvb_comments(text)))
+}
+
+/// `code` = o `.gv` sem comentários e com as strings em branco.
+fn split_handlers(code: &str) -> (Vec<String>, Vec<String>) {
+    let all: BTreeSet<String> = GVB_HANDLER
+        .captures_iter(code)
+        .map(|c| c[1].to_owned())
+        .collect();
+    // `window.close`, `open`, `app:drawer::toggle`…: ações do motor, que não
+    // existem em Luau — numa linha própria, para `handlers` ser só o que um
+    // `grep "function nome"` em views/scripts acha.
+    let (app, motor): (Vec<String>, Vec<String>) =
+        all.into_iter().partition(|h| !e_acao_do_motor(h));
+    let app: BTreeSet<String> = app
+        .into_iter()
+        .map(|h| h.split(':').next().unwrap_or(&h).to_owned())
+        .collect();
+    (app.into_iter().collect(), motor)
+}
+
+/// Funções globais de um `.luau` (as que um `.gv` pode chamar pelo nome):
+/// `function nome(` e `nome = function(` no nível 0, sem `M.`/`obj:`.
+pub fn luau_globals(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for line in text.lines() {
+        if let Some(c) = LUAU_FN.captures(line) {
+            if c.get(1).is_none() && !c[2].contains(['.', ':']) {
+                out.push(c[2].to_owned());
+            }
+        } else if let Some(c) = LUAU_ASSIGN_FN.captures(line)
+            && !c[1].contains('.')
+        {
+            out.push(c[1].to_owned());
+        }
+    }
+    out
+}
+
 fn render_gvb(text: &str) -> String {
     let mut out = String::new();
     let text = strip_gvb_comments(text);
+    let code = blank_strings(&text);
     if let Some(c) = GVB_ROOT.captures(&text) {
         match (&c[1], GVB_SCREEN_TITLE.captures(&text)) {
             ("screen", Some(t)) => {
@@ -445,9 +501,9 @@ fn render_gvb(text: &str) -> String {
         }
     }
     // Primeiro grupo que casou (`@x == "v"` ou `if = @x, equals = v`).
-    let list = |re: &Regex, sorted: bool| -> Vec<String> {
+    let list_in = |re: &Regex, sorted: bool, source: &str| -> Vec<String> {
         let mut v: Vec<String> = re
-            .captures_iter(&text)
+            .captures_iter(source)
             .filter_map(|c| c.iter().skip(1).flatten().next().map(|m| m.as_str().to_owned()))
             .collect();
         if sorted {
@@ -458,14 +514,17 @@ fn render_gvb(text: &str) -> String {
         }
         v
     };
+    let handlers = split_handlers(&code);
     for (label, items) in [
-        ("props", list(&GVB_PROP, false)),
-        ("imports", list(&GVB_IMPORT, true)),
-        ("script", list(&GVB_SCRIPT, false)),
-        ("telas", list(&GVB_SCREEN_NAME, false)),
-        ("views", list(&GVB_VIEW, false)),
-        ("abas", list(&GVB_TAB, false)),
-        ("handlers", list(&GVB_HANDLER, true)),
+        ("props", list_in(&GVB_PROP, false, &code)),
+        ("imports", list_in(&GVB_IMPORT, true, &code)),
+        ("usa", list_in(&GVB_USES, true, &code)),
+        ("script", list_in(&GVB_SCRIPT, false, &text)),
+        ("telas", list_in(&GVB_SCREEN_NAME, false, &code)),
+        ("views", list_in(&GVB_VIEW, false, &text)),
+        ("abas", list_in(&GVB_TAB, false, &text)),
+        ("handlers", handlers.0),
+        ("motor", handlers.1),
     ] {
         if !items.is_empty() {
             let _ = writeln!(out, "{label}: {}", items.join(", "));
@@ -507,20 +566,6 @@ fn render_html(text: &str) -> String {
             let _ = writeln!(out, "{label}: {}", items.join(", "));
         }
     }
-    out
-}
-
-fn strip_blocks(text: &str, open: &str, close: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some(i) = rest.find(open) {
-        out.push_str(&rest[..i]);
-        rest = match rest[i..].find(close) {
-            Some(j) => &rest[i + j + close.len()..],
-            None => "",
-        };
-    }
-    out.push_str(rest);
     out
 }
 
@@ -570,4 +615,71 @@ component {
         assert!(r.starts_with("<app>\n"), "{r}");
         assert!(r.contains("telas: main, log"), "{r}");
     }
+
+    /// Um `.gv` na sintaxe atual (cópia reduzida de project_card.component.gv):
+    /// é o caso que o parser XML antigo deixava vazio.
+    #[test]
+    fn gv_atual_tem_descricao_props_usa_e_handlers() {
+        let src = r#"// Card de projeto da grade de Projetos: nome e ações.
+//
+// Segundo parágrafo, fora do resumo.
+component {
+  props {
+    prop(name = id)
+    prop(name = description_short, default = "")
+  }
+
+  if @filler == "1" {
+    column(class = u-fill)
+  } else {
+    column(class = card) {
+      // on_click = comentado_nao_conta
+      rp-badge(color = warn, label = "x")
+      popover(:value = @key, placement = bottom) {
+        text("@description_short", slot = anchor)
+      }
+      ProjectCard(spread = @c)
+      button(t("common.open"), on_click = open_project(@id))
+      button(t("common.remove"), on_click = delete_project(@id))
+      text("on_click = dentro_de_string_nao_conta")
+      button(:action = t("common.copy"), on_click = window.close())
+      item(on_click = tray.open())
+      TabButton(action = project_tab:env)
+      TabButton(action = project_tab:jobs)
+      button(on_click = open("url_chave"), on_press = app:drawer::toggle:menu)
+    }
+  }
 }
+"#;
+        assert_eq!(
+            describe("views/components/project_card.component.gv", src).as_deref(),
+            Some("Card de projeto da grade de Projetos: nome e ações.")
+        );
+        let r = render("views/components/project_card.component.gv", src);
+        assert!(r.starts_with("<component>\n"), "{r}");
+        assert!(r.contains("props: id, description_short\n"), "{r}");
+        assert!(r.contains("usa: ProjectCard, TabButton, rp-badge\n"), "{r}");
+        // `handler:arg` vira só o handler, uma vez.
+        assert!(r.contains("handlers: delete_project, open_project, project_tab\n"), "{r}");
+        // `:action` é ligação de rótulo; ações do motor vão para `motor`.
+        assert!(
+            r.contains("motor: app:drawer::toggle:menu, open, tray.open, window.close\n"),
+            "{r}"
+        );
+        assert!(!r.contains(", t,") && !r.contains(" t\n"), "{r}");
+        assert!(!r.contains("comentado_nao_conta"), "{r}");
+        assert!(!r.contains("dentro_de_string"), "{r}");
+        // `popover`, `button`, `text`… são primitivas, não componentes do app.
+        assert!(!r.contains("popover") && !r.contains("button"), "{r}");
+    }
+
+    /// O XML antigo não é mais reconhecido: sai vazio, e é isso que a
+    /// checagem `check_parsers` do main.rs transforma em erro.
+    #[test]
+    fn gv_em_xml_antigo_sai_vazio() {
+        let src = "<!-- Tela velha. -->\n<component>\n  <prop name=\"x\"/>\n  <button on_click=\"salvar\"/>\n</component>\n";
+        assert_eq!(describe("views/velha.gv", src), None);
+        assert_eq!(render("views/velha.gv", src).trim(), "");
+    }
+}
+
