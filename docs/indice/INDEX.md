@@ -26,7 +26,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.173.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.173.0/`:
+`glacier-ui` 0.174.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.174.0/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -90,6 +90,7 @@
 - plano-glacier-0.171.md — Plano — o rustploy-gui no glacier-ui 0.171
 - plano-glacier-0.172.md — Plano — o rustploy-gui no glacier-ui 0.172
 - plano-glacier-0.173.md — glacier-ui 0.173: a tela principal em arquivo e o `style { }`
+- plano-glacier-0.174.md — App no glacier-ui 0.174: `key` nas listas, `match` nas telas, `computed` no Git
 - plano-porta-tcp-com-https.md — Plano: HTTPS numa porta TCP do host (sem domínio próprio)
 - plano-recursos-e-vinculos.md — Plano: vínculos entre serviços (e confirmação em toda ação destrutiva)
 - plano-settings-responsivo.md — Settings responsivo: menu vertical na janela larga, abas na estreita

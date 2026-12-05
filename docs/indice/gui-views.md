@@ -88,7 +88,6 @@ motor: window.close, window.drag, window.minimize
 <component>
 imports: DeploymentsView, HomeViews, JobActions, JobEnvView, LoadingRow, NavItem, PickerRow, ProjectCard, ProjectServicesView, ProjectsView, RunningCard, ServiceCard, ServiceDetail, StatCard, StateCell, TabButton, TableLink, TemplateRow, rp-badge
 usa: NavItem
-views: deployments, projects, project_services, job_env, service
 handlers: disconnect, nav_deploy_engine, nav_deployments, nav_docker, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_schedules, nav_settings, nav_support, nav_volumes, search_changed, state_git_open, stop_all
 motor: app:drawer::toggle:menu
 

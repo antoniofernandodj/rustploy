@@ -581,6 +581,14 @@ aninhamento e `@theme`); o porquê de cada decisão, em
   (`equals =`/`not_equals =`/`one_of =`, `template(if)`, `:for_each`, `"acao:{x}"`,
   `"{t('k')}"`) foram migradas pelo `glacier fmt --migrate` e não devem voltar: o
   `glacier check` (na pasta `views/`) acusa as que aparecerem.
+- **`match`, `computed` e `key`** (glacier-ui 0.174). Escolha entre vários valores de uma
+  mesma chave é `match @x { "a" { … } "b", "c" { … } else { … } }` (padrões são literais; o
+  roteador do `shell.component.gv` é o exemplo). Condição derivada repetida vira
+  `computed { is_github = @git_provider_kind == "github" }`: vale no bloco onde foi
+  escrita, só a view enxerga (o Luau não) e não se liga com `::value`. Lista cujo item tem
+  identificador único leva `each … (key = id)`: é a identidade do item (estado do
+  componente, foco). Confira a unicidade no `format/*.luau`; nos deploys a chave é
+  `id_full`, porque o `id` exibido é um prefixo que se repete.
 - **A verdade vem do tipo** (glacier-ui 0.172; o `app(truthy = …)` deixou de existir):
   falso é `false`, `0`, `null`/ausente, lista ou objeto vazio e o texto `""`.
   **Todo outro texto é verdadeiro, inclusive `"false"` e `"0"`** — flag no Luau vai

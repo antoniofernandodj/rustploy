@@ -661,6 +661,7 @@ function test_projeto_secret_ver_valor() — - projeto: secret escondido mostra 
 function test_configuracoes_menu_vertical() — - Settings: menu vertical (lista à esquerda), um item ativo, clicar troca a - seção
 function test_configuracoes_abas_quando_estreito() — - Settings: abaixo de 1100px de janela o menu vertical some e as seções - viram abas acima do…
 function test_configuracoes_git() — - Git: provedor OAuth e token
+function test_configuracoes_git__o_texto_do_token_segue_o_provedor() — - Git: o texto do token segue o provedor (o `computed` is_github)
 function test_configuracoes_web() — - Web Server
 function test_configuracoes_backups_chave_e_recuperar() — - Backups, chave de recuperação e recuperar: cada uma sobe, nos estados que - trocam o painel…
 function test_configuracoes_manutencao() — - Manutenção: limpeza do Docker em cada recorrência
