@@ -26,7 +26,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.172.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.172.0/`:
+`glacier-ui` 0.173.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.173.0/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -89,6 +89,7 @@
 - plano-glacier-0.170.md — Plano — o rustploy-gui no glacier-ui 0.170
 - plano-glacier-0.171.md — Plano — o rustploy-gui no glacier-ui 0.171
 - plano-glacier-0.172.md — Plano — o rustploy-gui no glacier-ui 0.172
+- plano-glacier-0.173.md — glacier-ui 0.173: a tela principal em arquivo e o `style { }`
 - plano-porta-tcp-com-https.md — Plano: HTTPS numa porta TCP do host (sem domínio próprio)
 - plano-recursos-e-vinculos.md — Plano: vínculos entre serviços (e confirmação em toda ação destrutiva)
 - plano-settings-responsivo.md — Settings responsivo: menu vertical na janela larga, abas na estreita
@@ -1083,10 +1084,11 @@
 - compositor.rs
 
 ### rustploy-gui/views/ → gui-views.md
-- app.gv — Raiz do app: a janela (tamanho, decorações), tema, fontes e bandeja, a tela principal (login →…
+- app.gv — Raiz do app: a janela (tamanho, decorações), tema, fontes, bandeja e as telas, uma por arquivo…
 - home.component.gv — Telas globais da sidebar, cada uma numa seção por valor de view: Monitoring, Ingress, Deploy…
 - log_window.screen.gv — Janela de LOGS AO VIVO (runtime OU build): motor Glacier próprio e ISOLADO do app principal, aberta…
 - login.component.gv — Tela de login: um campo, o token de conexão (base64 de host:porta::token), com um select dos…
+- main_window.screen.gv — Janela principal: titlebar própria, bordas de resize e o login ou o shell, com o script…
 - new_job_window.screen.gv — Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do app principal…
 - new_project_form.screen.gv — Janela "Novo projeto": motor Glacier próprio, aberto por open_window a partir do app principal…
 - new_registry_token_window.screen.gv — Janela "Novo token do registry": motor Glacier próprio, aberto por open_window a partir do app…

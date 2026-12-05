@@ -293,7 +293,7 @@ próprio template — não procure isso no `main.rs`/`app/mod.rs`:
 screen(title = t("new_job_window.new_job_rustploy")) {
   resources {
     link(rel = import, href = "components/picker_row.component.gv", as = PickerRow)
-    style """ … """
+    style { … }
     script(src = "scripts/new_job_window.luau")
   }
 
@@ -308,10 +308,14 @@ Onde cada coisa vive hoje:
   `min_size`, `decorations`, `icon`) e a `tray`. O `main_window_settings()` em
   `app/mod.rs` ficou só com o que o markup não descreve (`application_id`), e o
   builder não chama `.title()`/`.main_size()`.
-- **As telas são filhas do `app`**: `screen(name = app, initial = true)` é a
-  principal (inline, com o script `app.luau`) e as cinco janelas auxiliares são
-  `screen(name = log | new_job | new_service | new_project | new_registry_token,
-  src = "….screen.gv")`. A `screen` é **só conteúdo** (`title`; `size`/`icon` nela são erro
+- **As telas são filhas do `app`**, cada uma no seu `*.screen.gv`:
+  `screen(name = app, initial = true, src = "main_window.screen.gv")` é a
+  principal (a titlebar, as bordas de resize e o script `app.luau`) e as janelas
+  auxiliares são `screen(name = log | new_job | new_service | …,
+  src = "….screen.gv")`. O `app.gv` não tem tela escrita nele; o
+  `component("views/app.gv")` dos testes acha o script da principal (glacier-ui
+  0.173). O CSS local vai em `style { … }` (a forma `style """` é erro desde a
+  0.173). A `screen` é **só conteúdo** (`title`; `size`/`icon` nela são erro
   de parse): o **tamanho** de cada janela filha vai na chamada dos handlers Luau —
   `open_window{ component = "log", size = "900 560", decorations = false, data = … }`
   (a moldura borderless também vai na chamada) —, e o ícone vem do `app`. Uma janela aberta numa tela do app registra
@@ -565,7 +569,7 @@ aninhamento e `@theme`); o porquê de cada decisão, em
   CSS. Isso vale desde o glacier-ui 0.38; o aviso antigo de que "falha em
   silêncio" estava errado. Travado por `tests/linguagem_fase0.rs` no glacier-ui.
 - **Tag dentro de comentário não quebra mais o parser** (`// <column>`, ou
-  `/* <text> */` dentro de `style """…"""`), e um erro depois dela aponta a linha
+  `/* <text> */` dentro de `style { … }`), e um erro depois dela aponta a linha
   certa. Também travado por `tests/linguagem_fase0.rs`.
 - **Condicional e laço: a condição é uma expressão, e cada conceito tem duas
   formas.** Em bloco: `if @x == "y" && !@z { … } else if … { … } else { … }` e
@@ -1196,8 +1200,9 @@ resolve, não necessariamente ao diretório de lançamento.
   sempre `None` no Wayland (o protocolo não a expõe ao cliente; não é
   contornável), então só o tamanho volta lá. Ver
   `docs/arquivo/plano-file-io-luau-e-geometria.md`.
-- **`views/`** (todos `.gv`) — `app.gv` (o manifesto: `app(...)`, a titlebar +
-  handles de resize da principal, que chaveia em `screen`), `login.component.gv`,
+- **`views/`** (todos `.gv`) — `app.gv` (o manifesto: `app(...)` e a lista de
+  telas), `main_window.screen.gv` (a titlebar + handles de resize da principal,
+  que chaveia em `screen`), `login.component.gv`,
   `shell.component.gv` (sidebar + topbar + o roteador `if @view`; o corpo de cada view mora
   em `views/shell/`: `deployments`, `projects`, `project_services` e, dele, as
   sub-abas `project_env`/`project_secrets`/`project_jobs`), `home.component.gv`

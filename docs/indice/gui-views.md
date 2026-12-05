@@ -6,12 +6,10 @@
 
 ## rustploy-gui/views/
 
-### app.gv — Raiz do app: a janela (tamanho, decorações), tema, fontes e bandeja, a tela principal (login →…
+### app.gv — Raiz do app: a janela (tamanho, decorações), tema, fontes, bandeja e as telas, uma por arquivo…
 <app>
-imports: Login, Shell
-script: scripts/app.luau
 telas: app, log, new_job, new_service, new_project, new_registry_token, service_export, services_reorder
-motor: notifications.toggle, tray.open, tray.quit, window.close, window.drag, window.maximize, window.minimize, window.resize
+motor: notifications.toggle, tray.open, tray.quit
 
 ### home.component.gv — Telas globais da sidebar, cada uma numa seção por valor de view: Monitoring, Ingress, Deploy…
 <component>
@@ -27,6 +25,12 @@ motor: textarea_end, textarea_top, window.close, window.drag, window.maximize, w
 ### login.component.gv — Tela de login: um campo, o token de conexão (base64 de host:porta::token), com um select dos…
 <component>
 handlers: access_key_input, choose_saved_server, connect, copy_ctx, forget_server, language_select_english, language_select_portuguese, update_app_apply, update_app_cancel
+
+### main_window.screen.gv — Janela principal: titlebar própria, bordas de resize e o login ou o shell, com o script…
+<screen "Rustploy">
+imports: Login, Shell
+script: scripts/app.luau
+motor: window.close, window.drag, window.maximize, window.minimize, window.resize
 
 ### new_job_window.screen.gv — Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do app principal…
 <screen "t(">
