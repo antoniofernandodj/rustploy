@@ -2105,3 +2105,30 @@ desenhados a partir do arquivo novo. CI sem tag verde (run 47542924844), com o z
 Docs não reimplantadas (nada visível mudou). **O app desta máquina não foi atualizado:** o daemon local recusou
 `ApplyAppUpdate` com `forbidden` (`allow_agent_apply` desligado), trava do dono, não contornada. Instalados: daemon
 0.1.91, app 0.1.103; atualize em Settings → Atualizações ou pelo `install.sh`.
+
+## v0.1.114 (2026-12-05): `key` nas listas, `match` nas telas e `computed` no Git, glacier-ui 0.174 (app 0.1.105, daemon 0.1.91)
+
+**O que entrou:** só o `rustploy-gui` (`docs/plano-glacier-0.174.md`). O motor 0.174.0 faz o `each (key = …)` ser a
+identidade do item (a 0.173 dividia o `state` entre itens de `each` aninhado) e ganha `match` e `computed`. No app, as
+listas com identificador único ganharam `key`, o roteador do `shell.component.gv` virou `match @view` e o formulário
+de contas Git usa `computed { is_github = … }`. Sem mudança visível. O daemon não mudou.
+
+**Dá para atualizar a produção sem medo:** sim. Nenhum comando, protocolo, tabela, YAML de infra, volume, rede, nome
+ou rota muda, o daemon é o mesmo da v0.1.113 e o app não grava nada em formato novo. Voltar de versão é seguro. Por
+isso não houve consulta aos servidores remotos nem teste de atualização com dados.
+
+**Verificado:** `make lint` e `make test` (1052, 0 falhas); `glacier test` 508, 0 falhas; layout estrito 6;
+`glacier fmt --check` sem mudanças; `glacier check` com os mesmos 65 achados de antes. GUI num Xvfb contra um daemon de
+teste isolado, com dados: Ingress (domínios e rotas), jobs, secrets de projeto e de serviço, domínios, volumes e a aba
+Git trocando de Gitea para GitHub. CI sem tag verde (run 47557951692), `.deb` com as versões certas; tag `v0.1.114`
+(run 47559568188) → rascunho → assinada com a chave desta máquina (shim com `minisign.pass`, `--dry-run` antes, shim
+apagado) → publicada; arquivos da URL pública com `sha256sum -c` e `minisign -V` OK; `releases/latest` = v0.1.114;
+comando de uma linha num `debian:12` (podman): daemon `0.1.91-1` e app `0.1.105-1`; `install.ps1` até o SHA-256 (para
+no `minisign.exe` no Linux, esperado). `rustploy-gui` 0.1.105 no crates.io.
+
+**Não verificado / pendente:** na tela, deploys, containers, backups, secrets de job e contas Git (o daemon de teste
+não tinha esses dados; só os testes de árvore). Docs não reimplantadas (nada visível mudou). **Defeito antigo visto e
+não corrigido:** nas abas Domains e Data do serviço o texto da direita das linhas sai espremido na vertical (o 0.1.103
+mostra o mesmo); está no `TODO.md` (R0 do plano do ViewModel). **O app desta máquina não foi atualizado:** o daemon
+local recusou `ApplyAppUpdate` com `forbidden` (`allow_agent_apply` desligado), trava do dono, não contornada.
+Instalados: daemon 0.1.91, app 0.1.103; atualize em Settings → Atualizações ou pelo `install.sh`.
