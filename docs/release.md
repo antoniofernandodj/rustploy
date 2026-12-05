@@ -2051,3 +2051,31 @@ local exigiria tirar o token do `config.toml` (root) ou do armazenamento do app 
 local está na **0.1.67** e o app na 0.1.101; atualize pelo botão em Settings → Atualizações ou pelo `install.sh`.
 Visto de passagem, sem relação com esta versão: na webui em ~980px a barra do topo aperta ("Stop All" em duas
 linhas).
+
+## v0.1.112 (2026-12-05): o app no glacier-ui 0.172, a verdade vem do tipo (app 0.1.103, daemon 0.1.91)
+
+**O que entrou:** só o `rustploy-gui`, que sobe para o **glacier-ui 0.172.0** (`docs/plano-glacier-0.172.md`). No
+motor novo o texto `"false"` e `"0"` são verdadeiros e o `app(truthy = typed)` deixou de existir: toda flag que o app
+gravava no `ctx` como texto virou booleano (atribuições, campos das linhas de lista, `data` das janelas, sementes
+por `== nil`). Sem mudança visível. O daemon não mudou (a release leva o mesmo 0.1.91).
+
+**Dá para atualizar a produção sem medo:** sim. Nenhum comando, protocolo, tabela, YAML de infra, volume, rede, nome
+ou rota muda, e o daemon é o mesmo da v0.1.111. O que o app grava em disco (servidores salvos e idioma) não tem
+flag, então o app novo lê o que o antigo gravou e voltar de versão é seguro. Por isso não houve consulta aos
+servidores remotos nem teste de atualização com dados.
+
+**Verificado:** `make lint` e `make test` (o teste do `app_manifest` que media o `open` da gaveta com os textos
+antigos foi atualizado); `glacier test` 507, 0 falhas; layout estrito 6; `glacier fmt --check` sem mudanças;
+`glacier check` com os mesmos 65 achados de antes. GUI num Xvfb contra um daemon de teste isolado: login,
+Deployments, gaveta abrindo e fechando, Settings → Web Server e Sync. CI sem tag verde (run 47487727626); tag
+`v0.1.112` (run 47488874259) → rascunho → assinada com a chave da máquina 1 (shim com `minisign.pass`, `--dry-run`
+antes, shim apagado) → publicada; arquivos da URL pública com `sha256sum -c` e `minisign -V` OK;
+`releases/latest` = v0.1.112; comando de uma linha num `debian:12` (podman): daemon `0.1.91-1` e app `0.1.103-1`;
+`install.ps1` até o SHA-256 (para no `minisign.exe` no Linux, esperado). `rustploy-gui` 0.1.103 no crates.io.
+
+**Não verificado / pendente:** as janelas secundárias e as telas de serviço só pelos testes de árvore, sem captura.
+Docs não reimplantadas (nada visível mudou e nenhuma página cita a versão). **Esta máquina não foi atualizada:** o
+daemon local (0.1.90) recusou `ApplyUpdate` e `ApplyAppUpdate` com `forbidden` (`allow_agent_apply` desligado) —
+trava do dono, não contornada. Instalados: daemon 0.1.90, app 0.1.100; atualize em Settings → Atualizações ou pelo
+`install.sh`.
+

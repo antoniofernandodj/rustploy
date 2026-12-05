@@ -1,7 +1,6 @@
 # Plano — o rustploy-gui no glacier-ui 0.172
 
-**Status:** código concluído e verificado (2026-12-05); publicação na v0.1.112 (notas em
-`docs/release.md`). Sobe o `rustploy-gui` para o **glacier-ui 0.172.0** do crates.io
+**Status:** concluído; publicado na v0.1.112 em 2026-12-05 (notas em `docs/release.md`). Sobe o `rustploy-gui` para o **glacier-ui 0.172.0** do crates.io
 (app 0.1.103). O daemon não muda.
 
 ## O problema
