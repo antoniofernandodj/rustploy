@@ -2079,3 +2079,29 @@ daemon local (0.1.90) recusou `ApplyUpdate` e `ApplyAppUpdate` com `forbidden` (
 trava do dono, não contornada. Instalados: daemon 0.1.90, app 0.1.100; atualize em Settings → Atualizações ou pelo
 `install.sh`.
 
+
+## v0.1.113 (2026-12-05): a tela principal em arquivo próprio, app no glacier-ui 0.173 (app 0.1.104, daemon 0.1.91)
+
+**O que entrou:** só o `rustploy-gui` (`docs/plano-glacier-0.173.md`). A tela principal saiu do `views/app.gv` para
+`views/main_window.screen.gv`, importada como as outras, e os `style` passaram para o bloco `style { … }` da 0.173.
+O motor novo também faz o `component("views/app.gv")` dos testes achar o script da tela principal. Sem mudança
+visível. O daemon não mudou (a release leva o mesmo 0.1.91). A formatação do `app.gv` commitada depois da tag
+(uma tela por bloco) não está nesta release.
+
+**Dá para atualizar a produção sem medo:** sim. Nenhum comando, protocolo, tabela, YAML de infra, volume, rede, nome
+ou rota muda, o daemon é o mesmo da v0.1.112 e o app não grava nada em formato novo. Voltar de versão é seguro. Por
+isso não houve consulta aos servidores remotos nem teste de atualização com dados.
+
+**Verificado:** `make lint` e `make test`; `glacier test` 507, 0 falhas; layout estrito 6; `glacier fmt --check` sem
+mudanças; `glacier check` com os mesmos 65 achados de antes. GUI num Xvfb com `HOME` isolado: titlebar e login
+desenhados a partir do arquivo novo. CI sem tag verde (run 47542924844), com o zip do Windows conferido contendo
+`main_window.screen.gv`; tag `v0.1.113` (run 47544232185) → rascunho → assinada com a chave desta máquina (shim com
+`minisign.pass`, `--dry-run` antes, shim apagado) → publicada; arquivos da URL pública com `sha256sum -c` e
+`minisign -V` OK; `releases/latest` = v0.1.113; comando de uma linha num `debian:12` (podman): daemon `0.1.91-1` e app
+`0.1.104-1`, assinaturas conferidas; `install.ps1` até o SHA-256 (para no `minisign.exe` no Linux, esperado).
+`rustploy-gui` 0.1.104 no crates.io.
+
+**Não verificado / pendente:** no Xvfb só a tela de login; o shell e as janelas secundárias pelos testes de árvore.
+Docs não reimplantadas (nada visível mudou). **O app desta máquina não foi atualizado:** o daemon local recusou
+`ApplyAppUpdate` com `forbidden` (`allow_agent_apply` desligado), trava do dono, não contornada. Instalados: daemon
+0.1.91, app 0.1.103; atualize em Settings → Atualizações ou pelo `install.sh`.
