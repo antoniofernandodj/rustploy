@@ -577,16 +577,20 @@ aninhamento e `@theme`); o porquê de cada decisão, em
   (`equals =`/`not_equals =`/`one_of =`, `template(if)`, `:for_each`, `"acao:{x}"`,
   `"{t('k')}"`) foram migradas pelo `glacier fmt --migrate` e não devem voltar: o
   `glacier check` (na pasta `views/`) acusa as que aparecerem.
-- **Verdade tipada** (`app(truthy = typed)`, ligada no `app.gv`): falso é `false`,
-  `0`, `null`, `""`, `[]` e `{}`; qualquer outro texto é verdadeiro, **inclusive**
-  `"no"`, `"não"` e `"off"`. Uma flag se testa como `if = @x` / `if = !@x` — nunca
-  `@x == "true"` nem `@x == "1"` (zero em `views/`). Flag nova no Luau vai como bool
-  (`ctx.x = true`) e contador como número (`ctx.x_count = #rows`, comparado com `== 0`; os
-  que nascem `"…"` não se testam com `!@x_count`, que seria verdadeiro durante a carga);
-  quem lê no Luau usa `Helpers.is_true`, que aceita bool e texto. O `glacier check`
-  acusa um teste nu numa chave que recebe texto livre (`textinput`, `select`…): ali
-  compare (`@x != ""`). `is empty` cobre ausente, `""`, `null`, `[]` e `{}`.
-  `in` aceita lista literal, array JSON ou texto separado por vírgula/espaço.
+- **A verdade vem do tipo** (glacier-ui 0.172; o `app(truthy = …)` deixou de existir):
+  falso é `false`, `0`, `null`/ausente, lista ou objeto vazio e o texto `""`.
+  **Todo outro texto é verdadeiro, inclusive `"false"` e `"0"`** — flag no Luau vai
+  como bool (`ctx.x = true`, `tostring(bool)` nunca), no `open_window{ data }` e nas
+  linhas de lista também; contador como número (`ctx.x_count = #rows`, comparado com
+  `== 0`; os que nascem `"…"` não se testam com `!@x_count`, que seria verdadeiro
+  durante a carga). Semente de flag é `if ctx.x == nil then ctx.x = true end`, nunca
+  `ctx.x or true` (um `false` gravado voltaria a ligar). No Luau, quem pode receber
+  texto de fora usa `Helpers.is_true`/`is_false`. Nos testes, `tela:set("x", false)`
+  (o `tela:get` continua devolvendo texto: `"false"`). O `glacier check` acusa o teste
+  nu numa chave em que um script grava `"false"`/`"0"`. `is empty` cobre ausente,
+  `null`, `""`, lista e objeto vazios. `in` aceita lista literal, array JSON ou texto
+  separado por vírgula/espaço. O `value` do handler de `checkbox`/`toggle` chega bool
+  e o de `spinbox`/`slider` número.
 - **`fill` num container sem `width`** enche desde a 0.169 (antes o bloco sumia
   deixando um buraco do tamanho da altura). Continua valendo para um ancestral com
   `shrink` **declarado** e para `height = fill` dentro de `scrollable`. O

@@ -303,7 +303,7 @@ function secret_hide(name)
 ### service_backup.luau — aba Dados → "Backup no S3": os backups dos dados do serviço no S3…
 function M.reset()
 function M.run_label(run) — - Uma linha para a última operação: "backup · concluído 11/11 10:00:05 (3 - MB)" / "· falhou: …".
-function M.form_from_policy(policy) — - O formulário (valores em texto, como moram no `ctx`) a partir da política - do daemon.
+function M.form_from_policy(policy) — - O formulário (como mora no `ctx`: flags bool, campos em texto) a partir da - política do daemon.
 function M.policy_from_values(form) — - O `BackupPolicy` do protocolo (horário em UTC) a partir dos valores do - formulário.
 local fill_form(policy)
 local policy_from_form()

@@ -320,7 +320,7 @@ function test_state_git__pending_ids() — - conjunto de serviços com mudança 
 function test_state_git__removed_rows() — - removidos no git: nome, tipo, projeto e sha curto; vazio vira "[]"
 function test_state_git__audit_rows() — - auditoria: certeza não pode ser liberada; suspeita sim; liberada pode - voltar a travar
 function test_state_git__container_owner() — - dono do container: o órfão é dito como tal
-function test_state_git__context_padroes_e_booleans() — - contexto: booleans viram "true"/"false" e os padrões não deixam `nil`
+function test_state_git__context_padroes_e_booleans() — - contexto: as flags saem booleanas e os padrões não deixam `nil`
 function test_state_git__docker_containers_can_stop_so_no_orfao_rodando() — - Runtime → Containers: só o órfão que ainda roda oferece "Parar"
 
 ### time.test.luau
