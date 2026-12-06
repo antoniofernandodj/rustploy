@@ -2132,3 +2132,32 @@ não corrigido:** nas abas Domains e Data do serviço o texto da direita das lin
 mostra o mesmo); está no `TODO.md` (R0 do plano do ViewModel). **O app desta máquina não foi atualizado:** o daemon
 local recusou `ApplyAppUpdate` com `forbidden` (`allow_agent_apply` desligado), trava do dono, não contornada.
 Instalados: daemon 0.1.91, app 0.1.103; atualize em Settings → Atualizações ou pelo `install.sh`.
+
+## v0.1.115 (2026-12-05): ViewModel na aba Domains, glacier-ui 0.175 (app 0.1.106, daemon 0.1.91)
+
+**O que entrou:** só o `rustploy-gui` (`docs/plano-viewmodel.md`). O glacier-ui 0.175.0 (CLI 0.32.0, extensão 0.38.0)
+ganhou ViewModel por componente (`.vm.luau`: estado, validação e comandos por instância). A aba Domains é o piloto: o
+formulário de domínios e portas TCP saiu do `ctx` global, e o que fala com a API foi para `models/service_spec.luau`.
+Corrigido o texto espremido na vertical à direita das linhas da aba Domains (o nome ocupava 400 px fixos). Mudanças de
+comportamento na aba: erro de porta TCP no campo errado, o digitado fica se o daemon recusar e um refetch não o apaga.
+O indexador passou a reconhecer os comandos de um `.vm.luau`. O daemon não mudou.
+
+**Dá para atualizar a produção sem medo:** sim. Nenhum comando, protocolo, tabela, YAML de infra, volume, rede, nome ou
+rota muda, o daemon é o mesmo da v0.1.114 e o app não grava nada em formato novo. Voltar de versão é seguro. Por isso
+não houve consulta aos servidores remotos nem teste de atualização com dados.
+
+**Verificado:** `make lint` e `make test` (1052, 0 falhas; layout estrito 8); `glacier test -s` 530; `glacier check` nos
+65 achados da base e `tipos-check`; CI completa do glacier-ui verde. GUI num Xvfb com `kwin_x11` contra um daemon de
+teste isolado (`RUSTPLOY_FW_SOCKET` desviado, para não tocar o `ufw`): defeito reproduzido antes e corrigido depois na
+aba Domains; erro de campo vazio, adicionar e remover domínio e porta com confirmação, trocar de aba preserva o
+digitado, trocar de serviço limpa. CI sem tag verde (run 47596644545), `.deb` com as versões certas; tag `v0.1.115`
+(run 47597967486) → rascunho → assinada com a chave desta máquina (shim com `minisign.pass`, `--dry-run` antes, shim
+apagado) → publicada; arquivos da URL pública com `sha256sum -c` e `minisign -V` OK; `releases/latest` = v0.1.115;
+comando de uma linha num `debian:12` (podman): daemon `0.1.91-1` e app `0.1.106-1`; `install.ps1` até o SHA-256 (para
+no `minisign.exe` no Linux, esperado; o contêiner precisa de `TEMP` definido). `rustploy-gui` 0.1.106 no crates.io.
+
+**Não verificado / pendente:** o texto espremido na aba Data não reproduziu na largura testada (1280); portas TCP com
+firewall real e com HTTPS ligado na tela; Windows. Docs não reimplantadas (nenhuma página descreve o que mudou). O
+custo de avaliação com ViewModel no app real não foi medido (ver R3 no plano). **O app desta máquina não foi
+atualizado:** o daemon local recusou `ApplyAppUpdate` com `forbidden` (`allow_agent_apply` desligado), trava do dono,
+não contornada. Instalados: daemon 0.1.91, app 0.1.103; atualize em Settings → Atualizações ou pelo `install.sh`.
