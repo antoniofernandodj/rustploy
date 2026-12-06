@@ -48,13 +48,7 @@ function job_env_text_toggle()
 function job_env_text_cancel()
 function job_env_import()
 function job_env_reorder(reorder_json)
-function job_env_row_key(key, value) — Linha editável no lugar (o sufixo da ação é a chave gravada da variável).
-function job_env_row_value(key, value)
-function job_env_row_use_secret(key, value)
-function job_env_row_secret(key, value)
-function job_env_row_save(key)
-function job_env_row_reset(key)
-function job_env_new_use_secret(value)
+function job_env_new_use_secret(value) — Linha editável no lugar (o sufixo da ação é a chave gravada da variável).
 function job_secret_name_change(name, value) — Substituídos pela linha editável (2026-11-16): function job_env_edit_key(key: string): ()…
 function job_env_to_secret(key)
 function job_secret_to_env(name)
@@ -82,9 +76,7 @@ function Core.text_toggle()
 function Core.text_cancel()
 function Core.import()
 function Core.reorder(reorder_json) — Reordena (arraste): `reorder_json` é um JSON array de keys na nova ordem (linhas `__c<idx>` são…
-function Core.row_change(key, field, value)
-function Core.row_reset(key)
-function Core.row_save(key)
+function Core.row_apply(key, rename_to, new_value) — Grava a variável do job editada no lugar (a linha é o ViewModel components/env_row.vm.luau, que já…
 function Core.secret_name_change(name, value)
 local job_move(op, name, done_message)
 function Core.env_to_secret(key) — 🔒 numa variável em claro: o valor passa a ser guardado cifrado.
@@ -324,6 +316,14 @@ function M.get(api) — O destino gravado (sem a chave secreta) ou o erro.
 function M.set(api, form)
 function M.test(api, form) — Grava, lê e apaga um objeto pequeno no S3, com o que está na tela.
 function M.clear(api)
+types: Form
+
+### docker_cleanup.luau — a configuração da limpeza automática do Docker: da `DockerCleanupConfig` do daemon para os campos…
+function M.form(config)
+local recurrence(form)
+local retention_hours(value) — Horas de retenção do formulário → inteiro >= 0; vazio ou inválido volta ao padrão (168 = uma…
+function M.config(form, last_run_at) — A `DockerCleanupConfig` do protocolo.
+function M.any_selected(form) — Algum recurso marcado para limpar (o "Executar agora" exige).
 types: Form
 
 ### git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…

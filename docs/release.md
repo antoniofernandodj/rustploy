@@ -2133,6 +2133,26 @@ mostra o mesmo); está no `TODO.md` (R0 do plano do ViewModel). **O app desta m�
 local recusou `ApplyAppUpdate` com `forbidden` (`allow_agent_apply` desligado), trava do dono, não contornada.
 Instalados: daemon 0.1.91, app 0.1.103; atualize em Settings → Atualizações ou pelo `install.sh`.
 
+## v0.1.117 (2026-12-06): R4 do ViewModel (9 telas), toggles de estado que gravam, glacier-ui 0.177 (app 0.1.108, daemon 0.1.91)
+
+**O que entrou:** só o `rustploy-gui` (`docs/plano-viewmodel.md`, seção R4). Em ViewModel agora: contas Git, healthcheck,
+destino S3 dos backups, bancos compartilhados do projeto, formulário de execução (Avançado), montar volume (Data),
+variáveis de ambiente editáveis no lugar (uma instância por linha) e Manutenção. Fora, de propósito: regras de rota do
+Ingress (tentado e revertido: falta vínculo por campo de item de `each` no motor), secrets, General e as janelas novas.
+O glacier-ui 0.177.0 corrige `toggle`/`checkbox` com `::checked` sem `on_toggle`, que não gravavam ao clicar (valia para
+o piloto da aba Domains da v0.1.116 também: o "Usar HTTPS" não mexia). Corrigido ainda o Redirect URI de Git, que vinha vazio.
+
+**Dá para atualizar a produção sem medo:** sim. Só o app desktop muda; nenhum comando, protocolo, tabela, YAML, volume,
+rede, nome ou rota; o daemon é o mesmo e voltar de versão é seguro. Sem consulta aos servidores remotos nem teste de
+atualização com dados (não se aplica: nada de dados ou daemon mudou).
+
+**Verificado:** `make lint`, `make test` (770 do daemon) e `glacier test -s` (564) verdes; `glacier check` 62 achados (base 65);
+smoke visual no Xvfb com o app de debug contra um daemon isolado: contas Git (digitar, trocar Gitea/GitHub, Redirect URI),
+Manutenção (interruptor e caixas gravam com o glacier 0.177) e Backups (digitar).
+
+**Não verificado ao vivo:** healthcheck, formulário Avançado, montar volume, bancos compartilhados e as linhas de env
+(só testes de ViewModel e de tela); `install.ps1`; instalação real no `debian:12`.
+
 ## v0.1.116 (2026-12-06): digitar em campo de componente com estado deixou de reavaliar a tela, glacier-ui 0.176 (app 0.1.107, daemon 0.1.91)
 
 **O que entrou:** só o `rustploy-gui`, com o motor glacier-ui 0.176.0 (`docs/plano-viewmodel.md`, seção "Medição"). O motor

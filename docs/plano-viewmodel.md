@@ -382,15 +382,27 @@ erro de campo vazio, trocar de serviço limpa o formulário, trocar de aba prese
       `service/runtime.component.gv` (extraído de `advanced.component.gv`) + `runtime.vm.luau` + `models/service_runtime.luau`.
 - [x] montar volume na aba Data — `service/volume_attach.component.gv` + `.vm.luau` + `models/service_volume.luau`.
 
+- [x] variáveis de ambiente editáveis no lugar (serviço, projeto e job) — `components/env_row.component.gv` +
+      `.vm.luau`: uma instância por linha, com o próprio estado e OK/✕; o handler `env_row_save` grava.
+- [x] Manutenção (limpeza do Docker) — `home/settings/maintenance.vm.luau` + `models/docker_cleanup.luau`; o formulário
+      parte da config gravada (prop `saved`) e `stream.luau` continua escrevendo `docker_cleanup_form`.
+
+**Achado do smoke visual (v0.1.108): `toggle`/`checkbox` com `::checked = @x` e sem `on_toggle` não gravavam ao clicar.**
+Os testes escreviam a chave direto e não pegavam; num ViewModel o interruptor simplesmente não mexia. Corrigido no motor
+(glacier-ui 0.177.0: sem `on_toggle` o widget grava na própria chave). Regra: teste de ViewModel que só chama `vm:set`
+não prova o widget — prove também no app (Xvfb) ou com o clique real. O mesmo smoke achou `input(:value = @expr)` de
+leitura (Redirect URI de Git), que mostrava vazio: `:value` em input é vínculo por NOME de chave; para só exibir use `text`.
+
+**Voltou atrás — editor de rota do Ingress.** Foi migrado e depois **revertido**: as linhas de caminho (`::value =
+@rule.path_prefix`) viram uma chave literal `rule.path_prefix`, não o item da lista do estado; o vínculo por campo de
+item de `each` não existe no motor. Fica como estava (chaves `route_rule_<n>_*`), junto com os secrets.
+
 **Ficaram de fora, de propósito** (cada um pede uma decisão de desenho, não só mover chaves):
 
-- **Linhas dinâmicas com campo por linha** — regras das rotas do Ingress (`handlers/routes.luau`), variáveis de
-  ambiente (`env_rows`) e secrets (`secret_rows`). Hoje cada linha lê uma chave própria do `ctx`
+- **Linhas dinâmicas com campo por linha** — regras das rotas do Ingress (`handlers/routes.luau`) e secrets
+  (`secret_rows`; renomear usa temporizador). As variáveis de ambiente se resolveram com uma instância por linha. Hoje cada linha lê uma chave própria do `ctx`
   (`route_rule_<n>_path`, `bind_*`); num ViewModel a linha seria um item de lista em `state`, e o vínculo `::value =
   @linha.campo` dentro de `each` precisa ser provado no motor antes de apostar nele. É a próxima fase.
-- **Manutenção (limpeza do Docker)** — a configuração é escrita também pelo evento `DockerCleanupCompleted`
-  (`stream.luau`) e a lista "aquecer depois da limpeza" é lida pela aba Avançado de cada serviço; mover o formulário
-  sem mover essas duas pontas deixaria dois donos para o mesmo dado.
 - **Env do projeto e secrets** — `stream.luau` reescreve `project_env_text` a cada snapshot e o atalho "usar como
   variável" salta de uma aba para a outra; precisam de um desenho de comunicação entre ViewModels.
 - **Aba General do serviço e as janelas próprias (`new_job_window`, `new_service_window`)** — as maiores; ficaram para

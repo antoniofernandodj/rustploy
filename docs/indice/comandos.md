@@ -98,8 +98,8 @@ StateGitDismissRemoval — Esquece uma marca de "removido no git" (`id` vem em�
 InfraAuditAllow — Marca (ou desmarca) uma **suspeita** da auditoria como "não é… | daemon: (inline em dispatch.rs) | gui: handlers/state_git | web: app
 StopContainer — Para um container (`id` completo, vindo de `DockerContainers`). | daemon: docker/docker_remove::stop_container | gui: handlers/docker | web: app
 SecretMove — Move um item entre env e secret, ou entre escopos. | daemon: secrets/secret_move | gui: handlers/secrets, handlers/services, job_env_core | web: screens/job_env, screens/project_detail, screens/service_detail
-EnvKeyRename — Renomeia a **chave** de uma env (do projeto, ou do serviço se… | daemon: secrets/env_key_rename | gui: handlers/secrets, job_env_core | web: env_rows, screens/job_env, screens/project_detail, screens/service_detail
-EnvValueSet — Troca só o **valor** de uma env existente (do projeto, ou do serviço… | daemon: secrets/env_value_set | gui: handlers/secrets, job_env_core | web: env_rows
+EnvKeyRename — Renomeia a **chave** de uma env (do projeto, ou do serviço se… | daemon: secrets/env_key_rename | gui: handlers/env_row_save, job_env_core | web: env_rows, screens/job_env, screens/project_detail, screens/service_detail
+EnvValueSet — Troca só o **valor** de uma env existente (do projeto, ou do serviço… | daemon: secrets/env_value_set | gui: handlers/env_row_save, job_env_core | web: env_rows
 SecretRename — Renomeia um **secret** (do projeto, ou do serviço se `service_id`… | daemon: secrets/secret_rename | gui: handlers/secrets, handlers/services, job_env_core | web: screens/job_env, screens/project_detail, screens/service_detail
 
 ## Pacote de serviço

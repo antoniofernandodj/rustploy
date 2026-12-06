@@ -98,6 +98,19 @@ motor: app:drawer::toggle:menu
 <component>
 props: color, label
 
+### env_row.component.gv — Uma variável de ambiente editável no lugar (projeto, serviço ou job): chave e valor sem borda…
+<component>
+props: scope, row, secret_options
+handlers: save, undo
+
+### env_row.vm.luau — uma variável de ambiente editável no lugar (projeto, serviço ou job).
+local decode(value)
+local form(vm)
+local changes(vm) — O que mudou em relação ao gravado: a chave nova (ou nil) e o valor novo.
+local write(scope, key, rename_to, new_value) — Quem grava: o job tem o seu (job_env_core), projeto e serviço dividem um.
+local load(vm)
+comandos: undo, save
+
 ### job_actions.component.gv — Botão "⋯" de uma linha de job, que abre o painel sobreposto com todas as ações do job.
 <component>
 props: job_id, job_name, running, enabled, enabled_label, last_run_id, is_warm, is_warming, warm_kind, warm_label, warm_reason, warmed_at_label
@@ -107,7 +120,9 @@ handlers: job_delete, job_env_open, job_rebuild, job_run_cancel, job_run_now, jo
 
 ### job_env_panel.component.gv — Painel das envs e dos secrets de UM job, com os mesmos botões da aba Environment do serviço.
 <component>
-handlers: job_env_add, job_env_delete, job_env_import, job_env_new_use_secret, job_env_reorder, job_env_row_key, job_env_row_reset, job_env_row_save, job_env_row_secret, job_env_row_use_secret, job_env_row_value, job_env_show_validation_errors, job_env_text_cancel, job_env_text_toggle, job_env_to_project, job_env_to_secret, job_secret_add, job_secret_add_show_validation_errors, job_secret_copy, job_secret_delete, job_secret_hide, job_secret_name_change, job_secret_reveal, job_secret_to_env, job_secret_to_project
+imports: EnvRow
+usa: EnvRow
+handlers: job_env_add, job_env_delete, job_env_import, job_env_new_use_secret, job_env_reorder, job_env_show_validation_errors, job_env_text_cancel, job_env_text_toggle, job_env_to_project, job_env_to_secret, job_secret_add, job_secret_add_show_validation_errors, job_secret_copy, job_secret_delete, job_secret_hide, job_secret_name_change, job_secret_reveal, job_secret_to_env, job_secret_to_project
 
 ### loading_row.component.gv — Linha "Carregando dados…" com spinner.
 <component>
@@ -203,7 +218,7 @@ handlers: open_new_job_window
 ### settings.component.gv — Seção `settings` (view = settings) das telas globais; importada por home.component.gv.
 <component>
 imports: SettingsBackupsTab, SettingsGitSyncTab, SettingsGitTab, SettingsLanguageTab, SettingsMaintenanceTab, SettingsRecoverTab, SettingsRecoveryKeyTab, SettingsUpdatesTab, SettingsWebTab
-usa: SettingsGitTab
+usa: SettingsGitTab, SettingsMaintenanceTab
 abas: web, git, maintenance, gitsync, backups, recoverykey, recover, updates, language
 handlers: settings_tab_pick
 
@@ -281,8 +296,6 @@ comandos: save, test_connection, clear
 ### git.component.gv — Git: contas conectadas + formulário de conexão
 <component>
 props: providers, providers_count, public_base, modes
-imports: TabButton
-usa: TabButton
 handlers: connect, copy_redirect, git_provider_delete, pick_kind, refresh
 motor: open
 
@@ -301,8 +314,14 @@ handlers: language_select_english, language_select_portuguese
 
 ### maintenance.component.gv — Manutenção: limpeza automática de recursos do runtime sem uso (ver…
 <component>
-handlers: docker_cleanup_run_now, docker_cleanup_save, warm_target_toggle
-motor: field
+props: saved
+handlers: run_now, save, warm_target_toggle
+
+### maintenance.vm.luau — Settings → Manutenção: o formulário da limpeza automática do Docker.
+local settings()
+local saved(vm)
+local form(vm)
+comandos: save, run_now
 
 ### recover.component.gv — Settings → Recuperar: recuperar este servidor (git + chave de recuperação + backups no S3), Fase 4…
 <component>
@@ -364,7 +383,9 @@ comandos: add_domain, remove_domain, add_tcp_port, toggle_tcp_tls, remove_tcp_po
 
 ### environment.component.gv — Environment
 <component>
-handlers: env_add, env_delete, env_export, env_import, env_new_use_secret, env_reorder, env_show_validation_errors, env_text_cancel, env_text_toggle, env_to_project, env_to_secret, secret_copy, service_env_row_key, service_env_row_reset, service_env_row_save, service_env_row_secret, service_env_row_use_secret, service_env_row_value, service_secret_add, service_secret_add_show_validation_errors, service_secret_delete, service_secret_hide, service_secret_name_change, service_secret_reveal, service_secret_to_env, service_secret_to_project
+imports: EnvRow
+usa: EnvRow
+handlers: env_add, env_delete, env_export, env_import, env_new_use_secret, env_reorder, env_show_validation_errors, env_text_cancel, env_text_toggle, env_to_project, env_to_secret, secret_copy, service_secret_add, service_secret_add_show_validation_errors, service_secret_delete, service_secret_hide, service_secret_name_change, service_secret_reveal, service_secret_to_env, service_secret_to_project
 
 ### general.component.gv — General (source / build, editável)
 <component>
@@ -459,7 +480,9 @@ comandos: show, copy_url, edit, cancel_edit, save_edit, use, delete
 
 ### project_env.component.gv — Aba Variáveis do projeto.
 <component>
-handlers: move_target_pick, project_env_add, project_env_delete, project_env_export, project_env_import, project_env_new_use_secret, project_env_reorder, project_env_row_key, project_env_row_reset, project_env_row_save, project_env_row_secret, project_env_row_use_secret, project_env_row_value, project_env_show_validation_errors, project_env_text_cancel, project_env_text_toggle, project_env_to_secret, project_env_to_service, project_secret_to_env
+imports: EnvRow
+usa: EnvRow
+handlers: move_target_pick, project_env_add, project_env_delete, project_env_export, project_env_import, project_env_new_use_secret, project_env_reorder, project_env_show_validation_errors, project_env_text_cancel, project_env_text_toggle, project_env_to_secret, project_env_to_service, project_secret_to_env
 
 ### project_environments.component.gv — Aba Ambientes do projeto (handlers/environments.luau).
 <component>

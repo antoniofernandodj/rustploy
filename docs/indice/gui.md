@@ -411,13 +411,14 @@ function test_deploy_plan__so_o_servico_faz_o_deploy_simples() — - Só o servi
 function test_deploy_plan__rejeitar_nao_deploya_nada() — - Rejeitar (ou fechar o diálogo): nada mais é enviado ao daemon, nem toast
 function test_deploy_plan__sem_dialogo_pendente_answer_lanca() — - sem diálogo aberto não há o que responder
 
-### env_rows.test.luau — Linha de variável editável no lugar (handlers/env_rows.luau + os handlers `*_env_row_*` de…
+### env_rows.test.luau — Linha de variável editável no lugar (handlers/env_rows.luau + o ViewModel…
 local nova()
 local publica(tela, secrets) — Publica as linhas do projeto e os secrets que o select oferece (o que stream.luau faz).
 local linha(tela, n, campo) — Um campo (`campo`) da linha publicada `n` (1 = A, 2 = SENHA).
 local com_api(tela)
 local enviados(tela)
-function test_env_rows__publica_os_campos_com_o_valor_gravado() — - cada linha ganha as chaves dos seus campos, com o que está gravado, e nasce - sem alteração
+local aba(tela, n) — Abre a aba Variáveis do projeto com as linhas publicadas e devolve a VM da linha `n` (1 = A, 2 =…
+function test_env_rows__a_linha_nasce_com_o_valor_gravado() — - a linha nasce com o que está gravado e sem alteração
 function test_env_rows__digitar_marca_a_linha_sem_gravar() — - digitar só muda o rascunho: aparece o OK, nada vai ao daemon
 function test_env_rows__o_rascunho_sobrevive_ao_snapshot() — - o snapshot republica a lista sem apagar o que está sendo digitado
 function test_env_rows__desfazer_volta_ao_gravado() — - ✕ desfaz: volta ao gravado e o OK some
@@ -769,6 +770,18 @@ function test_os_campos_nascem_do_healthcheck_gravado()
 function test_salvar_envia_o_que_foi_editado()
 function test_numero_ilegivel_mantem_o_gravado()
 function test_trocar_de_servico_volta_ao_gravado()
+
+### maintenance.test.luau — Settings → Manutenção pelo ViewModel (views/home/settings/maintenance.vm.luau): o formulário parte…
+local tela_manutencao()
+local aba(tela)
+local enviados(tela)
+function test_o_formulario_parte_da_config_gravada()
+function test_salvar_envia_a_config_no_formato_do_daemon()
+function test_intervalo_nunca_menor_que_uma_hora()
+function test_executar_agora_sem_recurso_marcado_nao_pergunta_nem_envia()
+function test_executar_agora_confirma_antes()
+local campo(tela, kind, name)
+function test_marcar_pelos_widgets()
 
 ### project_databases.test.luau — A aba "Bancos compartilhados" do projeto pelo ViewModel (views/shell/project_databases.vm.luau)…
 local tela_bancos()

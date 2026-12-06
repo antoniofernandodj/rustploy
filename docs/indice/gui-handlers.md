@@ -60,19 +60,16 @@ function docker_remove_volume(name)
 function docker_only_used(key, value) — "Somente em uso" (on_toggle="docker_only_used:<chave>"): grava a chave e remonta as listas — o…
 function docker_remove_network(network_id)
 
+### env_row_save.luau — grava uma variável editada no lugar na aba Variáveis do projeto ou na Environment do serviço (a…
+
 ### env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
-local owner_id(scope) — Projeto (e serviço) a que a lista do escopo pertence: o rascunho de uma variável de um serviço não…
-local draft_id(scope, key)
 local is_secret_row(row)
-local saved_state(row) — O que está gravado, na forma do rascunho.
+function M.saved_state(row) — O que está gravado, na forma do rascunho (o formulário da linha).
 local raw_rows(scope) — As linhas cruas do escopo (as de format.env_json_with_comments), decodificadas.
 function M.row(scope, key) — A linha crua da variável `key` (nil se ela não existe mais).
-function M.row_state(scope, row) — O que a linha mostra: o rascunho, se houver, senão o que está gravado.
 function M.changes(row, state) — O que mudou em relação ao gravado: a chave nova (ou nil) e o EnvVarValue novo (ou nil).
-function M.publish(scope, rows_json) — Republica a lista do escopo no ctx: as linhas cruas + as chaves de cada campo + `dirty`.
+function M.publish(scope, rows_json) — Publica a lista do escopo no ctx: as linhas cruas e a lista de secrets do select.
 function M.set_secret_options(scope, options) — Os secrets que uma variável do escopo pode usar ({name, label}); republica a lista.
-function M.set_draft(scope, row, field, value) — Um campo da linha mudou (tecla, checkbox ou select): grava no rascunho e republica.
-function M.reset(scope, key) — Desfaz o rascunho da linha (✕, ou depois de gravar).
 types: Draft
 
 ### environments.luau — aba Ambientes do projeto (shell/project_environments.component.gv).
@@ -265,19 +262,6 @@ function project_secret_to_env(name)
 function project_secret_to_service(name)
 function project_env_to_service(key)
 function project_secret_name_change(name, value)
-local env_row_save(scope, key)
-function project_env_row_key(key, value)
-function project_env_row_value(key, value)
-function project_env_row_use_secret(key, value)
-function project_env_row_secret(key, value)
-function project_env_row_save(key)
-function project_env_row_reset(key)
-function service_env_row_key(key, value)
-function service_env_row_value(key, value)
-function service_env_row_use_secret(key, value)
-function service_env_row_secret(key, value)
-function service_env_row_save(key)
-function service_env_row_reset(key)
 function secret_reveal(name)
 function secret_hide(name)
 
@@ -426,8 +410,7 @@ local git_provider_refresh_list()
 local git_provider_users(provider_id) — Quem (serviço ou job) ainda clona com esta conta, como "projeto/nome" — do snapshot.
 function git_provider_delete(provider_id)
 function infra_download()
-local docker_cleanup_unpack_recurrence(recurrence) — Recorrência (Option<Recurrence>, externally-tagged) → (kind, hours, hour, minute, weekday) — mesmo…
-local docker_cleanup_apply_config(config) — As flags vão como bool (Frente 1 da glacier-ui): o template testa `if = @x`, e quem lê no Luau…
+local docker_cleanup_apply_config(config) — A config gravada vira o formulário da aba (JSON, para a prop `saved` do ViewModel de Manutenção…
 local warm_targets_publish() — Republica no ctx tudo que lê `State.warm_targets`: a lista da Manutenção e o toggle da aba Advanced…
 local warm_targets_apply(response)
 function M.warm_targets_load()
@@ -435,10 +418,8 @@ local warm_target_choice_set(id, warm) — Grava a escolha de um item.
 function warm_target_toggle(id, value) — Checkbox de um item na Manutenção: fica pendente até o "Salvar".
 function service_warm_after_cleanup_toggle(value) — Toggle da aba Advanced do serviço: grava na hora (não é campo do spec).
 function M.docker_cleanup_load() — Carregado uma vez na conexão (handlers/connection.luau::load_settings) — não faz parte do snapshot…
-local docker_cleanup_build_recurrence()
-local docker_cleanup_retention_hours(value) — Horas de retenção do formulário → inteiro >= 0; vazio ou inválido volta ao padrão (168 = uma…
-function docker_cleanup_save()
-function docker_cleanup_run_now() — Botão "Executar agora": roda os recursos marcados fora do horário agendado, independente do…
+function M.docker_cleanup_save(config) — Grava a config (já no formato do protocolo, vinda do ViewModel).
+function M.docker_cleanup_run_now() — Botão "Executar agora" (a confirmação é do ViewModel): roda os recursos marcados fora do horário…
 function M.update_check(force) — Pergunta ao daemon se há release mais nova (Command::CheckUpdate: só leitura, com cache de horas no…
 function update_check_now()
 function M.update_app_check() — Pergunta ao GitHub se há versão nova do app.
