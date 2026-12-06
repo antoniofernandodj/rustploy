@@ -481,16 +481,20 @@ fn split_handlers(code: &str) -> (Vec<String>, Vec<String>) {
 /// que o `glacier fmt` produz.
 pub fn vm_commands(text: &str) -> Vec<String> {
     let mut out = Vec::new();
-    let mut indent = None;
+    let mut indent = None; // recuo da linha `commands = {`
+    let mut filho = None; // recuo das chaves de dentro: o da primeira linha depois dela
     for line in text.lines() {
         let trimmed = line.trim_start();
         let spaces = line.len() - trimmed.len();
         match indent {
             None if trimmed.starts_with("commands = {") => indent = Some(spaces),
             None => {}
+            Some(_) if trimmed.is_empty() => {}
             Some(base) if spaces <= base && trimmed.starts_with('}') => break,
-            Some(base) if spaces == base + 4 => {
-                if let Some((name, _)) = trimmed.split_once(" = ")
+            Some(base) if spaces > base => {
+                let nivel = *filho.get_or_insert(spaces);
+                if spaces == nivel
+                    && let Some((name, _)) = trimmed.split_once(" = ")
                     && name.chars().all(|c| c.is_alphanumeric() || c == '_')
                 {
                     out.push(name.to_owned());
@@ -500,6 +504,26 @@ pub fn vm_commands(text: &str) -> Vec<String> {
         }
     }
     out
+}
+
+/// O corpo do `viewmodel { … }` escrito no próprio `.gv` (as linhas entre a abertura e o `}` do mesmo recuo).
+pub fn gv_viewmodel_inline(text: &str) -> Option<String> {
+    let mut dentro: Option<usize> = None;
+    let mut corpo = String::new();
+    for line in text.lines() {
+        let trimmed = line.trim_start();
+        let spaces = line.len() - trimmed.len();
+        match dentro {
+            None if trimmed == "viewmodel {" => dentro = Some(spaces),
+            None => {}
+            Some(base) if spaces == base && trimmed == "}" => return Some(corpo),
+            Some(_) => {
+                corpo.push_str(line);
+                corpo.push('\n');
+            }
+        }
+    }
+    None
 }
 
 /// O `src` do `viewmodel(src = "…")` de um `.gv`.
@@ -720,6 +744,13 @@ component {
         let src = "<!-- Tela velha. -->\n<component>\n  <prop name=\"x\"/>\n  <button on_click=\"salvar\"/>\n</component>\n";
         assert_eq!(describe("views/velha.gv", src), None);
         assert_eq!(render("views/velha.gv", src).trim(), "");
+    }
+
+    #[test]
+    fn comandos_do_viewmodel_inline_no_gv() {
+        let gv = "component {\n  viewmodel {\n    return {\n      state = { a = \"\" },\n      commands = {\n        add = function(vm) end,\n        save = {\n          run = function(vm)\n            local x = 1\n          end,\n        },\n      },\n    }\n  }\n  column { }\n}\n";
+        let corpo = gv_viewmodel_inline(gv).unwrap();
+        assert_eq!(vm_commands(&corpo), ["add", "save"]);
     }
 
     #[test]

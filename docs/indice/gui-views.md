@@ -421,11 +421,6 @@ handlers: archive_upload, archive_upload_cancel, general_save
 props: service_id, saved, kinds
 handlers: save
 
-### healthcheck.vm.luau — aba Healthcheck: os campos em edição.
-local services()
-local saved(vm)
-comandos: save
-
 ### logs.component.gv — Aba Logs do detalhe do serviço (importada por service.component.gv).
 <component>
 handlers: log_exec_delete, log_exec_delete_selected, log_exec_open, log_exec_toggle, log_exec_toggle_all, open_logs_window
@@ -439,18 +434,10 @@ handlers: migration_discard, migration_refresh, migration_rollback, migration_st
 props: service_id, saved, source_kind, run_args, warm_present, warm_checked, warm_locked, warm_locked_reason, action_message
 handlers: save, service_warm_after_cleanup_toggle
 
-### runtime.vm.luau — o formulário de execução da aba Avançado (réplicas, comando, autostart, auto-deploy).
-local services()
-local saved(vm)
-comandos: save
-
 ### volume_attach.component.gv — O formulário "montar volume" da aba Data: um volume existente (ou um nome novo), o caminho no…
 <component>
 props: service_id, options
 handlers: attach
-
-### volume_attach.vm.luau — o formulário "montar volume" da aba Data: o volume existente (ou um nome novo), o caminho no…
-comandos: attach
 
 ## rustploy-gui/views/shell/
 
