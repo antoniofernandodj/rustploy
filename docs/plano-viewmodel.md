@@ -411,6 +411,11 @@ item de `each` não existe no motor. Fica como estava (chaves `route_rule_<n>_*`
 Ficam no `ctx` global, de propósito: sessão e conexão, navegação (`screen`, `view`, `tab`), seleção
 (`selected_service`), dados do snapshot que várias telas leem.
 
+**ViewModel inline (glacier-ui 0.178.0, 2026-12-06, sem release do app ainda).** O ViewModel passou a poder morar no
+próprio `.gv` (`viewmodel """ … """` no `resources`). Convenção adotada: inline até umas 60 linhas, `.vm.luau` com
+`src` para os grandes (editor de rotas, Manutenção, backups, bancos, domínios, env_row, git). Migrados para inline:
+healthcheck, runtime e volume_attach (sem mudança de comportamento; 564 testes, `glacier check` com os mesmos 62 achados).
+
 ### R5 — Documentar e entregar
 - [ ] `AGENTS.md`: convenção (quando usar ViewModel, onde mora o Model, nomes `*.vm.luau`), e `make index`
       (confira se o indexador em `tools/indexer` reconhece `.vm.luau`; se não, ensine-o).
