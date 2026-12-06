@@ -26,7 +26,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.174.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.174.0/`:
+`glacier-ui` 0.175.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.175.0/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -64,6 +64,9 @@
 - ci.yml
 - release.yml
 
+### .qwen/
+- settings.json
+
 ### .vscode/
 - settings.json
 
@@ -95,6 +98,7 @@
 - plano-recursos-e-vinculos.md — Plano: vínculos entre serviços (e confirmação em toda ação destrutiva)
 - plano-settings-responsivo.md — Settings responsivo: menu vertical na janela larga, abas na estreita
 - plano-tela-ingress-em-abas.md — Plano: tela de Ingress em abas, com a coluna TLS das portas TCP
+- plano-viewmodel.md — Plano: ViewModel com escopo (glacier-ui + rustploy-gui)
 - release.md — Como publicar uma release
 - secrets.md — Secrets — Gerenciamento de Credenciais
 - services.md
@@ -1048,16 +1052,23 @@
 
 ### rustploy-gui/tests/layout/ → gui.md
 - abas_do_projeto.test.luau — As abas do projeto têm ÁREA (largura e altura) quando abertas.
+- abas_do_servico.test.luau — Linhas de lista das abas Domains e Data: o nome ocupa o que sobra da linha.
 
 ### rustploy-gui/tests/lib/ → gui.md
 - access_key.test.luau
 - api.test.luau
 - helpers.test.luau
 
+### rustploy-gui/tests/models/ → gui.md
+- service_spec.test.luau — models/service_spec.luau: o que muda no spec ao mexer em domínios e portas.
+
 ### rustploy-gui/tests/tela/ → gui.md
 - missing.test.luau — Toda chave que uma tela LÊ tem de ser publicada por alguém.
 - render.test.luau — O que a tela MOSTRA, não só o estado que os handlers escrevem.
 - running.test.luau
+
+### rustploy-gui/tests/viewmodel/ → gui.md
+- domains.test.luau — A aba Domains pelo ViewModel (views/service/domains.vm.luau): o que se digita é da aba, os comandos…
 
 ### rustploy-gui/tests/windows/ → gui.md
 - new_job.test.luau — Janela "Novo job" (scripts/new_job_window.luau): passos do assistente, modo edição e a validação do…
@@ -1214,6 +1225,9 @@
 - volumes.luau — tela Volumes (home/volumes.component.gv): cada volume com quem monta (serviço e caminho…
 - wizard.luau — wizard "Novo serviço".
 
+### rustploy-gui/views/scripts/models/ → gui-scripts.md
+- service_spec.luau — o spec de um serviço: o que fala com a API (ServiceGet → muta → ServiceUpdate) e o que transforma…
+
 ### rustploy-gui/views/scripts/net/ → gui-scripts.md
 - api.luau — cliente HTTP/JSON da API do daemon.
 
@@ -1224,6 +1238,7 @@
 - databases.component.gv — Databases (só no servidor compartilhado): os databases dele, para quais projetos, com Editar.
 - deployments.component.gv — Deployments
 - domains.component.gv — Domains (editável): lista de rotas HTTP (domínio → porta de container, TLS por rota), mais o form…
+- domains.vm.luau — aba Domains: o que está sendo digitado nos dois formulários (domínio e porta TCP) e os comandos da…
 - environment.component.gv — Environment
 - general.component.gv — General (source / build, editável)
 - general_compose.component.gv — Editor do YAML de um serviço Compose (bancos/brokers); o corpo do `if @service_source_kind ==…

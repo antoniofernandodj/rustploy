@@ -21,13 +21,13 @@ ProjectEnvSet | daemon: projects/project_env_set | gui: handlers/projects | web:
 
 ## Services
 ServiceCreate | daemon: features/services/create | gui: — | web: app
-ServiceUpdate | daemon: features/services/update | gui: handlers/services | web: app, screens/service_detail
+ServiceUpdate | daemon: features/services/update | gui: handlers/services, models/service_spec | web: app, screens/service_detail
 ServiceDescriptionSet — Grava só a **descrição** do serviço (texto livre: para que serve, o… | daemon: features/services/description/set | gui: handlers/service_description | web: screens/service_detail
 ServiceDelete — Apaga o serviço. | daemon: features/services/delete | gui: handlers/projects | web: app
 ServiceVolumeAttach — Monta um volume num serviço Application: `host_path` é o nome de um… | daemon: features/services/volumes/attach | gui: handlers/services, handlers/volumes | web: screens/service_detail, screens/volumes
 ServiceVolumeDetach — Tira a montagem em `container_path` (os dados ficam no servidor). | daemon: features/services/volumes/detach | gui: handlers/services | web: screens/service_detail
 ServiceList | daemon: services/service_list | gui: handlers/services | web: —
-ServiceGet | daemon: services/service_get | gui: handlers/services | web: app, screens/service_detail
+ServiceGet | daemon: services/service_get | gui: handlers/services, models/service_spec | web: app, screens/service_detail
 
 ## Deployments
 DeployStart | daemon: features/deploy/start | gui: handlers/services | web: app

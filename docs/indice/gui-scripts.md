@@ -316,6 +316,20 @@ function M.pre_deploy_checks(spec) — Fila efetiva de pré-deploy check: `pre_d
 function M.service_pair_list(services) — `services` do snapshot é uma lista de { project_name, service }.
 types: ColBudgets
 
+## rustploy-gui/views/scripts/models/
+
+### service_spec.luau — o spec de um serviço: o que fala com a API (ServiceGet → muta → ServiceUpdate) e o que transforma…
+function M.materialize_domains(spec) — Move o domínio legado (domain/tls_enabled) para a lista `domains`.
+function M.put_domain(spec, route) — Acrescenta a rota; o mesmo domínio edita a que existe.
+function M.remove_domain(spec, domain)
+function M.materialize_tcp_ports(spec) — Mesmo idioma de `materialize_domains`: move o `host_port` legado para a lista.
+function M.parse_port(text) — Porta válida (1..65535) ou nil.
+function M.host_port_problem(text) — O que há de errado com o texto de uma porta do formulário (vazio vale).
+function M.container_port_problem(text)
+function M.put_tcp_port(spec, route) — Acrescenta a porta; a mesma porta do host (manual) edita a que existe.
+function M.set_tcp_port_tls(spec, host_port, enabled)
+function M.remove_tcp_port(spec, host_port)
+
 ## rustploy-gui/views/scripts/net/
 
 ### api.luau — cliente HTTP/JSON da API do daemon.

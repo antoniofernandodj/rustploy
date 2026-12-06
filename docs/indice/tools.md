@@ -83,8 +83,10 @@ fn strip_gvb_comments(text) -> String — Tira os comentários (`//` e `/* */`) 
 fn blank_strings(text) -> String — O conteúdo de cada string (`"…"`, `"""…"""`) trocado por espaços, aspas mantidas: um texto de tela…
 fn gv_handlers(text) -> (Vec<String>, Vec<String>) — Os handlers de um `.gv`: (do app, isto é, funções Luau; ações do motor).
 fn split_handlers(code) -> (Vec<String>, Vec<String>) — `code` = o `.gv` sem comentários e com as strings em branco.
+fn vm_commands(text) -> Vec<String> — Os comandos de um ViewModel (`.vm.luau`): as chaves um nível abaixo de `commands = {`, que o `.gv`…
+fn gv_viewmodel(text) -> Option<String> — O `src` do `viewmodel(src = "…")` de um `.gv`.
 fn luau_globals(text) -> Vec<String> — Funções globais de um `.luau` (as que um `.gv` pode chamar pelo nome): `function nome(` e `nome =…
 fn render_gvb(text) -> String
 fn render_html(text) -> String
 const EXTENSIONS, LUAU_FN, LUAU_ASSIGN_FN, LUAU_TYPE, JS_CONTAINER, JS_TOP_FN, JS_TOP_ARROW, JS_METHOD, JS_GETTER, JS_KEYWORDS, GVB_ROOT, GVB_SCREEN_TITLE, GVB_SCREEN_NAME, GVB_PROP, GVB_IMPORT, GVB_SCRIPT, GVB_VIEW, GVB_TAB, HTML_SECTION, HTML_XDATA, HTML_EVENT, CALL
-(4 testes)
+(5 testes)

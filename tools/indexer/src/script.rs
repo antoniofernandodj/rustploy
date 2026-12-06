@@ -124,6 +124,14 @@ fn block_comment_header(text: &str, open: &str, close: &str) -> Vec<String> {
 // ── Símbolos ─────────────────────────────────────────────────────────────────
 
 pub fn render(path: &str, text: &str) -> String {
+    if path.ends_with(".vm.luau") {
+        let commands = vm_commands(text);
+        let mut out = render_luau(text);
+        if !commands.is_empty() {
+            let _ = writeln!(out, "comandos: {}", commands.join(", "));
+        }
+        return out;
+    }
     match path.rsplit('.').next().unwrap_or("") {
         "luau" => render_luau(text),
         "js" => render_js(text),
@@ -468,6 +476,38 @@ fn split_handlers(code: &str) -> (Vec<String>, Vec<String>) {
     (app.into_iter().collect(), motor)
 }
 
+/// Os comandos de um ViewModel (`.vm.luau`): as chaves um nível abaixo de
+/// `commands = {`, que o `.gv` dono chama como se fossem handlers. Lê o recuo
+/// que o `glacier fmt` produz.
+pub fn vm_commands(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut indent = None;
+    for line in text.lines() {
+        let trimmed = line.trim_start();
+        let spaces = line.len() - trimmed.len();
+        match indent {
+            None if trimmed.starts_with("commands = {") => indent = Some(spaces),
+            None => {}
+            Some(base) if spaces <= base && trimmed.starts_with('}') => break,
+            Some(base) if spaces == base + 4 => {
+                if let Some((name, _)) = trimmed.split_once(" = ")
+                    && name.chars().all(|c| c.is_alphanumeric() || c == '_')
+                {
+                    out.push(name.to_owned());
+                }
+            }
+            Some(_) => {}
+        }
+    }
+    out
+}
+
+/// O `src` do `viewmodel(src = "…")` de um `.gv`.
+pub fn gv_viewmodel(text: &str) -> Option<String> {
+    let rest = &text[text.find("viewmodel(src = \"")? + "viewmodel(src = \"".len()..];
+    Some(rest[..rest.find('"')?].to_owned())
+}
+
 /// Funções globais de um `.luau` (as que um `.gv` pode chamar pelo nome):
 /// `function nome(` e `nome = function(` no nível 0, sem `M.`/`obj:`.
 pub fn luau_globals(text: &str) -> Vec<String> {
@@ -680,6 +720,16 @@ component {
         let src = "<!-- Tela velha. -->\n<component>\n  <prop name=\"x\"/>\n  <button on_click=\"salvar\"/>\n</component>\n";
         assert_eq!(describe("views/velha.gv", src), None);
         assert_eq!(render("views/velha.gv", src).trim(), "");
+    }
+
+    #[test]
+    fn comandos_de_viewmodel_sao_as_chaves_de_commands() {
+        let vm = "return viewmodel {\n    state = { a = \"\" },\n    commands = {\n        add = {\n            run = function(vm)\n                local x = 1\n            end,\n        },\n        remove = function(vm) end,\n    },\n}\n";
+        assert_eq!(vm_commands(vm), ["add", "remove"]);
+        assert_eq!(
+            gv_viewmodel("viewmodel(src = \"x.vm.luau\")").as_deref(),
+            Some("x.vm.luau")
+        );
     }
 }
 

@@ -333,8 +333,15 @@ fn check_handlers(root: &Path, files: &[String], errors: &mut Vec<String>) {
     // (arquivo, handler): o mesmo handler em dois `.gv` conta duas vezes.
     let mut missing: Vec<String> = Vec::new();
     for path in files.iter().filter(|p| ext_of(p) == "gv" && area_of(p).is_some()) {
-        for handler in script::gv_handlers(&read(path)).0 {
-            if !globals.contains(&handler) {
+        let text = read(path);
+        let commands = script::gv_viewmodel(&text)
+            .map(|src| {
+                let dir = Path::new(path.as_str()).parent().unwrap_or(Path::new(""));
+                script::vm_commands(&read(&dir.join(src).to_string_lossy().into_owned()))
+            })
+            .unwrap_or_default();
+        for handler in script::gv_handlers(&text).0 {
+            if !globals.contains(&handler) && !commands.contains(&handler) {
                 missing.push(format!("`{handler}` ({})", split_dir(path).1));
             }
         }

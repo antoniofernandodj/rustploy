@@ -505,6 +505,18 @@ chama, como Node.js):
 - do script de entrada (`app.luau`, na raiz) → caminho completo:
   `require("handlers/connection")`.
 
+**ViewModel e Model** (glacier-ui 0.175; piloto: aba Domains, `views/service/domains.vm.luau`):
+
+- **Model** (`views/scripts/models/<assunto>.luau`): fala com a API e transforma o dado. Não escreve no
+  `ctx`, não abre toast nem diálogo; devolve o resultado. Testado em `tests/models/`.
+- **ViewModel** (`<nome>.vm.luau` ao lado do `.component.gv`, ligado por `viewmodel(src = …)`): o que é
+  da tela — o que se digita, a validação e os comandos. Testado em `tests/viewmodel/`. O topo é puro:
+  `require` de Model e helpers; os handlers são pedidos **dentro** do comando.
+- Ficam no `ctx` global: sessão e conexão, navegação (`screen`, `view`, `tab`), seleção
+  (`selected_service`) e o dado de snapshot que várias telas leem (chega ao componente por `props`).
+- Depois de enviar um formulário, `vm:reset("campo", …)`: atribuir `""` deixaria o erro de vazio na tela.
+- Migrar outras telas depende do aval do dono (R3 do plano no `TODO.md`).
+
 **Convenção de sintaxe.** Quando o **único** argumento de uma chamada é um table
 literal, use a forma sem parênteses — `f{ ... }`, não `f({ ... })` (idem
 `toast{...}`, `api:rpc_checked{...}`, `open_window{...}`, `json.array{}`,

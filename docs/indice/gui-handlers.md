@@ -328,7 +328,6 @@ function copy_container_id(container_id)
 function copy_ctx(key) — Botões "Copiar" da markup: copia o valor da chave de contexto e avisa por toast (o `clipboard:`…
 function open_service(service_id) — Abrir o detalhe de um serviço: navega e dispara o fetch (spec + logs + deployments + provedores…
 function M.fetch_service_detail(service_id) — One-shot: monta TODAS as chaves svc_*/f_* do painel de detalhe (equivalente a…
-local with_spec(mutate) — Busca o spec fresco, aplica `mutate(spec)`, envia ServiceUpdate e refaz o fetch do detalhe.
 function M.load_shared_state(spec, service_id) — Preenche service_can_share / service_shared e, se compartilhado, a aba Databases: os databases dele…
 local shared_database_row(shared_database_id) — A linha (servidor ou consumidor) com esse id, das duas listas da aba.
 function shared_database_edit_reset()
@@ -347,16 +346,7 @@ function migration_discard()
 function service_rename_show_validation_errors(_erros_json) — on_validation_error do form(name = service_rename): o motor já acendeu o :invalid e publicou…
 function service_title_change(value) — on_change do título do cabeçalho (input disfarçado de título).
 function save_service_name() — (legado: o botão "Renomear" da aba General foi substituído pelo título editável acima; mantido por…
-local materialize_domains(spec) — Move o domínio legado (domain/tls_enabled) para a lista `domains`.
-function domain_add()
-function domain_delete(domain)
-local materialize_tcp_ports(spec) — Mesmo idioma de `materialize_domains`: move o `host_port` legado para a lista.
-local parse_port(text) — Porta válida (1..65535) ou nil.
-function tcp_port_add()
-function tcp_port_tls_toggle(host_port) — Liga/desliga o HTTPS de uma porta (docs/plano-porta-tcp-com-https.md).
-function tcp_port_delete(host_port)
-function tcp_port_suggest() — "Sugerir portas": pergunta ao daemon quais portas o container provavelmente tem (o que ele escuta…
-function tcp_port_pick(port) — Clicar numa sugestão preenche a porta do container (e o rótulo, se a porta tem nome).
+function M.suggest_ports() — Sugestões de porta do container, para a aba Domains.
 function compose_save()
 function compose_cancel()
 function healthcheck_save()

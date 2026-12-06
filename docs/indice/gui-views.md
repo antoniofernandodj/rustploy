@@ -3,6 +3,7 @@
 > Gerado por `make index`; não editar à mão. Sem números de linha:
 > `grep -n "nome" <dir><arquivo>` dá a linha. Cada item: `nome(params) — doc`.
 > `.gv`: `<app>`/`<screen>`/`<component>`, `props`, `imports` (`link(rel = import)`), `usa` (componentes instanciados), `script`, `telas` (as `screen(name = …)` do app), `views` (valores de `@view ==`), `abas` (valores de `@tab`/`@*_tab`), `handlers` (`on_*` e `action`, funções Luau) e `motor` (ações do glacier: `window.close`…).
+> Luau: `function x(a)` = global (handler que o `.gv` chama pelo nome), `local x(a)` = privada, `function M.x(a)` = exportada pelo módulo.
 
 ## rustploy-gui/views/
 
@@ -336,8 +337,13 @@ handlers: copy_ctx, delete_deployment, deployment_logs, regenerate_webhook, rele
 
 ### domains.component.gv — Domains (editável): lista de rotas HTTP (domínio → porta de container, TLS por rota), mais o form…
 <component>
-handlers: domain_add, domain_delete, tcp_port_add, tcp_port_delete, tcp_port_pick, tcp_port_suggest, tcp_port_tls_toggle
-motor: field
+props: service_id, domains, domains_count, tcp_ports, tcp_ports_count, suggestions, suggestions_count, action_message
+handlers: add_domain, add_tcp_port, pick_port, remove_domain, remove_tcp_port, suggest_ports, toggle_tcp_tls
+
+### domains.vm.luau — aba Domains: o que está sendo digitado nos dois formulários (domínio e porta TCP) e os comandos da…
+local services() — Os handlers do serviço (salvar com toast e refazer o detalhe), pedidos só dentro dos comandos: o…
+local find_row(list, field, value) — A linha de uma lista que chegou por prop, achada por um campo.
+comandos: add_domain, remove_domain, add_tcp_port, toggle_tcp_tls, remove_tcp_port, suggest_ports, pick_port
 
 ### environment.component.gv — Environment
 <component>

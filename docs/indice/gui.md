@@ -544,6 +544,12 @@ function test_project_title__digitar_marca_pendente_sem_gravar_na_hora() — - p
 ### abas_do_projeto.test.luau — As abas do projeto têm ÁREA (largura e altura) quando abertas.
 local projeto()
 
+### abas_do_servico.test.luau — Linhas de lista das abas Domains e Data: o nome ocupa o que sobra da linha.
+local servico(aba)
+local confere(aba, texto)
+function test_aba_domains_nome_ocupa_a_sobra()
+function test_aba_dados_volume_ocupa_a_sobra()
+
 ## rustploy-gui/tests/lib/
 
 ### access_key.test.luau
@@ -595,6 +601,21 @@ function test_urls__normalize_url_recusa_vazio_e_esquema_que_nao_e_http_s() — 
 function test_booleanos__is_true_aceita_boolean_e_texto() — - is_true aceita o boolean (checkbox/toggle) e o texto "true"; o resto é - falso
 function test_booleanos__is_false_nao_confunde_ausente_com_falso() — - is_false só é verdadeiro para o false explícito; ausente não é falso - (padrão ligado)
 function test_env_value_from_draft__plain_secret_e_variavel_que_ja_era_secret() — - o valor digitado na edição no lugar vira Plain ou Secret
+
+## rustploy-gui/tests/models/
+
+### service_spec.test.luau — models/service_spec.luau: o que muda no spec ao mexer em domínios e portas.
+local api_falsa(spec, aceita) — API falsa: guarda o que o ServiceUpdate recebeu.
+function test_dominio_novo_e_repetido()
+function test_dominio_legado_vira_lista()
+function test_remover_dominio()
+function test_formulario_de_dominio()
+function test_portas_validas_e_invalidas()
+function test_formulario_de_porta_tcp()
+function test_porta_tcp_manual_edita_e_automatica_acrescenta()
+function test_https_e_remocao_de_porta()
+function test_update_envia_o_spec_inteiro()
+function test_update_diz_onde_falhou()
 
 ## rustploy-gui/tests/tela/
 
@@ -702,6 +723,25 @@ function test_lista_os_pre_deploy_checks_na_ordem() — - lista os pré-deploy c
 function test_banco_mostra_o_motor_e_a_porta() — - banco mostra o motor e a porta
 function test_servico_sem_webhook_avisa() — - serviço sem webhook avisa
 function test_a_busca_filtra_servicos_e_some_com_projeto_sem_resultado() — - a busca filtra serviços e some com projeto sem resultado
+
+## rustploy-gui/tests/viewmodel/
+
+### domains.test.luau — A aba Domains pelo ViewModel (views/service/domains.vm.luau): o que se digita é da aba, os comandos…
+local tela_domains()
+local enviados(tela)
+local ultimo(tela)
+local aba(tela)
+function test_dominio_vazio_mostra_o_erro_e_nao_envia()
+function test_dominio_adicionado_limpa_o_formulario_sem_erro()
+function test_recusa_do_daemon_mantem_o_que_foi_digitado()
+local campo(tela, kind, name) — O widget ligado ao campo `name` do ViewModel.
+function test_digitar_e_marcar_pelos_widgets()
+function test_porta_tcp_invalida_marca_o_campo_certo()
+function test_remover_confirma_antes()
+function test_https_da_porta_parte_do_que_a_linha_mostra()
+function test_sugestao_preenche_porta_e_rotulo()
+function test_trocar_de_aba_preserva_e_trocar_de_servico_limpa()
+function test_trocar_de_servico_com_a_aba_fechada_tambem_limpa()
 
 ## rustploy-gui/tests/windows/
 
