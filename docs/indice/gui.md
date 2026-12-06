@@ -397,12 +397,6 @@ function test_forget_server__recusar_a_confirmacao_nao_apaga() — - "Esquecer e
 local nova(ctx_inicial)
 function test_dados_sem_conexao__nada_acontece() — - sem sessão, exportar, conferir e importar não fazem nada
 
-### data_backup.test.luau — Settings → Backups: o destino S3 dos backups.
-local nova(ctx_inicial)
-function test_data_backup__salvar_sem_conexao_e_inerte() — - sem conexão, salvar não faz nada (nem mensagem, nem toast)
-function test_data_backup__testar_e_limpar_sem_conexao_sao_inertes() — - sem conexão, testar e limpar também são inertes
-function test_data_backup__formulario_nasce_com_defaults() — - o formulário nasce com defaults seguros: região padrão, path-style ligado, - nada configurado
-
 ### deploy_plan.test.luau — "Deploy com dependências": start_deploy pede o plano ao daemon, mostra a ordem num `dialog`…
 local nova()
 local com_api(tela, respostas) — Injeta o api falso.
@@ -471,7 +465,7 @@ function test_visoes__a_sidebar_troca_a_visao_e_limpa_o_servico_selecionado() �
 function test_visoes__projetos_tambem_limpa_o_projeto_selecionado() — - projetos também limpa o projeto selecionado
 function test_visoes__o_deploy_engine_abre_na_aba_da_fila_sem_pisar_numa_aba() — - o Deploy Engine abre na aba da fila, sem pisar numa aba já escolhida
 function test_visoes__o_ingress_abre_na_aba_de_dominios() — - o Ingress abre na aba de domínios, sem pisar numa aba já escolhida
-function test_visoes__as_configuracoes_abrem_na_aba_web_e_semeiam_o_provedor() — - as configurações abrem na aba web e semeiam o provedor Git sem pisar no - escolhido
+function test_visoes__as_configuracoes_abrem_na_aba_web() — - as configurações abrem na aba web
 function test_visoes__nav_generico_vai_para_a_visao_pedida_e_ignora_valor() — - nav genérico vai para a visão pedida e ignora valor vazio
 function test_abas_e_campos__cada_aba_grava_a_sua_chave() — - cada aba grava a sua chave
 function test_abas_e_campos__o_setter_generico_field_grava_a_chave_com_o() — - o setter genérico field grava a chave com o valor
@@ -682,7 +676,6 @@ function test_projeto_secret_ver_valor() — - projeto: secret escondido mostra 
 function test_configuracoes_menu_vertical() — - Settings: menu vertical (lista à esquerda), um item ativo, clicar troca a - seção
 function test_configuracoes_abas_quando_estreito() — - Settings: abaixo de 1100px de janela o menu vertical some e as seções - viram abas acima do…
 function test_configuracoes_git() — - Git: provedor OAuth e token
-function test_configuracoes_git__o_texto_do_token_segue_o_provedor() — - Git: o texto do token segue o provedor (o `computed` is_github)
 function test_configuracoes_web() — - Web Server
 function test_configuracoes_backups_chave_e_recuperar() — - Backups, chave de recuperação e recuperar: cada uma sobe, nos estados que - trocam o painel…
 function test_configuracoes_manutencao() — - Manutenção: limpeza do Docker em cada recorrência
@@ -726,6 +719,17 @@ function test_a_busca_filtra_servicos_e_some_com_projeto_sem_resultado() — - a
 
 ## rustploy-gui/tests/viewmodel/
 
+### backups.test.luau — Settings → Backups pelo ViewModel (views/home/settings/backups.vm.luau): o formulário nasce com…
+local tela_backups(com_api)
+local aba(tela)
+local enviados(tela)
+function test_o_formulario_nasce_com_padroes_seguros_sem_conexao()
+function test_sem_conexao_salvar_testar_e_remover_sao_inertes()
+function test_abrir_a_aba_le_o_destino_gravado()
+function test_salvar_envia_o_digitado_e_apaga_a_chave_do_campo()
+function test_chave_vazia_nao_vai_no_pedido()
+function test_remover_pede_confirmacao_e_limpa()
+
 ### domains.test.luau — A aba Domains pelo ViewModel (views/service/domains.vm.luau): o que se digita é da aba, os comandos…
 local tela_domains()
 local enviados(tela)
@@ -742,6 +746,58 @@ function test_https_da_porta_parte_do_que_a_linha_mostra()
 function test_sugestao_preenche_porta_e_rotulo()
 function test_trocar_de_aba_preserva_e_trocar_de_servico_limpa()
 function test_trocar_de_servico_com_a_aba_fechada_tambem_limpa()
+
+### git.test.luau — Settings → Git pelo ViewModel (views/home/settings/git.vm.luau): o formulário de conexão é da aba…
+local tela_git()
+local aba(tela)
+local enviados(tela)
+function test_o_formulario_nasce_em_gitea_com_oauth()
+function test_a_redirect_uri_segue_o_provedor()
+function test_escolher_github_nomeia_a_conta_sem_pisar_o_que_foi_digitado()
+function test_gitea_sem_base_url_nao_envia()
+function test_oauth_sem_credenciais_nao_envia()
+function test_oauth_cria_a_conta_guarda_a_url_e_limpa_o_formulario()
+function test_pat_do_github_usa_o_github_com_por_padrao()
+local tem_trecho(tela, trecho)
+function test_o_texto_do_token_segue_o_provedor()
+
+### healthcheck.test.luau — A aba Healthcheck pelo ViewModel (views/service/healthcheck.vm.luau): os campos nascem do…
+local tela_hc()
+local aba(tela)
+local ultimo(tela)
+function test_os_campos_nascem_do_healthcheck_gravado()
+function test_salvar_envia_o_que_foi_editado()
+function test_numero_ilegivel_mantem_o_gravado()
+function test_trocar_de_servico_volta_ao_gravado()
+
+### project_databases.test.luau — A aba "Bancos compartilhados" do projeto pelo ViewModel (views/shell/project_databases.vm.luau)…
+local tela_bancos()
+local aba(tela)
+local enviados(tela)
+function test_usar_sem_servidor_ou_nome_avisa_e_nao_envia()
+function test_usar_envia_o_comando_com_o_projeto_e_limpa_o_formulario()
+function test_editar_carrega_a_linha_e_cancelar_esvazia()
+function test_salvar_a_edicao_envia_so_o_que_a_linha_tem()
+function test_mostrar_a_url_e_remover_confirma_antes()
+function test_trocar_de_projeto_limpa_o_que_foi_digitado()
+
+### runtime.test.luau — O formulário de execução da aba Avançado (views/service/runtime.vm.luau): réplicas, comando…
+local tela_runtime()
+local aba(tela)
+local ultimo(tela)
+function test_os_campos_nascem_do_spec_gravado()
+function test_salvar_envia_o_editado()
+function test_replicas_invalida_vira_um()
+function test_trocar_de_servico_volta_ao_gravado()
+
+### volume_attach.test.luau — O formulário "montar volume" da aba Data (views/service/volume_attach.vm.luau).
+local tela_volume()
+local aba(tela)
+local enviados(tela)
+function test_sem_destino_ou_origem_nao_envia()
+function test_o_nome_digitado_vence_o_volume_escolhido()
+function test_recusa_mantem_o_formulario()
+function test_trocar_de_servico_limpa()
 
 ## rustploy-gui/tests/windows/
 

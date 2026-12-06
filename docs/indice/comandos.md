@@ -24,7 +24,7 @@ ServiceCreate | daemon: features/services/create | gui: — | web: app
 ServiceUpdate | daemon: features/services/update | gui: handlers/services, models/service_spec | web: app, screens/service_detail
 ServiceDescriptionSet — Grava só a **descrição** do serviço (texto livre: para que serve, o… | daemon: features/services/description/set | gui: handlers/service_description | web: screens/service_detail
 ServiceDelete — Apaga o serviço. | daemon: features/services/delete | gui: handlers/projects | web: app
-ServiceVolumeAttach — Monta um volume num serviço Application: `host_path` é o nome de um… | daemon: features/services/volumes/attach | gui: handlers/services, handlers/volumes | web: screens/service_detail, screens/volumes
+ServiceVolumeAttach — Monta um volume num serviço Application: `host_path` é o nome de um… | daemon: features/services/volumes/attach | gui: handlers/volumes, models/service_volume | web: screens/service_detail, screens/volumes
 ServiceVolumeDetach — Tira a montagem em `container_path` (os dados ficam no servidor). | daemon: features/services/volumes/detach | gui: handlers/services | web: screens/service_detail
 ServiceList | daemon: services/service_list | gui: handlers/services | web: —
 ServiceGet | daemon: services/service_get | gui: handlers/services, models/service_spec | web: app, screens/service_detail
@@ -65,9 +65,9 @@ SharedAccessList — Projetos autorizados a alcançar um servidor de banco compa
 SharedAccessGrant — Autoriza um projeto: conecta o servidor à rede dele sob o alias… | daemon: databases/shared_access::grant | gui: — | web: —
 SharedAccessRevoke | daemon: databases/shared_access::revoke | gui: — | web: —
 ManagedDatabaseList — Databases gerenciados de um servidor compartilhado. | daemon: databases/managed_database::list | gui: handlers/services | web: screens/service_detail
-ManagedDatabaseCreate — Cria database + usuário, autoriza o projeto e grava a env var nele. | daemon: databases/managed_database::create | gui: handlers/project_databases, handlers/services | web: screens/project_detail, screens/service_detail
-ManagedDatabaseDelete — Remove database + usuário do servidor (**apaga os dados**). | daemon: databases/managed_database::delete | gui: handlers/project_databases, handlers/services | web: screens/project_detail, screens/service_detail
-ManagedDatabaseUpdate — Edita um database gerenciado sem apagar dados: renomeia a env var… | daemon: databases/managed_database::update | gui: handlers/project_databases, handlers/services | web: screens/project_detail, screens/service_detail
+ManagedDatabaseCreate — Cria database + usuário, autoriza o projeto e grava a env var nele. | daemon: databases/managed_database::create | gui: handlers/services, models/managed_database | web: screens/project_detail, screens/service_detail
+ManagedDatabaseDelete — Remove database + usuário do servidor (**apaga os dados**). | daemon: databases/managed_database::delete | gui: handlers/services, models/managed_database | web: screens/project_detail, screens/service_detail
+ManagedDatabaseUpdate — Edita um database gerenciado sem apagar dados: renomeia a env var… | daemon: databases/managed_database::update | gui: handlers/services, models/managed_database | web: screens/project_detail, screens/service_detail
 ManagedDatabaseListAll — Todos os databases gerenciados (de todos os servidores). | daemon: databases/managed_database::list_all | gui: handlers/project_databases, handlers/services | web: screens/project_detail, screens/service_detail
 MigrationStart — Inicia a migração (corre em segundo plano; acompanhe com… | daemon: databases/migration::start | gui: handlers/services | web: screens/service_detail
 MigrationGet | daemon: databases/migration::get | gui: — | web: —
@@ -79,7 +79,7 @@ MigrationDiscard — Remove o banco antigo (**apaga os dados dele**) após o per
 GetWebhookUrl | daemon: services/get_webhook_url | gui: handlers/services | web: screens/service_detail
 RegenerateWebhookToken | daemon: services/regenerate_webhook_token | gui: handlers/services | web: screens/service_detail
 GetDaemonSettings | daemon: settings/get_daemon_settings | gui: handlers/connection | web: app
-SetDaemonSettings | daemon: settings/set_daemon_settings | gui: handlers/settings | web: app
+SetDaemonSettings | daemon: settings/set_daemon_settings | gui: — | web: app
 
 ## Secrets
 SecretSet | daemon: secrets/secret_set | gui: handlers/secrets, handlers/services, job_env_core | web: app, screens/job_env, screens/service_detail
@@ -107,10 +107,10 @@ ServiceExportPlan — O que dá para levar do serviço: suas variáveis e as do 
 ServiceExport — Gera o pacote (YAML) do serviço. | daemon: features/iac/service_export/export | gui: service_export_window | web: screens/service_bundle
 ServiceDataPlan — Dados do serviço (volumes): o que um export levaria. | daemon: (inline em dispatch.rs) | gui: handlers/services | web: screens/service_detail
 ServicePortSuggestions — Portas do container que o serviço provavelmente tem (o que o… | daemon: (inline em dispatch.rs) | gui: handlers/services | web: screens/service_detail
-BackupDestinationGet — O destino S3 dos backups de dados (sem a chave secreta). | daemon: data_backup/backup_destination_get | gui: handlers/data_backup | web: app
-BackupDestinationSet — Grava o destino S3. | daemon: data_backup/backup_destination_set | gui: handlers/data_backup | web: app
-BackupDestinationClear — Apaga o destino gravado (os backups já enviados ficam no S3). | daemon: data_backup/backup_destination_clear | gui: handlers/data_backup | web: app
-BackupDestinationTest — Testa a conexão: grava, lê e apaga um objeto pequeno. | daemon: data_backup/backup_destination_test | gui: handlers/data_backup | web: app
+BackupDestinationGet — O destino S3 dos backups de dados (sem a chave secreta). | daemon: data_backup/backup_destination_get | gui: models/backup_destination | web: app
+BackupDestinationSet — Grava o destino S3. | daemon: data_backup/backup_destination_set | gui: models/backup_destination | web: app
+BackupDestinationClear — Apaga o destino gravado (os backups já enviados ficam no S3). | daemon: data_backup/backup_destination_clear | gui: models/backup_destination | web: app
+BackupDestinationTest — Testa a conexão: grava, lê e apaga um objeto pequeno. | daemon: data_backup/backup_destination_test | gui: models/backup_destination | web: app
 ServiceBackupList — Os backups de dados de um serviço no S3 e a última operação. | daemon: data_backup/service_backup_list | gui: handlers/service_backup | web: screens/service_detail
 ServiceBackupNow — Faz o backup dos dados do serviço para o S3 **em segundo plano**… | daemon: data_backup/service_backup_now | gui: handlers/service_backup | web: screens/service_detail
 ServiceBackupRestore — Restaura um backup do S3 **substituindo** os dados atuais do serviço… | daemon: data_backup/service_backup_restore | gui: handlers/service_backup | web: screens/service_detail
@@ -191,9 +191,9 @@ ApplyAppUpdate — Atualiza o **app desktop** (`rustploy-gui`) desta máquina pa
 
 ## Git providers
 GitProviderList | daemon: git/git_provider_list | gui: handlers/bundle_import, handlers/connection, handlers/jobs, handlers/services, handlers/settings, new_job_window | web: app, screens/service_bundle, screens/service_detail
-GitProviderCreate | daemon: git/git_provider_create | gui: handlers/settings | web: app
+GitProviderCreate | daemon: git/git_provider_create | gui: models/git_provider | web: app
 GitProviderDelete — Remove uma conta git. | daemon: git/git_provider_delete | gui: handlers/settings | web: app
-GitOAuthStart — Returns the Gitea authorization URL for the client to open in a… | daemon: git/git_oauth_start | gui: handlers/settings | web: app
+GitOAuthStart — Returns the Gitea authorization URL for the client to open in a… | daemon: git/git_oauth_start | gui: models/git_provider | web: app
 GitRepoList | daemon: git/git_repo_list | gui: handlers/jobs, handlers/services, new_job_window | web: app, screens/service_detail
 GitBranchList | daemon: git/git_branch_list | gui: handlers/jobs, handlers/services, new_job_window | web: app, screens/service_detail
 
@@ -220,5 +220,5 @@ DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon:
 ## Paridade
 
 - Só GUI (2): ServiceList, JobList
-- Só webui (1): ServiceCreate
+- Só webui (2): ServiceCreate, SetDaemonSettings
 - Nem GUI nem webui (31): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, SharedAccessGrant, SharedAccessRevoke, MigrationGet, SecretGenerate, InfraAudit, StateGitStatus, JobListAll, JobRunHistory, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, DockerImages, DockerVolumes, DockerNetworks, DockerContainers, IngressRoutes, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList

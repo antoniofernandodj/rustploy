@@ -203,6 +203,7 @@ handlers: open_new_job_window
 ### settings.component.gv — Seção `settings` (view = settings) das telas globais; importada por home.component.gv.
 <component>
 imports: SettingsBackupsTab, SettingsGitSyncTab, SettingsGitTab, SettingsLanguageTab, SettingsMaintenanceTab, SettingsRecoverTab, SettingsRecoveryKeyTab, SettingsUpdatesTab, SettingsWebTab
+usa: SettingsGitTab
 abas: web, git, maintenance, gitsync, backups, recoverykey, recover, updates, language
 handlers: settings_tab_pick
 
@@ -268,15 +269,27 @@ motor: field
 
 ### backups.component.gv — Settings → Backups: o destino S3 dos backups de dados dos serviços (plano em…
 <component>
-handlers: backup_destination_clear, backup_destination_save, backup_destination_test, recovery_key_open
-motor: field
+handlers: clear, recovery_key_open, save, test_connection
+
+### backups.vm.luau — Settings → Backups: o formulário do destino S3.
+local api()
+local form(vm)
+local apply_view(vm, view) — Espalha o que o daemon devolveu (sem a chave secreta) no formulário.
+local failed(vm, problem)
+comandos: save, test_connection, clear
 
 ### git.component.gv — Git: contas conectadas + formulário de conexão
 <component>
+props: providers, providers_count, public_base, modes
 imports: TabButton
 usa: TabButton
-handlers: copy_ctx, git_provider_connect, git_provider_delete, git_provider_kind, git_provider_refresh
+handlers: connect, copy_redirect, git_provider_delete, pick_kind, refresh
 motor: open
+
+### git.vm.luau — Settings → Git: o formulário de conexão de uma conta Gitea ou GitHub.
+local settings()
+local api()
+comandos: pick_kind, connect, refresh, copy_redirect
 
 ### gitsync.component.gv — Settings → Sincronização: o estado de infra (projetos, serviços, jobs, secrets cifrados) versionado…
 <component>
@@ -311,7 +324,9 @@ handlers: copy_ctx, settings_save
 
 ### advanced.component.gv — Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências (ordem de subida) e…
 <component>
-handlers: accept_links_toggle, advanced_save, consumer_add, consumer_delete, dependency_add, dependency_delete, link_add, link_delete, link_edit, link_edit_cancel, link_form_field, link_target_pick, pre_deploy_check_add, pre_deploy_check_delete, pre_deploy_check_reorder, service_warm_after_cleanup_toggle
+imports: AdvancedRuntimeForm
+usa: AdvancedRuntimeForm
+handlers: accept_links_toggle, consumer_add, consumer_delete, dependency_add, dependency_delete, link_add, link_delete, link_edit, link_edit_cancel, link_form_field, link_target_pick, pre_deploy_check_add, pre_deploy_check_delete, pre_deploy_check_reorder
 motor: field
 
 ### connection.component.gv — Connection (valores copiáveis)
@@ -321,7 +336,9 @@ handlers: copy_ctx, shared_disable, shared_enable
 
 ### dados.component.gv — Dados do serviço: exportar/importar os volumes (ou o dump do banco)
 <component>
-handlers: data_confirm, data_export, data_pick_file, data_preview, service_backup_delete, service_backup_now, service_backup_policy_save, service_backup_refresh, service_backup_restore, service_volume_attach, service_volume_detach
+imports: VolumeAttachForm
+usa: VolumeAttachForm
+handlers: data_confirm, data_export, data_pick_file, data_preview, service_backup_delete, service_backup_now, service_backup_policy_save, service_backup_refresh, service_backup_restore, service_volume_detach
 motor: field
 
 ### databases.component.gv — Databases (só no servidor compartilhado): os databases dele, para quais projetos, com Editar.
@@ -380,7 +397,13 @@ handlers: archive_upload, archive_upload_cancel, general_save
 
 ### healthcheck.component.gv — Healthcheck (editável)
 <component>
-handlers: healthcheck_save
+props: service_id, saved, kinds
+handlers: save
+
+### healthcheck.vm.luau — aba Healthcheck: os campos em edição.
+local services()
+local saved(vm)
+comandos: save
 
 ### logs.component.gv — Aba Logs do detalhe do serviço (importada por service.component.gv).
 <component>
@@ -389,6 +412,24 @@ handlers: log_exec_delete, log_exec_delete_selected, log_exec_open, log_exec_tog
 ### migrar.component.gv — Migrar este banco para um servidor compartilhado
 <component>
 handlers: migration_discard, migration_refresh, migration_rollback, migration_start
+
+### runtime.component.gv — O formulário de execução da aba Avançado: réplicas, comando de execução, autostart e auto-deploy…
+<component>
+props: service_id, saved, source_kind, run_args, warm_present, warm_checked, warm_locked, warm_locked_reason, action_message
+handlers: save, service_warm_after_cleanup_toggle
+
+### runtime.vm.luau — o formulário de execução da aba Avançado (réplicas, comando, autostart, auto-deploy).
+local services()
+local saved(vm)
+comandos: save
+
+### volume_attach.component.gv — O formulário "montar volume" da aba Data: um volume existente (ou um nome novo), o caminho no…
+<component>
+props: service_id, options
+handlers: attach
+
+### volume_attach.vm.luau — o formulário "montar volume" da aba Data: o volume existente (ou um nome novo), o caminho no…
+comandos: attach
 
 ## rustploy-gui/views/shell/
 
@@ -405,8 +446,16 @@ handlers: job_env_back
 
 ### project_databases.component.gv — Aba "Bancos compartilhados" do projeto: os databases gerenciados que o projeto usa (a env var é do…
 <component>
-handlers: copy_ctx, project_database_delete, project_database_edit, project_database_edit_cancel, project_database_edit_save, project_database_show, project_database_use
-motor: field
+props: project_id, databases, databases_count, servers, servers_count
+handlers: cancel_edit, copy_url, delete, edit, save_edit, show, use
+
+### project_databases.vm.luau — aba "Bancos compartilhados" do projeto: o formulário de "usar um banco compartilhado", a edição de…
+local api()
+local reload()
+local rows(vm)
+local row_by_id(vm, id)
+local form(vm, prefix)
+comandos: show, copy_url, edit, cancel_edit, save_edit, use, delete
 
 ### project_env.component.gv — Aba Variáveis do projeto.
 <component>
@@ -430,7 +479,7 @@ handlers: move_target_pick, project_secret_name_change, project_secret_to_env, p
 ### project_services.component.gv — Projeto aberto (view = project_services): cabeçalho/edição, sub-abas e grade de serviços; cada…
 <component>
 imports: ProjectDatabasesTab, ProjectEnvTab, ProjectEnvironmentsTab, ProjectJobsTab, ProjectSecretsTab, ServiceCard, TabButton
-usa: ProjectEnvTab, ProjectSecretsTab, ServiceCard, TabButton
+usa: ProjectDatabasesTab, ProjectEnvTab, ProjectSecretsTab, ServiceCard, TabButton
 abas: env, secrets, jobs, environments, databases, services
 handlers: delete_project, nav_projects, open_new_service_window, open_services_reorder_window, project_deploy, project_description_change, project_tab, project_title_change
 

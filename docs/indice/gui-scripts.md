@@ -318,6 +318,37 @@ types: ColBudgets
 
 ## rustploy-gui/views/scripts/models/
 
+### backup_destination.luau — o destino S3 dos backups de dados: o que se digita vira o `BackupDestination` do protocolo e as…
+function M.draft(form) — O formato do `BackupDestination` do protocolo.
+function M.get(api) — O destino gravado (sem a chave secreta) ou o erro.
+function M.set(api, form)
+function M.test(api, form) — Grava, lê e apaga um objeto pequeno no S3, com o que está na tela.
+function M.clear(api)
+types: Form
+
+### git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
+function M.label(kind) — O nome do provedor para o usuário.
+function M.create_command(form) — O comando de criação ou, no lugar dele, o motivo de o formulário não servir.
+function M.connect(api, form) — Cria a conta e, no OAuth, pede a URL de autorização (o Luau não abre o navegador: a tela abre a…
+types: Form, Result
+
+### healthcheck.luau — o healthcheck de um serviço: do spec para os campos do formulário (texto) e dos campos de volta…
+function M.form(healthcheck) — Os campos do formulário a partir do `spec.healthcheck`.
+function M.apply(spec, form) — Grava os campos no `spec.healthcheck`; um número ilegível mantém o gravado.
+types: Form
+
+### managed_database.luau — os databases gerenciados que um projeto usa: monta os comandos de criar e atualizar e fala com a…
+local options(form)
+local send(api, command) — Devolve o erro (ou nil se deu certo).
+function M.update(api, id, form)
+function M.delete(api, id)
+types: Form
+
+### service_runtime.luau — o que a aba Avançado edita no serviço: réplicas, comando de execução, autostart e auto-deploy pelo…
+function M.form(spec)
+function M.apply(spec, form)
+types: Form
+
 ### service_spec.luau — o spec de um serviço: o que fala com a API (ServiceGet → muta → ServiceUpdate) e o que transforma…
 function M.materialize_domains(spec) — Move o domínio legado (domain/tls_enabled) para a lista `domains`.
 function M.put_domain(spec, route) — Acrescenta a rota; o mesmo domínio edita a que existe.
@@ -329,6 +360,8 @@ function M.container_port_problem(text)
 function M.put_tcp_port(spec, route) — Acrescenta a porta; a mesma porta do host (manual) edita a que existe.
 function M.set_tcp_port_tls(spec, host_port, enabled)
 function M.remove_tcp_port(spec, host_port)
+
+### service_volume.luau — montar um volume num serviço: valida o que se digitou e fala com a API.
 
 ## rustploy-gui/views/scripts/net/
 

@@ -38,16 +38,6 @@ local resolve_base(address) — O esquema de um `host:porta`: o token de conexã
 function connect() — on_submit/on_click do formulário de login: decodifica o token de conexão (base64 de…
 function disconnect() — Logout: nada da sessão anterior pode sobreviver em RAM — nem no `ctx` (o espelho do contexto do…
 
-### data_backup.luau — Settings → Backups: o destino S3 dos backups de dados dos serviços…
-local secret_or_nil()
-local draft() — O que a tela digitou, no formato do `BackupDestination` do protocolo.
-local apply_view(view) — Espalha o que o daemon devolveu (sem a chave secreta) no formulário.
-function M.load() — Lê o destino gravado (ao abrir Settings).
-function backup_destination_load()
-function backup_destination_save()
-function backup_destination_test() — Grava, lê e apaga um objeto pequeno no S3, com o que está na tela (não precisa salvar antes).
-function backup_destination_clear()
-
 ### deploy_queue.luau — gerência da fila global de deploys (um por vez) na tela Deploy Engine: cancelar/promover um item…
 function queue_cancel(deployment_id) — Cancela um deploy que ainda está esperando na fila (não começou).
 function queue_promote(deployment_id) — Move um deploy enfileirado para o topo da fila ("furar fila").
@@ -165,17 +155,8 @@ function field(key, value) — Setter genérico de campo (on_change="field:<chav
 function search_changed(search_text)
 
 ### project_databases.luau — aba "Bancos compartilhados" do projeto (shell/project_databases.component.gv): os databases…
-local reset_edit()
-local reset_form()
 function M.seed() — Semeia as chaves que a aba lê (antes do primeiro load).
 function M.load() — Recarrega a lista do projeto aberto e os servidores que ele pode usar.
-local row_by_id(database_id)
-function project_database_show(database_id)
-function project_database_edit(database_id)
-function project_database_edit_cancel()
-function project_database_edit_save() — Limite/timeout vazio = sem limite (a chave some do JSON e o daemon lê None).
-function project_database_use()
-function project_database_delete(database_id)
 
 ### projects.luau — grade de projetos: criar/editar/remover projeto, variáveis de ambiente de projeto, ações de serviço…
 function open_project(project_id) — Abrir a lista de serviços de um projeto (grade read-only via snapshot).
@@ -349,8 +330,6 @@ function save_service_name() — (legado: o botão "Renomear" da aba General foi
 function M.suggest_ports() — Sugestões de porta do container, para a aba Domains.
 function compose_save()
 function compose_cancel()
-function healthcheck_save()
-function advanced_save()
 local link_form_reset() — Esvazia o formulário de vínculo (adicionar e editar).
 local link_form_hints() — Recalcula a dica (o nome padrão) e o aviso de cada variável do formulário, a partir do serviço…
 function M.refresh_links(spec, service_id)
@@ -410,7 +389,6 @@ function env_reorder(reorder_json) — Reordena env (arraste): `value` é um JSO
 function deployment_logs(deployment_id) — Abre os build logs de um deployment numa JANELA à parte (mesma janela genérica dos runtime logs…
 function delete_deployment(deployment_id)
 function M.publish_volumes(service_record)
-function service_volume_attach()
 function service_volume_detach(index_text)
 function release_compare(release_id) — "Comparar": o que um "voltar para esta" mudaria (do declarado agora para a release), num painel na…
 function release_diff_close()
@@ -444,11 +422,7 @@ function log_exec_delete_selected()
 function open_logs_window() — Abre os "Logs de execução" — só a execução ATUAL (ou a mais recente, com o serviço parado) — numa…
 
 ### settings.luau — Settings (Web Server) e Settings → Git (provedores Gitea: conectar via OAuth/PAT, atualizar lista…
-function settings_save()
-function git_provider_kind(selected_kind) — Alterna o tipo de provedor (gitea | github) e recomputa a redirect URI, que tem path por provedor…
 local git_provider_refresh_list()
-function git_provider_refresh()
-function git_provider_connect()
 local git_provider_users(provider_id) — Quem (serviço ou job) ainda clona com esta conta, como "projeto/nome" — do snapshot.
 function git_provider_delete(provider_id)
 function infra_download()

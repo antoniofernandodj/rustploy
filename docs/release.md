@@ -2144,6 +2144,16 @@ foi de 3,59 ms para 0,14 ms por tecla (o `ctx` global fazia 0,21 ms). Sem mudan�
 volume, rede, nome ou rota; o daemon é o mesmo da v0.1.115 e voltar de versão é seguro. Por isso não houve consulta aos
 servidores remotos nem teste de atualização com dados.
 
+**Verificado:** `make lint`/`make test` e `glacier test -s` verdes; CI sem tag (run 47648971478) e CI da tag (47650245029)
+verdes, `.deb` com as versões certas (app 0.1.107-1, daemon 0.1.91-1); rascunho assinado com `tools/sign-release.sh`
+(dry-run antes), `sha256sum -c` e `minisign -V -p keys/rustploy-update.pub` conferidos nos arquivos baixados da URL
+pública; `releases/latest` = v0.1.116; `install.sh gui` e `install.sh daemon` num `debian:12` com `--dry-run` resolvem a
+v0.1.116 e os nomes certos. Medição em release no app real: tabela da seção "Medição" do plano.
+
+**Não verificado:** `install.ps1` (nada no Windows mudou além da versão); instalação de verdade no `debian:12` (só
+`--dry-run`). `ApplyAppUpdate` nesta máquina foi **recusado** (`allow_agent_apply` desligado, trava do dono): o app local
+continua na versão antiga até alguém usar Settings → Atualizações.
+
 ## v0.1.115 (2026-12-05): ViewModel na aba Domains, glacier-ui 0.175 (app 0.1.106, daemon 0.1.91)
 
 **O que entrou:** só o `rustploy-gui` (`docs/plano-viewmodel.md`). O glacier-ui 0.175.0 (CLI 0.32.0, extensão 0.38.0)

@@ -2,7 +2,7 @@
 
 **Status (2026-12-06):** G0–G5 e R0–R2 feitos (glacier-ui 0.176.0, glacier-cli 0.32.0, extensão 0.38.0, publicados;
 app 0.1.107 com o piloto na aba Domains). R3 medido (seção abaixo): custo resolvido no motor. O dono aprovou o R4
-(migrar as demais telas); andamento na seção R4. Plano escrito para um
+(migrar as demais telas); seis telas migradas, as de linhas dinâmicas e as entrelaçadas ficaram de fora (seção R4). Plano escrito para um
 agente (Qwen), que fez G0–G2; o restante foi concluído depois.
 
 ## Medição no app real e a correção do motor (2026-12-06)
@@ -366,16 +366,35 @@ erro de campo vazio, trocar de serviço limpa o formulário, trocar de aba prese
       avaliação. Só seguir com o aval dele.
 
 ### R4 — Demais telas, uma por commit
-Ordem sugerida, da mais isolada para a mais entrelaçada:
-- [ ] contas Git (`home/settings/git.component.gv`; absorve o `computed is_github`)
-- [ ] secrets (serviço, projeto e job: **um** ViewModel com a prop de escopo; hoje a lógica se repete)
-- [ ] rotas do Ingress (`handlers/routes.luau`; formulário com regras)
-- [ ] volumes e backups da aba Data
-- [ ] variáveis de ambiente
-- [ ] healthcheck e Advanced do serviço
-- [ ] aba General do serviço (a maior: por último)
-- [ ] janelas próprias (`new_job_window`, `new_service_window`)
-Para cada uma: Model separado antes (como R1), ViewModel depois, testes, captura.
+
+**Andamento (2026-12-06, o dono mandou migrar "todas as outras").** Cada tela abaixo ganhou um Model em
+`views/scripts/models/`, um `.vm.luau`, testes em `tests/viewmodel/` e um commit próprio:
+
+- [x] contas Git — `home/settings/git.vm.luau` + `models/git_provider.luau`. Saíram 10 chaves globais `git_provider_*`
+      (inclusive o `computed is_github` e a semeadura em `nav_settings`/`connection`) e dois handlers.
+- [x] healthcheck — `service/healthcheck.vm.luau` + `models/healthcheck.luau`. O formulário parte do healthcheck
+      gravado (prop `saved`, em JSON) e volta a ele ao trocar de serviço ou quando o gravado muda.
+- [x] destino S3 dos backups — `home/settings/backups.vm.luau` + `models/backup_destination.luau`. O VM lê o destino
+      gravado no `init`; `handlers/data_backup.luau` deixou de existir.
+- [x] bancos compartilhados do projeto — `shell/project_databases.vm.luau` + `models/managed_database.luau`. A lista
+      continua carregada por `handlers/project_databases.luau` e chega por prop.
+- [x] formulário de execução da aba Avançado (réplicas, comando, autostart, auto-deploy do registry) —
+      `service/runtime.component.gv` (extraído de `advanced.component.gv`) + `runtime.vm.luau` + `models/service_runtime.luau`.
+- [x] montar volume na aba Data — `service/volume_attach.component.gv` + `.vm.luau` + `models/service_volume.luau`.
+
+**Ficaram de fora, de propósito** (cada um pede uma decisão de desenho, não só mover chaves):
+
+- **Linhas dinâmicas com campo por linha** — regras das rotas do Ingress (`handlers/routes.luau`), variáveis de
+  ambiente (`env_rows`) e secrets (`secret_rows`). Hoje cada linha lê uma chave própria do `ctx`
+  (`route_rule_<n>_path`, `bind_*`); num ViewModel a linha seria um item de lista em `state`, e o vínculo `::value =
+  @linha.campo` dentro de `each` precisa ser provado no motor antes de apostar nele. É a próxima fase.
+- **Manutenção (limpeza do Docker)** — a configuração é escrita também pelo evento `DockerCleanupCompleted`
+  (`stream.luau`) e a lista "aquecer depois da limpeza" é lida pela aba Avançado de cada serviço; mover o formulário
+  sem mover essas duas pontas deixaria dois donos para o mesmo dado.
+- **Env do projeto e secrets** — `stream.luau` reescreve `project_env_text` a cada snapshot e o atalho "usar como
+  variável" salta de uma aba para a outra; precisam de um desenho de comunicação entre ViewModels.
+- **Aba General do serviço e as janelas próprias (`new_job_window`, `new_service_window`)** — as maiores; ficaram para
+  quando as linhas dinâmicas estiverem resolvidas.
 
 Ficam no `ctx` global, de propósito: sessão e conexão, navegação (`screen`, `view`, `tab`), seleção
 (`selected_service`), dados do snapshot que várias telas leem.
