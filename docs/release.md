@@ -2133,6 +2133,32 @@ mostra o mesmo); está no `TODO.md` (R0 do plano do ViewModel). **O app desta m�
 local recusou `ApplyAppUpdate` com `forbidden` (`allow_agent_apply` desligado), trava do dono, não contornada.
 Instalados: daemon 0.1.91, app 0.1.103; atualize em Settings → Atualizações ou pelo `install.sh`.
 
+## v0.1.118 (2026-12-06): ViewModel no nível do component, glacier-ui 0.180 (app 0.1.109, daemon 0.1.91)
+
+**O que entrou:** só o `rustploy-gui`, com o motor glacier-ui 0.180.0. O `viewmodel` saiu do `resources` e mora no nível do
+`component`; healthcheck, runtime e volume_attach têm o ViewModel inline no `.gv` (`viewmodel { return { … } }`, Luau normal
+entre chaves, com recuo — o `glacier fmt` antigo achatava o corpo); os outros seis usam `viewmodel(src = …)`. Sem mudança
+visível nem de comportamento. O indexador (`tools/indexer`) passou a ler os comandos do ViewModel inline. O daemon não mudou.
+No glacier-cli 0.35.2/extensão 0.40.2 (fora da release do app): realce do Luau do ViewModel e F12 de `@nome` até a
+declaração no `state`.
+
+**Dá para atualizar a produção sem medo:** sim. Só o app desktop muda; nenhum comando, protocolo, tabela, YAML, volume,
+rede, nome ou rota; o daemon é o mesmo da v0.1.117 e voltar de versão é seguro. Sem consulta aos servidores remotos nem
+teste de atualização com dados (não se aplica: nada de dados ou daemon mudou).
+
+**Verificado:** `cargo fmt`, `clippy -D warnings` e `cargo test` do gui verdes, `glacier test --layout --strict` (8) e
+`glacier test -s` (564); `glacier check` 62 achados (igual à base), `glacier fmt --check` limpo; suíte completa do glacier-ui
+verde; testes do indexador (17). Daemon e shared não mudaram desde a v0.1.117, então `make test` do daemon (770) não foi
+repetido. CI sem tag (47692735495) e da tag (47693790484) verdes, `.deb` com app 0.1.109-1 e daemon 0.1.91-1; rascunho
+assinado (dry-run antes), `sha256sum -c` e `minisign -V -p keys/rustploy-update.pub` conferidos nos arquivos baixados da URL
+pública; `releases/latest` = v0.1.118; `install.sh` e `install.sh gui` num `debian:12` (podman) com `--dry-run` resolvem a
+v0.1.118. `ApplyAppUpdate` nesta máquina foi **recusado** (`allow_agent_apply` desligado, trava do dono): o app local
+continua na versão antiga até alguém usar Settings → Atualizações.
+
+**Não verificado:** smoke visual no Xvfb desta versão (só testes de tela e de ViewModel; a refatoração não muda widgets);
+healthcheck, formulário Avançado, montar volume, bancos compartilhados e linhas de env ao vivo; `install.ps1`; instalação real
+no `debian:12`. Docs do site não mudaram (nada visível para o usuário), então não houve deploy delas.
+
 ## v0.1.117 (2026-12-06): R4 do ViewModel (9 telas), toggles de estado que gravam, glacier-ui 0.177 (app 0.1.108, daemon 0.1.91)
 
 **O que entrou:** só o `rustploy-gui` (`docs/plano-viewmodel.md`, seção R4). Em ViewModel agora: contas Git, healthcheck,
