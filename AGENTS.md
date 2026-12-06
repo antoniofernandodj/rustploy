@@ -509,8 +509,8 @@ chama, como Node.js):
 
 - **Model** (`views/scripts/models/<assunto>.luau`): fala com a API e transforma o dado. Não escreve no
   `ctx`, não abre toast nem diálogo; devolve o resultado. Testado em `tests/models/`.
-- **ViewModel** (glacier-ui 0.178: **no próprio `.component.gv`**, em `resources { viewmodel """ … """ }`, como o
-  `script`): o que é da tela — o que se digita, a validação e os comandos. Até umas 60 linhas fica inline; um
+- **ViewModel** (glacier-ui 0.179: **no próprio `.component.gv`**, em `resources { viewmodel { return { state = …, commands = … } } }`:
+  Luau normal entre chaves): o que é da tela — o que se digita, a validação e os comandos. Até umas 60 linhas fica inline; um
   ViewModel grande (centenas de linhas) vai para `<nome>.vm.luau` ao lado, ligado por `viewmodel(src = …)`. Os dois
   têm a mesma semântica; `glacier check` confere ambos. Testado em `tests/viewmodel/` montando a tela
   (`tela:vm("Nome", n)`) ou `viewmodel_test("views/x.component.gv")`. O topo é puro: `require` de Model e helpers;
