@@ -2133,6 +2133,17 @@ mostra o mesmo); está no `TODO.md` (R0 do plano do ViewModel). **O app desta m�
 local recusou `ApplyAppUpdate` com `forbidden` (`allow_agent_apply` desligado), trava do dono, não contornada.
 Instalados: daemon 0.1.91, app 0.1.103; atualize em Settings → Atualizações ou pelo `install.sh`.
 
+## v0.1.116 (2026-12-06): digitar em campo de componente com estado deixou de reavaliar a tela, glacier-ui 0.176 (app 0.1.107, daemon 0.1.91)
+
+**O que entrou:** só o `rustploy-gui`, com o motor glacier-ui 0.176.0 (`docs/plano-viewmodel.md`, seção "Medição"). O motor
+reavaliava a tela inteira a cada tecla digitada num componente com estado (6,8 ms em release) e passou a reavaliar só o
+que lê o campo; além disso pula a passada de cálculo de um ViewModel quando nada que ela leu mudou. Na aba Domains, digitar
+foi de 3,59 ms para 0,14 ms por tecla (o `ctx` global fazia 0,21 ms). Sem mudança visível. O daemon não mudou.
+
+**Dá para atualizar a produção sem medo:** sim. Só o app desktop muda; nenhum comando, protocolo, tabela, YAML de infra,
+volume, rede, nome ou rota; o daemon é o mesmo da v0.1.115 e voltar de versão é seguro. Por isso não houve consulta aos
+servidores remotos nem teste de atualização com dados.
+
 ## v0.1.115 (2026-12-05): ViewModel na aba Domains, glacier-ui 0.175 (app 0.1.106, daemon 0.1.91)
 
 **O que entrou:** só o `rustploy-gui` (`docs/plano-viewmodel.md`). O glacier-ui 0.175.0 (CLI 0.32.0, extensão 0.38.0)

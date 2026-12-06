@@ -1,8 +1,26 @@
 # Plano: ViewModel com escopo (glacier-ui + rustploy-gui)
 
-**Status (2026-12-05):** G0–G5 e R0–R2 feitos (glacier-ui 0.175.0, glacier-cli 0.32.0, extensão 0.38.0, publicados;
-app com o piloto na aba Domains). R3: relatório abaixo, **esperando o aval do dono** para o R4. Plano escrito para um
+**Status (2026-12-06):** G0–G5 e R0–R2 feitos (glacier-ui 0.176.0, glacier-cli 0.32.0, extensão 0.38.0, publicados;
+app 0.1.107 com o piloto na aba Domains). R3 medido (seção abaixo): custo resolvido no motor. O dono aprovou o R4
+(migrar as demais telas); andamento na seção R4. Plano escrito para um
 agente (Qwen), que fez G0–G2; o restante foi concluído depois.
+
+## Medição no app real e a correção do motor (2026-12-06)
+
+O R3 pedia medir antes de seguir. Medido em **build de release**, app real num Xvfb, daemon de teste, roteiro de cliques
+idêntico, 3 rodadas por variante (tempo do motor por quadro; o quadro tem 16,7 ms):
+
+| Tela | Sem ViewModel | ViewModel, motor 0.175 | ViewModel, motor 0.176 |
+|---|---|---|---|
+| Domains, digitando no campo | 0,21 ms | **3,59 ms** | **0,14 ms** |
+| Domains, ao abrir a aba | 1,55 ms | 2,99 ms | 1,99 ms |
+| Demais telas e abas | 1,4–2,6 ms | igual | igual |
+
+A causa não era a passada do ViewModel (0,01 ms): o motor lia o valor do estado de uma instância no quadro de fora, o que
+fazia a tela inteira depender da chave digitada, e ainda o misturava na chave do cache da instância; cada tecla
+reavaliava tudo (6,8 ms). O glacier-ui 0.176.0 corrige isso (a leitura dentro da expansão registra a chave real) e
+passa a **pular** a passada de cálculo de uma instância cujas leituras não mudaram. Vale para todo componente com
+`state`. Detalhes no `CHANGELOG.md` do glacier-ui. Com isso o custo deixou de ser argumento contra o ViewModel.
 
 ## Atualizar um servidor em produção
 
