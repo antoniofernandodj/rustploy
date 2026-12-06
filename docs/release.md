@@ -2150,6 +2150,12 @@ atualização com dados (não se aplica: nada de dados ou daemon mudou).
 smoke visual no Xvfb com o app de debug contra um daemon isolado: contas Git (digitar, trocar Gitea/GitHub, Redirect URI),
 Manutenção (interruptor e caixas gravam com o glacier 0.177) e Backups (digitar).
 
+**Publicação:** `rustploy-gui` 0.1.108 e `glacier-ui` 0.177.0 no crates.io; CI sem tag (47661575144) e da tag
+(47665651344) verdes; rascunho assinado (dry-run antes), `sha256sum -c` e `minisign -V` conferidos nos arquivos
+baixados da URL pública; `releases/latest` = v0.1.117; `install.sh` e `install.sh gui` num `debian:12` (podman) com
+`--dry-run` resolvem a v0.1.117. `ApplyAppUpdate` nesta máquina foi **recusado** (`allow_agent_apply` desligado, trava
+do dono): o app local continua na versão antiga até alguém usar Settings → Atualizações.
+
 **Não verificado ao vivo:** healthcheck, formulário Avançado, montar volume, bancos compartilhados e as linhas de env
 (só testes de ViewModel e de tela); `install.ps1`; instalação real no `debian:12`.
 
