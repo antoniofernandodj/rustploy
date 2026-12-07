@@ -95,6 +95,8 @@
 - plano-glacier-0.172.md — Plano — o rustploy-gui no glacier-ui 0.172
 - plano-glacier-0.173.md — glacier-ui 0.173: a tela principal em arquivo e o `style { }`
 - plano-glacier-0.174.md — App no glacier-ui 0.174: `key` nas listas, `match` nas telas, `computed` no Git
+- plano-infra-gerenciada.md — Plano: infra gerenciada pelo próprio Rustploy (bancos, brokers e armazenamento)
+- plano-jobs-como-servicos.md — Plano: jobs com a mesma interface dos serviços
 - plano-porta-tcp-com-https.md — Plano: HTTPS numa porta TCP do host (sem domínio próprio)
 - plano-recursos-e-vinculos.md — Plano: vínculos entre serviços (e confirmação em toda ação destrutiva)
 - plano-settings-responsivo.md — Settings responsivo: menu vertical na janela larga, abas na estreita
@@ -231,6 +233,7 @@
 - service_backup_restore.rs — `Command::ServiceBackupRestore`: restaura um backup do S3 **substituindo** os dados atuais (em…
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/databases/ → daemon-api.md
+- infra.rs — `Command::Infra*`: a seção Infra.
 - managed_database.rs — `Command::ManagedDatabase{List,Create,Update,Delete}`: databases (com usuário próprio) dentro de um…
 - migration.rs — `Command::Migration*`: assistente de migração para banco compartilhado (ver…
 - mod.rs — Handlers de databases: o `dispatch` recebe os `Command` da seção e chama o handler certo.
@@ -376,6 +379,7 @@
 - env.rs
 - environment.rs — **Ambiente**: o mesmo projeto, outra instância (homologação, preview…).
 - git.rs
+- infra.rs — Seção **Infra**: bancos, brokers e armazenamentos que o servidor oferece aos projetos.
 - ingress.rs
 - job.rs
 - metrics.rs
@@ -415,6 +419,8 @@
 
 ### rustploy-daemon/crates/daemon/src/features/ → daemon-features.md
 - environments.rs — **Ambientes** (homologação, preview…): criar a partir de um projeto, comparar com a origem e…
+- infra.rs — Seção **Infra**.
+- infra_resources.rs — Recursos dentro de um item de infra além de database: vhost (RabbitMQ) e bucket (S3).
 - mod.rs — Um diretório por assunto de produto; a camada `api` só adapta pedidos para estas funcionalidades.
 - wizard.rs — Lógica do wizard "Novo serviço" (Application / Database / Broker / Storage / Compose /Template)…
 
@@ -655,6 +661,7 @@
 - dashboard.js — tela "Deployments" (view padrão do shell).
 - deploy_engine.js — tela "Deploy Engine": fila global (um deploy por vez), execução em andamento e histórico das…
 - docker.js — tela "Docker": containers/imagens/volumes/networks do host inteiro (não só recursos geridos pelo…
+- infra.js — seção "Infra": bancos, brokers e armazenamentos que o servidor oferece aos projetos.
 - ingress.js — tela "Ingress": rotas ativas no reverse proxy (por domínio) e portas TCP de host expostas…
 - job_env.js — janela "Variáveis do job": as envs e os secrets de UM job, com os mesmos botões da aba Environment…
 - login.js — tela de login.
@@ -818,6 +825,7 @@
 - git.mdx
 - healthcheck.mdx
 - infra-as-code.mdx
+- infra.mdx
 - jobs.mdx
 - limpeza-docker.mdx
 - migrar-banco.mdx
@@ -893,6 +901,7 @@
 - git.mdx
 - healthcheck.mdx
 - infra-as-code.mdx
+- infra.mdx
 - jobs.mdx
 - limpeza-docker.mdx
 - migrar-banco.mdx
@@ -1141,6 +1150,7 @@
 ### rustploy-gui/views/home/ → gui-views.md
 - deploy_engine.component.gv — Seção `deploy_engine` (view = deploy_engine) das telas globais; importada por home.component.gv.
 - docker.component.gv — Seção `docker` (view = docker) das telas globais; importada por home.component.gv.
+- infra.component.gv — Tela Infra (handlers/infra.luau): bancos, brokers e armazenamentos que o servidor oferece aos…
 - ingress.component.gv — Seção `ingress` (view = ingress) das telas globais; importada por home.component.gv.
 - monitoring.component.gv — Seção `monitoring` (view = monitoring) das telas globais; importada por home.component.gv.
 - running.component.gv — Seção `running` (view = running) das telas globais; importada por home.component.gv.
@@ -1218,6 +1228,7 @@
 - env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
 - environments.luau — aba Ambientes do projeto (shell/project_environments.component.gv).
 - history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão "voltar" do mouse; o motor chama `on_back()`, em…
+- infra.luau — tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o servidor oferece aos…
 - job_env.luau — tela "Variáveis e secrets do job" (shell/job_env.component.gv).
 - jobs.luau — ações da tela global "Jobs" (sidebar) e da aba "Jobs" do projeto: rodar agora, aquecer…
 - language.luau — idioma da interface: restaura o escolhido da última vez, troca ao vivo e lembra.

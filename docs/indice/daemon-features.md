@@ -24,6 +24,28 @@ fn placeholder_spec() -> crate::domain::ServiceSpec — Um spec qualquer, só pa
 fn are_siblings(db, first_service_id, second_service_id) -> bool — Os dois serviços são irmãos (um é a cópia do outro num ambiente)?
 (1 testes)
 
+### infra.rs — Seção **Infra**.
+fn is_item(svc) -> bool
+fn list(db) -> Result<Vec<InfraItem>>
+fn adopt_plan(db, service_id) -> Result<InfraAdoptPlan>
+fn host_only(db, project_id, adopting) -> bool — O projeto não tem nada além de itens de infra e do serviço em adoção?
+fn adopt(db, service_id) -> Result<()> — Liga a marca.
+fn release(db, service_id) -> Result<()> — Desfaz a adoção: o item volta a ser um serviço (compartilhado) do projeto.
+fn mark(db, service_id, infra, hide_host) -> Result<()>
+fn delivered(db, secrets, project_id) -> Vec<(String, String, String)> — As variáveis que a Infra entrega a um projeto: `(nome, valor, origem)`.
+fn delivered_names(db, project_id) -> Vec<InfraDeliveredEnv>
+(3 testes)
+
+### infra_resources.rs — Recursos dentro de um item de infra além de database: vhost (RabbitMQ) e bucket (S3).
+fn default_env_var(svc) -> Option<&'static str>
+fn admin_env(db, secrets, svc) -> Result<HashMap<String, String>>
+fn s3_keys(svc, env) -> Result<(String, String)>
+fn env_of(db, secrets, svc, project_id, m) -> Result<Vec<(String, String)>> — As variáveis que um recurso entrega ao projeto.
+fn validate_bucket(name) -> Result<()> — Nome de bucket: as regras do S3 (minúsculas, dígitos e hífen, 3 a 63).
+fn vhost_script(name) -> String — Script `sh` do vhost.
+fn create(db, secrets, docker, svc, container, kind, name, password) -> Result<()> — Cria o vhost (com usuário próprio) ou o bucket dentro do container da instância.
+(1 testes)
+
 ### mod.rs — Um diretório por assunto de produto; a camada `api` só adapta pedidos para estas funcionalidades.
 
 ### wizard.rs — Lógica do wizard "Novo serviço" (Application / Database / Broker / Storage / Compose /Template)…

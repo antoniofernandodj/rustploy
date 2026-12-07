@@ -105,7 +105,7 @@ const SELECT_COLS
 impl LogSink for Db: append_build_line, append_job_line
 
 ### managed_database.rs — Tabela `managed_database`: databases criados em servidores compartilhados.
-struct Row { id, server_service_id, project_id, name, password, env_var, connection_limit, statement_timeout_ms, created_at }
+struct Row { id, server_service_id, project_id, name, password, env_var, deliver, connection_limit, statement_timeout_ms, created_at }
 fn open(secrets, r) -> Result<Row> — A linha com a senha **aberta** (em claro, em memória).
 fn to_row(project_id, m) -> Row
 fn all_rows(db) -> Vec<Row>
@@ -251,6 +251,7 @@ fn backfill_compose_projects(db, live) -> Result<()> — Grava `compose_project`
 
 ### shared_access.rs — Tabela `shared_access`: quais projetos podem alcançar cada servidor de banco compartilhado.
 fn grant(db, server_id, project_id) -> Result<()>
+fn set_deliver(db, server_id, project_id) -> Result<()> — Liga a entrega da variável num acesso já concedido (instância sem recursos).
 fn revoke(db, server_id, project_id) -> Result<bool>
 fn rows(db) — `(servidor, projeto, concedido em)` de todos os acessos, em ordem de concessão.
 fn projects_of(db, server_id) -> Result<Vec<String>> — Projetos autorizados num servidor, em ordem de concessão.
@@ -311,15 +312,15 @@ const SCHEMA — Versão do formato dos arquivos.
 struct InfraState { settings, providers, projects }
 struct SettingsInfra { acme_email, registry_domain, docker_cleanup_config, registry_retention, backup_destination } — As chaves de configuração do `daemon_settings` (R2.1).
 struct ProviderInfra { id, kind, name, base_url, auth_mode, oauth_client_id, oauth_client_secret_enc, account_login, account_avatar, created_at } — Config de um git provider.
-struct ProjectInfra { id, name, description, env_vars, env_comments, network_name, created_at, services, jobs, secrets, managed_databases, shared_access, service_order, environment, routes }
+struct ProjectInfra { id, infra_host, name, description, env_vars, env_comments, network_name, created_at, services, jobs, secrets, managed_databases, shared_access, service_order, environment, routes }
 impl ProjectInfra
   fn services_in_order() -> Vec<&ServiceInfra> — Serviços na ordem de exibição: primeiro os de `service_order`, na ordem dela; os que ela não cita…
 struct ServiceInfra { id, spec, compose_project, created_at, webhook_token, secrets, backup }
 struct BackupInfra { policy, since } — A política de backup e **desde quando** vale (referência do primeiro disparo: um `Daily 03:00`…
 struct JobInfra { id, trigger_service_id, name, description, compose, git_source, main_service, env_vars, env_comments, secrets, enabled, recurrence, created_at }
 struct SecretInfra { id, key, value } — Hoje o `value` já vem cifrado pelo `SecretsManager` (passphrase).
-struct ManagedDatabaseInfra { id, server_service_id, name, password, env_var, connection_limit, statement_timeout_ms, created_at } — `password` é gravada **cifrada** (`ENC[age:…]`); quem precisa do valor abre com…
-struct SharedAccessInfra { server_service_id, created_at }
+struct ManagedDatabaseInfra { id, server_service_id, name, password, env_var, deliver, connection_limit, statement_timeout_ms, created_at } — `password` é gravada **cifrada** (`ENC[age:…]`); quem precisa do valor abre com…
+struct SharedAccessInfra { server_service_id, deliver, created_at }
 struct ProvidersFile { providers }
 struct ManifestFile { schema }
 fn disk_schema(tree) -> Result<Option<u32>> — Versão do formato gravada na pasta (`None` = sem `MANIFEST.json`).

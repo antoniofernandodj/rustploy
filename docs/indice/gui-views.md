@@ -14,8 +14,8 @@ motor: notifications.toggle, tray.open, tray.quit
 
 ### home.component.gv — Telas globais da sidebar, cada uma numa seção por valor de view: Monitoring, Ingress, Deploy…
 <component>
-imports: HomeDeployEngine, HomeDocker, HomeIngress, HomeMonitoring, HomeRunning, HomeSchedules, HomeSettings, HomeVolumes
-views: running, monitoring, ingress, deploy_engine, docker, volumes, settings, schedules, support
+imports: HomeDeployEngine, HomeDocker, HomeInfra, HomeIngress, HomeMonitoring, HomeRunning, HomeSchedules, HomeSettings, HomeVolumes
+views: running, monitoring, ingress, deploy_engine, docker, volumes, infra, settings, schedules, support
 
 ### log_window.screen.gv — Janela de LOGS AO VIVO (runtime OU build): motor Glacier próprio e ISOLADO do app principal, aberta…
 <screen>
@@ -89,7 +89,7 @@ motor: window.close, window.drag, window.minimize
 <component>
 imports: DeploymentsView, HomeViews, JobActions, JobEnvView, LoadingRow, NavItem, PickerRow, ProjectCard, ProjectServicesView, ProjectsView, RunningCard, ServiceCard, ServiceDetail, StatCard, StateCell, TabButton, TableLink, TemplateRow, rp-badge
 usa: NavItem
-handlers: disconnect, nav_deploy_engine, nav_deployments, nav_docker, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_schedules, nav_settings, nav_support, nav_volumes, search_changed, state_git_open, stop_all
+handlers: disconnect, nav_deploy_engine, nav_deployments, nav_docker, nav_infra, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_schedules, nav_settings, nav_support, nav_volumes, search_changed, state_git_open, stop_all
 motor: app:drawer::toggle:menu
 
 ## rustploy-gui/views/components/
@@ -189,6 +189,10 @@ imports: DockerContainersTab, DockerImagesTab, DockerNetworksTab, DockerRegistry
 usa: DockerContainersTab, DockerImagesTab, DockerNetworksTab, DockerRegistryTab, DockerVolumesTab, StatCard, TabButton
 abas: containers, images, volumes, networks, registry
 handlers: docker_tab
+
+### infra.component.gv — Tela Infra (handlers/infra.luau): bancos, brokers e armazenamentos que o servidor oferece aos…
+<component>
+handlers: infra_adopt, infra_category, infra_create, infra_grant, infra_new, infra_new_cancel, infra_plan, infra_plan_cancel, infra_refresh, infra_release, infra_remove, infra_revoke
 
 ### ingress.component.gv — Seção `ingress` (view = ingress) das telas globais; importada por home.component.gv.
 <component>

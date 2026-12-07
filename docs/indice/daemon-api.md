@@ -188,6 +188,14 @@ fn handle(state, service_id, key, confirm) -> Response
 
 ## rustploy-daemon/crates/daemon/src/api/handlers/databases/
 
+### infra.rs — `Command::Infra*`: a seção Infra.
+fn list(state) -> RpResponse
+fn plan(state, service_id) -> RpResponse
+fn adopt(state, service_id) -> RpResponse
+fn release(state, service_id) -> RpResponse
+fn delivered_env(state, project_id) -> RpResponse
+fn create(state, req) -> RpResponse — Cria um item novo: o wizard de sempre, dentro do projeto hospedeiro, já marcado como infra.
+
 ### managed_database.rs — `Command::ManagedDatabase{List,Create,Update,Delete}`: databases (com usuário próprio) dentro de um…
 fn server(state, id) -> Result<(Service, Engine), RpResponse>
 fn views(state, svc, engine) -> RpResponse
@@ -691,7 +699,7 @@ fn seed_connected(page) — Semeia a sessão (bypassa login/SSE, mesma ideia de 
 fn eval_str(page, js) -> String — Avalia `js` (uma expressão, possivelmente uma Promise) e devolve o resultado como `String` — os…
 fn visible(page, selector) -> bool — `true` se o elemento existir e estiver de fato visível (`x-show` escreve `display:none` inline…
 fn errors(page) -> Vec<String>
-testes: login_with_access_key, all_main_screens_render, project_detail_renders, long_project_description_truncates_with_popover, project_title_and_env_secret_reference, job_env_editable_row, deploy_plan_modal_lists_order_and_buttons, deploy_engine_details_button_opens_and_closes, services_reorder_modal_moves_and_cancels, service_detail_and_general_tab_render, rename_service_in_title, service_description_autosaves_in_the_header, service_card_description_opens_popover, toasts_appear_stack_and_expire, shared_server_databases_tab, project_side_shared_database, migrate_old_database_tab, job_actions_window_lists_actions_and_warm_status, settings_menu_becomes_tabs_when_narrow, infra_download_zip, service_logs_start_from_history_and_load_older, service_log_executions_list_open_and_delete, running_screen_lists_running_services, update_badge_lights_up_from_the_snapshot, opening_settings_loads_the_git_provider_list, git_sync_screens_render_from_the_snapshot, backups_tab_loads_and_saves_the_s3_destination, data_tab_shows_s3_backups_and_sends_the_commands, data_tab_backup_policy_form_roundtrips, recovery_kit_generate_sends_the_fields_and_recover_loads_the_file, recover_tab_sends_the_fields_and_forgets_the_secrets, tcp_ports_editor_lists_adds_deletes_and_suggests, links_section_lists_options_saves_and_confirms
+testes: login_with_access_key, all_main_screens_render, project_detail_renders, long_project_description_truncates_with_popover, project_title_and_env_secret_reference, job_env_editable_row, deploy_plan_modal_lists_order_and_buttons, deploy_engine_details_button_opens_and_closes, services_reorder_modal_moves_and_cancels, service_detail_and_general_tab_render, rename_service_in_title, service_description_autosaves_in_the_header, service_card_description_opens_popover, toasts_appear_stack_and_expire, shared_server_databases_tab, project_side_shared_database, migrate_old_database_tab, job_actions_window_lists_actions_and_warm_status, settings_menu_becomes_tabs_when_narrow, infra_download_zip, service_logs_start_from_history_and_load_older, service_log_executions_list_open_and_delete, running_screen_lists_running_services, update_badge_lights_up_from_the_snapshot, opening_settings_loads_the_git_provider_list, git_sync_screens_render_from_the_snapshot, backups_tab_loads_and_saves_the_s3_destination, data_tab_shows_s3_backups_and_sends_the_commands, data_tab_backup_policy_form_roundtrips, recovery_kit_generate_sends_the_fields_and_recover_loads_the_file, recover_tab_sends_the_fields_and_forgets_the_secrets, tcp_ports_editor_lists_adds_deletes_and_suggests, links_section_lists_options_saves_and_confirms, infra_screen_lists_previews_and_grants
 
 ### mod.rs — Servidor de estáticos da web UI/PWA (`crates/daemon/webui/`) — alternativa ao client iced…
 type ApiBody = BoxBody<Bytes, std::convert::Infallible>

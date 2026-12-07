@@ -30,7 +30,7 @@ ServiceList | daemon: services/service_list | gui: handlers/services | web: —
 ServiceGet | daemon: services/service_get | gui: handlers/services, models/service_spec | web: app, screens/service_detail
 
 ## Deployments
-DeployStart | daemon: features/deploy/start | gui: handlers/services | web: app
+DeployStart | daemon: features/deploy/start | gui: handlers/infra, handlers/services | web: app, screens/infra
 DeployWithDependencies — Faz o deploy de um serviço **e da árvore de dependências dele**… | daemon: features/deploy/tree/deploy_with_dependencies | gui: handlers/services | web: app
 ProjectDeploy — Faz o deploy de **todos os serviços do projeto**, cada um com as suas… | daemon: features/deploy/tree/project_deploy | gui: handlers/services | web: app
 DeployWithDependenciesPlan — **Só mostra** o plano de `DeployWithDependencies`, sem enfileirar… | daemon: features/deploy/tree/plan_for_service | gui: handlers/services | web: app
@@ -62,11 +62,17 @@ MetricsSubscribe | daemon: (inline em dispatch.rs) | gui: — | web: —
 MetricsUnsubscribe | daemon: (inline em dispatch.rs) | gui: — | web: —
 ServiceConnectionInfo — Host e URL de conexão **dentro** da rede Docker do projeto (montada… | daemon: services/service_connection_info | gui: handlers/services | web: screens/service_detail
 SharedAccessList — Projetos autorizados a alcançar um servidor de banco compartilhado. | daemon: databases/shared_access::list | gui: — | web: —
-SharedAccessGrant — Autoriza um projeto: conecta o servidor à rede dele sob o alias… | daemon: databases/shared_access::grant | gui: — | web: —
-SharedAccessRevoke | daemon: databases/shared_access::revoke | gui: — | web: —
+SharedAccessGrant — Autoriza um projeto: conecta o servidor à rede dele sob o alias… | daemon: databases/shared_access::grant | gui: handlers/infra | web: screens/infra
+SharedAccessRevoke | daemon: databases/shared_access::revoke | gui: handlers/infra | web: screens/infra
+InfraList — Seção Infra: itens com seus recursos e projetos autorizados. | daemon: databases/infra::list | gui: handlers/infra | web: screens/infra
+InfraCreate — Cria um item de infra (o wizard de banco/broker/storage; `project_id`… | daemon: databases/infra::create | gui: handlers/infra | web: screens/infra
+InfraAdoptPlan — Prévia de adotar um serviço na Infra. | daemon: databases/infra::plan | gui: handlers/infra | web: screens/infra
+InfraAdopt — Adota o serviço: só marca; container, dados e variáveis não mudam. | daemon: databases/infra::adopt | gui: handlers/infra | web: screens/infra
+InfraRelease — Desfaz a adoção. | daemon: databases/infra::release | gui: handlers/infra | web: screens/infra
+InfraProjectEnv — Nomes das variáveis que a Infra entrega a um projeto. | daemon: databases/infra::delivered_env | gui: — | web: —
 ManagedDatabaseList — Databases gerenciados de um servidor compartilhado. | daemon: databases/managed_database::list | gui: handlers/services | web: screens/service_detail
-ManagedDatabaseCreate — Cria database + usuário, autoriza o projeto e grava a env var nele. | daemon: databases/managed_database::create | gui: handlers/services, models/managed_database | web: screens/project_detail, screens/service_detail
-ManagedDatabaseDelete — Remove database + usuário do servidor (**apaga os dados**). | daemon: databases/managed_database::delete | gui: handlers/services, models/managed_database | web: screens/project_detail, screens/service_detail
+ManagedDatabaseCreate — Cria database + usuário, autoriza o projeto e grava a env var nele. | daemon: databases/managed_database::create | gui: handlers/infra, handlers/services, models/managed_database | web: screens/infra, screens/project_detail, screens/service_detail
+ManagedDatabaseDelete — Remove database + usuário do servidor (**apaga os dados**). | daemon: databases/managed_database::delete | gui: handlers/infra, handlers/services, models/managed_database | web: screens/infra, screens/project_detail, screens/service_detail
 ManagedDatabaseUpdate — Edita um database gerenciado sem apagar dados: renomeia a env var… | daemon: databases/managed_database::update | gui: handlers/services, models/managed_database | web: screens/project_detail, screens/service_detail
 ManagedDatabaseListAll — Todos os databases gerenciados (de todos os servidores). | daemon: databases/managed_database::list_all | gui: handlers/project_databases, handlers/services | web: screens/project_detail, screens/service_detail
 MigrationStart — Inicia a migração (corre em segundo plano; acompanhe com… | daemon: databases/migration::start | gui: handlers/services | web: screens/service_detail
@@ -199,7 +205,7 @@ GitRepoList | daemon: git/git_repo_list | gui: handlers/jobs, handlers/services,
 GitBranchList | daemon: git/git_branch_list | gui: handlers/jobs, handlers/services, new_job_window | web: app, screens/service_detail
 
 ## Wizard "Novo serviço"
-WizardCatalog | daemon: services/wizard::catalog | gui: handlers/wizard | web: app
+WizardCatalog | daemon: services/wizard::catalog | gui: handlers/infra, handlers/wizard | web: app
 WizardCreate | daemon: services/wizard::create | gui: handlers/wizard | web: app
 Snapshot — Snapshot completo do dashboard como JSON (o mesmo que o SSE… | daemon: (inline em dispatch.rs) | gui: handlers/history, handlers/stream | web: app
 
@@ -222,4 +228,4 @@ DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon:
 
 - Só GUI (2): ServiceList, JobList
 - Só webui (2): ServiceCreate, SetDaemonSettings
-- Nem GUI nem webui (32): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, SharedAccessGrant, SharedAccessRevoke, MigrationGet, SecretGenerate, InfraAudit, StateGitStatus, JobDescriptionSet, JobListAll, JobRunHistory, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, DockerImages, DockerVolumes, DockerNetworks, DockerContainers, IngressRoutes, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList
+- Nem GUI nem webui (31): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, InfraAudit, StateGitStatus, JobDescriptionSet, JobListAll, JobRunHistory, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, DockerImages, DockerVolumes, DockerNetworks, DockerContainers, IngressRoutes, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList
