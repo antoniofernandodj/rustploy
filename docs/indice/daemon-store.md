@@ -60,7 +60,7 @@ fn set_tokens(db, id, access_token_enc, refresh_token_enc, account_login, accoun
 fn delete(db, id) -> Result<bool>
 (1 testes)
 
-### job.rs — Tabela `job`: jobs one-shot (Schedules), incluindo quais estão vencidos para o agendador.
+### job.rs — Tabela `job`: jobs one-shot, incluindo quais estão vencidos para o agendador.
 type Runtime = (Option<DateTime<Utc>>, Option<DateTime<Utc>>)
 type RuntimeRow = (String, Option<DateTime<Utc>>…
 fn runtimes(db) -> Result<HashMap<String, Runtime>>
@@ -73,11 +73,12 @@ fn list(db, project_id) -> Result<Vec<Job>>
 fn list_all(db) -> Result<Vec<Job>>
 fn list_due(db, now) -> Result<Vec<Job>> — Jobs vencidos: habilitados, com agendamento configurado, e cujo `next_run_at` já passou — usado só…
 fn update(db, id, name, compose, git_source, main_service, env_vars, env_comments, enabled, recurrence) -> Result<Option<Job>>
+fn set_description(db, id, description) -> Result<Option<Job>> — Grava só a descrição (já normalizada).
 fn mark_fired(db, id, last_run_at, next_run_at) -> Result<()> — Registra o disparo de um job: `last_run_at` = agora, `next_run_at` já avançado (`None` se o job não…
 fn delete(db, id) -> Result<bool> — Apaga o job e o histórico junto (`job_run` + `job_log` + runtime) — não há FK com cascade no…
 fn count_by_project(db, project_id) -> Result<i64>
 fn delete_by_trigger_service(db, service_id) -> Result<u64> — Remove todos os jobs que usam o serviço como gatilho (cascade do `service_delete` — a GUI avisa no…
-(5 testes)
+(6 testes)
 
 ### job_log.rs — Tabela `job_log`: linhas de log (stdout/stderr) de cada execução de job.
 fn stream_to_str(s) -> &'static str
@@ -315,7 +316,7 @@ impl ProjectInfra
   fn services_in_order() -> Vec<&ServiceInfra> — Serviços na ordem de exibição: primeiro os de `service_order`, na ordem dela; os que ela não cita…
 struct ServiceInfra { id, spec, compose_project, created_at, webhook_token, secrets, backup }
 struct BackupInfra { policy, since } — A política de backup e **desde quando** vale (referência do primeiro disparo: um `Daily 03:00`…
-struct JobInfra { id, trigger_service_id, name, compose, git_source, main_service, env_vars, env_comments, secrets, enabled, recurrence, created_at }
+struct JobInfra { id, trigger_service_id, name, description, compose, git_source, main_service, env_vars, env_comments, secrets, enabled, recurrence, created_at }
 struct SecretInfra { id, key, value } — Hoje o `value` já vem cifrado pelo `SecretsManager` (passphrase).
 struct ManagedDatabaseInfra { id, server_service_id, name, password, env_var, connection_limit, statement_timeout_ms, created_at } — `password` é gravada **cifrada** (`ENC[age:…]`); quem precisa do valor abre com…
 struct SharedAccessInfra { server_service_id, created_at }

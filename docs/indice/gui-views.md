@@ -113,7 +113,7 @@ comandos: undo, save
 
 ### job_actions.component.gv — Botão "⋯" de uma linha de job, que abre o painel sobreposto com todas as ações do job.
 <component>
-props: job_id, job_name, running, enabled, enabled_label, last_run_id, is_warm, is_warming, warm_kind, warm_label, warm_reason, warmed_at_label
+props: job_id, job_name, job_description, running, enabled, enabled_label, last_run_id, is_warm, is_warming, warm_kind, warm_label, warm_reason, warmed_at_label
 imports: StateCell
 usa: StateCell
 handlers: job_delete, job_env_open, job_rebuild, job_run_cancel, job_run_now, job_toggle, job_warm, open_edit_job_window, open_job_logs_window

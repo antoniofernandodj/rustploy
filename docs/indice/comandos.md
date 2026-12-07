@@ -128,8 +128,9 @@ ServiceImport — Cria UM serviço novo a partir de um pacote, sem sobrescrever 
 JobCreate | daemon: jobs/job_create | gui: new_job_window | web: app
 JobUpdate | daemon: jobs/job_update | gui: handlers/jobs, job_env_core, new_job_window | web: app, screens/job_env
 JobDelete | daemon: jobs/job_delete | gui: handlers/jobs | web: app
+JobDescriptionSet — Troca só a descrição do job (`""` apaga), sem reenviar o resto. | daemon: jobs/job_description_set | gui: — | web: —
 JobList — Jobs de um único projeto (aba "Jobs" do projeto). | daemon: jobs/job_list | gui: handlers/services, job_env_core | web: —
-JobListAll — Todos os jobs, de todos os projetos (tela global da sidebar… | daemon: jobs/job_list_all | gui: — | web: —
+JobListAll — Todos os jobs, de todos os projetos (tela global da sidebar "Jobs"). | daemon: jobs/job_list_all | gui: — | web: —
 JobRunNow — Dispara o job imediatamente, fora do agendamento. | daemon: jobs/job_run_now | gui: handlers/jobs | web: app
 JobRunCancel — Cancela um `job_run` em andamento: mata o processo `docker compose… | daemon: jobs/job_run_cancel | gui: handlers/jobs | web: app
 JobRunHistory | daemon: jobs/job_run_history | gui: — | web: —
@@ -221,4 +222,4 @@ DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon:
 
 - Só GUI (2): ServiceList, JobList
 - Só webui (2): ServiceCreate, SetDaemonSettings
-- Nem GUI nem webui (31): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, SharedAccessGrant, SharedAccessRevoke, MigrationGet, SecretGenerate, InfraAudit, StateGitStatus, JobListAll, JobRunHistory, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, DockerImages, DockerVolumes, DockerNetworks, DockerContainers, IngressRoutes, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList
+- Nem GUI nem webui (32): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, SharedAccessGrant, SharedAccessRevoke, MigrationGet, SecretGenerate, InfraAudit, StateGitStatus, JobDescriptionSet, JobListAll, JobRunHistory, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, DockerImages, DockerVolumes, DockerNetworks, DockerContainers, IngressRoutes, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList

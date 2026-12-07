@@ -86,6 +86,7 @@
 - plano-banco-compartilhado-nas-duas-pontas.md — Banco compartilhado nas duas pontas: configurar pelo servidor **e** pelo serviço que usa
 - plano-capturas-en.md — Capturas em inglês para o site en (levantamento)
 - plano-convergencia-templates-gui-webui.md — Plano: convergência dos templates (GUI iced ↔ web UI)
+- plano-descricao-do-job-e-nome-jobs.md — Descrição do job e o nome "Jobs" na interface
 - plano-evolucao-do-backend-grafico.md — Plano (preliminar): tirar o glacier-ui de dentro do iced, sem reescrever o que é difícil
 - plano-flags-e-contadores-tipados.md — Flags e contadores com tipo na GUI
 - plano-geracao-e-rotacao-de-segredos.md — Geração e rotação de segredos (senha de banco, broker, storage, token JWT, par VAPID)
@@ -98,6 +99,7 @@
 - plano-recursos-e-vinculos.md — Plano: vínculos entre serviços (e confirmação em toda ação destrutiva)
 - plano-settings-responsivo.md — Settings responsivo: menu vertical na janela larga, abas na estreita
 - plano-tela-ingress-em-abas.md — Plano: tela de Ingress em abas, com a coluna TLS das portas TCP
+- plano-tipagem-viewmodel-sintaxe.md — Plano: sintaxe estável, tipos de ponta a ponta e ViewModel na GUI
 - plano-viewmodel.md — Plano: ViewModel com escopo (glacier-ui + rustploy-gui)
 - release.md — Como publicar uma release
 - secrets.md — Secrets — Gerenciamento de Credenciais
@@ -270,8 +272,9 @@
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/jobs/ → daemon-api.md
 - get_job_logs.rs — `Command::GetJobLogs`: linhas do log de uma execução de job.
-- job_create.rs — `Command::JobCreate`: cria um job one-shot (Schedules) de um projeto.
+- job_create.rs — `Command::JobCreate`: cria um job one-shot de um projeto.
 - job_delete.rs — `Command::JobDelete`: apaga um job (e o registro de aquecimento dele) e limpa o `pre_deploy_job_id`…
+- job_description_set.rs — `Command::JobDescriptionSet`: grava só a descrição do job.
 - job_list.rs — `Command::JobList`: jobs (Schedules) de um projeto.
 - job_list_all.rs — `Command::JobListAll`: jobs de todos os projetos, com nomes de projeto/serviço resolvidos.
 - job_run_cancel.rs — `Command::JobRunCancel`: sinaliza o cancelamento de uma execução de job em andamento.
@@ -584,7 +587,7 @@
 - daemon_settings.rs — Tabela chave-valor de configurações do daemon editáveis pela UI (ACME, registry, limpeza do Docker).
 - deployments.rs — Tabela `deployment`: criar, transicionar de estado, histórico por serviço e estatísticas de 24h.
 - git_providers.rs — Persistence for connected Git providers (Gitea OAuth2 / PAT).
-- job.rs — Tabela `job`: jobs one-shot (Schedules), incluindo quais estão vencidos para o agendador.
+- job.rs — Tabela `job`: jobs one-shot, incluindo quais estão vencidos para o agendador.
 - job_log.rs — Tabela `job_log`: linhas de log (stdout/stderr) de cada execução de job.
 - job_run.rs — Tabela `job_run`: cada execução de um job e seu exit code.
 - log_sink.rs — Grava as linhas de log de build/job nas tabelas `build_log` e `job_log`.
@@ -1216,7 +1219,7 @@
 - environments.luau — aba Ambientes do projeto (shell/project_environments.component.gv).
 - history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão "voltar" do mouse; o motor chama `on_back()`, em…
 - job_env.luau — tela "Variáveis e secrets do job" (shell/job_env.component.gv).
-- jobs.luau — ações da tela global "Schedules" (sidebar) e da aba "Jobs" do projeto: rodar agora, aquecer…
+- jobs.luau — ações da tela global "Jobs" (sidebar) e da aba "Jobs" do projeto: rodar agora, aquecer…
 - language.luau — idioma da interface: restaura o escolhido da última vez, troca ao vivo e lembra.
 - nav.luau — navegação da sidebar/tabs e busca do topbar.
 - project_databases.luau — aba "Bancos compartilhados" do projeto (shell/project_databases.component.gv): os databases…

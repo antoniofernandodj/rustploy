@@ -2256,3 +2256,18 @@ firewall real e com HTTPS ligado na tela; Windows. Docs não reimplantadas (nenh
 custo de avaliação com ViewModel no app real não foi medido (ver R3 no plano). **O app desta máquina não foi
 atualizado:** o daemon local recusou `ApplyAppUpdate` com `forbidden` (`allow_agent_apply` desligado), trava do dono,
 não contornada. Instalados: daemon 0.1.91, app 0.1.103; atualize em Settings → Atualizações ou pelo `install.sh`.
+
+## v0.1.120 (2026-12-07): descrição do job e tela "Jobs" (daemon 0.1.92, app 0.1.111)
+
+- Job ganhou **descrição** (até 4000 caracteres): campo no app e na web UI, comando `JobDescriptionSet`, ferramenta MCP `list_jobs`.
+- A sidebar e o título "Schedules" passaram a **"Jobs"**, o mesmo nome do resto do produto.
+
+**Verificado:** `make lint` e `make test`; daemon isolado atualizado a partir do pacote da v0.1.119 com um job e um secret
+(job idêntico, YAML do projeto intacto até a primeira edição, job rodou); a versão anterior abriu o estado depois do teste;
+web UI e app em display virtual; pacotes, SHA-256 e assinaturas; `install.sh` num `debian:12` limpo.
+
+**Não verificado:** `install.ps1` até o fim (o `minisign.exe` não roda em Linux; download e SHA-256 passaram); app no Windows;
+instalação nesta máquina (o daemon local recusa atualização por agente).
+
+**Atualizar é seguro:** o campo é opcional e nada é regravado na subida. Voltar para a versão anterior perde as descrições
+quando o daemon antigo regravar o projeto.

@@ -117,12 +117,13 @@ fn compact_deployment(dep) -> Value — `Deployment` → o que interessa a quem 
 fn outcome_ok(estado) -> Value — `true` = no ar, `false` = falhou, `null` = ainda não decidiu.
 fn is_terminal(dep) -> bool
 fn failure_reason(dep) -> Value — A causa da falha, tirada do `states_log`.
-const DESCRIPTION_SUMMARY_CHARS — Achata o snapshot no índice de serviços que um agente precisa para agir.
-fn service_index(snapshot) -> Vec<Value>
+const DESCRIPTION_SUMMARY_CHARS — Tamanho do resumo da descrição no `list_services` e no `list_jobs`.
+fn service_index(snapshot) -> Vec<Value> — Achata o snapshot no índice de serviços que um agente precisa para agir.
+fn job_index(summaries) -> Vec<Value> — Achata o `JobListAll` no que um agente precisa para decidir qual job rodar.
 fn status_label(status) -> Value — `ServiceStatus` é externally-tagged e só `Error` tem campo — vira `"Running"` ou `"Error: <causa>"`.
 fn source_label(source) -> Value — `ServiceSource` achatado no que identifica a origem, sem arrastar o `compose.content` inteiro…
 const TOOLS
-(8 testes)
+(9 testes)
 
 ## rustploy-daemon/crates/daemon/src/api/handlers/
 
@@ -362,11 +363,14 @@ fn dispatch(state, cmd) -> RpResponse
 ### get_job_logs.rs — `Command::GetJobLogs`: linhas do log de uma execução de job.
 fn handle(state, job_run_id) -> RpResponse
 
-### job_create.rs — `Command::JobCreate`: cria um job one-shot (Schedules) de um projeto.
-fn handle(state, project_id, trigger_service_id, name, compose, git_source, main_service, env_vars, env_comments, recurrence) -> RpResponse
+### job_create.rs — `Command::JobCreate`: cria um job one-shot de um projeto.
+fn handle(state, project_id, trigger_service_id, name, description, compose, git_source, main_service, env_vars, env_comments, recurrence) -> RpResponse
 
 ### job_delete.rs — `Command::JobDelete`: apaga um job (e o registro de aquecimento dele) e limpa o `pre_deploy_job_id`…
 fn handle(state, id) -> RpResponse
+
+### job_description_set.rs — `Command::JobDescriptionSet`: grava só a descrição do job.
+fn handle(state, job_id, description) -> RpResponse
 
 ### job_list.rs — `Command::JobList`: jobs (Schedules) de um projeto.
 fn handle(state, project_id) -> RpResponse
@@ -385,7 +389,7 @@ fn handle(state, job_id, limit) -> RpResponse
 fn handle(state, id) -> RpResponse
 
 ### job_update.rs — `Command::JobUpdate`: edita um job (compose ou fonte git, serviço principal, env, recorrência…
-fn handle(state, id, name, compose, git_source, main_service, env_vars, env_comments, enabled, recurrence) -> RpResponse
+fn handle(state, id, name, description, compose, git_source, main_service, env_vars, env_comments, enabled, recurrence) -> RpResponse
 
 ### job_warm.rs — `Command::JobWarm`: aquece um job (baixa as imagens que faltam e popula o cache de build) sem…
 fn handle(state, job_id, force) -> RpResponse
