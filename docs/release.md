@@ -2271,3 +2271,21 @@ instalação nesta máquina (o daemon local recusa atualização por agente).
 
 **Atualizar é seguro:** o campo é opcional e nada é regravado na subida. Voltar para a versão anterior perde as descrições
 quando o daemon antigo regravar o projeto.
+
+## v0.1.121 (2026-12-07): seção Infra (daemon 0.1.93, app 0.1.112)
+
+- Nova seção **Infra** nos dois clientes: bancos, brokers e armazenamentos fora dos projetos, com acesso por projeto.
+  Comandos `Infra*`. Um banco compartilhado que já existe é **movido** com prévia e confirmação (só liga marcas no estado).
+- Guia em pt e en: `guias/infra`. Plano: `docs/plano-infra-gerenciada.md` (§9 atualização, §10 o que ficou para depois).
+
+**Verificado:** lint; testes do daemon, importador, update-core e app (`glacier test` 564), layout; teste de atualização a
+partir da v0.1.120 com um Postgres compartilhado e dados (containers, volume e `DATABASE_URL` idênticos após mover; dados
+íntegros após redeploy); Redis, RabbitMQ e bucket criados pela Infra e alcançados pelo app; a versão anterior lê o estado;
+webui em Chrome sem cabeça e app num display virtual; pacotes, SHA-256, assinaturas; `install.sh` (daemon e app) num
+`debian:12`; páginas das docs no ar.
+
+**Não verificado:** MinIO, MySQL/MariaDB/Mongo criados pela Infra; Docker (o teste foi em Podman); app no Windows;
+`install.ps1` até o fim (`minisign.exe` não roda no Linux); instalação nesta máquina (daemon local recusa agente).
+
+**Atualizar é seguro:** as marcas novas nascem desligadas e nada é regravado na subida. Voltar de versão perde só as
+variáveis **entregues** no deploy (recursos novos criados pela Infra).

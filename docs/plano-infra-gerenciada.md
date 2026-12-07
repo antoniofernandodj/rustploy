@@ -1,6 +1,6 @@
 # Plano: infra gerenciada pelo próprio Rustploy (bancos, brokers e armazenamento)
 
-**Status: em implementação (2026-12-07), autorizada pelo dono.** A migração em produção só é aplicada depois de ele ver a prévia.
+**Status: publicado na v0.1.121 (2026-12-07). Falta mover o `pg-central` da rustploy-ms, depois do aval do dono sobre a prévia.**
 
 ## 1. O problema
 
