@@ -2133,6 +2133,28 @@ mostra o mesmo); está no `TODO.md` (R0 do plano do ViewModel). **O app desta m�
 local recusou `ApplyAppUpdate` com `forbidden` (`allow_agent_apply` desligado), trava do dono, não contornada.
 Instalados: daemon 0.1.91, app 0.1.103; atualize em Settings → Atualizações ou pelo `install.sh`.
 
+## v0.1.119 (2026-12-07): glacier-ui 0.181 (app 0.1.110, daemon 0.1.91)
+
+**O que entrou:** só o `rustploy-gui`, com o motor glacier-ui 0.181.0, sem mudança em telas. Fora do app: os presets do
+`glacier new` e os exemplos executáveis do glacier passaram para MVVM (glacier-cli 0.36.0), a extensão 0.41.0 liga
+`tab_active_class`/`label_class` e demais `*_class` ao `.gss`, e o motor corrigiu o ViewModel em tela sem `script` (não
+montava nem respondia) e o padrão do `state` que não chegava aos widgets.
+
+**Dá para atualizar a produção sem medo:** sim. Só o app desktop muda; nenhum comando, protocolo, tabela, YAML, volume,
+rede, nome ou rota; o daemon é o mesmo e voltar de versão é seguro. Sem consulta aos servidores remotos nem teste de
+atualização com dados (não se aplica).
+
+**Verificado:** `make lint`, `make test`, `glacier test -s` (564), `check` com os 62 achados da base, `fmt --check`
+limpo; app num Xvfb contra daemon de teste (login, projetos, abas General, Domains, Healthcheck, Advanced, Environment e
+Settings). No glacier: `make test` (1039), 7 presets gerados contra o crates.io (testes, `check`, `fmt`), capturas e
+cliques nos exemplos. CI sem tag (47744312598) e da tag (47745251097) verdes; assinatura, `sha256sum -c` e `minisign -V`
+nos arquivos da URL pública; `releases/latest` = v0.1.119; `install.sh --dry-run` num `debian:12`; `install.ps1` até o
+SHA-256 (para no `minisign.exe` no Linux, esperado; o contêiner precisa de `TEMP` e `LOCALAPPDATA`).
+
+**Não verificado:** instalação real no `debian:12`, Windows, janelas do glacier com preset `android` num aparelho. Docs
+do site sem mudança (nada visível), então sem deploy. `ApplyAppUpdate` nesta máquina foi **recusado**
+(`allow_agent_apply` desligado): o app local segue na 0.1.109 até usar Settings → Atualizações.
+
 ## v0.1.118 (2026-12-06): ViewModel no nível do component, glacier-ui 0.180 (app 0.1.109, daemon 0.1.91)
 
 **O que entrou:** só o `rustploy-gui`, com o motor glacier-ui 0.180.0. O `viewmodel` saiu do `resources` e mora no nível do
