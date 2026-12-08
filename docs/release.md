@@ -2324,3 +2324,17 @@ Release publicada e assinada (9 arquivos). Comando de uma linha num `debian:12` 
 
 Ao abrir um item de infra, a barra lateral destacava "Projetos"; agora destaca "Infra" (app e webui).
 Publicada **sem testes** a pedido do dono. Só interface: atualizar é seguro.
+
+## v0.1.125 (2026-12-08): campos de entrada e barra lateral da webui (daemon 0.1.97, app 0.1.115)
+
+- **Web UI:** a v0.1.124 saiu com a barra lateral quebrada (aspas duplas num comentário dentro de `x-data="…"`).
+  **Quem está na v0.1.124 deve atualizar.** Os testes de navegador (`headless_tests`) pegam isso: não publicar sem eles.
+- **App:** Settings → Web Server → Salvar não fazia nada; `Enter` no login não conectava.
+- App e web UI pedem confirmação ao limpar o e-mail ACME ou o domínio do registry.
+
+**Verificado:** lint; testes do daemon (os 34 de navegador de novo depois do conserto), do importador, do app (Rust e
+567 `glacier test`); no app, com teclado num X virtual e daemon isolado: colar/copiar/`Tab` no login, Web Server e
+Variáveis, `Enter` no login, Salvar (conferido por `GetDaemonSettings`) e a confirmação. Release assinada; instalador
+no `debian:13` (daemon, podman) e `debian:12` (app) com SHA-256 e assinatura; `install.ps1` até o SHA-256.
+**Não verificado:** as demais telas do app uma a uma; a confirmação nova da web UI (sem teste); Windows de verdade.
+**Atualizar é seguro:** só interface. Esta máquina **não** foi atualizada (`allow_agent_apply` desligado).
