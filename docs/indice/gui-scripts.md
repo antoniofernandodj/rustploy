@@ -40,33 +40,27 @@ function M.is_true(value) — Um booleano do `ctx` chega como o `boolean` (um ch
 function M.is_false(value) — O par de `is_true`.
 function M.list_is_empty(value) — `true` se a chave JSON do `ctx` é uma lista vazia (ou não é uma lista legível).
 
-### job_config.luau — o formulário de configuração de um job (fonte, main service, recorrência), usado pela janela "Novo…
+### job_config.luau — o formulário de configuração de um job (fonte, main service, recorrência).
 local client()
 function M.setup(provider)
-function M.reset() — Valores de um formulário vazio.
-function M.load(job) — Preenche o formulário com um job existente.
-function new_job_source(kind)
-function new_job_git_provider_pick(provider_id)
-function new_job_git_repo_pick(full_name)
-function new_job_kind(kind_choice)
-function M.collect() — O que o formulário diz, validado; `nil` deixa o motivo em `new_job_error`.
+local as_list(value)
+function M.load(form, job) — Preenche o formulário com um job existente.
+function M.source_picked(form, kind)
+function M.provider_picked(form, provider_id)
+function M.repo_picked(form, full_name)
+function M.collect(form) — O que o formulário diz, validado; `nil` deixa o motivo em `form.failure`.
 
 ### job_env_actions.luau — as funções globais que os botões do painel das envs do job chamam…
-function job_env_show_validation_errors(_erros_json)
-function job_env_add()
 function job_env_delete(key)
 function job_env_text_toggle()
 function job_env_text_cancel()
 function job_env_import()
 function job_env_reorder(reorder_json)
-function job_env_new_use_secret(value) — Linha editável no lugar (o sufixo da ação é a chave gravada da variável).
-function job_secret_name_change(name, value) — Substituídos pela linha editável (2026-11-16): function job_env_edit_key(key: string): ()…
+function job_secret_name_change(name, value) — Linha editável no lugar (o sufixo da ação é a chave gravada da variável).
 function job_env_to_secret(key)
 function job_secret_to_env(name)
 function job_env_to_project(key)
 function job_secret_to_project(name)
-function job_secret_add_show_validation_errors(_erros_json)
-function job_secret_add()
 function job_secret_delete(name)
 function job_secret_reveal(name)
 function job_secret_hide(name)
@@ -79,9 +73,6 @@ function Core.reset_forms()
 local secret_names(service_id) — Os nomes dos secrets de um escopo (do projeto, ou do serviço com `service_id`).
 local secret_options(job, job_names) — Os secrets que uma variável do job pode usar, na ordem em que o daemon procura (env_resolve): os do…
 function Core.load() — Relê o job (e os nomes dos secrets dele) e espalha no ctx.
-function Core.show_validation_errors()
-function Core.add()
-function Core.new_use_secret(value) — Checkbox "usar secret" do form de adicionar: liga/desliga o modo e limpa o valor — num modo ele é o…
 function Core.delete(key)
 function Core.text_toggle()
 function Core.text_cancel()
@@ -94,8 +85,7 @@ function Core.env_to_secret(key) — 🔒 numa variável em claro: o valor passa
 function Core.secret_to_env(name) — 🔓: volta a ser variável em claro (o valor deixa de ser cifrado).
 function Core.env_to_project(key) — ↑ variável em claro do job → variável do projeto.
 function Core.secret_to_project(name) — ↑ secret do job → secret do projeto.
-function Core.secret_add_show_validation_errors()
-function Core.secret_add()
+function Core.add_secret(name, value)
 function Core.secret_delete(name)
 function Core.secret_reveal(name) — 👁: pede o valor ao daemon (SecretReveal grava auditoria: quem, qual, quando; nunca o valor).
 function Core.secret_hide(name)
@@ -122,13 +112,11 @@ function new_job_env_add()
 function new_job_env_delete(index)
 function new_job_env_row_key(index, value)
 function new_job_env_row_value(index, value)
-local draft_env_vars() — As linhas como o JobCreate as quer (`{ key, value = { Plain } | { Secret } }`); chave vazia sai.
 function field(key, value) — onChange dos inputs (mesma convenção `field:<chave>` do app principal).
 function new_job_pick_project(project_id)
 function new_job_pick_service(service_id)
 function new_job_pick_no_service() — Job 100% autônomo: sem serviço gatilho, só as env vars do projeto.
 function new_job_back()
-function new_job_create()
 function cancel()
 
 ### new_project_window.luau — script da JANELA de "Novo projeto", um motor Glacier próprio e ISOLADO do app principal (aberto via…

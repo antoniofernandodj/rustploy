@@ -432,7 +432,7 @@ function test_env_rows__deixar_de_usar_secret_grava_valor_em_claro() — - desma
 local job(tela) — Abre o job "job_1" (gatilho svc_1) com um daemon falso: os secrets do job são J, os do serviço S e…
 function test_env_rows__job_lista_secrets_do_job_servico_e_projeto() — - a lista do job traz os secrets dele, os do serviço gatilho e os do projeto, - sem repetir nome
 function test_env_rows__job_ok_grava_com_job_id() — - no job, o OK pede confirmação e grava com o job_id
-function test_env_rows__job_adicionar_com_secret() — - form de adicionar do job: "usar secret" grava a referência ao secret - escolhido
+function test_env_rows__job_adicionar_com_secret() — - adicionar no job: "usar secret" grava a referência ao secret - escolhido
 
 ### jobs.test.luau — Ações dos jobs: Remover e Reconstruir pedem confirmação antes de mandar.
 local nova()
@@ -440,6 +440,7 @@ local enviados(tela)
 function test_job_delete__cancelar_nao_manda_nada() — - Remover: cancelar não manda nada
 function test_job_delete__confirmar_remove() — - Remover: confirmar manda JobDelete
 function test_job_rebuild__cancelar_nao_manda_nada() — - Reconstruir sem cache: a mesma regra
+local formulario(tela)
 local aberta() — Tela do job (handlers/job_screen.luau).
 function test_job_open__abre_a_tela_com_nome_e_fonte()
 function test_job_name__grava_so_o_nome()
@@ -460,11 +461,6 @@ function test_deploy_queue_sem_conexao__cancelar_promover_reordenar_e_pausar() �
 function test_deploy_queue_sem_conexao__id_vazio_tambem_nao_faz_nada() — - id vazio também não faz nada
 function test_deploy_queue_detalhe_do_deploy__sem_um_deploy_ativo_com_esse_id() — O painel só faz sentido para um deploy ATIVO: open_detail marca o serviço e logo em seguida…
 function test_deploy_queue_detalhe_do_deploy__fechar_limpa_o_id_e_desmarca() — - fechar limpa o id e desmarca aberto
-function test_secrets__secret_use_arma_o_form_em_modo_secret_com_o_nome() — - secret_use arma o form em modo secret com o nome escolhido
-function test_secrets__secret_use_nao_pisa_numa_chave_que_o_usuario_ja() — - secret_use não pisa numa chave que o usuário já digitou
-function test_secrets__secret_use_trata_chave_so_de_espacos_como_vazia() — - secret_use trata chave só de espaços como vazia
-function test_secrets__o_interruptor_de_secret_alterna_e_limpa_o_valor() — - o interruptor de secret alterna e limpa o valor digitado
-function test_secrets__a_falha_de_validacao_so_avisa() — - a falha de validação só avisa
 function test_secrets__adicionar_sem_projeto_ou_sem_conexao_nao_faz_nada() — - adicionar sem projeto ou sem conexão não faz nada
 function test_secrets__apagar_sem_projeto_ou_com_nome_vazio_nao_pergunta_nem() — - apagar sem projeto ou com nome vazio não pergunta nem faz nada
 function test_bundle_exportar_servico__sem_conexao_ou_sem_servico_escolhido() — - sem conexão ou sem serviço escolhido não abre janela nem avisa
@@ -746,6 +742,9 @@ function test_a_busca_filtra_servicos_e_some_com_projeto_sem_resultado() — - a
 
 ## rustploy-gui/tests/viewmodel/
 
+### add_env.test.luau — AddEnvForm: com on_toggle o motor não grava a caixa; quem grava é o comando.
+function test_add_env__usar_secret_marca_e_limpa_o_valor() — - marcar "usar secret" troca de modo e limpa o valor digitado
+
 ### backups.test.luau — Settings → Backups pelo ViewModel (views/home/settings/backups.vm.luau): o formulário nasce com…
 local tela_backups(com_api)
 local aba(tela)
@@ -847,11 +846,9 @@ function test_trocar_de_servico_limpa()
 ## rustploy-gui/tests/windows/
 
 ### new_job.test.luau — Janela "Novo job" (scripts/new_job_window.luau): passos do assistente e a validação do formulário.
+local formulario(tela) — O ViewModel do formulário, montado na janela já no passo "form".
 local nova(ctx_inicial)
-local conectada(campos) — `api_url` semeado: sem ele new_job_create para antes de validar qualquer campo.
 function test_novo_job_init__abre_escolhendo_o_projeto_com_o_formulario() — - abre escolhendo o projeto, com o formulário zerado
-function test_novo_job_init__os_padroes_da_recorrencia_manual_a_cada_6h_03_00() — - os padrões da recorrência: manual, a cada 6h, 03:00, segunda
-function test_novo_job_init__a_fonte_do_compose_comeca_em_colado_com_o() — - a fonte do compose começa em colado, com o caminho padrão
 function test_novo_job_init__os_catalogos_semeados_pelo_pai_ficam_a() — - os catálogos semeados pelo pai ficam à disposição
 function test_novo_job_init__sem_catalogo_os_projetos_nascem() — - sem catálogo os projetos nascem []
 function test_novo_job_init__os_dias_da_semana_vem_do_formatador() — - os dias da semana vêm do formatador
@@ -862,19 +859,18 @@ function test_novo_job_passos__projeto_desconhecido_nao_acha_nome_nem_servico() 
 function test_novo_job_passos__escolher_o_servico_gatilho_guarda_o_nome_e_vai() — - escolher o serviço gatilho guarda o nome e vai ao formulário
 function test_novo_job_passos__job_autonomo_sem_servico_gatilho() — - job autônomo: sem serviço gatilho
 function test_novo_job_passos__voltar_recua_um_passo_por_vez() — - voltar recua um passo por vez
-function test_novo_job_passos__o_tipo_de_recorrencia_e_o_setter_generico() — - o tipo de recorrência e o setter genérico
+function test_novo_job_passos__o_tipo_de_recorrencia() — - o tipo de recorrência
 function test_novo_job_fonte_git__trocar_a_fonte_sem_conexao_so_grava_a() — - trocar a fonte sem conexão só grava a escolha
 function test_novo_job_fonte_git__escolher_a_conta_zera_repositorio_repos_e() — - escolher a conta zera repositório, repos e branches
 function test_novo_job_fonte_git__escolher_o_repositorio_adota_a_branch() — - escolher o repositório adota a branch padrão dele
 function test_novo_job_fonte_git__repositorio_sem_branch_padrao_deixa_a() — - repositório sem branch padrão deixa a branch como estava
-local erro_ao_criar(campos, fonte)
+local erro_ao_criar(campos, fonte) — `api_url` semeado: sem ele o envio para antes de validar qualquer campo.
 function test_novo_job_criar_so_ate_a_validacao_recusar__sem_conexao_manda() — - sem conexão manda reabrir a janela
 function test_novo_job_criar_so_ate_a_validacao_recusar__o_nome_e_obrigatorio() — - o nome é obrigatório, mesmo só de espaços
 function test_novo_job_criar_so_ate_a_validacao_recusar__o_main_service_e() — - o main_service é obrigatório
 function test_novo_job_criar_so_ate_a_validacao_recusar__fonte_compose_pede_o() — - fonte compose pede o docker-compose colado
 function test_novo_job_criar_so_ate_a_validacao_recusar__fonte_git_pede() — - fonte git pede repositório e branch
 function test_novo_job_criar_so_ate_a_validacao_recusar__git_com_repositorio() — - git com repositório que não está na lista pede para selecionar de novo
-function test_novo_job_criar_so_ate_a_validacao_recusar__o_erro_some_quando_o() — - o erro some quando o formulário passa a validar (limpa antes de ir à rede)
 function test_novo_job_criar_so_ate_a_validacao_recusar__o_formulario() — - o formulário recusado não deixa o botão travado
 function test_novo_job_envs_na_criacao__o_formulario_tem_o_form_de_variaveis() — - ir ao formulário de um job novo zera a lista de variáveis e mostra o form - de adicionar
 function test_novo_job_envs_na_criacao__adicionar_editar_e_remover() — - adicionar, editar no lugar e remover mexem só na lista local

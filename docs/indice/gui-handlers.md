@@ -13,30 +13,30 @@ function open_export_window(requested_service_id) — `id` vem do card de servi�
 local choice_label(status_entry, choice)
 local options_for(status_entry)
 local nonempty(values)
-local build_import_request(dry_run)
+local build_import_request(form, dry_run)
 local load_providers(api)
 local render_providers()
-local show_report(report)
-local analyze_core() — Pré-visualização (nada é gravado).
-function import_analyze()
-function import_pick_file() — "Escolher arquivo…": lê o .yml e já analisa.
-function import_clear() — "Trocar pacote": volta ao início, sem lixo do pacote anterior.
-function import_choice(key) — Passa para a próxima escolha da variável do projeto (ciclo).
-function import_use_provider(provider_id)
-function import_create() — Analisa de novo com o que foi digitado e só cria se estiver limpo.
+local show_report(form, report)
+local analyze_core(form) — Pré-visualização (nada é gravado).
+function M.analyze(form)
+function M.pick_file(form) — "Escolher arquivo…": lê o .yml e já analisa.
+function M.clear(form) — "Trocar pacote": volta ao início, sem lixo do pacote anterior.
+function M.choose(form, key) — Passa para a próxima escolha da variável do projeto (ciclo).
+function M.use_provider(form, provider_id)
+function M.create(form) — Analisa de novo com o que foi digitado e só cria se estiver limpo.
 
 ### connection.luau — ciclo de vida da sessão: init (semeia o contexto), login/logout, configurações do daemon buscadas…
 local publish_saved_servers() — Publica `{label, value}` para o `<select>` de servidores salvos: o rótulo é o `host:porta` (para…
 local publish_access_key_target() — A linha "conecta em host:porta" sob o campo, e o item do select que corresponde ao token…
 local remember_server(url, token) — Salva/atualiza um par e o move pro topo da lista — o mais usado por último fica em primeiro, e é…
-function access_key_input(value) — Campo do token de conexão: dispara a cada tecla/colagem.
-function choose_saved_server(value) — `<select>` de servidores salvos: o valor escolhido é o token de conexão.
-function forget_server() — Botão "Esquecer": remove da lista o servidor do token atual e limpa o campo.
+function M.set_token(value) — Campo do token de conexão (cada tecla/colagem) e o `<select>` de servidores salvos, cujo valor é o…
+function M.forget() — Botão "Esquecer": remove da lista o servidor do token atual e limpa o campo.
 function init() — ── init: semeia o contexto para a UI pintar antes de qualquer dado ─────────
 local load_settings() — Configurações do daemon + provedores Git, buscados uma vez na conexão (não entram no snapshot para…
 local resolve_base(address) — O esquema de um `host:porta`: o token de conexão não o carrega.
 function connect() — on_submit/on_click do formulário de login: decodifica o token de conexão (base64 de…
 function disconnect() — Logout: nada da sessão anterior pode sobreviver em RAM — nem no `ctx` (o espelho do contexto do…
+function M.connect_with(token)
 
 ### deploy_queue.luau — gerência da fila global de deploys (um por vez) na tela Deploy Engine: cancelar/promover um item…
 function queue_cancel(deployment_id) — Cancela um deploy que ainda está esperando na fila (não começou).
@@ -128,7 +128,7 @@ local load_runs(job_id)
 local show(job_id, tab_name)
 function M.open(job_id)
 function job_open(job_id)
-function job_config_save() — "Salvar" da aba Geral.
+function M.save(config) — "Salvar" da aba Geral.
 function job_tab(tab_name)
 function M.back()
 function job_back()
@@ -158,6 +158,15 @@ function M.restore() — Chamado uma vez na subida da janela principal.
 function language_select_english()
 function language_select_portuguese()
 
+### link_form.luau — a lógica do formulário de vínculo (service/links.component.gv).
+function M.remember(spec, typed_origins)
+local target_name(target_id)
+function M.hint(form, suffix) — O nome padrão da variável, a partir do prefixo ou do serviço escolhido.
+function M.warning(form, suffix)
+function M.pick(form, target_id) — Escolheu o serviço em "Vincular a": limpa o que estava digitado e guarda o tipo dele…
+function M.edit(form, target_id) — "Editar": carrega o vínculo no formulário; salvar substitui o vínculo inteiro.
+function M.build(form) — O vínculo que o formulário descreve; `nil` sem serviço escolhido.
+
 ### nav.luau — navegação da sidebar/tabs e busca do topbar.
 local goto_view(view)
 function nav_deployments()
@@ -185,6 +194,10 @@ function select_provider_tab(tab_name)
 function field(key, value) — Setter genérico de campo (on_change="field:<chave>").
 function search_changed(search_text)
 
+### new_job.luau — "Criar job" da janela "Novo job".
+local env_vars() — As linhas como o JobCreate as quer (`{ key, value = { Plain } | { Secret } }`); chave vazia sai.
+function M.create(form)
+
 ### project_databases.luau — aba "Bancos compartilhados" do projeto (shell/project_databases.component.gv): os databases…
 function M.seed() — Semeia as chaves que a aba lê (antes do primeiro load).
 function M.load() — Recarrega a lista do projeto aberto e os servidores que ele pode usar.
@@ -201,8 +214,6 @@ local project_edit_schedule()
 function project_title_change(value) — on_change do nome (título do cabeçalho).
 function project_description_change(value) — on_change da descrição (subtítulo do cabeçalho).
 local with_project_env(mutate)
-function project_env_show_validation_errors(_erros_json) — on_validation_error do form(name = project_env_add) — a chave é `rules="required"`; o motor publica…
-function project_env_add()
 function project_env_delete(key)
 function project_env_reorder(reorder_json)
 function project_env_text_toggle()
@@ -254,24 +265,18 @@ function registry_remove_token(name)
 local service_name(service_id)
 local project_options()
 local service_options(project_id)
-local publish_rules() — Um campo de linha do `each` lê o valor de uma chave do ctx (não do item): cada linha ganha as suas…
+function M.publish_rules() — Só em abrir, adicionar, remover e trocar de projeto: durante a digitação cada linha guarda o…
 local target_label(route)
 function M.load()
 local open_editor(route)
 function route_new()
 function route_edit(route_id)
-function route_editor_close()
-function route_form_project_change(value)
-function route_form_mode_forward()
-function route_form_mode_redirect()
-function route_rule_add()
-function route_rule_remove(index_text)
-local rule_at(index_text)
-function route_rule_path(index_text, value) — Durante a digitação só o estado local muda: republicar a lista a cada tecla recriaria os inputs e…
-function route_rule_service(index_text, value)
-function route_rule_port(index_text, value)
-function route_rule_strip(index_text, value)
-function route_save()
+function M.project_changed(project_id)
+function M.rule_add()
+function M.rule_remove(index_text)
+function M.rule_at(index_text)
+function M.set_rule(index_text, field_name, value)
+function M.save(form)
 function route_delete(route_id)
 
 ### secret_rows.luau — o NOME do secret editável no lugar, nas listas de secrets do projeto…
@@ -281,13 +286,8 @@ local bind_key_of(list_key, name) — A chave do ctx do campo do secret `name` n
 
 ### secrets.luau — aba "Secrets" do projeto: criar/sobrescrever e apagar valores cifrados, e o atalho "usar secret" da…
 local known_names() — Nomes atualmente conhecidos (do snapshot já renderizado), para saber se um SecretSet cria ou…
-function secret_add_show_validation_errors(_erros_json) — on_validation_error do form(name = secret_add) — NOME e valor são `rules="required"` no form(...)…
-function secret_add()
+function M.add_secret(name, value)
 function secret_delete(name)
-function secret_use(name) — Chip "usar secret" (aba Variáveis): arma o form de adicionar var em modo secret com o nome…
-function project_env_secret_toggle()
-function project_env_new_use_secret(value) — Checkbox "usar secret" do form de adicionar (projeto e serviço): liga/desliga o modo e limpa o…
-function env_new_use_secret(value)
 function move_target_pick(service_id)
 local target_service() — Devolve o serviço de destino escolhido, ou avisa e devolve nil.
 function project_env_to_secret(key)
@@ -346,17 +346,10 @@ function service_rename_show_validation_errors(_erros_json) — on_validation_er
 function service_title_change(value) — on_change do título do cabeçalho (input disfarçado de título).
 function save_service_name() — (legado: o botão "Renomear" da aba General foi substituído pelo título editável acima; mantido por…
 function M.suggest_ports() — Sugestões de porta do container, para a aba Domains.
-function compose_save()
-function compose_cancel()
-local link_form_reset() — Esvazia o formulário de vínculo (adicionar e editar).
-local link_form_hints() — Recalcula a dica (o nome padrão) e o aviso de cada variável do formulário, a partir do serviço…
-function M.refresh_links(spec, service_id)
+function M.save_compose(loaded_id, content)
+function M.refresh_links(spec, service_id) — ── Vínculos ────────────────────────────────────────────────────────────────
 local with_other_spec(other_id, mutate) — Grava o spec de OUTRO serviço (o consumidor), do mesmo jeito que o with_spec grava o deste: lê…
-function link_target_pick(target_id) — Escolheu o serviço em "Vincular a": guarda o tipo dele (bucket/database) para mostrar só o campo de…
-function link_form_field(key, value) — Um campo do formulário de vínculo que muda a dica ou o aviso (prefixo, nome, "Entregar"): grava e…
-function link_edit(target_id) — "Editar": carrega o vínculo no formulário; salvar substitui o vínculo inteiro.
-function link_edit_cancel()
-function link_add() — "Este serviço usa ...": acrescenta o vínculo.
+function M.add_link(link) — "Este serviço usa ...": acrescenta (ou substitui) o vínculo montado pelo formulário.
 function link_delete(target_id)
 local add_consumer(picked) — "Quem usa este serviço": a mesma edição, feita do lado de quem é usado (grava no serviço…
 function consumer_delete(consumer_id)
@@ -374,9 +367,9 @@ local registry_picker_fetch_tags(repo)
 function registry_picker_load(image) — Chamada quando o serviço abre: preenche repo/tag a partir da imagem atual.
 function registry_picker_repo_pick(repo)
 function registry_picker_tag_pick(tag)
-function general_save()
+function M.save_general(form)
 function archive_upload_cancel()
-function archive_upload()
+function M.upload_zip(archive_path)
 function M.data_reset()
 function M.data_parts_text(parts) — - Texto das partes do plano: uma por linha, `BD`/`VOL` na frente.
 function M.data_load() — - Abre a aba: pede o plano (só metadados) e mostra o que um export levaria.
@@ -384,10 +377,8 @@ function M.export_data(encrypt)
 function data_pick_file()
 function data_preview() — - 1º passo: o daemon confere o pacote e diz o que seria substituído (nada - muda).
 function data_confirm() — - 2º passo: confirmado, envia de novo e aplica.
-function env_show_validation_errors(_erros_json) — on_validation_error do form(name = env_add) — a chave é `rules="required"`; o motor publica…
-function env_add()
-function service_secret_add_show_validation_errors(_erros_json) — on_validation_error do form(name = service_secret_add) — nome e valor são `rules="required"`.
-function service_secret_add() — Cria (ou sobrescreve) um secret do SERVIÇO aberto.
+function M.add_env(key, raw_value, from_secret)
+function M.add_secret(name, value) — Cria (ou sobrescreve) um secret do SERVIÇO aberto.
 function service_secret_delete(name)
 function env_to_secret(key) — "→ secret" numa variável em claro: o valor passa a ser guardado cifrado e a variável vira uma…
 function service_secret_reveal(name) — 👁 num secret do serviço: pede o valor ao daemon (SecretReveal, que grava auditoria: quem, qual…
@@ -427,7 +418,7 @@ function service_reload()
 function service_stop()
 function service_warm() — Aquece o serviço (constrói a imagem para popular o cache de build) sem fazer deploy: o container no…
 function gitea_provider_pick(provider_id)
-function gitea_repo_pick(full_name)
+function M.gitea_repo_picked(full_name) — Devolve a URL de clone e a branch padrão do repositório escolhido.
 local render_log_executions()
 function M.reset_log_executions()
 function M.load_log_executions() — Lê `LogsExecutions` e separa a execução "atual" (a que a janela ao vivo mostra) das passadas.
@@ -512,7 +503,7 @@ function M.adopt(service_id, typed_target)
 function volumes_remove(volume_name)
 function compose_volume_pick()
 function compose_volume_cancel()
-function compose_volume_insert()
+function M.insert_into_compose(content) — Devolve o YAML com o volume declarado, ou nil se nada mudou.
 
 ### wizard.luau — wizard "Novo serviço".
 local new_service_is_broker(kind_id)
@@ -528,4 +519,4 @@ function new_service_storage(storage_kind) — Storage escolhido (RustFS/MinIO):
 function new_service_broker(broker_kind) — Broker escolhido: compartilha o passo db_form (mesmas chaves ns_db_*).
 function new_service_pick_template(template_id) — Template escolhido: carrega nome/slug + variáveis editáveis (do catálogo).
 function new_service_template_search(search_text) — Busca do catálogo de templates (filtra o cache no cliente).
-function new_service_create()
+function M.create(form) — - Cria o serviço com o que o formulário do passo atual tem.

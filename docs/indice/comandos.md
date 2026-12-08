@@ -131,7 +131,7 @@ RecoveryKeyGenerate — **Gera** a chave de recuperação: grava só a pública 
 ServiceImport — Cria UM serviço novo a partir de um pacote, sem sobrescrever nada. | daemon: features/iac/service_import | gui: handlers/bundle_import | web: screens/service_bundle
 
 ## Jobs
-JobCreate | daemon: jobs/job_create | gui: new_job_window | web: app
+JobCreate | daemon: jobs/job_create | gui: handlers/new_job | web: app
 JobUpdate | daemon: jobs/job_update | gui: handlers/job_screen, handlers/jobs, job_env_core | web: app, screens/job_env
 JobDelete | daemon: jobs/job_delete | gui: handlers/jobs | web: app
 JobDescriptionSet — Troca só a descrição do job (`""` apaga), sem reenviar o resto. | daemon: jobs/job_description_set | gui: handlers/job_screen | web: app

@@ -26,7 +26,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.181.1 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.181.1/`:
+`glacier-ui` 0.182.3 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.182.3/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -1088,6 +1088,7 @@
 - running.test.luau
 
 ### rustploy-gui/tests/viewmodel/ → gui.md
+- add_env.test.luau — AddEnvForm: com on_toggle o motor não grava a caixa; quem grava é o comando.
 - backups.test.luau — Settings → Backups pelo ViewModel (views/home/settings/backups.vm.luau): o formulário nasce com…
 - domains.test.luau — A aba Domains pelo ViewModel (views/service/domains.vm.luau): o que se digita é da aba, os comandos…
 - git.test.luau — Settings → Git pelo ViewModel (views/home/settings/git.vm.luau): o formulário de conexão é da aba…
@@ -1140,12 +1141,15 @@
 - shell.component.gv — Casca do app conectado: sidebar, topbar e as views de projeto (Deployments, Projects, serviços de…
 
 ### rustploy-gui/views/components/ → gui-views.md
+- add_env_form.component.gv — "Nova variável" do projeto, do serviço ou do job.
+- add_secret_form.component.gv — "Novo secret" do projeto, do serviço ou do job.
 - badge.component.gv — Variante "badge" da célula de estado (mesmo ponto + rótulo, mas com o espaçamento/estilo de crachá…
 - env_row.component.gv — Uma variável de ambiente editável no lugar (projeto, serviço ou job): chave e valor sem borda…
 - env_row.vm.luau — uma variável de ambiente editável no lugar (projeto, serviço ou job).
 - job_card.component.gv — Card de job (Sidebar → Jobs e aba Jobs do projeto), com a cara do card de serviço.
-- job_config.component.gv — Campos de configuração do job (fonte do compose, main service e recorrência), iguais na janela…
+- job_config.component.gv — Campos de configuração do job (fonte do compose, main service e recorrência).
 - job_env_panel.component.gv — Painel das envs e dos secrets de UM job, com os mesmos botões da aba Environment do serviço.
+- job_form.component.gv — O formulário de um job: a janela "Novo job" (`mode = "new"`) e a aba Geral da tela do job (`mode =…
 - loading_row.component.gv — Linha "Carregando dados…" com spinner.
 - nav_item.component.gv — Item de navegação da sidebar: ícone (sempre visível) + rótulo (some abaixo de 900px de largura…
 - picker_row.component.gv — Linha de escolha do wizard "Novo serviço": título + subtítulo à esquerda e um botão de ação à…
@@ -1165,6 +1169,8 @@
 - infra.component.gv — Tela Infra (handlers/infra.luau): bancos, brokers e armazenamentos que o servidor oferece aos…
 - ingress.component.gv — Seção `ingress` (view = ingress) das telas globais; importada por home.component.gv.
 - monitoring.component.gv — Seção `monitoring` (view = monitoring) das telas globais; importada por home.component.gv.
+- route_editor.component.gv — Editor de uma rota própria.
+- route_rule.component.gv — Uma regra de caminho da rota.
 - running.component.gv — Seção `running` (view = running) das telas globais; importada por home.component.gv.
 - schedules.component.gv — Seção `schedules` (view = schedules) das telas globais; importada por home.component.gv.
 - settings.component.gv — Seção `settings` (view = settings) das telas globais; importada por home.component.gv.
@@ -1201,6 +1207,13 @@
 - web.component.gv — Web Server (default)
 - web_form.component.gv — E-mail do Let's Encrypt e domínio público do registry.
 
+### rustploy-gui/views/new_service/ → gui-views.md
+- app_form.component.gv — Nova aplicação ou stack Compose: só o nome; a origem se configura depois.
+- database_form.component.gv — Novo banco, broker ou storage do tipo escolhido no passo anterior.
+- import_form.component.gv — Passo "Importar" do assistente: o que se digita é do ViewModel; o relatório da análise é do…
+- template_form.component.gv — Configuração de um template: o nome é do ViewModel; cada variável tem o ViewModel dela.
+- template_var.component.gv — Uma variável de template.
+
 ### rustploy-gui/views/scripts/ → gui-scripts.md
 - access_key.luau — o token de conexão: endereço do daemon + token da API numa string só, para o login ter um campo.
 - app.luau — ponto de entrada do `<script>` de app.gv.
@@ -1209,7 +1222,7 @@
 - format.luau — fachada: reexporta os builders de views/scripts/fmt_*.luau sob um único módulo, para os handlers…
 - glacier.d.luau — Definições dos globais que o motor glacier-ui injeta no interpretador Luau em runtime (não existem…
 - helpers.luau — utilitários puros compartilhados pelos handlers_*.luau (sem estado, sem I/O).
-- job_config.luau — o formulário de configuração de um job (fonte, main service, recorrência), usado pela janela "Novo…
+- job_config.luau — o formulário de configuração de um job (fonte, main service, recorrência).
 - job_env_actions.luau — as funções globais que os botões do painel das envs do job chamam…
 - job_env_core.luau — a lógica das envs e secrets de UM job, sem depender da janela principal (sem State/Stream/History)…
 - log_window.luau — script da JANELA de logs (runtime OU build) de um serviço/deployment, um motor Glacier próprio e…
@@ -1250,7 +1263,9 @@
 - job_screen.luau — a tela de um job (shell/job.component.gv): nome e descrição editados no lugar, abas Geral…
 - jobs.luau — ações da tela global "Jobs" (sidebar) e da aba "Jobs" do projeto: rodar agora, aquecer…
 - language.luau — idioma da interface: restaura o escolhido da última vez, troca ao vivo e lembra.
+- link_form.luau — a lógica do formulário de vínculo (service/links.component.gv).
 - nav.luau — navegação da sidebar/tabs e busca do topbar.
+- new_job.luau — "Criar job" da janela "Novo job".
 - project_databases.luau — aba "Bancos compartilhados" do projeto (shell/project_databases.component.gv): os databases…
 - projects.luau — grade de projetos: criar/editar/remover projeto, variáveis de ambiente de projeto, ações de serviço…
 - recover.luau — Settings → Recuperar: recuperar este servidor a partir do git + chave de recuperação + backups no…
@@ -1305,6 +1320,7 @@
 - healthcheck.component.gv — Healthcheck (editável)
 - infra_grant.component.gv — Dar a um projeto acesso a um item da Infra (banco, vhost, bucket ou a instância).
 - jobs.component.gv — Aba "Jobs" do serviço: a fila de pré-deploy, na ordem em que roda, e os jobs que têm este serviço…
+- links.component.gv — Vínculos: os serviços que este USA (docs/plano-recursos-e-vinculos.md).
 - logs.component.gv — Aba Logs do detalhe do serviço (importada por service.component.gv).
 - migrar.component.gv — Migrar este banco para um servidor compartilhado
 - new_shared_database.component.gv — Novo database num servidor compartilhado, para um projeto consumidor.

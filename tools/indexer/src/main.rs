@@ -330,6 +330,14 @@ fn check_handlers(root: &Path, files: &[String], errors: &mut Vec<String>) {
         .filter(|p| ext_of(p) == "luau")
         .flat_map(|p| script::luau_globals(&read(p)))
         .collect();
+    // Um `component(scope = parent)` chama comandos do ViewModel de quem o usa:
+    // vale qualquer comando de qualquer `.gv`.
+    let from_parents: std::collections::BTreeSet<String> = files
+        .iter()
+        .filter(|p| ext_of(p) == "gv")
+        .filter_map(|p| script::gv_viewmodel_inline(&read(p)))
+        .flat_map(|body| script::vm_commands(&body))
+        .collect();
     // (arquivo, handler): o mesmo handler em dois `.gv` conta duas vezes.
     let mut missing: Vec<String> = Vec::new();
     for path in files.iter().filter(|p| ext_of(p) == "gv" && area_of(p).is_some()) {
@@ -344,7 +352,9 @@ fn check_handlers(root: &Path, files: &[String], errors: &mut Vec<String>) {
                 .unwrap_or_default(),
         };
         for handler in script::gv_handlers(&text).0 {
-            if !globals.contains(&handler) && !commands.contains(&handler) {
+            let inherited = text.contains("component(scope = parent)")
+                && from_parents.contains(&handler);
+            if !inherited && !globals.contains(&handler) && !commands.contains(&handler) {
                 missing.push(format!("`{handler}` ({})", split_dir(path).1));
             }
         }
