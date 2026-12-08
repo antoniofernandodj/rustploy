@@ -3,22 +3,26 @@ views/home.component.gv: a classe `table__col-act-5` é definida e nenhum `.gv` 
 views/home/settings/gitsync.component.gv: a classe `btn-secondary` é usada e nenhum `.gss` nem `style` a define
 views/log_window.screen.gv: a classe `log-window__scroll` é definida e nenhum `.gv` a usa
 views/scripts/handlers/job_screen.luau: o handler `after_change` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
+views/scripts/handlers/job_screen.luau: o handler `job_description_change` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/job_screen.luau: o handler `job_description_flush` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
+views/scripts/handlers/job_screen.luau: o handler `job_name_change` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/job_screen.luau: o handler `job_name_flush` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/nav.luau: o handler `deploy_tab` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/nav.luau: o handler `nav` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/nav.luau: o handler `on_back` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/projects.luau: o handler `create_project` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
+views/scripts/handlers/projects.luau: o handler `project_description_change` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
+views/scripts/handlers/projects.luau: o handler `project_title_change` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/recover.luau: o handler `recover_refresh` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/registry.luau: o handler `registry_refresh_tokens` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
-views/scripts/handlers/secrets.luau: o handler `project_env_secret_toggle` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
-views/scripts/handlers/secrets.luau: o handler `secret_use` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
+views/scripts/handlers/service_description.luau: o handler `service_description_change` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/service_description.luau: o handler `service_description_flush` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/services.luau: o handler `on_progress` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/services.luau: o handler `registry_picker_image` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/services.luau: o handler `registry_picker_load` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/services.luau: o handler `save_service_name` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/services.luau: o handler `service_rename_show_validation_errors` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
+views/scripts/handlers/services.luau: o handler `service_title_change` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/scripts/handlers/services.luau: o handler `shared_database_edit_reset` não é chamado por nenhum `.gv` (se só o Luau o chama, não tem conserto aqui)
 views/service.component.gv: a classe `log-panel__body` é definida e nenhum `.gv` a usa
 views/service.component.gv: a classe `log-panel__line` é definida e nenhum `.gv` a usa
