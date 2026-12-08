@@ -75,7 +75,7 @@ ManagedDatabaseCreate — Cria database + usuário, autoriza o projeto e grava a
 ManagedDatabaseDelete — Remove database + usuário do servidor (**apaga os dados**). | daemon: databases/managed_database::delete | gui: handlers/infra, handlers/services, models/managed_database | web: screens/infra, screens/project_detail, screens/service_detail
 ManagedDatabaseUpdate — Edita um database gerenciado sem apagar dados: renomeia a env var… | daemon: databases/managed_database::update | gui: handlers/services, models/managed_database | web: screens/project_detail, screens/service_detail
 ManagedDatabaseListAll — Todos os databases gerenciados (de todos os servidores). | daemon: databases/managed_database::list_all | gui: handlers/project_databases, handlers/services | web: screens/project_detail, screens/service_detail
-MigrationStart — Inicia a migração (corre em segundo plano; acompanhe com… | daemon: databases/migration::start | gui: handlers/services | web: screens/service_detail
+MigrationStart — Inicia a migração (corre em segundo plano; acompanhe com… | daemon: databases/migration::start | gui: models/migration | web: screens/service_detail
 MigrationGet | daemon: databases/migration::get | gui: — | web: —
 MigrationList | daemon: databases/migration::list | gui: handlers/services | web: screens/service_detail
 MigrationRollback — Volta a app para o banco antigo (env var + serviços). | daemon: databases/migration::rollback | gui: handlers/services | web: screens/service_detail

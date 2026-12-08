@@ -101,7 +101,7 @@ props: color, label
 
 ### env_row.component.gv — Uma variável de ambiente editável no lugar (projeto, serviço ou job): chave e valor sem borda…
 <component>
-props: scope, row, secret_options
+props: scope, row
 handlers: save, undo
 
 ### env_row.vm.luau — uma variável de ambiente editável no lugar (projeto, serviço ou job).
@@ -450,7 +450,8 @@ handlers: log_exec_delete, log_exec_delete_selected, log_exec_open, log_exec_tog
 
 ### migrar.component.gv — Migrar este banco para um servidor compartilhado
 <component>
-handlers: migration_discard, migration_refresh, migration_rollback, migration_start
+props: service_id, default_database
+handlers: migration_discard, migration_refresh, migration_rollback, start
 
 ### runtime.component.gv — O formulário de execução da aba Avançado: réplicas, comando de execução, autostart e auto-deploy…
 <component>
@@ -459,7 +460,7 @@ handlers: save, service_warm_after_cleanup_toggle
 
 ### volume_attach.component.gv — O formulário "montar volume" da aba Data: um volume existente (ou um nome novo), o caminho no…
 <component>
-props: service_id, options
+props: service_id
 handlers: attach
 
 ## rustploy-gui/views/shell/
@@ -479,7 +480,7 @@ handlers: job_back, job_config_save, job_delete, job_description_change, job_nam
 
 ### project_databases.component.gv — Aba "Bancos compartilhados" do projeto: os databases gerenciados que o projeto usa (a env var é do…
 <component>
-props: project_id, databases, databases_count, servers, servers_count
+props: project_id, databases, databases_count, servers_count
 handlers: cancel_edit, copy_url, delete, edit, save_edit, show, use
 
 ### project_databases.vm.luau — aba "Bancos compartilhados" do projeto: o formulário de "usar um banco compartilhado", a edição de…

@@ -806,6 +806,12 @@ function test_executar_agora_confirma_antes()
 local campo(tela, kind, name)
 function test_marcar_pelos_widgets()
 
+### migration.test.luau — O formulário da aba Migrar (views/service/migrar.component.gv).
+local tela_migrar()
+function test_o_banco_de_origem_comeca_preenchido()
+function test_sem_destino_nao_envia()
+function test_trocar_de_servico_volta_ao_padrao()
+
 ### project_databases.test.luau — A aba "Bancos compartilhados" do projeto pelo ViewModel (views/shell/project_databases.vm.luau)…
 local tela_bancos()
 local aba(tela)

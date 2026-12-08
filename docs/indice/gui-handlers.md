@@ -343,7 +343,6 @@ function shared_database_show(shared_database_id)
 function shared_database_create()
 function shared_database_delete(shared_database_id)
 function migration_refresh()
-function migration_start()
 function migration_rollback()
 function migration_discard()
 function service_rename_show_validation_errors(_erros_json) — on_validation_error do form(name = service_rename): o motor já acendeu o :invalid e publicou…

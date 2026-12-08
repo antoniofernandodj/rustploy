@@ -8,6 +8,18 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root/rustploy-gui"
 baseline="$root/tools/glacier-check.baseline"
 
+echo "==> lista ligada a prop (o widget não a enxerga: abre vazio)"
+bad=0
+for f in $(find views -name '*.gv'); do
+    for k in $(sed -n 's/.*::options = @\([a-z_0-9]*\).*/\1/p' "$f"); do
+        if grep -qE "prop\(name = $k([,)])" "$f"; then
+            echo "$f: '$k' é prop; ligue a lista direto à chave do ctx"
+            bad=1
+        fi
+    done
+done
+[ "$bad" = 0 ]
+
 echo "==> luau-lsp analyze"
 # shellcheck disable=SC2046
 luau-lsp analyze --base-luaurc=.luaurc \

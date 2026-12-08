@@ -1,0 +1,54 @@
+# Plano: completar a migração da rustploy-gui para ViewModel
+
+**Status:** lote 1 começado (2026-12-08): só a aba **Migrar** foi migrada; o resto não começou.
+No caminho, três `select` já publicados estavam vazios e foram corrigidos (ver abaixo). Continua o F4/F5 de
+[`plano-tipagem-viewmodel-sintaxe.md`](plano-tipagem-viewmodel-sintaxe.md).
+
+## O problema
+
+A GUI tem dois jeitos de fazer formulário. No antigo, o que se digita mora em chaves globais do `ctx` e
+a lógica em handlers grandes (`handlers/services.luau` tem milhares de linhas). No novo, o ViewModel, o
+formulário guarda o próprio estado. Só 9 arquivos usam o novo; cerca de 40 ainda têm campos no antigo.
+
+## O que já quebrou campos (e a defesa contra cada caso)
+
+| O que aconteceu | Onde se corrigiu | Defesa neste plano |
+|---|---|---|
+| `toggle`/`checkbox` ligados sem `on_toggle` não gravavam | glacier-ui 0.177.0 | clicar de verdade e conferir o que chegou ao daemon |
+| Campo de senha, `select`, `radio` e `slider` sem `on_change` não gravavam | glacier-ui 0.181.1 | digitar e escolher de verdade, não `vm:set` |
+| `:value = @expr` num input aparecia vazio | app 0.1.108 | em campo editável só `::value`; para exibir, `text` |
+| `::value = @linha.campo` dentro de `each` vira chave literal | revertido | não migrar linhas dinâmicas antes do motor suportar |
+| `select(::options = @prop)` abre **vazio** (bancos do projeto, montar volume e "usar secret") | app 0.1.120 | lista do `select` lida direto do `ctx`; o `check-gui` falha se for `prop` |
+| Erro de campo nunca aparecia (`error_prefix`) | app 0.1.67 | conferir o erro na captura |
+
+**Regra:** um formulário só conta como migrado depois de, num Xvfb com daemon isolado, ter sido digitado,
+enviado e o valor conferido no que o daemon recebeu. `vm:set` em teste não passa pelo widget.
+
+## Lotes (um commit por tela)
+
+1. **Isoladas** (poucos campos, sem dividir chave com outra tela): Migrar; token do registry; novo projeto;
+   exportar serviço; ambientes do projeto; retenção do registry; volumes.
+2. **Settings:** Web Server, Git Sync, Recuperar, Chave de recuperação, Atualizações; login. Chave de
+   recuperação lê valores do formulário do Git Sync: migrar as duas juntas.
+3. **Abas do serviço:** Dados, Bancos, resto do Avançado, Jobs.
+4. **Aba General** (git, Gitea, registry, zip, compose): as sub-abas dividem a porta e o `general_save`;
+   migram juntas, num ViewModel pai.
+5. **Janelas grandes:** novo serviço/wizard, novo job, `job_config`.
+6. **Dependem do motor** (`::value` por item de `each`): rotas do Ingress e secrets. Exigem versão nova do
+   glacier-ui, publicada antes.
+7. **Dependem de decisão de desenho:** env do projeto e do serviço (o `stream.luau` reescreve o texto a cada
+   snapshot). Escolha conservadora: continuam no `ctx` até haver comunicação entre ViewModels.
+
+Telas só de leitura não ganham ViewModel. Sessão, navegação, seleção e dados de snapshot ficam no `ctx`.
+
+## Pendência no motor
+
+O glacier-ui deveria resolver `::options` ligado a uma `prop` (o `tabbar` com `::items` já funciona). Enquanto
+não resolver, a lista de um `select` é lida do `ctx`. A correção no motor não entrou aqui porque mexe no
+caminho mais quente da avaliação e a bateria do glacier-ui não roda nesta máquina.
+
+## Atualizar um servidor em produção
+
+Só o app desktop muda. Daemon, protocolo, dados gravados e webui são os mesmos: os servidores não precisam
+ser atualizados, e voltar à versão anterior do app é seguro. A webui não muda porque o comportamento é o
+mesmo.

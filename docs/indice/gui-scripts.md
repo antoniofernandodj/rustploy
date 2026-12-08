@@ -351,6 +351,9 @@ function M.update(api, id, form)
 function M.delete(api, id)
 types: Form
 
+### migration.luau — iniciar a migração de um banco para um servidor compartilhado.
+function M.complete(database, destination)
+
 ### service_runtime.luau — o que a aba Avançado edita no serviço: réplicas, comando de execução, autostart e auto-deploy pelo…
 function M.form(spec)
 function M.apply(spec, form)
