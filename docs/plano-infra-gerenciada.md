@@ -223,3 +223,21 @@ redeploy. O `pg-central` adotado não usa entrega, porque as envs dele continuam
 - Chave de acesso por bucket.
 - As telas antigas de compartilhamento continuam existindo.
 - Os vínculos com recurso (`ServiceLink.resource`) ainda não registram o recurso na Infra.
+
+## 11. Redesenho da tela Infra (pedido do dono em 2026-12-07, NÃO começado)
+
+Vale para o app desktop **e** a webui. Começa só **depois** de terminada a manutenção da produção.
+
+1. **Lista** parecida com a tela de um projeto: um card por item de infra, como o card de serviço.
+2. **Novo item por wizard**, como o de novo serviço, completo: campos específicos de cada motor e
+   senha já gerada automaticamente, que o usuário pode trocar. Substitui os selects atuais.
+3. **Gerenciar um item**: ao clicar no card, uma tela bem parecida com a tela de serviço.
+4. Título de categoria (Bancos, Brokers e cache, Armazenamento) só aparece se houver item nela.
+5. Excluir um database/vhost/bucket não fica disponível enquanto houver serviço conectado a ele
+   em execução (vale também no daemon, não só escondendo o botão).
+
+Defeito achado junto: os `select` da tela atual não gravam a escolha no app (faltava `on_change`),
+por isso não dá para criar item. Correção feita em `rustploy-gui`, ainda não vista rodando.
+Conferir também os outros `select` só com `::value` (Volumes, env de job).
+E ver por que o serviço Application não volta sozinho quando cai (caso do `lpflow`).
+E: o backup de MySQL/MariaDB/Mongo compartilhados ainda para o servidor (só o Postgres é no ar).

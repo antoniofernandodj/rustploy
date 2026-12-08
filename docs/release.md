@@ -2289,3 +2289,14 @@ webui em Chrome sem cabeça e app num display virtual; pacotes, SHA-256, assinat
 
 **Atualizar é seguro:** as marcas novas nascem desligadas e nada é regravado na subida. Voltar de versão perde só as
 variáveis **entregues** no deploy (recursos novos criados pela Infra).
+
+## v0.1.122 (2026-12-07): backup do Postgres compartilhado sem parar (daemon 0.1.94)
+
+- O backup/export de um **Postgres compartilhado** usa `pg_basebackup` com o servidor no ar. Antes parava o container,
+  o que derrubou um app que dependia dele (e ele não voltou sozinho). O pacote e a restauração não mudam.
+- MySQL, MariaDB e Mongo compartilhados **continuam** sendo parados.
+
+**Verificado:** suíte do daemon e clippy; cópia no ar e restauração em Postgres 18 e 16; num daemon isolado, o export
+não reiniciou o container e o pacote restaurou 3000 linhas num servidor novo.
+**Não verificado:** o import pelo daemon (o AppArmor desta máquina não deixa o Podman parar o container); Docker.
+**Atualizar é seguro:** nada no estado muda; só o jeito de copiar. Voltar de versão traz de volta a parada.

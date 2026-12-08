@@ -114,6 +114,7 @@ local succeed(message)
 function infra_refresh()
 local publish_engines()
 function infra_new()
+function infra_pick(key, value) — O `select` só entrega a escolha ao `on_change`: quem grava a chave é o handler.
 function infra_category(value)
 function infra_new_cancel()
 function infra_create()

@@ -192,7 +192,7 @@ handlers: docker_tab
 
 ### infra.component.gv — Tela Infra (handlers/infra.luau): bancos, brokers e armazenamentos que o servidor oferece aos…
 <component>
-handlers: infra_adopt, infra_category, infra_create, infra_grant, infra_new, infra_new_cancel, infra_plan, infra_plan_cancel, infra_refresh, infra_release, infra_remove, infra_revoke
+handlers: infra_adopt, infra_category, infra_create, infra_grant, infra_new, infra_new_cancel, infra_pick, infra_plan, infra_plan_cancel, infra_refresh, infra_release, infra_remove, infra_revoke
 
 ### ingress.component.gv — Seção `ingress` (view = ingress) das telas globais; importada por home.component.gv.
 <component>

@@ -426,6 +426,14 @@ fn compatible(dest_engine, dest_image, src_engine, src_image) -> Result<()> — 
 fn diff_counts(before, after) -> Vec<String> — Diferenças entre as contagens `tabela|n` gravadas e as de agora (vazio = igual).
 (4 testes)
 
+### hot_postgres.rs — Cópia **no ar** do volume de um Postgres compartilhado (`pg_basebackup`).
+struct HotCopy { container, volume, data_dir }
+fn relative_data_dir(pgdata, mount) -> Option<String> — `PGDATA` relativo ao ponto de montagem do volume; `None` se não estiver dentro dele.
+fn plan(docker, svc, volume) -> Option<HotCopy> — O servidor é um Postgres compartilhado no ar cujo `PGDATA` está no volume `volume`?
+fn script(data_dir) -> String — Script (como usuário `postgres`): copia para uma pasta temporária e devolve o tar no stdout.
+fn copy_to(h, out) -> Result<()>
+(2 testes)
+
 ### mod.rs — Exportar e importar os **dados** de um serviço (volumes).
 const HELPER_IMAGE — Imagem descartável que monta o volume só para ler/gravar o tar.
 fn is_running(status) -> bool
@@ -485,7 +493,7 @@ fn start_service(state, service_id) — Religa (um deploy novo, como o "Iniciar"
 fn load(state, service_id) -> Result<crate::domain::Service>
 struct Exported { _workdir, file, filename }
 fn export(state, service_id, stop, encrypt) -> Result<Exported> — Gera o pacote do serviço.
-fn stage_all(svc, found, dir) -> Result<Vec<StagedPart>>
+fn stage_all(svc, found, hot, dir) -> Result<Vec<StagedPart>>
 struct ImportReport { parts, applied, service_was_running, checks }
 fn match_parts(manifest, found, dest_image) — Partes do pacote × partes do serviço: devolve a lista a substituir, ou a causa da recusa.
 fn import(state, service_id, pack_file, confirm) -> Result<ImportReport> — Importa o pacote em `pack_file`.
