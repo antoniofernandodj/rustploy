@@ -68,10 +68,10 @@ motor: window.close, window.drag, window.minimize
 
 ### service.component.gv — Detalhe de um serviço: cabeçalho com ações (deploy, stop, reload) e as abas General (fonte)…
 <component>
-imports: ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceLogsTab, ServiceMigrarTab, TabButton
-usa: ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceLogsTab, ServiceMigrarTab, TabButton, rp-badge
-abas: general, connection, environment, domains, migrar, dados, databases, deployments, healthcheck, logs, advanced
-handlers: open_export_window, open_logs_window, open_project, service_deploy, service_description_change, service_rebuild, service_reload, service_stop, service_title_change, service_warm, tab
+imports: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceLogsTab, ServiceMigrarTab, TabButton
+usa: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceLogsTab, ServiceMigrarTab, TabButton, rp-badge
+abas: general, connection, environment, domains, migrar, dados, databases, access, deployments, healthcheck, logs, advanced
+handlers: nav_infra, open_export_window, open_logs_window, open_project, service_deploy, service_description_change, service_rebuild, service_reload, service_stop, service_title_change, service_warm, tab
 
 ### service_export_window.screen.gv — Janela "Exportar serviço": motor Glacier próprio, aberto por open_window a partir do app principal…
 <screen "t(">
@@ -149,7 +149,7 @@ handlers: copy_webhook, open_service, running_deploy, running_toggle_reveal, ser
 
 ### service_card.component.gv — Card de serviço da aba "Serviços" de um projeto — o análogo do ProjectCard.
 <component>
-props: id, name, description, description_whole, description_truncated, description_popover_key, port, status_color, status_label, has_warm, has_pending, warm_label, warm_color, warm_reason, cpu, mem, filler, container_name, container_id, container_name_full, container_id_full, container_extra
+props: id, name, description, description_whole, description_truncated, description_popover_key, port, status_color, status_label, has_warm, has_pending, warm_label, warm_color, warm_reason, cpu, mem, filler, can_delete, container_name, container_id, container_name_full, container_id_full, container_extra
 usa: rp-badge
 handlers: copy_container_id, copy_container_name, open_export_window, open_service, service_card_deploy, service_stop_id, stop_delete_service
 
@@ -192,7 +192,9 @@ handlers: docker_tab
 
 ### infra.component.gv — Tela Infra (handlers/infra.luau): bancos, brokers e armazenamentos que o servidor oferece aos…
 <component>
-handlers: infra_adopt, infra_category, infra_create, infra_grant, infra_new, infra_new_cancel, infra_pick, infra_plan, infra_plan_cancel, infra_refresh, infra_release, infra_remove, infra_revoke
+imports: ServiceCard
+usa: ServiceCard
+handlers: infra_adopt, infra_plan, infra_plan_cancel, infra_refresh, open_infra_wizard_window
 
 ### ingress.component.gv — Seção `ingress` (view = ingress) das telas globais; importada por home.component.gv.
 <component>
@@ -344,6 +346,10 @@ handlers: copy_ctx, update_app_apply, update_app_cancel, update_apply, update_ch
 handlers: copy_ctx, settings_save
 
 ## rustploy-gui/views/service/
+
+### access.component.gv — Aba "Acessos" de um item da Infra (handlers/infra.luau): quais projetos o alcançam, o que cada um…
+<component>
+handlers: infra_grant, infra_pick, infra_release, infra_remove, infra_revoke
 
 ### advanced.component.gv — Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências (ordem de subida) e…
 <component>

@@ -111,7 +111,7 @@ struct GitBranch { name } — A branch listed from a provider's API.
 enum InfraCategory { Database, Broker, Storage } — A categoria de um item de infra, deduzida do `product`.
 enum InfraResourceKind { Database, Vhost, Bucket, Instance } — Que recurso se cria dentro da instância.
 fn infra_kind(product) — `(categoria, recurso)` de um produto que pode ser item de infra.
-struct InfraItem { service_id, project_id, name, product, category, resource_kind, status, resources, project_ids }
+struct InfraItem { service_id, project_id, name, product, category, resource_kind, status, resources, project_ids, running_by_project }
 struct InfraResource { id, name, project_id, env_var, deliver }
 struct InfraAdoptPlan { service_id, changes, unchanged, blockers } — O que adotar um servidor compartilhado mudaria (nada é gravado para montá-la).
 struct InfraDeliveredEnv { key, source } — Uma variável que a Infra entrega a um projeto (sem o valor).

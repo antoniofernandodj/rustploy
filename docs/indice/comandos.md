@@ -23,14 +23,14 @@ ProjectEnvSet | daemon: projects/project_env_set | gui: handlers/projects | web:
 ServiceCreate | daemon: features/services/create | gui: — | web: app
 ServiceUpdate | daemon: features/services/update | gui: handlers/services, models/service_spec | web: app, screens/service_detail
 ServiceDescriptionSet — Grava só a **descrição** do serviço (texto livre: para que serve, o… | daemon: features/services/description/set | gui: handlers/service_description | web: screens/service_detail
-ServiceDelete — Apaga o serviço. | daemon: features/services/delete | gui: handlers/projects | web: app
+ServiceDelete — Apaga o serviço. | daemon: services/crate::store::services::get | gui: handlers/projects | web: app
 ServiceVolumeAttach — Monta um volume num serviço Application: `host_path` é o nome de um… | daemon: features/services/volumes/attach | gui: handlers/volumes, models/service_volume | web: screens/service_detail, screens/volumes
 ServiceVolumeDetach — Tira a montagem em `container_path` (os dados ficam no servidor). | daemon: features/services/volumes/detach | gui: handlers/services | web: screens/service_detail
 ServiceList | daemon: services/service_list | gui: handlers/services | web: —
 ServiceGet | daemon: services/service_get | gui: handlers/services, models/service_spec | web: app, screens/service_detail
 
 ## Deployments
-DeployStart | daemon: features/deploy/start | gui: handlers/infra, handlers/services | web: app, screens/infra
+DeployStart | daemon: features/deploy/start | gui: handlers/services, handlers/wizard | web: app
 DeployWithDependencies — Faz o deploy de um serviço **e da árvore de dependências dele**… | daemon: features/deploy/tree/deploy_with_dependencies | gui: handlers/services | web: app
 ProjectDeploy — Faz o deploy de **todos os serviços do projeto**, cada um com as suas… | daemon: features/deploy/tree/project_deploy | gui: handlers/services | web: app
 DeployWithDependenciesPlan — **Só mostra** o plano de `DeployWithDependencies`, sem enfileirar… | daemon: features/deploy/tree/plan_for_service | gui: handlers/services | web: app
@@ -65,7 +65,7 @@ SharedAccessList — Projetos autorizados a alcançar um servidor de banco compa
 SharedAccessGrant — Autoriza um projeto: conecta o servidor à rede dele sob o alias… | daemon: databases/shared_access::grant | gui: handlers/infra | web: screens/infra
 SharedAccessRevoke | daemon: databases/shared_access::revoke | gui: handlers/infra | web: screens/infra
 InfraList — Seção Infra: itens com seus recursos e projetos autorizados. | daemon: databases/infra::list | gui: handlers/infra | web: screens/infra
-InfraCreate — Cria um item de infra (o wizard de banco/broker/storage; `project_id`… | daemon: databases/infra::create | gui: handlers/infra | web: screens/infra
+InfraCreate — Cria um item de infra (o wizard de banco/broker/storage; `project_id`… | daemon: databases/infra::create | gui: handlers/wizard | web: app
 InfraAdoptPlan — Prévia de adotar um serviço na Infra. | daemon: databases/infra::plan | gui: handlers/infra | web: screens/infra
 InfraAdopt — Adota o serviço: só marca; container, dados e variáveis não mudam. | daemon: databases/infra::adopt | gui: handlers/infra | web: screens/infra
 InfraRelease — Desfaz a adoção. | daemon: databases/infra::release | gui: handlers/infra | web: screens/infra
@@ -205,7 +205,7 @@ GitRepoList | daemon: git/git_repo_list | gui: handlers/jobs, handlers/services,
 GitBranchList | daemon: git/git_branch_list | gui: handlers/jobs, handlers/services, new_job_window | web: app, screens/service_detail
 
 ## Wizard "Novo serviço"
-WizardCatalog | daemon: services/wizard::catalog | gui: handlers/infra, handlers/wizard | web: app
+WizardCatalog | daemon: services/wizard::catalog | gui: handlers/wizard | web: app
 WizardCreate | daemon: services/wizard::create | gui: handlers/wizard | web: app
 Snapshot — Snapshot completo do dashboard como JSON (o mesmo que o SSE… | daemon: (inline em dispatch.rs) | gui: handlers/history, handlers/stream | web: app
 

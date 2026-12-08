@@ -26,7 +26,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.181.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.181.0/`:
+`glacier-ui` 0.181.1 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.181.1/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -1265,6 +1265,7 @@
 - api.luau — cliente HTTP/JSON da API do daemon.
 
 ### rustploy-gui/views/service/ → gui-views.md
+- access.component.gv — Aba "Acessos" de um item da Infra (handlers/infra.luau): quais projetos o alcançam, o que cada um…
 - advanced.component.gv — Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências (ordem de subida) e…
 - connection.component.gv — Connection (valores copiáveis)
 - dados.component.gv — Dados do serviço: exportar/importar os volumes (ou o dump do banco)

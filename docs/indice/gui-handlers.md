@@ -105,19 +105,16 @@ function History.size()
 local projects()
 local project_name(project_id)
 local item_by_id(service_id)
-local row(kind, fields)
+local in_use(item) — Os serviços no ar que usam o item, em qualquer projeto.
+local cards(category) — Uma grade de cards por categoria, com o MESMO card de serviço do projeto.
+local publish_access() — Aba "Acessos" do item aberto na tela de serviço.
 function M.publish()
 function M.load()
 local trimmed(value)
 local fail(response)
 local succeed(message)
 function infra_refresh()
-local publish_engines()
-function infra_new()
-function infra_pick(key, value) — O `select` só entrega a escolha ao `on_change`: quem grava a chave é o handler.
-function infra_category(value)
-function infra_new_cancel()
-function infra_create()
+function infra_pick(key, value)
 function infra_plan(service_id)
 function infra_plan_cancel()
 function infra_adopt()
@@ -509,6 +506,8 @@ function compose_volume_insert()
 local new_service_is_broker(kind_id)
 local new_service_is_storage(kind_id)
 function open_new_service_window(start) — Botão "+ Novo serviço" (cabeçalho do projeto): abre o wizard numa JANELA à parte (motor Glacier…
+function open_infra_wizard_window() — "+ Novo item" da tela Infra: o mesmo wizard, só com banco, broker e armazenamento, terminando em…
+function M.open_wizard(project_id, start, infra)
 function new_service_cancel() — "Cancelar": fecha a janela do wizard.
 function new_service_back() — "‹ Voltar": num passo interno volta à escolha de tipo; no passo inicial (pick_type) fecha a janela.
 function new_service_kind(kind_choice)

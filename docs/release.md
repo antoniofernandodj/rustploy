@@ -2300,3 +2300,18 @@ variáveis **entregues** no deploy (recursos novos criados pela Infra).
 não reiniciou o container e o pacote restaurou 3000 linhas num servidor novo.
 **Não verificado:** o import pelo daemon (o AppArmor desta máquina não deixa o Podman parar o container); Docker.
 **Atualizar é seguro:** nada no estado muda; só o jeito de copiar. Voltar de versão traz de volta a parada.
+
+## v0.1.123 (2026-12-08): Infra em cards + campos de senha do app (daemon 0.1.95, app 0.1.113, glacier-ui 0.181.1)
+
+- **App:** campos de senha/token e vários `select` não recebiam nada (token PAT do Git, senhas do wizard, de backup,
+  de recuperação). Defeito do `glacier-ui`, corrigido na 0.181.1.
+- **Infra** (app e webui): cards como os de um projeto, categoria vazia escondida, "Novo item" no wizard de serviço,
+  tela do item igual à de serviço com a aba **Acessos**.
+- Daemon: recusa (`InUse`) excluir recurso, acesso ou o item enquanto um projeto consumidor tiver serviço no ar.
+  `InfraList` ganhou `running_by_project`.
+
+**Verificado:** testes do daemon, do app (Rust e `glacier test`) e de navegador; no app, com teclado e mouse num X
+virtual e daemon isolado: token PAT, wizard Postgres, card, aba Acessos, trava do excluir (tela e API).
+**Não verificado:** webui só pelos testes de navegador com API simulada; broker e storage pelo wizard; colar com
+Ctrl+V; Windows. Não houve teste de atualização com dados: nada no estado muda (só uma recusa e um campo de resposta).
+**Atualizar é seguro**; voltar de versão perde só a recusa e as telas.

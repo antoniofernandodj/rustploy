@@ -224,7 +224,7 @@ redeploy. O `pg-central` adotado não usa entrega, porque as envs dele continuam
 - As telas antigas de compartilhamento continuam existindo.
 - Os vínculos com recurso (`ServiceLink.resource`) ainda não registram o recurso na Infra.
 
-## 11. Redesenho da tela Infra (pedido do dono em 2026-12-07, NÃO começado)
+## 11. Redesenho da tela Infra (pedido do dono em 2026-12-07, FEITO na v0.1.123)
 
 Vale para o app desktop **e** a webui. Começa só **depois** de terminada a manutenção da produção.
 
@@ -241,3 +241,30 @@ por isso não dá para criar item. Correção feita em `rustploy-gui`, ainda nã
 Conferir também os outros `select` só com `::value` (Volumes, env de job).
 E ver por que o serviço Application não volta sozinho quando cai (caso do `lpflow`).
 E: o backup de MySQL/MariaDB/Mongo compartilhados ainda para o servidor (só o Postgres é no ar).
+
+### Desenho (2026-12-07)
+
+Um item de Infra **é** um serviço Compose. Por isso o redesenho reaproveita as telas de serviço em vez
+de copiá-las (o que garante que fiquem iguais e continuem iguais):
+
+- **Lista:** uma grade de cards por categoria, no formato do card de serviço; categoria vazia não aparece.
+- **Novo item:** o mesmo wizard de "Novo serviço", num modo Infra que só oferece Banco, Broker e
+  Armazenamento e termina em `InfraCreate` + deploy. Campos por motor e senha gerada já existem nele.
+- **Gerenciar:** "Abrir" leva à tela de serviço, que ganha a aba **Acessos** (dar acesso a um projeto,
+  recursos entregues, revogar, tirar da Infra). O voltar leva à Infra.
+- **Excluir recurso/acesso:** recusado pelo daemon enquanto o projeto consumidor tiver serviço no ar; a
+  tela mostra quais e não oferece o botão. `InfraList` passa a trazer `in_use` (campo novo, só acrescenta).
+
+**Atualizar um servidor com dados:** nada é migrado nem renomeado; muda a interface e uma recusa nova.
+O servidor `rustploy-ms` tem o `pg-central` com três databases em uso: depois de atualizar, o excluir
+deles fica bloqueado enquanto os apps estiverem no ar (que é o pedido).
+
+## 12. Campos de senha e selects mortos no app (2026-12-07)
+
+Causa no `glacier-ui` ≤ 0.181.0: campo `secure`, `select`, `radio` e `slider` só entregavam o valor ao
+`on_change`; só com `::value` o que se digitava ou escolhia se perdia. Afetava token PAT, client secret,
+senhas do wizard, de backup, de recuperação, do ingress e os selects da Infra e de Volumes. Corrigido na
+0.181.1; reproduzido e conferido com teclado real (X virtual) no campo do token.
+
+**Decisão na entrega:** a senha não é pré-preenchida no campo: como no "Novo serviço", vazio = o daemon gera uma
+forte (a geração no cliente foi removida antes por ser fraca). Mostrar a senha gerada no campo fica para depois.
