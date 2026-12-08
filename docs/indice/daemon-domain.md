@@ -291,7 +291,8 @@ struct UpdateProgress { stage, target_version, message, is_helper_available, fin
 
 ### wizard.rs
 struct WizardCreateReq { kind, id, project_id, name, app_name, db_name, user, password, root_password, image, use_replica, template_values, expose_external } — Campos coletados pelo wizard no cliente; o daemon (`WizardCreate`) resolve o `kind`/`id` e monta o…
-(1 testes)
+fn null_as_empty(deserializer) -> Result<String, D::Error>
+(2 testes)
 
 ## rustploy-daemon/crates/daemon/src/protocol/
 

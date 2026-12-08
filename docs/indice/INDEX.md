@@ -98,6 +98,7 @@
 - plano-glacier-0.173.md — glacier-ui 0.173: a tela principal em arquivo e o `style { }`
 - plano-glacier-0.174.md — App no glacier-ui 0.174: `key` nas listas, `match` nas telas, `computed` no Git
 - plano-infra-gerenciada.md — Plano: infra gerenciada pelo próprio Rustploy (bancos, brokers e armazenamento)
+- plano-infra-novo-item-project-id.md — Correção: criar item de Infra falhava na web UI
 - plano-jobs-como-servicos.md — Plano: jobs com a mesma interface dos serviços
 - plano-porta-tcp-com-https.md — Plano: HTTPS numa porta TCP do host (sem domínio próprio)
 - plano-recursos-e-vinculos.md — Plano: vínculos entre serviços (e confirmação em toda ação destrutiva)
