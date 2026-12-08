@@ -525,6 +525,13 @@ function test_descricao__flush_manda_so_a_descricao() — - grava só a descriç
 function test_descricao__esvaziar_grava_sem_confirmacao() — - esvaziar grava direto, sem diálogo
 function test_descricao__fetch_nao_atropela_rascunho() — - um fetch durante o debounce não atropela o que está sendo digitado; outro - serviço troca o campo
 
+### settings_save.test.luau — Settings → Web Server → Salvar (`settings_save`).
+local nova()
+local enviados(tela)
+function test_settings_save__envia_o_que_foi_digitado()
+function test_settings_save__apagar_pede_confirmacao()
+function test_settings_save__sem_leitura_inicial_nao_envia()
+
 ### state_git_clear.test.luau — Settings → Sincronização → "Limpar configuração" (`state_git_clear`) e o projeto editado no lugar…
 local nova()
 local com_api(tela)

@@ -431,6 +431,7 @@ function open_logs_window() — Abre os "Logs de execução" — só a execuçã
 ### settings.luau — Settings (Web Server) e Settings → Git (provedores Gitea: conectar via OAuth/PAT, atualizar lista…
 local git_provider_refresh_list()
 local git_provider_users(provider_id) — Quem (serviço ou job) ainda clona com esta conta, como "projeto/nome" — do snapshot.
+function settings_save() — Settings → Web Server → Salvar.
 function git_provider_delete(provider_id)
 function infra_download()
 local docker_cleanup_apply_config(config) — A config gravada vira o formulário da aba (JSON, para a prop `saved` do ViewModel de Manutenção…

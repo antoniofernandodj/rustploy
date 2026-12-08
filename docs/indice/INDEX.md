@@ -84,6 +84,7 @@
 - plano-ajustes-da-recuperacao.md — Plano: ajustes da recuperação de servidor (achados no teste de 2026-11-13)
 - plano-banco-compartilhado-na-tela-do-projeto.md — Banco compartilhado: o lado de quem usa vai para a tela do **projeto**
 - plano-banco-compartilhado-nas-duas-pontas.md — Banco compartilhado nas duas pontas: configurar pelo servidor **e** pelo serviço que usa
+- plano-campos-de-entrada.md — Campos de entrada do app: colar, copiar, `Tab` e o que a revisão achou
 - plano-capturas-en.md — Capturas em inglês para o site en (levantamento)
 - plano-convergencia-templates-gui-webui.md — Plano: convergência dos templates (GUI iced ↔ web UI)
 - plano-descricao-do-job-e-nome-jobs.md — Descrição do job e o nome "Jobs" na interface
@@ -1060,6 +1061,7 @@
 - registry_retention.test.luau — Retenção de tags do registry: o botão Salvar da sub-aba Docker > Registry.
 - service_backup.test.luau — Aba Dados → Backup no S3: sem conexão os handlers são inertes (o botão pode ser clicado quando a…
 - service_description.test.luau — Descrição do serviço no cabeçalho (handlers/service_description.luau): grava sozinha depois do…
+- settings_save.test.luau — Settings → Web Server → Salvar (`settings_save`).
 - state_git_clear.test.luau — Settings → Sincronização → "Limpar configuração" (`state_git_clear`) e o projeto editado no lugar…
 
 ### rustploy-gui/tests/layout/ → gui.md

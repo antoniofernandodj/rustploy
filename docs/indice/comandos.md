@@ -85,7 +85,7 @@ MigrationDiscard — Remove o banco antigo (**apaga os dados dele**) após o per
 GetWebhookUrl | daemon: services/get_webhook_url | gui: handlers/services | web: screens/service_detail
 RegenerateWebhookToken | daemon: services/regenerate_webhook_token | gui: handlers/services | web: screens/service_detail
 GetDaemonSettings | daemon: settings/get_daemon_settings | gui: handlers/connection | web: app
-SetDaemonSettings | daemon: settings/set_daemon_settings | gui: — | web: app
+SetDaemonSettings | daemon: settings/set_daemon_settings | gui: handlers/settings | web: app
 
 ## Secrets
 SecretSet | daemon: secrets/secret_set | gui: handlers/secrets, handlers/services, job_env_core | web: app, screens/job_env, screens/service_detail
@@ -227,5 +227,5 @@ DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon:
 ## Paridade
 
 - Só GUI (2): ServiceList, JobList
-- Só webui (2): ServiceCreate, SetDaemonSettings
+- Só webui (1): ServiceCreate
 - Nem GUI nem webui (31): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, InfraAudit, StateGitStatus, JobDescriptionSet, JobListAll, JobRunHistory, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, DockerImages, DockerVolumes, DockerNetworks, DockerContainers, IngressRoutes, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList
