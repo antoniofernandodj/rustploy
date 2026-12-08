@@ -1,6 +1,6 @@
 # Plano: completar a migração da rustploy-gui para ViewModel
 
-**Status:** parcialmente implementado (2026-12-08, app 0.1.121). **Não está concluído.**
+**Status:** parcialmente implementado (2026-12-08, app 0.1.122). **Não está concluído.**
 
 Migrado e conferido na tela (digitado, enviado e lido no que o daemon recebeu): Migrar, ambientes (criar e
 destruir), retenção do registry, bancos compartilhados (criar e editar), adotar volume, política de backup,
@@ -8,8 +8,19 @@ Settings → Web Server, Sync, Recuperar e Chave de recuperação, adicionar con
 Migrado e coberto só por teste, sem clique: exportar dados, dar acesso na Infra, adicionar dependência e job
 de pré-deploy (os dois últimos usam o mesmo componente do consumidor).
 
-**Falta:** aba General; editor de vínculos (Avançado); novo serviço/wizard; novo job e `job_config`; janelas
-de novo projeto, token do registry e exportar serviço; login; adicionar variável e secret; rotas do Ingress.
+Na 0.1.122, conferidos na tela: novo serviço (aplicação, compose, banco, broker, storage), formulário de job
+(janela "Novo job" e aba General do job), painel de vínculos e o provider da aba General (Git conferido com
+clique; conta conectada, registry e zip só por teste).
+
+**Falta:** editor Compose da General; importação e variáveis de template do wizard; secrets; rotas do Ingress
+(as três últimas listas dependem de `::value` por item de `each` no motor); login.
+
+**Ficam no `ctx`, por decisão:** janelas isoladas de um formulário só (novo projeto, token do registry,
+exportar serviço), que já têm contexto próprio; editores de env e nome/descrição do cabeçalho, que o snapshot
+reescreve e o ViewModel não receberia.
+
+O glacier-ui 0.182 ganhou `component(scope = parent)`: um filho usa o ViewModel de quem o usa. Vale por
+nível (cada intermediário precisa dele).
 
 Continua o F4/F5 de [`plano-tipagem-viewmodel-sintaxe.md`](plano-tipagem-viewmodel-sintaxe.md).
 
@@ -29,6 +40,8 @@ formulário guarda o próprio estado. Só 9 arquivos usam o novo; cerca de 40 ai
 | `::value = @linha.campo` dentro de `each` vira chave literal | revertido | não migrar linhas dinâmicas antes do motor suportar |
 | `select(::options = @prop)` abre **vazio** (bancos do projeto, montar volume e "usar secret") | app 0.1.120 | lista do `select` lida direto do `ctx`; o `check-gui` falha se for `prop` |
 | Literal sem aspas (`kind = consumer`) não chega em `vm.props` e o botão não faz nada | app 0.1.121 | literal que o ViewModel lê vai entre aspas ou vira comando próprio; clicar |
+| Estado `description` vazou para o atributo `description` do `field` e o texto se repetia sob cada campo | app, antes de publicar | nome de estado específico (`summary`, `new_name`) |
+| Botão de aba num filho sem `scope = parent` não chamava o comando | app, antes de publicar | `scope = parent` em todo nível; clicar |
 | Erro de campo nunca aparecia (`error_prefix`) | app 0.1.67 | conferir o erro na captura |
 
 **Regra:** um formulário só conta como migrado depois de, num Xvfb com daemon isolado, ter sido digitado,
