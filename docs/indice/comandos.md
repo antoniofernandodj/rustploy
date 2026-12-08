@@ -91,7 +91,7 @@ SetDaemonSettings | daemon: settings/set_daemon_settings | gui: handlers/setting
 SecretSet | daemon: secrets/secret_set | gui: handlers/secrets, handlers/services, job_env_core | web: app, screens/job_env, screens/service_detail
 SecretGenerate — Sorteia um valor **dentro do daemon** e o grava como secret cifrado… | daemon: secrets/secret_generate | gui: — | web: —
 SecretDelete | daemon: secrets/secret_delete | gui: handlers/secrets, handlers/services, job_env_core | web: app, screens/job_env, screens/service_detail
-SecretList | daemon: secrets/secret_list | gui: handlers/services, job_env_core, new_job_window | web: screens/job_env, screens/service_detail
+SecretList | daemon: secrets/secret_list | gui: handlers/jobs, handlers/services, job_env_core, new_job_window | web: screens/job_env, screens/service_detail
 SecretReveal — Devolve o **valor** de um secret (botão "ver valor"). | daemon: secrets/secret_reveal | gui: handlers/secrets, handlers/services, job_env_core | web: screens/job_env, screens/project_detail, screens/service_detail
 InfraAudit — Lista o que está em claro (ou parece estar) no estado de infra — a… | daemon: secrets/infra_audit | gui: — | web: —
 InfraDownload — Baixa a infra: os mesmos arquivos que o `state_git` grava no… | daemon: secrets/infra_download | gui: handlers/settings | web: app
@@ -134,12 +134,13 @@ ServiceImport — Cria UM serviço novo a partir de um pacote, sem sobrescrever 
 JobCreate | daemon: jobs/job_create | gui: new_job_window | web: app
 JobUpdate | daemon: jobs/job_update | gui: handlers/jobs, job_env_core, new_job_window | web: app, screens/job_env
 JobDelete | daemon: jobs/job_delete | gui: handlers/jobs | web: app
-JobDescriptionSet — Troca só a descrição do job (`""` apaga), sem reenviar o resto. | daemon: jobs/job_description_set | gui: — | web: —
+JobDescriptionSet — Troca só a descrição do job (`""` apaga), sem reenviar o resto. | daemon: jobs/job_description_set | gui: handlers/job_screen | web: app
+JobRename — Troca só o nome do job, sem reenviar o resto nem mexer no agendamento. | daemon: jobs/job_rename | gui: handlers/job_screen | web: app
 JobList — Jobs de um único projeto (aba "Jobs" do projeto). | daemon: jobs/job_list | gui: handlers/services, job_env_core | web: —
 JobListAll — Todos os jobs, de todos os projetos (tela global da sidebar "Jobs"). | daemon: jobs/job_list_all | gui: — | web: —
 JobRunNow — Dispara o job imediatamente, fora do agendamento. | daemon: jobs/job_run_now | gui: handlers/jobs | web: app
 JobRunCancel — Cancela um `job_run` em andamento: mata o processo `docker compose… | daemon: jobs/job_run_cancel | gui: handlers/jobs | web: app
-JobRunHistory | daemon: jobs/job_run_history | gui: — | web: —
+JobRunHistory | daemon: jobs/job_run_history | gui: handlers/job_screen | web: app
 GetJobLogs | daemon: jobs/get_job_logs | gui: handlers/jobs | web: app
 JobWarmStatus — Fonte única da verdade de "este job está quente?": confere se as… | daemon: jobs/job_warm_status | gui: — | web: —
 JobWarm — Aquece o job (baixa as imagens que faltam e popula o cache de build)… | daemon: jobs/job_warm | gui: handlers/jobs | web: app
@@ -228,4 +229,4 @@ DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon:
 
 - Só GUI (2): ServiceList, JobList
 - Só webui (1): ServiceCreate
-- Nem GUI nem webui (31): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, InfraAudit, StateGitStatus, JobDescriptionSet, JobListAll, JobRunHistory, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, DockerImages, DockerVolumes, DockerNetworks, DockerContainers, IngressRoutes, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList
+- Nem GUI nem webui (29): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, InfraAudit, StateGitStatus, JobListAll, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, DockerImages, DockerVolumes, DockerNetworks, DockerContainers, IngressRoutes, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList

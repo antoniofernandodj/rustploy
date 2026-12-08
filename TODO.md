@@ -12,9 +12,6 @@ servidores provaram na prática desde então (Chiquitos, Itemize e Itemize dev r
 Os planos concluídos foram para `docs/arquivo/`; o que eles ainda tinham por fazer e fazia sentido entrou aqui.
 Em `docs/` ficaram só os guias de referência e os planos que ainda não terminaram.
 
-- [ ] **Jobs com a mesma interface dos serviços: faltam F3 a F5** (tela própria do job, `JobRename` com nome e
-  descrição no lugar, e a aba Jobs no serviço com a fila de pré-deploy). Os cards (F1/F2) e o cabeçalho do projeto
-  saíram na v0.1.126. Plano em `docs/plano-jobs-como-servicos.md`.
 - [ ] **GUI: tipos de ponta a ponta e ViewModel nas demais telas** (começando pelos serviços). Plano em
   `docs/plano-tipagem-viewmodel-sintaxe.md`: F0, F1.1 e F1.2 saíram na v0.1.127. Próximo: F1.3–F1.5 (motor; a F1.5
   pede o seu aval) ou F2 (tipar props e `ctx`).

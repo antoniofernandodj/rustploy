@@ -1,6 +1,11 @@
 # Plano: jobs com a mesma interface dos serviços
 
-> Escrito em 2026-12-07, a pedido do dono. **F0, F1 e F2 feitas na v0.1.126** (2026-12-08). F3, F4 e F5 não começaram.
+> Escrito em 2026-12-07, a pedido do dono. **F0, F1 e F2 feitas na v0.1.126** (2026-12-08). **F3, F4 e F5 feitas na v0.1.128.**
+> Escolhas conservadoras da v0.1.128: a aba **Geral** mostra a configuração e **✎ Editar** continua abrindo a janela de
+> formulário (não duplicar o seletor Git); **Execuções** e **Logs** viraram uma aba só; a fila de pré-deploy na aba do
+> serviço segue como lista ordenável (não cards), com **Abrir** em cada linha; na web UI, **Variáveis** abre a janela que
+> já existia e os jobs ligados ao serviço aparecem em linhas. Renomear um job aparece como diferença na fila de
+> pré-deploy ao comparar ambientes (a comparação é por nome).
 > Escolhas desta entrega: o card tem **✎ Editar** (a janela de formulário) no lugar de **Abrir**, que depende da tela
 > do job (F3), e ganhou **↻** (reconstruir) para não sobrar ação só no menu ⋯. O componente `job_actions` e a janela
 > de ações da web UI ficaram no código sem uso, para a F3 decidir.

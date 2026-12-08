@@ -68,9 +68,9 @@ motor: window.close, window.drag, window.minimize
 
 ### service.component.gv — Detalhe de um serviço: cabeçalho com ações (deploy, stop, reload) e as abas General (fonte)…
 <component>
-imports: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceLogsTab, ServiceMigrarTab, TabButton
-usa: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceLogsTab, ServiceMigrarTab, TabButton, rp-badge
-abas: general, connection, environment, domains, migrar, dados, databases, access, deployments, healthcheck, logs, advanced
+imports: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceJobsTab, ServiceLogsTab, ServiceMigrarTab, TabButton
+usa: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceJobsTab, ServiceLogsTab, ServiceMigrarTab, TabButton, rp-badge
+abas: general, connection, environment, domains, migrar, dados, databases, access, deployments, jobs, healthcheck, logs, advanced
 handlers: nav_infra, open_export_window, open_logs_window, open_project, service_deploy, service_description_change, service_rebuild, service_reload, service_stop, service_title_change, service_warm, tab
 
 ### service_export_window.screen.gv — Janela "Exportar serviço": motor Glacier próprio, aberto por open_window a partir do app principal…
@@ -87,7 +87,7 @@ motor: window.close, window.drag, window.minimize
 
 ### shell.component.gv — Casca do app conectado: sidebar, topbar e as views de projeto (Deployments, Projects, serviços de…
 <component>
-imports: DeploymentsView, HomeViews, JobActions, JobEnvView, LoadingRow, NavItem, PickerRow, ProjectCard, ProjectServicesView, ProjectsView, RunningCard, ServiceCard, ServiceDetail, StatCard, StateCell, TabButton, TableLink, TemplateRow, rp-badge
+imports: DeploymentsView, HomeViews, JobView, LoadingRow, NavItem, PickerRow, ProjectCard, ProjectServicesView, ProjectsView, RunningCard, ServiceCard, ServiceDetail, StatCard, StateCell, TabButton, TableLink, TemplateRow, rp-badge
 usa: NavItem
 handlers: disconnect, nav_deploy_engine, nav_deployments, nav_docker, nav_infra, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_schedules, nav_settings, nav_support, nav_volumes, search_changed, state_git_open, stop_all
 motor: app:drawer::toggle:menu
@@ -111,18 +111,11 @@ local write(scope, key, rename_to, new_value) — Quem grava: o job tem o seu (j
 local load(vm)
 comandos: undo, save
 
-### job_actions.component.gv — Botão "⋯" de uma linha de job, que abre o painel sobreposto com todas as ações do job.
-<component>
-props: job_id, job_name, job_description, running, enabled, enabled_label, last_run_id, is_warm, is_warming, warm_kind, warm_label, warm_reason, warmed_at_label
-imports: StateCell
-usa: StateCell
-handlers: job_delete, job_env_open, job_rebuild, job_run_cancel, job_run_now, job_toggle, job_warm, open_edit_job_window, open_job_logs_window
-
 ### job_card.component.gv — Card de job (Sidebar → Jobs e aba Jobs do projeto), com a cara do card de serviço.
 <component>
 props: filler, id, name, description, description_whole, description_truncated, description_popover_key, owner, recurrence, has_recurrence, next_run_at, enabled, running, last_run_id, last_run_label, last_run_kind, warm_label, warm_kind, warm_reason, is_warm
 usa: rp-badge
-handlers: job_delete, job_env_open, job_rebuild, job_run_cancel, job_run_now, job_toggle, job_warm, open_edit_job_window, open_job_logs_window
+handlers: job_delete, job_env_open, job_open, job_rebuild, job_run_cancel, job_run_now, job_toggle, job_warm, open_job_logs_window
 
 ### job_env_panel.component.gv — Painel das envs e dos secrets de UM job, com os mesmos botões da aba Environment do serviço.
 <component>
@@ -361,7 +354,7 @@ handlers: infra_grant, infra_pick, infra_release, infra_remove, infra_revoke
 <component>
 imports: AdvancedRuntimeForm
 usa: AdvancedRuntimeForm
-handlers: accept_links_toggle, consumer_add, consumer_delete, dependency_add, dependency_delete, link_add, link_delete, link_edit, link_edit_cancel, link_form_field, link_target_pick, pre_deploy_check_add, pre_deploy_check_delete, pre_deploy_check_reorder
+handlers: accept_links_toggle, consumer_add, consumer_delete, dependency_add, dependency_delete, link_add, link_delete, link_edit, link_edit_cancel, link_form_field, link_target_pick
 motor: field
 
 ### connection.component.gv — Connection (valores copiáveis)
@@ -437,6 +430,12 @@ handlers: archive_upload, archive_upload_cancel, general_save
 props: service_id, saved, kinds
 handlers: save
 
+### jobs.component.gv — Aba "Jobs" do serviço: a fila de pré-deploy, na ordem em que roda, e os jobs que têm este serviço…
+<component>
+imports: JobCard
+usa: JobCard
+handlers: job_open, open_new_job_for_service, pre_deploy_check_add, pre_deploy_check_delete, pre_deploy_check_reorder
+
 ### logs.component.gv — Aba Logs do detalhe do serviço (importada por service.component.gv).
 <component>
 handlers: log_exec_delete, log_exec_delete_selected, log_exec_open, log_exec_toggle, log_exec_toggle_all, open_logs_window
@@ -463,10 +462,12 @@ imports: StatCard, StateCell, TableLink
 usa: StatCard, StateCell, TableLink
 handlers: deployments_clear_finished
 
-### job_env.component.gv — Tela "Variáveis e secrets do job" (view = job_env): cabeçalho com "Voltar" e o painel das envs.
+### job.component.gv — Tela de um job (view = job), com a estrutura da tela de serviço.
 <component>
-imports: JobEnvPanel
-handlers: job_env_back
+imports: JobEnvPanel, TabButton
+usa: TabButton, rp-badge
+abas: general, env, runs, advanced
+handlers: job_back, job_delete, job_description_change, job_name_change, job_rebuild, job_run_cancel, job_run_now, job_tab, job_toggle, job_warm, open_edit_job_window, open_job_logs_window
 
 ### project_databases.component.gv — Aba "Bancos compartilhados" do projeto: os databases gerenciados que o projeto usa (a env var é do…
 <component>

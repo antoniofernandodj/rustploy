@@ -434,12 +434,18 @@ function test_env_rows__job_lista_secrets_do_job_servico_e_projeto() — - a lis
 function test_env_rows__job_ok_grava_com_job_id() — - no job, o OK pede confirmação e grava com o job_id
 function test_env_rows__job_adicionar_com_secret() — - form de adicionar do job: "usar secret" grava a referência ao secret - escolhido
 
-### jobs.test.luau — Painel ⋯ dos jobs (`components/job_actions.component.gv`): Remover e Reconstruir pedem confirmação…
+### jobs.test.luau — Ações dos jobs: Remover e Reconstruir pedem confirmação antes de mandar.
 local nova()
 local enviados(tela)
-function test_job_delete__painel_fecha_antes_da_confirmacao() — - Remover: com a confirmação aberta, o painel já fechou; cancelar não manda - nada
+function test_job_delete__cancelar_nao_manda_nada() — - Remover: cancelar não manda nada
 function test_job_delete__confirmar_remove() — - Remover: confirmar manda JobDelete
-function test_job_rebuild__painel_fecha_antes_da_confirmacao() — - Reconstruir sem cache: o mesmo painel, a mesma regra
+function test_job_rebuild__cancelar_nao_manda_nada() — - Reconstruir sem cache: a mesma regra
+local aberta() — Tela do job (handlers/job_screen.luau).
+function test_job_open__abre_a_tela_com_nome_e_fonte()
+function test_job_name__grava_so_o_nome()
+function test_job_name__vazio_nao_grava()
+function test_job_description__grava_quando_muda()
+function test_job_env_open__vai_direto_para_as_variaveis()
 
 ### misc.test.luau — Handlers que só mexem no ctx, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
 local nova(ctx_inicial)
@@ -672,6 +678,7 @@ function test_docker_cada_aba() — - cada aba do Docker avalia
 function test_docker_a_celula_da_linha_e_avaliada() — - a célula da tabela sai avaliada com a linha (`@c.name`), não só o cabeçalho
 function test_docker_registry_com_repositorio_selecionado() — - o registry com um repositório selecionado lista as tags
 local grade(job) — Uma fileira da grade com os campos que o card de job recebe.
+local grade_um(job)
 function test_agenda_job_parado() — - job parado: estado frio e as ações no card — menos cancelar
 function test_agenda_job_rodando() — - job rodando e pausado: cancelável, retomável, sem rodar de novo
 local projeto()

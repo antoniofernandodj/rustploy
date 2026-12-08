@@ -123,18 +123,30 @@ function infra_grant()
 function infra_remove(resource_id)
 function infra_revoke(access)
 
-### job_env.luau — tela "Variáveis e secrets do job" (shell/job_env.component.gv).
-local close_job_actions()
-local show(job_id)
-function job_env_open(job_id) — "🔑 Variáveis e secrets" no painel "Ações do job".
-function job_env_back() — "‹ Voltar": a mesma ação do Backspace.
+### job_screen.luau — a tela de um job (shell/job.component.gv): nome e descrição editados no lugar, abas Geral…
+local load_general(job) — O que a aba Geral mostra; a edição continua na janela de formulário.
+local load_runs(job_id)
+local show(job_id, tab_name)
+function M.open(job_id)
+function job_open(job_id)
+function job_env_open(job_id) — "$" do card: a tela do job já na aba das variáveis.
+function job_tab(tab_name)
+function M.back()
+function job_back()
+local write_name()
+local write_description()
+function job_name_change(value)
+function job_description_change(value)
+function job_name_flush() — As gravações em si, para os testes (`glacier test` não dispara os `after`).
+function job_description_flush()
 
 ### jobs.luau — ações da tela global "Jobs" (sidebar) e da aba "Jobs" do projeto: rodar agora, aquecer…
-local close_job_actions() — Fecha o painel "Ações do job" (`JobActions`) de todas as linhas: cada painel guarda o…
 function job_run_now(job_id) — Bloqueia o botão IMEDIATAMENTE ao clicar (antes de qualquer resposta do backend chegar) e trava…
 function job_run_cancel(job_run_id) — Cancela um job_run em execução (ver docs/arquivo/plano-cancelamento-de-jobs.md): mata o processo…
 function job_toggle(job_id) — Pausa/ativa um job: `JobUpdate` substitui o registro inteiro, então reenviamos os campos como estão…
-function open_new_job_window() — Abre a janela de cadastro de job (motor Glacier próprio, isolado).
+local open_new_job(preset) — Abre a janela de cadastro de job (motor Glacier próprio, isolado).
+function open_new_job_window()
+function open_new_job_for_service() — "+ Novo job" da aba Jobs do serviço.
 function open_edit_job_window(job_id) — Abre a MESMA janela em modo edição: pula os passos 1/2 (projeto/serviço gatilho não são editáveis…
 function open_job_logs_window(job_run_id) — Logs da última execução de um job — mesma janela genérica de logs (log_window.gv/.luau) usada por…
 local pre_deploy_warning(job_id) — O daemon tira o job apagado da fila de pré-deploy dos serviços sem avisar: a confirmação nomeia…
@@ -309,6 +321,9 @@ function M.load(service_id, description) — Chamado pelo fetch_service_detail.
 local service_description_write()
 function service_description_change(value) — on_change da descrição do cabeçalho.
 function service_description_flush() — A gravação em si, para os testes (`glacier test` não dispara os `after`).
+
+### service_jobs.luau — o que a aba Jobs do serviço lista além da fila.
+function M.update() — Aba Jobs do serviço aberto: os que o têm como gatilho e não estão na fila de pré-deploy (a fila é a…
 
 ### services.luau — detalhe do serviço (service.component.gv): fetch completo, mutações de spec/env, ciclo de vida…
 local pre_deploy_checks_ids(spec) — Fila efetiva de pré-deploy check: `pre_deploy_job_ids` quando não vazia, senão cai no…
