@@ -2359,3 +2359,25 @@ pt está com o app em inglês. **Atualizar é seguro:** só interface.
 **Verificado:** `glacier test` (568), layout (8), testes Rust e clippy do app, CI verde, cliques no app em X virtual
 (menu, abas do projeto, do serviço, do provedor e do Runtime); a barreira falha com handler inexistente e com tipo
 errado; assinatura e instaladores. **Atualizar é seguro:** só o app.
+
+## v0.1.128 (2026-12-08): tela do job e aba Jobs no serviço (daemon 0.1.99, app 0.1.118)
+
+- **Tela do job** nos dois clientes (card → Abrir): nome e descrição editados no lugar; Geral, Variáveis, Execuções e
+  Avançado. Comando novo **`JobRename`** (num daemon anterior o nome fica só leitura).
+- **Aba Jobs (N) no serviço:** a fila de pré-deploy saiu de Avançado, mais os jobs ligados ao serviço e "+ Novo job"
+  já preenchido. Escolhas conservadoras em `docs/plano-jobs-como-servicos.md`.
+
+**Verificado:** lint e testes (780 no daemon, com os de navegador), `glacier test` (573), CI verde; no app, com daemon
+isolado: abrir, renomear (gravou no daemon), abas, montar a fila, abrir/voltar e o novo job preenchido; web UI por teste
+de navegador e capturas; assinatura e instaladores; docs no ar.
+**Não verificado:** janela estreita e celular; app novo contra daemon antigo; remover job pela tela; capturas novas nas
+docs (a antiga da fila em Avançado foi tirada). Sem teste de atualização com dados: nada gravado muda, só há um comando
+a mais. **Atualizar é seguro.**
+
+## Relatório da sessão de 2026-12-08
+
+- Publicadas v0.1.125 (campos de entrada; conserta a barra lateral da web UI quebrada na v0.1.124), v0.1.126 (cards de
+  jobs), v0.1.127 (conferências do app na CI) e v0.1.128 (tela do job e aba Jobs).
+- **Não feito:** do plano de tipagem/ViewModel, F1.3 em diante (só F0, F1.1 e F1.2 saíram).
+- **Esta máquina não foi atualizada:** o daemon recusa pelo agente (`allow_agent_apply` desligado). Atualize em
+  Settings → Atualizações.
