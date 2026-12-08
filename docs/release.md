@@ -2338,3 +2338,15 @@ Variáveis, `Enter` no login, Salvar (conferido por `GetDaemonSettings`) e a con
 no `debian:13` (daemon, podman) e `debian:12` (app) com SHA-256 e assinatura; `install.ps1` até o SHA-256.
 **Não verificado:** as demais telas do app uma a uma; a confirmação nova da web UI (sem teste); Windows de verdade.
 **Atualizar é seguro:** só interface. Esta máquina **não** foi atualizada (`allow_agent_apply` desligado).
+
+## v0.1.126 (2026-12-08): jobs em cards (daemon 0.1.98, app 0.1.116)
+
+- App e web UI: **Jobs** (menu e aba do projeto) viram cards com executar/cancelar, pausar agendamento, aquecer,
+  reconstruir, logs, variáveis, editar e remover. A confirmação de remover nomeia os serviços que perdem o pré-deploy.
+- O nome do projeto fica ao lado do botão "‹ Projetos". A tabela perdeu a ordenação por coluna (ordem: projeto, nome).
+
+**Verificado:** lint; 779 testes do daemon (com os de navegador), importador, `glacier test` (568) e testes Rust do app
+(o de idiomas falhou por 3 chaves órfãs, removidas e rodado de novo); no app, num X virtual com daemon isolado: os
+cards, o ▶ e o cabeçalho do projeto. Assinatura e instaladores (`debian:13`; `install.ps1` até o SHA-256); docs no ar.
+**Não verificado:** a web UI **visualmente** (só pelo teste de navegador); janela estreita e celular; a captura das docs
+pt está com o app em inglês. **Atualizar é seguro:** só interface.
