@@ -2319,3 +2319,8 @@ Ctrl+V; Windows. Não houve teste de atualização com dados: nada no estado mud
 Release publicada e assinada (9 arquivos). Comando de uma linha num `debian:12` (podman): daemon 0.1.95 e app
 0.1.113 com SHA-256 e assinatura conferidos; `install.ps1` num PowerShell de Linux até o SHA-256. Docs no ar
 (0 links quebrados). Esta máquina **não** foi atualizada: o daemon local recusa (`allow_agent_apply` desligado).
+
+## v0.1.124 (2026-12-08): destaque do menu num item de infra (daemon 0.1.96, app 0.1.114)
+
+Ao abrir um item de infra, a barra lateral destacava "Projetos"; agora destaca "Infra" (app e webui).
+Publicada **sem testes** a pedido do dono. Só interface: atualizar é seguro.
