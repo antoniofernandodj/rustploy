@@ -1,6 +1,6 @@
 # Plano: completar a migração da rustploy-gui para ViewModel
 
-**Status:** parcialmente implementado (2026-12-08, app 0.1.122). **Não está concluído.**
+**Status:** implementado (2026-12-08, app 0.1.123). O que continua no `ctx` está listado abaixo, por decisão.
 
 Migrado e conferido na tela (digitado, enviado e lido no que o daemon recebeu): Migrar, ambientes (criar e
 destruir), retenção do registry, bancos compartilhados (criar e editar), adotar volume, política de backup,
@@ -12,8 +12,13 @@ Na 0.1.122, conferidos na tela: novo serviço (aplicação, compose, banco, brok
 (janela "Novo job" e aba General do job), painel de vínculos e o provider da aba General (Git conferido com
 clique; conta conectada, registry e zip só por teste).
 
-**Falta:** editor Compose da General; importação e variáveis de template do wizard; secrets; rotas do Ingress
-(as três últimas listas dependem de `::value` por item de `each` no motor); login.
+Na 0.1.123, conferidos na tela: adicionar variável e secret (projeto, serviço e job), login, editor Compose,
+editor de rotas do Ingress, importação de serviço e variáveis de template. Sem clique: "inserir volume existente"
+no Compose, "esquecer" no login e, na General, conta conectada, registry e zip.
+
+Duas armadilhas novas: com `on_toggle`/`on_change` o motor **não** grava o valor (o comando grava); e num
+componente dentro de `each` os `vm.props` podem vir vazios nos comandos (guardar no estado no `init`). O Enter só
+enviava formulários com `form_control`: corrigido no glacier-ui 0.182.3 (afetava a v0.1.132).
 
 **Ficam no `ctx`, por decisão:** janelas isoladas de um formulário só (novo projeto, token do registry,
 exportar serviço), que já têm contexto próprio; editores de env e nome/descrição do cabeçalho, que o snapshot

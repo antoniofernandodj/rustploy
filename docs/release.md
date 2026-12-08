@@ -2415,3 +2415,14 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   roteiro rodando como job.
 - **Atualizar com dados:** seguro. Sem mudança de dados, de formato ou de comando; voltar de versão também.
 - Esta máquina **não** foi atualizada: `allow_agent_apply` desligado.
+
+## v0.1.134 (2026-12-08): formulários do app em ViewModel; Enter volta a enviar (app 0.1.123)
+
+- **Entrou:** os formulários que faltavam passaram para ViewModel; correção do Enter, que na v0.1.132 não enviava os
+  formulários já migrados (glacier-ui 0.182.3). Só o app muda; o daemon continua 0.1.102.
+- A **v0.1.133 ficou em rascunho** e não deve ser publicada: tem o defeito do Enter.
+- **Verificado:** `glacier test`, lint, CI sem tag; formulários digitados e enviados na tela contra um daemon isolado
+  (importação e variáveis de template com a resposta do daemon simulada).
+- **Não verificado:** "inserir volume existente" no Compose, "esquecer" no login; conta conectada, registry e zip na
+  General; Windows.
+- **Atualizar com dados:** seguro. Daemon, protocolo e dados não mudam; os servidores não precisam ser atualizados.
