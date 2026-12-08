@@ -15,10 +15,9 @@ Em `docs/` ficaram só os guias de referência e os planos que ainda não termin
 - [ ] **Jobs com a mesma interface dos serviços: faltam F3 a F5** (tela própria do job, `JobRename` com nome e
   descrição no lugar, e a aba Jobs no serviço com a fila de pré-deploy). Os cards (F1/F2) e o cabeçalho do projeto
   saíram na v0.1.126. Plano em `docs/plano-jobs-como-servicos.md`.
-- [ ] **GUI: sintaxe estável, tipos de ponta a ponta e ViewModel nas demais telas** (começando pelos serviços).
-  Plano em `docs/plano-tipagem-viewmodel-sintaxe.md`; começar pela F0, porque hoje o contrato do `ctx` não é
-  aplicado, o `ctx.d.luau` está velho e a CI não roda `glacier check` nem `luau-lsp`. O que já foi migrado está em
-  `docs/plano-viewmodel.md` (R4).
+- [ ] **GUI: tipos de ponta a ponta e ViewModel nas demais telas** (começando pelos serviços). Plano em
+  `docs/plano-tipagem-viewmodel-sintaxe.md`: F0, F1.1 e F1.2 saíram na v0.1.127. Próximo: F1.3–F1.5 (motor; a F1.5
+  pede o seu aval) ou F2 (tipar props e `ctx`).
 - [ ] **Podman e Docker no mesmo servidor: nenhum contêiner sai para a internet.** Visto no itemize-ms em 2026-12-01:
   o Docker (sobra de antes da migração para o Podman) seguia ativo e punha `-P FORWARD DROP` no iptables; o tráfego de
   saída das redes `rp_net_*` do Podman era descartado (o TDO não alcançava o Flow; SMTP e SEFAZ também não sairiam).
@@ -62,6 +61,8 @@ Em `docs/` ficaram só os guias de referência e os planos que ainda não termin
 
 - [ ] **Vínculos, Fase 3: criar o database gerenciado e um usuário próprio a partir do vínculo** (hoje o database nasce
   na tela do banco e o dono é o usuário do provedor). `docs/plano-recursos-e-vinculos.md`.
+
+- [ ] **App: Runtime abre sem nenhuma aba marcada** (conteúdo vazio até clicar numa), visto em 2026-12-08.
 
 - [ ] **Chave de visitante: o que a pessoa vê.** Os níveis (`observer`/`operator`/`admin`) valem no `/mcp` e no
   `/api/rpc`, mas a GUI e a webui mostram a recusa como erro de comando: mostrar o nível da sessão e explicar o 403.

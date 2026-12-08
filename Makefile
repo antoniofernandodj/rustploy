@@ -414,3 +414,7 @@ help: ## Lista todos os targets disponíveis
 		printf "  $(CYAN)%-18s$(RESET) %s\n", $$1, $$2 \
 	}' $(MAKEFILE_LIST)
 	@echo ""
+
+.PHONY: check-gui
+check-gui: ## luau-lsp, ctx.d.luau em dia e nenhum achado novo do glacier check
+	tools/check-gui.sh

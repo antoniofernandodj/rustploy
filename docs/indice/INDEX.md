@@ -1386,6 +1386,8 @@
 - rustploy-mcp.md — Operar o rustploy-ms pelo MCP
 
 ### tools/
+- check-gui.sh
+- glacier-check.baseline
 - sign-release.sh
 
 ### tools/indexer/

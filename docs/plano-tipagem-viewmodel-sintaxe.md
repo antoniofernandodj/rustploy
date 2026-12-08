@@ -1,6 +1,9 @@
 # Plano: sintaxe estável, tipos de ponta a ponta e ViewModel na GUI
 
-**Status:** não iniciado. Escrito em 2026-12-07.
+**Status:** **F0, F1.1 e F1.2 feitas na v0.1.127** (2026-12-08); o resto não começou. Escrito em 2026-12-07.
+Nesta entrega: `tools/check-gui.sh` (`make check-gui` e CI) com **lista-base** em `tools/glacier-check.baseline`, porque o
+`glacier check` sai com código 0 mesmo com achados; os achados antigos (classes sem uso, cor do tema, `btn-secondary`)
+ficaram na lista em vez de zerados. 64 ações na forma nova e `type = action` nas 4 props: de 62 para 40 achados.
 **Base:** `glacier-ui` 0.181.0, CLI `glacier` 0.36.0, `luau-lsp` 1.68.1.
 **Continua** o R4 de [`plano-viewmodel.md`](plano-viewmodel.md); a semântica do ViewModel segue valendo a de lá.
 
@@ -44,22 +47,22 @@ dinâmicas em F5, não antes das demais.
 
 ### F0 — Rede de segurança (só app e CI)
 
-- [ ] Corrigir os defeitos 4, 5 e 6. Em 4, descobrir primeiro se o formulário deveria salvar algo ou se o
+- [ ] Corrigir os defeitos 4, 5 e 6. (4 e 6 feitos; 5, o `btn-secondary`, está na lista-base.) Em 4, descobrir primeiro se o formulário deveria salvar algo ou se o
       `on_submit` deve sair.
-- [ ] Regerar `ctx.d.luau`.
-- [ ] CI: subir o CLI para a versão do motor; acrescentar `glacier check --tipos-check`, `glacier check` e
+- [x] Regerar `ctx.d.luau`.
+- [x] CI: subir o CLI para a versão do motor; acrescentar `glacier check --tipos-check`, `glacier check` e
       `luau-lsp analyze` (sem passar os `.d.luau` como fonte, que geram centenas de erros falsos).
 - [ ] Zerar os achados do `glacier check` que não dependem de F1 (20 classes sem uso, 3 de cor do tema).
-- [ ] Alvo `make check-gui` com os mesmos comandos.
+- [x] Alvo `make check-gui` com os mesmos comandos.
 
 **Aceite:** CI vermelha se alguém introduzir tipo errado, handler inexistente ou `ctx.d.luau` velho.
 
 ### F1 — Sintaxe: uma forma só
 
-- [ ] F1.1 App: `action = tab:general` → `action = tab("general")`; `action = nav_docker` → `action = nav_docker()`.
+- [x] F1.1 App: `action = tab:general` → `action = tab("general")`; `action = nav_docker` → `action = nav_docker()`.
       Antes de reescrever os 62, provar num teste que a chamada com argumento atravessa uma prop e chega ao handler
       por `on_click = @action`.
-- [ ] F1.2 App: `type = action` nas props que recebem ação.
+- [x] F1.2 App: `type = action` nas props que recebem ação.
 - [ ] F1.3 Motor: numa prop `type = action`, valor que não é chamada vira aviso e, numa versão seguinte, erro;
       `fmt --migrate` reescreve; `check` segue a chamada e confere nome, aridade e tipo.
       `Dono::acao` (`app:drawer::toggle:menu`) continua como está.
