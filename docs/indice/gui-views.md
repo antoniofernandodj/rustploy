@@ -35,10 +35,10 @@ motor: window.close, window.drag, window.maximize, window.minimize, window.resiz
 
 ### new_job_window.screen.gv — Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do app principal…
 <screen "t(">
-imports: JobEnvPanel, PickerRow, TabButton
-usa: PickerRow, TabButton
+imports: JobConfig, PickerRow, TabButton
+usa: JobConfig, PickerRow
 script: scripts/new_job_window.luau
-handlers: cancel, new_job_back, new_job_create, new_job_env_add, new_job_env_back, new_job_env_delete, new_job_env_row_key, new_job_env_row_value, new_job_env_use_secret, new_job_git_provider_pick, new_job_git_repo_pick, new_job_kind, new_job_open_env, new_job_pick_no_service, new_job_pick_project, new_job_pick_service, new_job_source
+handlers: cancel, new_job_back, new_job_create, new_job_env_add, new_job_env_delete, new_job_env_row_key, new_job_env_row_value, new_job_env_use_secret, new_job_pick_no_service, new_job_pick_project, new_job_pick_service
 motor: window.close, window.drag, window.minimize
 
 ### new_project_form.screen.gv — Janela "Novo projeto": motor Glacier próprio, aberto por open_window a partir do app principal…
@@ -89,6 +89,7 @@ motor: window.close, window.drag, window.minimize
 <component>
 imports: DeploymentsView, HomeViews, JobView, LoadingRow, NavItem, PickerRow, ProjectCard, ProjectServicesView, ProjectsView, RunningCard, ServiceCard, ServiceDetail, StatCard, StateCell, TabButton, TableLink, TemplateRow, rp-badge
 usa: NavItem
+views: job
 handlers: disconnect, nav_deploy_engine, nav_deployments, nav_docker, nav_infra, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_schedules, nav_settings, nav_support, nav_volumes, search_changed, state_git_open, stop_all
 motor: app:drawer::toggle:menu
 
@@ -115,7 +116,14 @@ comandos: undo, save
 <component>
 props: filler, id, name, description, description_whole, description_truncated, description_popover_key, owner, recurrence, has_recurrence, next_run_at, enabled, running, last_run_id, last_run_label, last_run_kind, warm_label, warm_kind, warm_reason, is_warm
 usa: rp-badge
-handlers: job_delete, job_env_open, job_open, job_rebuild, job_run_cancel, job_run_now, job_toggle, job_warm, open_job_logs_window
+handlers: job_delete, job_open, job_rebuild, job_run_cancel, job_run_now, job_toggle, job_warm, open_job_logs_window
+
+### job_config.component.gv — Campos de configuração do job (fonte do compose, main service e recorrência), iguais na janela…
+<component>
+props: part
+imports: TabButton
+usa: TabButton
+handlers: new_job_git_provider_pick, new_job_git_repo_pick, new_job_kind, new_job_source
 
 ### job_env_panel.component.gv — Painel das envs e dos secrets de UM job, com os mesmos botões da aba Environment do serviço.
 <component>
@@ -129,7 +137,7 @@ props: note
 
 ### nav_item.component.gv — Item de navegação da sidebar: ícone (sempre visível) + rótulo (some abaixo de 900px de largura…
 <component>
-props: label, icon, target, action, badge
+props: label, icon, target, action, badge, extra
 
 ### picker_row.component.gv — Linha de escolha do wizard "Novo serviço": título + subtítulo à esquerda e um botão de ação à…
 <component>
@@ -464,10 +472,10 @@ handlers: deployments_clear_finished
 
 ### job.component.gv — Tela de um job (view = job), com a estrutura da tela de serviço.
 <component>
-imports: JobEnvPanel, TabButton
-usa: TabButton, rp-badge
+imports: JobConfig, JobEnvPanel, TabButton
+usa: JobConfig, TabButton, rp-badge
 abas: general, env, runs, advanced
-handlers: job_back, job_delete, job_description_change, job_name_change, job_rebuild, job_run_cancel, job_run_now, job_tab, job_toggle, job_warm, open_edit_job_window, open_job_logs_window
+handlers: job_back, job_config_save, job_delete, job_description_change, job_name_change, job_rebuild, job_run_cancel, job_run_now, job_tab, job_toggle, job_warm, open_job_logs_window
 
 ### project_databases.component.gv — Aba "Bancos compartilhados" do projeto: os databases gerenciados que o projeto usa (a env var é do…
 <component>

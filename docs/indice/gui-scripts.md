@@ -40,6 +40,17 @@ function M.is_true(value) — Um booleano do `ctx` chega como o `boolean` (um ch
 function M.is_false(value) — O par de `is_true`.
 function M.list_is_empty(value) — `true` se a chave JSON do `ctx` é uma lista vazia (ou não é uma lista legível).
 
+### job_config.luau — o formulário de configuração de um job (fonte, main service, recorrência), usado pela janela "Novo…
+local client()
+function M.setup(provider)
+function M.reset() — Valores de um formulário vazio.
+function M.load(job) — Preenche o formulário com um job existente.
+function new_job_source(kind)
+function new_job_git_provider_pick(provider_id)
+function new_job_git_repo_pick(full_name)
+function new_job_kind(kind_choice)
+function M.collect() — O que o formulário diz, validado; `nil` deixa o motivo em `new_job_error`.
+
 ### job_env_actions.luau — as funções globais que os botões do painel das envs do job chamam…
 function job_env_show_validation_errors(_erros_json)
 function job_env_add()
@@ -113,18 +124,11 @@ function new_job_env_row_key(index, value)
 function new_job_env_row_value(index, value)
 local draft_env_vars() — As linhas como o JobCreate as quer (`{ key, value = { Plain } | { Secret } }`); chave vazia sai.
 function field(key, value) — onChange dos inputs (mesma convenção `field:<chave>` do app principal).
-function new_job_source(kind)
-function new_job_git_provider_pick(provider_id)
-function new_job_git_repo_pick(full_name)
 function new_job_pick_project(project_id)
 function new_job_pick_service(service_id)
 function new_job_pick_no_service() — Job 100% autônomo: sem serviço gatilho, só as env vars do projeto.
 function new_job_back()
-function new_job_kind(kind_choice)
 function new_job_create()
-function open_env_step(job_id, project_id)
-function new_job_open_env() — "🔑 Variáveis e secrets" no formulário de EDIÇÃO.
-function new_job_env_back() — Do painel de volta ao formulário (só na edição; na criação o job já foi salvo e só resta fechar).
 function cancel()
 
 ### new_project_window.luau — script da JANELA de "Novo projeto", um motor Glacier próprio e ISOLADO do app principal (aberto via…

@@ -132,11 +132,11 @@ ServiceImport — Cria UM serviço novo a partir de um pacote, sem sobrescrever 
 
 ## Jobs
 JobCreate | daemon: jobs/job_create | gui: new_job_window | web: app
-JobUpdate | daemon: jobs/job_update | gui: handlers/jobs, job_env_core, new_job_window | web: app, screens/job_env
+JobUpdate | daemon: jobs/job_update | gui: handlers/job_screen, handlers/jobs, job_env_core | web: app, screens/job_env
 JobDelete | daemon: jobs/job_delete | gui: handlers/jobs | web: app
 JobDescriptionSet — Troca só a descrição do job (`""` apaga), sem reenviar o resto. | daemon: jobs/job_description_set | gui: handlers/job_screen | web: app
 JobRename — Troca só o nome do job, sem reenviar o resto nem mexer no agendamento. | daemon: jobs/job_rename | gui: handlers/job_screen | web: app
-JobList — Jobs de um único projeto (aba "Jobs" do projeto). | daemon: jobs/job_list | gui: handlers/services, job_env_core | web: —
+JobList — Jobs de um único projeto (aba "Jobs" do projeto). | daemon: jobs/job_list | gui: handlers/job_screen, handlers/services, job_env_core | web: —
 JobListAll — Todos os jobs, de todos os projetos (tela global da sidebar "Jobs"). | daemon: jobs/job_list_all | gui: — | web: —
 JobRunNow — Dispara o job imediatamente, fora do agendamento. | daemon: jobs/job_run_now | gui: handlers/jobs | web: app
 JobRunCancel — Cancela um `job_run` em andamento: mata o processo `docker compose… | daemon: jobs/job_run_cancel | gui: handlers/jobs | web: app
@@ -198,12 +198,12 @@ UpdateRollback — Volta os binários para os do backup da última atualização
 ApplyAppUpdate — Atualiza o **app desktop** (`rustploy-gui`) desta máquina para o da… | daemon: observability/apply_update::handle_app | gui: — | web: —
 
 ## Git providers
-GitProviderList | daemon: git/git_provider_list | gui: handlers/bundle_import, handlers/connection, handlers/jobs, handlers/services, handlers/settings, new_job_window | web: app, screens/service_bundle, screens/service_detail
+GitProviderList | daemon: git/git_provider_list | gui: handlers/bundle_import, handlers/connection, handlers/services, handlers/settings, job_config | web: app, screens/service_bundle, screens/service_detail
 GitProviderCreate | daemon: git/git_provider_create | gui: models/git_provider | web: app
 GitProviderDelete — Remove uma conta git. | daemon: git/git_provider_delete | gui: handlers/settings | web: app
 GitOAuthStart — Returns the Gitea authorization URL for the client to open in a… | daemon: git/git_oauth_start | gui: models/git_provider | web: app
-GitRepoList | daemon: git/git_repo_list | gui: handlers/jobs, handlers/services, new_job_window | web: app, screens/service_detail
-GitBranchList | daemon: git/git_branch_list | gui: handlers/jobs, handlers/services, new_job_window | web: app, screens/service_detail
+GitRepoList | daemon: git/git_repo_list | gui: handlers/services, job_config | web: app, screens/service_detail
+GitBranchList | daemon: git/git_branch_list | gui: handlers/services, job_config | web: app, screens/service_detail
 
 ## Wizard "Novo serviço"
 WizardCatalog | daemon: services/wizard::catalog | gui: handlers/wizard | web: app

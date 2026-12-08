@@ -1,5 +1,7 @@
 # Plano: jobs com a mesma interface dos serviços
 
+> As escolhas "janela de edição mantida" e "variáveis em janela" foram revertidas na v0.1.129: veja `plano-ajustes-da-tela-do-job.md`.
+
 > Escrito em 2026-12-07, a pedido do dono. **F0, F1 e F2 feitas na v0.1.126** (2026-12-08). **F3, F4 e F5 feitas na v0.1.128.**
 > Escolhas conservadoras da v0.1.128: a aba **Geral** mostra a configuração e **✎ Editar** continua abrindo a janela de
 > formulário (não duplicar o seletor Git); **Execuções** e **Logs** viraram uma aba só; a fila de pré-deploy na aba do

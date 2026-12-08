@@ -445,7 +445,14 @@ function test_job_open__abre_a_tela_com_nome_e_fonte()
 function test_job_name__grava_so_o_nome()
 function test_job_name__vazio_nao_grava()
 function test_job_description__grava_quando_muda()
-function test_job_env_open__vai_direto_para_as_variaveis()
+local com_job(campos) — Aba Geral: o formulário do job aberto.
+function test_job_form__recorrencia_semanal()
+function test_job_form__recorrencia_de_intervalo_e_diaria()
+function test_job_form__fonte_git()
+function test_job_config_save__grava_com_job_update()
+function test_job_config_save__sem_main_service_nao_grava()
+function test_job_open__destaque_de_quem_abriu() — - o destaque da barra lateral é de quem abriu o job
+function test_job_form__trocar_fonte_e_recorrencia() — - os botões do formulário (fonte e recorrência) funcionam na tela do job
 
 ### misc.test.luau — Handlers que só mexem no ctx, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
 local nova(ctx_inicial)
@@ -830,7 +837,7 @@ function test_trocar_de_servico_limpa()
 
 ## rustploy-gui/tests/windows/
 
-### new_job.test.luau — Janela "Novo job" (scripts/new_job_window.luau): passos do assistente, modo edição e a validação do…
+### new_job.test.luau — Janela "Novo job" (scripts/new_job_window.luau): passos do assistente e a validação do formulário.
 local nova(ctx_inicial)
 local conectada(campos) — `api_url` semeado: sem ele new_job_create para antes de validar qualquer campo.
 function test_novo_job_init__abre_escolhendo_o_projeto_com_o_formulario() — - abre escolhendo o projeto, com o formulário zerado
@@ -839,18 +846,6 @@ function test_novo_job_init__a_fonte_do_compose_comeca_em_colado_com_o() — - a
 function test_novo_job_init__os_catalogos_semeados_pelo_pai_ficam_a() — - os catálogos semeados pelo pai ficam à disposição
 function test_novo_job_init__sem_catalogo_os_projetos_nascem() — - sem catálogo os projetos nascem []
 function test_novo_job_init__os_dias_da_semana_vem_do_formatador() — - os dias da semana vêm do formatador
-local editando(job)
-function test_novo_job_modo_edicao__pula_direto_para_o_formulario_e_preenche() — - pula direto para o formulário e preenche o job
-function test_novo_job_modo_edicao__job_pausado_vem_desmarcado() — - job pausado vem desmarcado
-function test_novo_job_modo_edicao__recorrencia_de_intervalo() — - recorrência de intervalo
-function test_novo_job_modo_edicao__recorrencia_diaria_vira_hh_mm() — - recorrência diária vira HH:MM
-function test_novo_job_modo_edicao__recorrencia_semanal_guarda_o_dia_e_o() — - recorrência semanal guarda o dia e o horário
-function test_novo_job_modo_edicao__sem_recorrencia_ou_desconhecida_e_manual() — - sem recorrência (ou desconhecida) é manual com os padrões
-function test_novo_job_modo_edicao__job_com_fonte_git_troca_a_fonte_e_os() — - job com fonte git troca a fonte e os campos do picker
-function test_novo_job_modo_edicao__git_sem_compose_path_usa_o_padrao() — - git sem compose_path usa o padrão
-function test_novo_job_modo_edicao__envs_do_job_ficam_guardadas_para_salvar() — - as envs do job ficam guardadas para o "Salvar" reenviá-las (o painel as - gerencia direto no…
-function test_novo_job_passo_env_avalia() — - o painel de envs é um passo da janela e a tela avalia
-function test_novo_job_modo_edicao__json_de_edicao_ilegivel_e_ignorado_abre() — - JSON de edição ilegível é ignorado: abre como job novo
 local com_catalogo()
 function test_novo_job_passos__escolher_o_projeto_filtra_os_servicos_dele_e() — - escolher o projeto filtra os serviços dele e avança
 function test_novo_job_passos__outro_projeto_outros_servicos() — - outro projeto, outros serviços

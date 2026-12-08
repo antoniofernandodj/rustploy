@@ -109,6 +109,7 @@ local in_use(item) — Os serviços no ar que usam o item, em qualquer projeto.
 local cards(category) — Uma grade de cards por categoria, com o MESMO card de serviço do projeto.
 local publish_access() — Aba "Acessos" do item aberto na tela de serviço.
 function M.publish()
+function M.is_infra(service_id) — Se o serviço é da infra, pelo que já está na memória (sem esperar o daemon).
 function M.load()
 local trimmed(value)
 local fail(response)
@@ -124,12 +125,11 @@ function infra_remove(resource_id)
 function infra_revoke(access)
 
 ### job_screen.luau — a tela de um job (shell/job.component.gv): nome e descrição editados no lugar, abas Geral…
-local load_general(job) — O que a aba Geral mostra; a edição continua na janela de formulário.
 local load_runs(job_id)
 local show(job_id, tab_name)
 function M.open(job_id)
 function job_open(job_id)
-function job_env_open(job_id) — "$" do card: a tela do job já na aba das variáveis.
+function job_config_save() — "Salvar" da aba Geral.
 function job_tab(tab_name)
 function M.back()
 function job_back()
@@ -147,7 +147,6 @@ function job_toggle(job_id) — Pausa/ativa um job: `JobUpdate` substitui o regi
 local open_new_job(preset) — Abre a janela de cadastro de job (motor Glacier próprio, isolado).
 function open_new_job_window()
 function open_new_job_for_service() — "+ Novo job" da aba Jobs do serviço.
-function open_edit_job_window(job_id) — Abre a MESMA janela em modo edição: pula os passos 1/2 (projeto/serviço gatilho não são editáveis…
 function open_job_logs_window(job_run_id) — Logs da última execução de um job — mesma janela genérica de logs (log_window.gv/.luau) usada por…
 local pre_deploy_warning(job_id) — O daemon tira o job apagado da fila de pré-deploy dos serviços sem avisar: a confirmação nomeia…
 function job_delete(job_id)
@@ -192,7 +191,7 @@ function M.seed() — Semeia as chaves que a aba lê (antes do primeiro load).
 function M.load() — Recarrega a lista do projeto aberto e os servidores que ele pode usar.
 
 ### projects.luau — grade de projetos: criar/editar/remover projeto, variáveis de ambiente de projeto, ações de serviço…
-function open_project(project_id) — Abrir a lista de serviços de um projeto (grade read-only via snapshot).
+function open_project(project_id, tab_name) — Abrir a lista de serviços de um projeto (grade read-only via snapshot).
 function open_new_project_window() — Abre a janela de cadastro de projeto (motor Glacier próprio, isolado).
 function open_services_reorder_window() — Abre a janela "Reordenar serviços" do projeto aberto, semeada com os serviços na ordem atual (a do…
 function on_broadcast(event, payload) — Recebe mensagens de OUTRAS janelas (glacier broadcast).
@@ -330,7 +329,7 @@ local pre_deploy_checks_ids(spec) — Fila efetiva de pré-deploy check: `pre_de
 function copy_container_name(name) — Copiar nome/id do container do card (valor de item do ForEach: o `clipboard:` da markup não o…
 function copy_container_id(container_id)
 function copy_ctx(key) — Botões "Copiar" da markup: copia o valor da chave de contexto e avisa por toast (o `clipboard:`…
-function open_service(service_id) — Abrir o detalhe de um serviço: navega e dispara o fetch (spec + logs + deployments + provedores…
+function open_service(service_id, tab_name) — Abrir o detalhe de um serviço: navega e dispara o fetch (spec + logs + deployments + provedores…
 function M.fetch_service_detail(service_id) — One-shot: monta TODAS as chaves svc_*/f_* do painel de detalhe (equivalente a…
 function M.load_shared_state(spec, service_id) — Preenche service_can_share / service_shared e, se compartilhado, a aba Databases: os databases dele…
 local shared_database_row(shared_database_id) — A linha (servidor ou consumidor) com esse id, das duas listas da aba.
