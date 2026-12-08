@@ -2350,3 +2350,12 @@ no `debian:13` (daemon, podman) e `debian:12` (app) com SHA-256 e assinatura; `i
 cards, o ▶ e o cabeçalho do projeto. Assinatura e instaladores (`debian:13`; `install.ps1` até o SHA-256); docs no ar.
 **Não verificado:** a web UI **visualmente** (só pelo teste de navegador); janela estreita e celular; a captura das docs
 pt está com o app em inglês. **Atualizar é seguro:** só interface.
+
+## v0.1.127 (2026-12-08): conferências estáticas do app e sintaxe nova das ações (app 0.1.117; daemon segue 0.1.98)
+
+- Interno, sem mudança de tela: 64 ações na forma de chamada (`action = tab("domains")`), `type = action` nas 4 props,
+  avisos do `luau-lsp` zerados e `tools/check-gui.sh` (`make check-gui` e CI, com o CLI do glacier em 0.36.0).
+
+**Verificado:** `glacier test` (568), layout (8), testes Rust e clippy do app, CI verde, cliques no app em X virtual
+(menu, abas do projeto, do serviço, do provedor e do Runtime); a barreira falha com handler inexistente e com tipo
+errado; assinatura e instaladores. **Atualizar é seguro:** só o app.
