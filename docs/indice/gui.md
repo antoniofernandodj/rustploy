@@ -242,6 +242,7 @@ function test_fila_de_pre_deploy__fila_e_disponiveis_juntos_cobrem_todos_os() �
 function test_fila_de_pre_deploy__sem_jobs_da() — - sem jobs dá []
 function test_historico__cada_execucao_com_seu_estado_codigo_de_saida_e() — - cada execução com seu estado, código de saída e horários
 function test_historico__sem_execucoes_da() — - sem execuções dá []
+function test_grade_de_jobs__ordena_e_completa_a_fileira() — - a grade de cards ordena por projeto e nome e completa a fileira
 
 ### links.test.luau — Vínculos (aba Advanced): docs/plano-recursos-e-vinculos.md.
 local par(id, nome, projeto, extras)
@@ -670,8 +671,9 @@ local docker()
 function test_docker_cada_aba() — - cada aba do Docker avalia
 function test_docker_a_celula_da_linha_e_avaliada() — - a célula da tabela sai avaliada com a linha (`@c.name`), não só o cabeçalho
 function test_docker_registry_com_repositorio_selecionado() — - o registry com um repositório selecionado lista as tags
-function test_agenda_job_parado() — - job parado: estado frio e todas as ações no painel — menos cancelar O painel "Ações do job" mora…
-function test_agenda_job_rodando() — - job rodando: quente, cancelável, e não oferece rodar de novo
+local grade(job) — Uma fileira da grade com os campos que o card de job recebe.
+function test_agenda_job_parado() — - job parado: estado frio e as ações no card — menos cancelar
+function test_agenda_job_rodando() — - job rodando e pausado: cancelável, retomável, sem rodar de novo
 local projeto()
 function test_projeto_cada_aba() — - cada aba do projeto avalia
 function test_projeto_abas_variaveis_e_secrets_mostram_o_conteudo() — - as abas Variáveis e Secrets mostram o conteúdo (o contador "Secrets (2)" - aparecia, mas a área…

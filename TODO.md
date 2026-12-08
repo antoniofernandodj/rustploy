@@ -12,10 +12,9 @@ servidores provaram na prática desde então (Chiquitos, Itemize e Itemize dev r
 Os planos concluídos foram para `docs/arquivo/`; o que eles ainda tinham por fazer e fazia sentido entrou aqui.
 Em `docs/` ficaram só os guias de referência e os planos que ainda não terminaram.
 
-- [ ] **Jobs com a mesma interface dos serviços** (Sidebar → Jobs, aba Jobs do projeto e aba Jobs nova no serviço): cards com executar,
-  pausar, excluir, aquecer, logs e variáveis; tela própria do job com nome e descrição editados no lugar. Junto,
-  **na tela de projeto o nome vai para o lado do botão "‹ Projetos"**, como na tela de serviço (F0, sai sozinho).
-  Plano em `docs/plano-jobs-como-servicos.md`.
+- [ ] **Jobs com a mesma interface dos serviços: faltam F3 a F5** (tela própria do job, `JobRename` com nome e
+  descrição no lugar, e a aba Jobs no serviço com a fila de pré-deploy). Os cards (F1/F2) e o cabeçalho do projeto
+  saíram na v0.1.126. Plano em `docs/plano-jobs-como-servicos.md`.
 - [ ] **GUI: sintaxe estável, tipos de ponta a ponta e ViewModel nas demais telas** (começando pelos serviços).
   Plano em `docs/plano-tipagem-viewmodel-sintaxe.md`; começar pela F0, porque hoje o contrato do `ctx` não é
   aplicado, o `ctx.d.luau` está velho e a CI não roda `glacier check` nem `luau-lsp`. O que já foi migrado está em

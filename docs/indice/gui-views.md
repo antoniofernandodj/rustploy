@@ -118,6 +118,12 @@ imports: StateCell
 usa: StateCell
 handlers: job_delete, job_env_open, job_rebuild, job_run_cancel, job_run_now, job_toggle, job_warm, open_edit_job_window, open_job_logs_window
 
+### job_card.component.gv — Card de job (Sidebar → Jobs e aba Jobs do projeto), com a cara do card de serviço.
+<component>
+props: filler, id, name, description, description_whole, description_truncated, description_popover_key, owner, recurrence, has_recurrence, next_run_at, enabled, running, last_run_id, last_run_label, last_run_kind, warm_label, warm_kind, warm_reason, is_warm
+usa: rp-badge
+handlers: job_delete, job_env_open, job_rebuild, job_run_cancel, job_run_now, job_toggle, job_warm, open_edit_job_window, open_job_logs_window
+
 ### job_env_panel.component.gv — Painel das envs e dos secrets de UM job, com os mesmos botões da aba Environment do serviço.
 <component>
 imports: EnvRow
@@ -217,8 +223,8 @@ handlers: open_project
 
 ### schedules.component.gv — Seção `schedules` (view = schedules) das telas globais; importada por home.component.gv.
 <component>
-imports: JobActions, StatCard, StateCell
-usa: JobActions, StatCard, StateCell
+imports: JobCard, StatCard
+usa: JobCard, StatCard
 handlers: open_new_job_window
 
 ### settings.component.gv — Seção `settings` (view = settings) das telas globais; importada por home.component.gv.
@@ -488,8 +494,8 @@ motor: field
 
 ### project_jobs.component.gv — Aba Jobs do projeto.
 <component>
-imports: JobActions, StateCell
-usa: JobActions, StateCell
+imports: JobCard
+usa: JobCard
 handlers: open_new_job_window
 
 ### project_secrets.component.gv — Aba Secrets do projeto; a condição de carregamento vai na chamada.

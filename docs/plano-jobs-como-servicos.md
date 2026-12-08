@@ -1,6 +1,9 @@
 # Plano: jobs com a mesma interface dos serviços
 
-> Escrito em 2026-12-07, a pedido do dono. Nada implementado ainda.
+> Escrito em 2026-12-07, a pedido do dono. **F0, F1 e F2 feitas na v0.1.126** (2026-12-08). F3, F4 e F5 não começaram.
+> Escolhas desta entrega: o card tem **✎ Editar** (a janela de formulário) no lugar de **Abrir**, que depende da tela
+> do job (F3), e ganhou **↻** (reconstruir) para não sobrar ação só no menu ⋯. O componente `job_actions` e a janela
+> de ações da web UI ficaram no código sem uso, para a F3 decidir.
 
 ## Objetivo
 
@@ -160,3 +163,7 @@ Só `JobRename` é novo no daemon, e é um comando a mais: nada muda no que est�
 - Excluir um job do pré-deploy mostra os serviços afetados.
 - Montar, reordenar e esvaziar a fila pela aba do serviço e conferir que o deploy roda na ordem mostrada.
 - `make lint`, `make test`, `glacier test`.
+
+## Atualizar um servidor em produção (F0–F2)
+
+Só interface (app e web UI): nada no estado nem no protocolo muda, por isso não houve teste de atualização com dados.

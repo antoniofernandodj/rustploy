@@ -185,6 +185,7 @@ local grid_metrics()
 local grid_cols()
 local description_first_line(description) — Primeira linha não vazia da descrição, cortada para caber no card.
 local description_whole(description) — Descrição inteira, aparada: é o que o popover do cartão de serviço mostra.
+function M.job_grid(rows_json, show_owner) — Cards de job em fileiras de N colunas.
 local order_with_environments(projects) — Card de projeto, agregando contagem de serviços de `pairs_`.
 local description_budget()
 local project_card(project, service_pairs)
