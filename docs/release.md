@@ -2315,3 +2315,7 @@ virtual e daemon isolado: token PAT, wizard Postgres, card, aba Acessos, trava d
 **Não verificado:** webui só pelos testes de navegador com API simulada; broker e storage pelo wizard; colar com
 Ctrl+V; Windows. Não houve teste de atualização com dados: nada no estado muda (só uma recusa e um campo de resposta).
 **Atualizar é seguro**; voltar de versão perde só a recusa e as telas.
+
+Release publicada e assinada (9 arquivos). Comando de uma linha num `debian:12` (podman): daemon 0.1.95 e app
+0.1.113 com SHA-256 e assinatura conferidos; `install.ps1` num PowerShell de Linux até o SHA-256. Docs no ar
+(0 links quebrados). Esta máquina **não** foi atualizada: o daemon local recusa (`allow_agent_apply` desligado).
