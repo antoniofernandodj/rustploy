@@ -2401,3 +2401,17 @@ corrigido. **Não verificado:** o clique na web UI de ponta a ponta (coberto por
 
 **Atualizar um servidor com dados é seguro nas duas:** nada gravado muda, por isso não houve teste de atualização.
 Esta máquina não foi atualizada (`allow_agent_apply` desligado).
+
+## v0.1.131 (2026-12-08): o agente orienta o deploy (daemon 0.1.102, app 0.1.119 sem mudança)
+
+- **Entrou:** ferramenta MCP `deploy_guide` (infra compartilhada e volumes, segredos, API/frontend/worker/agendados,
+  jobs de lint, testes, migrações e seed); instruções e manual mandam lê-la antes de criar algo; `aviso` na
+  resposta quando se cria banco/fila/storage havendo instância compartilhada do mesmo motor. Plano em
+  `docs/plano-roteiro-de-deploy-para-o-agente.md`.
+- **Verificado:** `make lint` e `make test`; MCP num daemon isolado (instruções, ferramenta, aviso para Postgres e
+  Redis, ausência dele nos outros casos, senha de 8 recusada); CI sem tag; somas e assinaturas; `install.sh` num
+  `debian:12`; `install.ps1` até o SHA-256; docs pt/en no ar.
+- **Não verificado:** um agente real seguindo o roteiro num repositório de verdade; os exemplos de Compose do
+  roteiro rodando como job.
+- **Atualizar com dados:** seguro. Sem mudança de dados, de formato ou de comando; voltar de versão também.
+- Esta máquina **não** foi atualizada: `allow_agent_apply` desligado.
