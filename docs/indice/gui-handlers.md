@@ -78,7 +78,7 @@ local release_label(number)
 local note_label(note) — O que a tela diz quando um par não tem botão (ou o que o botão vai fazer).
 local change_rows(changes)
 function M.load()
-function environment_create()
+function M.create(typed_name)
 function environment_open(project_id)
 function environment_open_origin()
 function environment_refresh()
@@ -89,7 +89,7 @@ local open_destroy(project_id, name)
 function environment_destroy_here()
 function environment_destroy_ask(project_id)
 function environment_destroy_cancel()
-function environment_destroy_confirm()
+function M.destroy(typed_text, delete_volumes)
 
 ### history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão "voltar" do mouse; o motor chama `on_back()`, em…
 local snapshot()
@@ -115,12 +115,11 @@ local trimmed(value)
 local fail(response)
 local succeed(message)
 function infra_refresh()
-function infra_pick(key, value)
 function infra_plan(service_id)
 function infra_plan_cancel()
 function infra_adopt()
 function infra_release(service_id)
-function infra_grant()
+function M.grant(project_id, typed_name)
 function infra_remove(resource_id)
 function infra_revoke(access)
 
@@ -222,9 +221,9 @@ function M.service_row(service) — - A linha de um serviço na tela, a partir d
 local apply(info)
 function M.load() — - Lê em que ponto a recuperação está e, enquanto roda, repolla.
 function recover_refresh()
-function M.fill_from_kit(kit) — - Preenche os quatro campos a partir de um kit já lido.
-function recover_load_kit() — - "Carregar arquivo de recuperação": lê o `.rpkit` gerado junto com a chave - e preenche…
-function recover_start() — - Passo 1: traz a infra do git, recifra os segredos e lista o que foi achado.
+function M.announce_kit(kit) — - Anuncia o kit lido.
+function M.load_kit() — - "Carregar arquivo de recuperação": lê o `.rpkit` gerado junto com a chave - e preenche…
+function M.start(form) — - Passo 1: traz a infra do git, recifra os segredos e lista o que foi achado.
 function recover_run() — - Passo 2: restaura os dados e sobe os serviços na ordem das dependências (em - segundo plano).
 function recover_cancel()
 
@@ -234,9 +233,8 @@ local refresh_flags() — - Deriva do estado (`configured`, `generated`) as flag
 function M.load() — - Lê se há chave configurada e qual é a pública.
 local save_file_now()
 function recovery_key_open() — - Abre a aba (usada pelos avisos de "sem chave" em Backups e Sincronização).
-function recovery_key_provider_pick(provider_id) — - O `<select>` da conta Git só escreve na chave via `on_change`.
-function M.missing_field() — - O que falta para gerar o arquivo, ou `nil` se está tudo lá.
-function recovery_key_generate() — - Gera a chave e já baixa o arquivo de recuperação em Downloads.
+function M.missing_field(remote_text, provider_id) — - O que falta para gerar o arquivo, ou `nil` se está tudo lá.
+function M.generate(form) — - Gera a chave e já baixa o arquivo de recuperação em Downloads.
 function recovery_key_save_again() — - "Baixar de novo" (a pessoa moveu/apagou o arquivo antes de guardar).
 function recovery_key_copy()
 function recovery_key_dismiss() — - "Guardei em lugar seguro": esquece a privada.
@@ -247,7 +245,7 @@ function registry_close_repo()
 function registry_remove_tag(tag_name)
 function registry_remove_repo(name)
 function registry_gc()
-function registry_retention_save() — Salva a política de retenção de tags (ligar/desligar e quantas manter).
+function M.save_retention(enabled, keep_text) — Salva a política de retenção de tags (ligar/desligar e quantas manter).
 function registry_refresh_tokens() — ── Tokens de acesso (Basic auth) ──────────────────────────────────────── Lista não vem no snapshot…
 function registry_open_token_window() — Abre a janela separada de criação (segredo só aparece lá, uma vez — ver…
 function registry_remove_token(name)
@@ -306,12 +304,11 @@ function M.run_label(run) — - Uma linha para a última operação: "backup · 
 function M.form_from_policy(policy) — - O formulário (como mora no `ctx`: flags bool, campos em texto) a partir da - política do daemon.
 function M.policy_from_values(form) — - O `BackupPolicy` do protocolo (horário em UTC) a partir dos valores do - formulário.
 local fill_form(policy)
-local policy_from_form()
 local apply(list, fill)
 function M.load(fill) — - Lê os backups e a última operação; enquanto roda (e a aba segue aberta) - repolla.
 function service_backup_refresh()
 function service_backup_now()
-function service_backup_policy_save()
+function M.save_policy(values)
 function service_backup_restore(key)
 function service_backup_delete(key)
 
@@ -336,11 +333,11 @@ local shared_database_row(shared_database_id) — A linha (servidor ou consumido
 function shared_database_edit_reset()
 function shared_database_edit(shared_database_id) — Abre o formulário de edição com os valores atuais (nas duas pontas).
 function shared_database_edit_cancel()
-function shared_database_edit_save() — Grava: env var (renomeia sem perder o valor) e limites.
+function M.update_shared_database(form) — Grava: env var (renomeia sem perder o valor) e limites.
 function shared_enable()
 function shared_disable()
 function shared_database_show(shared_database_id)
-function shared_database_create()
+function M.create_shared_database(form)
 function shared_database_delete(shared_database_id)
 function migration_refresh()
 function migration_rollback()
@@ -361,13 +358,13 @@ function link_edit(target_id) — "Editar": carrega o vínculo no formulário; s
 function link_edit_cancel()
 function link_add() — "Este serviço usa ...": acrescenta o vínculo.
 function link_delete(target_id)
-function consumer_add() — "Quem usa este serviço": a mesma edição, feita do lado de quem é usado (grava no serviço…
+local add_consumer(picked) — "Quem usa este serviço": a mesma edição, feita do lado de quem é usado (grava no serviço…
 function consumer_delete(consumer_id)
 function accept_links_toggle(_scope, value) — A trava do banco compartilhado: aceita vínculos novos de outros projetos?
-function dependency_add() — Adiciona o serviço escolhido às dependências.
+local add_dependency(picked) — Adiciona o serviço escolhido às dependências.
 function dependency_delete(dependency_id)
 local materialize_pre_deploy(spec) — Move o `pre_deploy_job_id` legado pra `pre_deploy_job_ids` — mesmo idioma de `materialize_domains`.
-function pre_deploy_check_add() — Adiciona o job escolhido (ctx.service_form_pre_deploy_check_add_job_id) ao FIM da fila — a ordem de…
+local add_pre_deploy_check(picked) — Adiciona o job escolhido ao FIM da fila — a ordem de adição É a ordem de execução; reordene…
 function pre_deploy_check_delete(job_id)
 function pre_deploy_check_reorder(reorder_json) — Reordena a fila (arraste): `v` é um JSON array de job_ids na nova ordem (mesmo formato de…
 local split_registry_image(image) — Separa `host/repo:tag` em (repo, tag).
@@ -383,7 +380,7 @@ function archive_upload()
 function M.data_reset()
 function M.data_parts_text(parts) — - Texto das partes do plano: uma por linha, `BD`/`VOL` na frente.
 function M.data_load() — - Abre a aba: pede o plano (só metadados) e mostra o que um export levaria.
-function data_export()
+function M.export_data(encrypt)
 function data_pick_file()
 function data_preview() — - 1º passo: o daemon confere o pacote e diz o que seria substituído (nada - muda).
 function data_confirm() — - 2º passo: confirmado, envia de novo e aplica.
@@ -441,11 +438,12 @@ local delete_log_executions(keys, message)
 function log_exec_delete(key)
 function log_exec_delete_selected()
 function open_logs_window() — Abre os "Logs de execução" — só a execução ATUAL (ou a mais recente, com o serviço parado) — numa…
+function M.add_picked(kind, picked) — - O botão "adicionar" de `service/pick_and_add.component.gv`.
 
 ### settings.luau — Settings (Web Server) e Settings → Git (provedores Gitea: conectar via OAuth/PAT, atualizar lista…
 local git_provider_refresh_list()
 local git_provider_users(provider_id) — Quem (serviço ou job) ainda clona com esta conta, como "projeto/nome" — do snapshot.
-function settings_save() — Settings → Web Server → Salvar.
+function M.save(typed_email, typed_registry_domain) — Settings → Web Server → Salvar.
 function git_provider_delete(provider_id)
 function infra_download()
 local docker_cleanup_apply_config(config) — A config gravada vira o formulário da aba (JSON, para a prop `saved` do ViewModel de Manutenção…
@@ -471,8 +469,7 @@ function update_rollback() — Volta os binários para os do backup da última a
 function settings_tab_pick(id) — Item do menu vertical de Settings (home/settings.component.gv): abre a seção.
 
 ### state_git.luau — Settings → Sync: a sincronização do estado de infra com um repositório git (Fases 6 e 7 de…
-function state_git_provider_pick(provider_id) — O <select> da conta Git só escreve na chave via on_change.
-function state_git_save() — Liga/desliga/configura.
+function M.save(form) — Liga/desliga/configura.
 function state_git_clear() — Limpa a configuração do sync: modo `off` e sem repositório, branch nem conta.
 function state_git_sync_now() — "Sincronizar agora": commit pendente, fetch, aplicação do que veio de fora e push.
 function state_git_resume() — Depois de resolver à mão (por SSH): o daemon RELÊ a pasta e valida antes de voltar a andar.
@@ -511,7 +508,7 @@ function volumes_refresh()
 function volumes_toggle(key, value)
 function volumes_adopt(volume_name)
 function volumes_adopt_cancel()
-function volumes_adopt_confirm()
+function M.adopt(service_id, typed_target)
 function volumes_remove(volume_name)
 function compose_volume_pick()
 function compose_volume_cancel()

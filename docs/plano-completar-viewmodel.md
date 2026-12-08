@@ -1,8 +1,17 @@
 # Plano: completar a migração da rustploy-gui para ViewModel
 
-**Status:** lote 1 começado (2026-12-08): só a aba **Migrar** foi migrada; o resto não começou.
-No caminho, três `select` já publicados estavam vazios e foram corrigidos (ver abaixo). Continua o F4/F5 de
-[`plano-tipagem-viewmodel-sintaxe.md`](plano-tipagem-viewmodel-sintaxe.md).
+**Status:** parcialmente implementado (2026-12-08, app 0.1.121). **Não está concluído.**
+
+Migrado e conferido na tela (digitado, enviado e lido no que o daemon recebeu): Migrar, ambientes (criar e
+destruir), retenção do registry, bancos compartilhados (criar e editar), adotar volume, política de backup,
+Settings → Web Server, Sync, Recuperar e Chave de recuperação, adicionar consumidor.
+Migrado e coberto só por teste, sem clique: exportar dados, dar acesso na Infra, adicionar dependência e job
+de pré-deploy (os dois últimos usam o mesmo componente do consumidor).
+
+**Falta:** aba General; editor de vínculos (Avançado); novo serviço/wizard; novo job e `job_config`; janelas
+de novo projeto, token do registry e exportar serviço; login; adicionar variável e secret; rotas do Ingress.
+
+Continua o F4/F5 de [`plano-tipagem-viewmodel-sintaxe.md`](plano-tipagem-viewmodel-sintaxe.md).
 
 ## O problema
 
@@ -19,6 +28,7 @@ formulário guarda o próprio estado. Só 9 arquivos usam o novo; cerca de 40 ai
 | `:value = @expr` num input aparecia vazio | app 0.1.108 | em campo editável só `::value`; para exibir, `text` |
 | `::value = @linha.campo` dentro de `each` vira chave literal | revertido | não migrar linhas dinâmicas antes do motor suportar |
 | `select(::options = @prop)` abre **vazio** (bancos do projeto, montar volume e "usar secret") | app 0.1.120 | lista do `select` lida direto do `ctx`; o `check-gui` falha se for `prop` |
+| Literal sem aspas (`kind = consumer`) não chega em `vm.props` e o botão não faz nada | app 0.1.121 | literal que o ViewModel lê vai entre aspas ou vira comando próprio; clicar |
 | Erro de campo nunca aparecia (`error_prefix`) | app 0.1.67 | conferir o erro na captura |
 
 **Regra:** um formulário só conta como migrado depois de, num Xvfb com daemon isolado, ter sido digitado,

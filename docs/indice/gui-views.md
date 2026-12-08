@@ -183,6 +183,11 @@ props: name, description, logo, logo_kind, action
 
 ## rustploy-gui/views/home/
 
+### adopt_volume.component.gv — Adotar um volume sem dono: o serviço (Application) e o caminho no container.
+<component>
+props: session
+handlers: mount, volumes_adopt_cancel
+
 ### deploy_engine.component.gv — Seção `deploy_engine` (view = deploy_engine) das telas globais; importada por home.component.gv.
 <component>
 imports: EngineExecutandoTab, EngineFilaTab, EngineHistoricoTab, StatCard, TabButton
@@ -237,9 +242,9 @@ handlers: settings_tab_pick
 
 ### volumes.component.gv — Tela Volumes (handlers/volumes.luau): os volumes que guardam dados, com quem monta cada um (serviço…
 <component>
-imports: StatCard
-usa: StatCard
-handlers: volumes_adopt, volumes_adopt_cancel, volumes_adopt_confirm, volumes_refresh, volumes_remove, volumes_toggle
+imports: AdoptVolumeForm, StatCard
+usa: AdoptVolumeForm, StatCard
+handlers: volumes_adopt, volumes_refresh, volumes_remove, volumes_toggle
 
 ## rustploy-gui/views/home/deploy_engine/
 
@@ -283,8 +288,14 @@ handlers: docker_only_used, docker_prune_networks, docker_remove_network
 
 ### registry.component.gv — Registry — repositórios/tags do registry OCI embutido (Fase 1: só push/pull via docker CLI; sem…
 <component>
-handlers: registry_close_repo, registry_gc, registry_open_repo, registry_open_token_window, registry_remove_repo, registry_remove_tag, registry_remove_token, registry_retention_save
-motor: field
+imports: RetentionForm
+usa: RetentionForm
+handlers: registry_close_repo, registry_gc, registry_open_repo, registry_open_token_window, registry_remove_repo, registry_remove_tag, registry_remove_token
+
+### retention_form.component.gv — Retenção de tags do registry: ligar e quantas tags manter.
+<component>
+props: saved_enabled, saved_keep_last
+handlers: save
 
 ### volumes.component.gv — Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela stack Compose) ou, se o…
 <component>
@@ -319,7 +330,14 @@ comandos: pick_kind, connect, refresh, copy_redirect
 
 ### gitsync.component.gv — Settings → Sincronização: o estado de infra (projetos, serviços, jobs, secrets cifrados) versionado…
 <component>
-handlers: infra_download, recovery_key_open, state_git_allow_finding, state_git_block_again, state_git_clear, state_git_dismiss_removal, state_git_provider_pick, state_git_resolve_local, state_git_resolve_remote, state_git_resume, state_git_save, state_git_sync_now
+imports: GitSyncForm
+usa: GitSyncForm
+handlers: infra_download, recovery_key_open, state_git_allow_finding, state_git_block_again, state_git_dismiss_removal, state_git_resolve_local, state_git_resolve_remote, state_git_resume
+
+### gitsync_form.component.gv — Configuração do Git Sync: modo, repositório, conta e branch.
+<component>
+props: saved_mode, saved_remote, saved_branch, saved_provider_id
+handlers: save, state_git_clear, state_git_sync_now
 
 ### language.component.gv — Idioma: escolha do idioma da interface (antes ficava na barra do topo e no login).
 <component>
@@ -338,11 +356,24 @@ comandos: save, run_now
 
 ### recover.component.gv — Settings → Recuperar: recuperar este servidor (git + chave de recuperação + backups no S3), Fase 4…
 <component>
-handlers: recover_cancel, recover_load_kit, recover_run, recover_start
+imports: RecoverForm
+usa: RecoverForm
+handlers: recover_cancel, recover_run
+
+### recover_form.component.gv — Dados para recuperar o servidor.
+<component>
+handlers: load_kit, start
+
+### recovery_file_form.component.gv — O que vai no arquivo de recuperação junto com a chave (parte do que o Git Sync usa).
+<component>
+props: saved_remote, saved_branch, saved_provider_id
+handlers: generate
 
 ### recoverykey.component.gv — Settings → Chave de recuperação (plano em docs/arquivo/plano-chave-de-recuperacao.md).
 <component>
-handlers: recovery_key_copy, recovery_key_dismiss, recovery_key_generate, recovery_key_provider_pick, recovery_key_save_again
+imports: RecoveryFileForm
+usa: RecoveryFileForm
+handlers: recovery_key_copy, recovery_key_dismiss, recovery_key_save_again
 
 ### updates.component.gv — Atualizações: pergunta ao daemon se há release mais nova (Command::CheckUpdate).
 <component>
@@ -350,20 +381,34 @@ handlers: copy_ctx, update_app_apply, update_app_cancel, update_apply, update_ch
 
 ### web.component.gv — Web Server (default)
 <component>
-handlers: copy_ctx, settings_save
+imports: WebServerForm
+usa: WebServerForm
+handlers: copy_ctx
+
+### web_form.component.gv — E-mail do Let's Encrypt e domínio público do registry.
+<component>
+props: saved_email, saved_registry_domain
+handlers: save
 
 ## rustploy-gui/views/service/
 
 ### access.component.gv — Aba "Acessos" de um item da Infra (handlers/infra.luau): quais projetos o alcançam, o que cada um…
 <component>
-handlers: infra_grant, infra_pick, infra_release, infra_remove, infra_revoke
+imports: InfraGrantForm
+usa: InfraGrantForm
+handlers: infra_release, infra_remove, infra_revoke
 
 ### advanced.component.gv — Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências (ordem de subida) e…
 <component>
-imports: AdvancedRuntimeForm
-usa: AdvancedRuntimeForm
-handlers: accept_links_toggle, consumer_add, consumer_delete, dependency_add, dependency_delete, link_add, link_delete, link_edit, link_edit_cancel, link_form_field, link_target_pick
+imports: AdvancedRuntimeForm, PickAndAdd
+usa: AdvancedRuntimeForm, PickAndAdd
+handlers: accept_links_toggle, consumer_delete, dependency_delete, link_add, link_delete, link_edit, link_edit_cancel, link_form_field, link_target_pick
 motor: field
+
+### backup_policy.component.gv — Política de backup no S3: liga, frequência, horário (UTC), cópias e parar o serviço.
+<component>
+props: session, saved_enabled, saved_kind, saved_hours, saved_time, saved_weekday, saved_keep, saved_stop
+handlers: save
 
 ### connection.component.gv — Connection (valores copiáveis)
 <component>
@@ -372,15 +417,15 @@ handlers: copy_ctx, shared_disable, shared_enable
 
 ### dados.component.gv — Dados do serviço: exportar/importar os volumes (ou o dump do banco)
 <component>
-imports: VolumeAttachForm
-usa: VolumeAttachForm
-handlers: data_confirm, data_export, data_pick_file, data_preview, service_backup_delete, service_backup_now, service_backup_policy_save, service_backup_refresh, service_backup_restore, service_volume_detach
-motor: field
+imports: BackupPolicyForm, ExportData, VolumeAttachForm
+usa: BackupPolicyForm, ExportData, VolumeAttachForm
+handlers: data_confirm, data_pick_file, data_preview, service_backup_delete, service_backup_now, service_backup_refresh, service_backup_restore, service_volume_detach
 
 ### databases.component.gv — Databases (só no servidor compartilhado): os databases dele, para quais projetos, com Editar.
 <component>
-handlers: copy_ctx, shared_database_create, shared_database_delete, shared_database_edit, shared_database_edit_cancel, shared_database_edit_save, shared_database_show
-motor: field
+imports: EditSharedDatabaseForm, NewSharedDatabaseForm
+usa: EditSharedDatabaseForm, NewSharedDatabaseForm
+handlers: copy_ctx, shared_database_delete, shared_database_edit, shared_database_show
 
 ### deployments.component.gv — Deployments
 <component>
@@ -398,11 +443,21 @@ local services() — Os handlers do serviço (salvar com toast e refazer o detal
 local find_row(list, field, value) — A linha de uma lista que chegou por prop, achada por um campo.
 comandos: add_domain, remove_domain, add_tcp_port, toggle_tcp_tls, remove_tcp_port, suggest_ports, pick_port
 
+### edit_shared_database.component.gv — Edição de um database compartilhado: variável, limites e como entregar.
+<component>
+props: session, saved_env, saved_limit, saved_timeout
+handlers: save, shared_database_edit_cancel
+
 ### environment.component.gv — Environment
 <component>
 imports: EnvRow
 usa: EnvRow
 handlers: env_add, env_delete, env_export, env_import, env_new_use_secret, env_reorder, env_show_validation_errors, env_text_cancel, env_text_toggle, env_to_project, env_to_secret, secret_copy, service_secret_add, service_secret_add_show_validation_errors, service_secret_delete, service_secret_hide, service_secret_name_change, service_secret_reveal, service_secret_to_env, service_secret_to_project
+
+### export_data.component.gv — Exportar os dados do serviço, cifrados ou não.
+<component>
+props: session, encrypt_default
+handlers: export
 
 ### general.component.gv — General (source / build, editável)
 <component>
@@ -438,11 +493,16 @@ handlers: archive_upload, archive_upload_cancel, general_save
 props: service_id, saved, kinds
 handlers: save
 
+### infra_grant.component.gv — Dar a um projeto acesso a um item da Infra (banco, vhost, bucket ou a instância).
+<component>
+props: service_id
+handlers: grant
+
 ### jobs.component.gv — Aba "Jobs" do serviço: a fila de pré-deploy, na ordem em que roda, e os jobs que têm este serviço…
 <component>
-imports: JobCard
-usa: JobCard
-handlers: job_open, open_new_job_for_service, pre_deploy_check_add, pre_deploy_check_delete, pre_deploy_check_reorder
+imports: JobCard, PickAndAdd
+usa: JobCard, PickAndAdd
+handlers: job_open, open_new_job_for_service, pre_deploy_check_delete, pre_deploy_check_reorder
 
 ### logs.component.gv — Aba Logs do detalhe do serviço (importada por service.component.gv).
 <component>
@@ -452,6 +512,16 @@ handlers: log_exec_delete, log_exec_delete_selected, log_exec_open, log_exec_tog
 <component>
 props: service_id, default_database
 handlers: migration_discard, migration_refresh, migration_rollback, start
+
+### new_shared_database.component.gv — Novo database num servidor compartilhado, para um projeto consumidor.
+<component>
+props: service_id
+handlers: create
+
+### pick_and_add.component.gv — Escolher um item e adicioná-lo: dependência, consumidor ou job de pré-deploy.
+<component>
+props: kind, service_id, count, label
+handlers: submit_consumer, submit_dependency, submit_pre_deploy
 
 ### runtime.component.gv — O formulário de execução da aba Avançado: réplicas, comando de execução, autostart e auto-deploy…
 <component>
@@ -471,12 +541,21 @@ imports: StatCard, StateCell, TableLink
 usa: StatCard, StateCell, TableLink
 handlers: deployments_clear_finished
 
+### destroy_environment.component.gv — Destruir ambiente: o nome digitado é a confirmação, com a escolha de apagar os dados.
+<component>
+props: session, name_hint
+handlers: confirm_destroy, environment_destroy_cancel
+
 ### job.component.gv — Tela de um job (view = job), com a estrutura da tela de serviço.
 <component>
 imports: JobConfig, JobEnvPanel, TabButton
 usa: JobConfig, TabButton, rp-badge
 abas: general, env, runs, advanced
 handlers: job_back, job_config_save, job_delete, job_description_change, job_name_change, job_rebuild, job_run_cancel, job_run_now, job_tab, job_toggle, job_warm, open_job_logs_window
+
+### new_environment.component.gv — O nome do ambiente novo e o botão de criar.
+<component>
+handlers: create
 
 ### project_databases.component.gv — Aba "Bancos compartilhados" do projeto: os databases gerenciados que o projeto usa (a env var é do…
 <component>
@@ -499,8 +578,9 @@ handlers: move_target_pick, project_env_add, project_env_delete, project_env_exp
 
 ### project_environments.component.gv — Aba Ambientes do projeto (handlers/environments.luau).
 <component>
-handlers: environment_bring_from_origin, environment_create, environment_destroy_ask, environment_destroy_cancel, environment_destroy_confirm, environment_destroy_here, environment_open, environment_open_origin, environment_promote_to_origin, environment_refresh
-motor: field
+imports: DestroyEnvironmentForm, NewEnvironmentForm
+usa: DestroyEnvironmentForm, NewEnvironmentForm
+handlers: environment_bring_from_origin, environment_destroy_ask, environment_destroy_here, environment_open, environment_open_origin, environment_promote_to_origin, environment_refresh
 
 ### project_jobs.component.gv — Aba Jobs do projeto.
 <component>

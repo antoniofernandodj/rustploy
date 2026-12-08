@@ -488,8 +488,9 @@ function test_abas_e_campos__a_busca_guarda_o_texto_como_veio_e_nao_quebra() —
 
 ### recover.test.luau — Settings → Recuperar: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão…
 local nova(ctx_inicial)
-function test_recover__sem_conexao_e_inerte() — - sem sessão, nada acontece (nem toast) e a chave NÃO é apagada: não houve - envio
-function test_recover__estado_inicial() — - a tela nasce no estado "nada em curso", com o formulário vazio
+function test_recover__sem_conexao_e_inerte() — - sem sessão, nada acontece (nem toast)
+function test_recover__sem_envio_a_chave_fica() — - sem envio (sem sessão), a chave e o token ficam no campo
+function test_recover__estado_inicial() — - a tela nasce no estado "nada em curso"
 function test_recover__linha_do_servico() — - a linha de um serviço: banco/volume, projeto/nome, backup achado (ou "sobe - vazio") e a etapa
 function test_recover__etapa_desconhecida_aparece_como_veio() — - etapa desconhecida aparece como veio (nunca some)
 
@@ -516,9 +517,10 @@ function test_registry_picker__repo_e_tag_montam_a_imagem() — - repo + tag vir
 function test_registry_picker__trocar_o_repo_zera_a_tag() — - trocar o repositório zera a tag
 function test_registry_picker__carrega_a_imagem_atual() — - imagem existente é desmontada em repo e tag (host descartado)
 
-### registry_retention.test.luau — Retenção de tags do registry: o botão Salvar da sub-aba Docker > Registry.
-local nova(ctx_inicial)
-function test_registry_retention__salvar_sem_conexao_e_inerte() — - sem conexão, salvar não faz nada (nem mensagem, nem toast)
+### registry_retention.test.luau — Retenção de tags do registry (views/home/docker/retention_form.component.gv).
+local form(props)
+function test_o_formulario_parte_do_salvo()
+function test_salvar_sem_conexao_e_inerte() — - sem conexão, salvar não faz nada (a conexão pode cair no instante do clique)
 
 ### service_backup.test.luau — Aba Dados → Backup no S3: sem conexão os handlers são inertes (o botão pode ser clicado quando a…
 local nova(ctx_inicial)
@@ -526,7 +528,8 @@ function test_service_backup__sem_conexao_e_inerte() — - sem sessão, fazer ba
 function test_service_backup__estado_inicial() — - a aba nasce sem lista e sem o botão pronto (o markup nunca lê nil)
 function test_service_backup__linha_da_ultima_operacao() — - a última operação vira uma linha legível nos três estados
 function test_service_backup__formulario_da_politica_ida_e_volta() — - o formulário da política ida e volta: semanal, a cada N horas, diário e - "nunca configurada"…
-function test_service_backup__salvar_politica_sem_conexao_e_inerte() — - sem sessão, salvar a política não faz nada
+local formulario()
+function test_service_backup__formulario_parte_do_salvo() — - o formulário parte da política gravada
 
 ### service_description.test.luau — Descrição do serviço no cabeçalho (handlers/service_description.luau): grava sozinha depois do…
 local nova()
@@ -539,7 +542,7 @@ function test_descricao__flush_manda_so_a_descricao() — - grava só a descriç
 function test_descricao__esvaziar_grava_sem_confirmacao() — - esvaziar grava direto, sem diálogo
 function test_descricao__fetch_nao_atropela_rascunho() — - um fetch durante o debounce não atropela o que está sendo digitado; outro - serviço troca o campo
 
-### settings_save.test.luau — Settings → Web Server → Salvar (`settings_save`).
+### settings_save.test.luau — Settings → Web Server → Salvar (`handlers/settings.save`).
 local nova()
 local enviados(tela)
 function test_settings_save__envia_o_que_foi_digitado()
