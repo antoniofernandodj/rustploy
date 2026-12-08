@@ -102,6 +102,7 @@
 - plano-jobs-como-servicos.md — Plano: jobs com a mesma interface dos serviços
 - plano-porta-tcp-com-https.md — Plano: HTTPS numa porta TCP do host (sem domínio próprio)
 - plano-recursos-e-vinculos.md — Plano: vínculos entre serviços (e confirmação em toda ação destrutiva)
+- plano-roteiro-de-deploy-para-o-agente.md — Plano: o agente orienta como subir um projeto (roteiro de deploy)
 - plano-settings-responsivo.md — Settings responsivo: menu vertical na janela larga, abas na estreita
 - plano-tela-ingress-em-abas.md — Plano: tela de Ingress em abas, com a coluna TLS das portas TCP
 - plano-tipagem-viewmodel-sintaxe.md — Plano: sintaxe estável, tipos de ponta a ponta e ViewModel na GUI
@@ -210,6 +211,7 @@
 
 ### rustploy-daemon/crates/daemon/src/api/agent/ → daemon-api.md
 - access_key.rs — Token de conexão: o endereço do daemon e o token da API numa string só.
+- deploy_guide.md — Roteiro: subir um projeto no rustploy de forma segura e completa
 - manual.md — Rustploy — manual do agente
 - mcp.rs — Servidor MCP em `POST /mcp` — transporte Streamable HTTP, sempre respondendo `application/json` (o…
 - mod.rs — Acesso de agente servido pelo próprio daemon: a chave de acesso, o `POST /api/login`, o manual e o…
