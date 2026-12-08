@@ -2381,3 +2381,23 @@ a mais. **Atualizar é seguro.**
 - **Não feito:** do plano de tipagem/ViewModel, F1.3 em diante (só F0, F1.1 e F1.2 saíram).
 - **Esta máquina não foi atualizada:** o daemon recusa pelo agente (`allow_agent_apply` desligado). Atualize em
   Settings → Atualizações.
+
+## v0.1.129 (2026-12-08): tela do job (daemon 0.1.100, app 0.1.119)
+
+- O destaque da barra lateral sai certo no clique (Jobs, Projetos ou Infra) e **Voltar** cai direto na aba de origem.
+- O job é configurado na própria tela (Geral com **Salvar**, aba de variáveis e secrets). Saíram a janela de edição, a
+  de variáveis e o botão de variáveis dos cards, no app e na web UI.
+
+**Verificado:** lint e testes (780 no daemon), CI; no app, com daemon isolado: os três destaques, o voltar quadro a
+quadro e o Salvar (gravou, variáveis preservadas); web UI por testes de navegador e capturas; assinatura,
+instaladores e docs no ar. **Não verificado:** job de fonte Git contra uma conta real, janela estreita e celular.
+
+## v0.1.130 (2026-12-08): criar item de Infra na web UI (daemon 0.1.101)
+
+- `InfraCreate` aceita `project_id` ausente ou `null` (a web UI mandava `null` e o comando falhava).
+
+**Verificado:** lint e testes (781), CI, assinatura e instaladores; criação de um banco pelo app com o daemon
+corrigido. **Não verificado:** o clique na web UI de ponta a ponta (coberto por teste do campo no daemon).
+
+**Atualizar um servidor com dados é seguro nas duas:** nada gravado muda, por isso não houve teste de atualização.
+Esta máquina não foi atualizada (`allow_agent_apply` desligado).
