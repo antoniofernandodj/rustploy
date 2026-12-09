@@ -511,7 +511,7 @@ function test_registry_picker__repo_e_tag_montam_a_imagem() — - repo + tag vir
 function test_registry_picker__trocar_o_repo_limpa_a_imagem() — - trocar o repositório limpa a imagem montada
 function test_registry_picker__carrega_a_imagem_atual() — - a imagem existente perde o host e volta pelo loopback
 
-### registry_retention.test.luau — Retenção de tags do registry (views/home/docker/retention_form.component.gv).
+### registry_retention.test.luau — Retenção de tags do registry (views/home/docker/retention_form/retention_form.component.gv).
 local form(props)
 function test_o_formulario_parte_do_salvo()
 function test_salvar_sem_conexao_e_inerte() — - sem conexão, salvar não faz nada (a conexão pode cair no instante do clique)
@@ -743,7 +743,7 @@ function test_a_busca_filtra_servicos_e_some_com_projeto_sem_resultado() — - a
 ### add_env.test.luau — AddEnvForm: com on_toggle o motor não grava a caixa; quem grava é o comando.
 function test_add_env__usar_secret_marca_e_limpa_o_valor() — - marcar "usar secret" troca de modo e limpa o valor digitado
 
-### backups.test.luau — Settings → Backups pelo ViewModel (views/home/settings/backups.vm.luau): o formulário nasce com…
+### backups.test.luau — Settings → Backups pelo ViewModel (views/home/settings/backups/backups.vm.luau): o formulário nasce…
 local tela_backups(com_api)
 local aba(tela)
 local enviados(tela)
@@ -754,7 +754,7 @@ function test_salvar_envia_o_digitado_e_apaga_a_chave_do_campo()
 function test_chave_vazia_nao_vai_no_pedido()
 function test_remover_pede_confirmacao_e_limpa()
 
-### domains.test.luau — A aba Domains pelo ViewModel (views/service/domains.vm.luau): o que se digita é da aba, os comandos…
+### domains.test.luau — A aba Domains pelo ViewModel (views/service/domains/domains.vm.luau): o que se digita é da aba, os…
 local tela_domains()
 local enviados(tela)
 local ultimo(tela)
@@ -771,7 +771,7 @@ function test_sugestao_preenche_porta_e_rotulo()
 function test_trocar_de_aba_preserva_e_trocar_de_servico_limpa()
 function test_trocar_de_servico_com_a_aba_fechada_tambem_limpa()
 
-### git.test.luau — Settings → Git pelo ViewModel (views/home/settings/git.vm.luau): o formulário de conexão é da aba…
+### git.test.luau — Settings → Git pelo ViewModel (views/home/settings/git/git.vm.luau): o formulário de conexão é da…
 local tela_git()
 local aba(tela)
 local enviados(tela)
@@ -794,7 +794,7 @@ function test_salvar_envia_o_que_foi_editado()
 function test_numero_ilegivel_mantem_o_gravado()
 function test_trocar_de_servico_volta_ao_gravado()
 
-### maintenance.test.luau — Settings → Manutenção pelo ViewModel (views/home/settings/maintenance.vm.luau): o formulário parte…
+### maintenance.test.luau — Settings → Manutenção pelo ViewModel (views/home/settings/maintenance/maintenance.vm.luau): o…
 local tela_manutencao()
 local aba(tela)
 local enviados(tela)
@@ -806,13 +806,13 @@ function test_executar_agora_confirma_antes()
 local campo(tela, kind, name)
 function test_marcar_pelos_widgets()
 
-### migration.test.luau — O formulário da aba Migrar (views/service/migrar.component.gv).
+### migration.test.luau — O formulário da aba Migrar (views/service/migrar/migrar.component.gv).
 local tela_migrar()
 function test_o_banco_de_origem_comeca_preenchido()
 function test_sem_destino_nao_envia()
 function test_trocar_de_servico_volta_ao_padrao()
 
-### project_databases.test.luau — A aba "Bancos compartilhados" do projeto pelo ViewModel (views/shell/project_databases.vm.luau)…
+### project_databases.test.luau — A aba "Bancos compartilhados" do projeto pelo ViewModel…
 local tela_bancos()
 local aba(tela)
 local enviados(tela)

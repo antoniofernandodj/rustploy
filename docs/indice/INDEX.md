@@ -1064,7 +1064,7 @@
 - recovery_key.test.luau — Settings → Chave de recuperação: sem conexão os handlers são inertes, a tela nasce sem chave, e…
 - recovery_kit.test.luau — O arquivo de recuperação (`.rpkit`): o leitor em Luau abre o MESMO vetor de bytes que o teste do…
 - registry_picker.test.luau — Sub-aba Registry do serviço: o select de repositório/tag monta a imagem do registry embutido.
-- registry_retention.test.luau — Retenção de tags do registry (views/home/docker/retention_form.component.gv).
+- registry_retention.test.luau — Retenção de tags do registry (views/home/docker/retention_form/retention_form.component.gv).
 - service_backup.test.luau — Aba Dados → Backup no S3: sem conexão os handlers são inertes (o botão pode ser clicado quando a…
 - service_description.test.luau — Descrição do serviço no cabeçalho (handlers/service_description.luau): grava sozinha depois do…
 - settings_save.test.luau — Settings → Web Server → Salvar (`handlers/settings.save`).
@@ -1089,13 +1089,13 @@
 
 ### rustploy-gui/tests/viewmodel/ → gui.md
 - add_env.test.luau — AddEnvForm: com on_toggle o motor não grava a caixa; quem grava é o comando.
-- backups.test.luau — Settings → Backups pelo ViewModel (views/home/settings/backups.vm.luau): o formulário nasce com…
-- domains.test.luau — A aba Domains pelo ViewModel (views/service/domains.vm.luau): o que se digita é da aba, os comandos…
-- git.test.luau — Settings → Git pelo ViewModel (views/home/settings/git.vm.luau): o formulário de conexão é da aba…
+- backups.test.luau — Settings → Backups pelo ViewModel (views/home/settings/backups/backups.vm.luau): o formulário nasce…
+- domains.test.luau — A aba Domains pelo ViewModel (views/service/domains/domains.vm.luau): o que se digita é da aba, os…
+- git.test.luau — Settings → Git pelo ViewModel (views/home/settings/git/git.vm.luau): o formulário de conexão é da…
 - healthcheck.test.luau — A aba Healthcheck pelo ViewModel (views/service/healthcheck.vm.luau): os campos nascem do…
-- maintenance.test.luau — Settings → Manutenção pelo ViewModel (views/home/settings/maintenance.vm.luau): o formulário parte…
-- migration.test.luau — O formulário da aba Migrar (views/service/migrar.component.gv).
-- project_databases.test.luau — A aba "Bancos compartilhados" do projeto pelo ViewModel (views/shell/project_databases.vm.luau)…
+- maintenance.test.luau — Settings → Manutenção pelo ViewModel (views/home/settings/maintenance/maintenance.vm.luau): o…
+- migration.test.luau — O formulário da aba Migrar (views/service/migrar/migrar.component.gv).
+- project_databases.test.luau — A aba "Bancos compartilhados" do projeto pelo ViewModel…
 - runtime.test.luau — O formulário de execução da aba Avançado (views/service/runtime.vm.luau): réplicas, comando…
 - volume_attach.test.luau — O formulário "montar volume" da aba Data (views/service/volume_attach.vm.luau).
 
@@ -1126,116 +1126,280 @@
 
 ### rustploy-gui/views/ → gui-views.md
 - app.gv — Raiz do app: a janela (tamanho, decorações), tema, fontes, bandeja e as telas, uma por arquivo…
-- home.component.gv — Telas globais da sidebar, cada uma numa seção por valor de view: Monitoring, Ingress, Deploy…
-- log_window.screen.gv — Janela de LOGS AO VIVO (runtime OU build): motor Glacier próprio e ISOLADO do app principal, aberta…
-- login.component.gv — Tela de login: um campo, o token de conexão (base64 de host:porta::token), com um select dos…
-- main_window.screen.gv — Janela principal: titlebar própria, bordas de resize e o login ou o shell, com o script…
-- new_job_window.screen.gv — Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do app principal…
-- new_project_form.screen.gv — Janela "Novo projeto": motor Glacier próprio, aberto por open_window a partir do app principal…
-- new_registry_token_window.screen.gv — Janela "Novo token do registry": motor Glacier próprio, aberto por open_window a partir do app…
-- new_service.component.gv — Wizard "Novo serviço" (view=new_service): tipo → formulário por tipo, espelhando o fluxo do antigo…
-- new_service_window.screen.gv — Janela do wizard "Novo serviço": motor Glacier próprio, aberto por open_window…
-- service.component.gv — Detalhe de um serviço: cabeçalho com ações (deploy, stop, reload) e as abas General (fonte)…
-- service_export_window.screen.gv — Janela "Exportar serviço": motor Glacier próprio, aberto por open_window a partir do app principal…
-- services_reorder_window.screen.gv — Janela "Reordenar serviços": motor Glacier próprio, aberto por open_window a partir do app…
-- shell.component.gv — Casca do app conectado: sidebar, topbar e as views de projeto (Deployments, Projects, serviços de…
 
-### rustploy-gui/views/components/ → gui-views.md
+### rustploy-gui/views/components/accept_links_toggle/ → gui-views.md
 - accept_links_toggle.component.gv — A trava do banco compartilhado: aceita vínculos novos de outros projetos?
+
+### rustploy-gui/views/components/add_env_form/ → gui-views.md
 - add_env_form.component.gv — "Nova variável" do projeto, do serviço ou do job.
+
+### rustploy-gui/views/components/add_secret_form/ → gui-views.md
 - add_secret_form.component.gv — "Novo secret" do projeto, do serviço ou do job.
+
+### rustploy-gui/views/components/badge/ → gui-views.md
 - badge.component.gv — Variante "badge" da célula de estado (mesmo ponto + rótulo, mas com o espaçamento/estilo de crachá…
+
+### rustploy-gui/views/components/dotenv_editor/ → gui-views.md
 - dotenv_editor.component.gv — O editor .env em texto (projeto, serviço e job).
+
+### rustploy-gui/views/components/env_row/ → gui-views.md
 - env_row.component.gv — Uma variável de ambiente editável no lugar (projeto, serviço ou job): chave e valor sem borda…
 - env_row.vm.luau — uma variável de ambiente editável no lugar (projeto, serviço ou job).
+
+### rustploy-gui/views/components/export_actions/ → gui-views.md
 - export_actions.component.gv — Opção de valores, botões e a pré-visualização da janela "Exportar serviço".
+
+### rustploy-gui/views/components/filter_flag/ → gui-views.md
 - filter_flag.component.gv — Um filtro de lista (checkbox).
+
+### rustploy-gui/views/components/infra_move_picker/ → gui-views.md
 - infra_move_picker.component.gv — "Mover um serviço para a Infra".
+
+### rustploy-gui/views/components/job_card/ → gui-views.md
 - job_card.component.gv — Card de job (Sidebar → Jobs e aba Jobs do projeto), com a cara do card de serviço.
+
+### rustploy-gui/views/components/job_config/ → gui-views.md
 - job_config.component.gv — Campos de configuração do job (fonte do compose, main service e recorrência).
+
+### rustploy-gui/views/components/job_description/ → gui-views.md
 - job_description.component.gv — Descrição do job.
+
+### rustploy-gui/views/components/job_env_panel/ → gui-views.md
 - job_env_panel.component.gv — Painel das envs e dos secrets de UM job, com os mesmos botões da aba Environment do serviço.
+
+### rustploy-gui/views/components/job_form/ → gui-views.md
 - job_form.component.gv — O formulário de um job: a janela "Novo job" (`mode = "new"`) e a aba Geral da tela do job (`mode =…
+
+### rustploy-gui/views/components/job_title/ → gui-views.md
 - job_title.component.gv — Título editável do job.
+
+### rustploy-gui/views/components/loading_row/ → gui-views.md
 - loading_row.component.gv — Linha "Carregando dados…" com spinner.
+
+### rustploy-gui/views/components/manual_command/ → gui-views.md
 - manual_command.component.gv — O comando de atualização manual: campo só de leitura com o Copiar colado.
+
+### rustploy-gui/views/components/move_target_picker/ → gui-views.md
 - move_target_picker.component.gv — Seletor do serviço de destino.
+
+### rustploy-gui/views/components/nav_item/ → gui-views.md
 - nav_item.component.gv — Item de navegação da sidebar: ícone (sempre visível) + rótulo (some abaixo de 900px de largura…
+
+### rustploy-gui/views/components/new_job_env_add/ → gui-views.md
 - new_job_env_add.component.gv — "Adicionar variável" da janela Novo job.
+
+### rustploy-gui/views/components/new_job_env_row/ → gui-views.md
 - new_job_env_row.component.gv — Uma variável do job novo, editável no lugar.
+
+### rustploy-gui/views/components/new_project_fields/ → gui-views.md
 - new_project_fields.component.gv — Campos da janela "Novo projeto".
+
+### rustploy-gui/views/components/picker_row/ → gui-views.md
 - picker_row.component.gv — Linha de escolha do wizard "Novo serviço": título + subtítulo à esquerda e um botão de ação à…
+
+### rustploy-gui/views/components/project_card/ → gui-views.md
 - project_card.component.gv — Card de projeto da grade de Projetos: nome, contagem de serviços, a descrição (cortada, com popover…
+
+### rustploy-gui/views/components/project_description/ → gui-views.md
 - project_description.component.gv — Descrição do projeto, no cabeçalho.
+
+### rustploy-gui/views/components/project_title/ → gui-views.md
 - project_title.component.gv — Nome do projeto, no cabeçalho.
+
+### rustploy-gui/views/components/prune_bar/ → gui-views.md
 - prune_bar.component.gv — "Limpar tudo, não só dangling" + o botão de limpeza.
+
+### rustploy-gui/views/components/registry_token_steps/ → gui-views.md
 - registry_token_steps.component.gv — Os dois passos da janela "Novo token do registry": pedir e revelar.
+
+### rustploy-gui/views/components/running_card/ → gui-views.md
 - running_card.component.gv — Card de serviço do painel "Em execução": o resumo especializado por tipo (branch para Git, motor…
+
+### rustploy-gui/views/components/secret_name/ → gui-views.md
 - secret_name.component.gv — O nome de um secret, editável no lugar (renomeia sozinho; ver handlers/secret_rows.luau).
+
+### rustploy-gui/views/components/service_card/ → gui-views.md
 - service_card.component.gv — Card de serviço da aba "Serviços" de um projeto — o análogo do ProjectCard.
+
+### rustploy-gui/views/components/service_description/ → gui-views.md
 - service_description.component.gv — Descrição no cabeçalho do serviço.
+
+### rustploy-gui/views/components/service_title/ → gui-views.md
 - service_title.component.gv — Título editável do serviço.
+
+### rustploy-gui/views/components/stat_card/ → gui-views.md
 - stat_card.component.gv — Tile de KPI do cabeçalho (STATUS/UPTIME/SERVICES/CPU/…).
+
+### rustploy-gui/views/components/state_cell/ → gui-views.md
 - state_cell.component.gv — Célula de estado das tabelas: o ponto colorido "●" + o rótulo, ambos na mesma cor.
+
+### rustploy-gui/views/components/tab_button/ → gui-views.md
 - tab_button.component.gv — Botão de aba genérico.
+
+### rustploy-gui/views/components/table_link/ → gui-views.md
 - table_link.component.gv — Hiperlink de célula de tabela: o nome de um serviço ou de um projeto que abre a tela dele (os…
+
+### rustploy-gui/views/components/template_row/ → gui-views.md
 - template_row.component.gv — Linha do catálogo de templates de aplicação: logo à esquerda (vetor ou raster conforme logo_kind)…
+
+### rustploy-gui/views/components/template_search/ → gui-views.md
 - template_search.component.gv — Busca do catálogo de templates.
+
+### rustploy-gui/views/components/top_search/ → gui-views.md
 - top_search.component.gv — A busca da barra superior (filtra as listas).
+
+### rustploy-gui/views/components/warm_toggle/ → gui-views.md
 - warm_toggle.component.gv — "Reaquecer após a limpeza": grava na hora (não é campo do spec).
+
+### rustploy-gui/views/components/webhook_url/ → gui-views.md
 - webhook_url.component.gv — A URL do webhook num campo só de leitura, com o Copiar colado.
 
 ### rustploy-gui/views/home/ → gui-views.md
+- home.component.gv — Telas globais da sidebar, cada uma numa seção por valor de view: Monitoring, Ingress, Deploy…
+
+### rustploy-gui/views/home/adopt_volume/ → gui-views.md
 - adopt_volume.component.gv — Adotar um volume sem dono: o serviço (Application) e o caminho no container.
-- deploy_engine.component.gv — Seção `deploy_engine` (view = deploy_engine) das telas globais; importada por home.component.gv.
-- docker.component.gv — Seção `docker` (view = docker) das telas globais; importada por home.component.gv.
-- infra.component.gv — Tela Infra (handlers/infra.luau): bancos, brokers e armazenamentos que o servidor oferece aos…
-- ingress.component.gv — Seção `ingress` (view = ingress) das telas globais; importada por home.component.gv.
-- monitoring.component.gv — Seção `monitoring` (view = monitoring) das telas globais; importada por home.component.gv.
-- route_editor.component.gv — Editor de uma rota própria.
-- route_rule.component.gv — Uma regra de caminho da rota.
-- running.component.gv — Seção `running` (view = running) das telas globais; importada por home.component.gv.
-- schedules.component.gv — Seção `schedules` (view = schedules) das telas globais; importada por home.component.gv.
-- settings.component.gv — Seção `settings` (view = settings) das telas globais; importada por home.component.gv.
-- volumes.component.gv — Tela Volumes (handlers/volumes.luau): os volumes que guardam dados, com quem monta cada um (serviço…
 
 ### rustploy-gui/views/home/deploy_engine/ → gui-views.md
+- deploy_engine.component.gv — Seção `deploy_engine` (view = deploy_engine) das telas globais; importada por home.component.gv.
+
+### rustploy-gui/views/home/deploy_engine/executando/ → gui-views.md
 - executando.component.gv — Aba "Executando" do Deploy Engine; importada por deploy_engine.component.gv.
+
+### rustploy-gui/views/home/deploy_engine/fila/ → gui-views.md
 - fila.component.gv — Aba "Fila" do Deploy Engine; importada por deploy_engine.component.gv.
+
+### rustploy-gui/views/home/deploy_engine/historico/ → gui-views.md
 - historico.component.gv — Aba "Histórico" do Deploy Engine; importada por deploy_engine.component.gv.
 
 ### rustploy-gui/views/home/docker/ → gui-views.md
+- docker.component.gv — Seção `docker` (view = docker) das telas globais; importada por home.component.gv.
+
+### rustploy-gui/views/home/docker/containers/ → gui-views.md
 - containers.component.gv — Containers — um por serviço gerido pelo Rustploy (ligação com projeto/serviço é direta, já que o…
+
+### rustploy-gui/views/home/docker/images/ → gui-views.md
 - images.component.gv — Images — projeto/serviço é melhor esforço (inferido pela tag; imagens manuais/de terceiros ficam…
+
+### rustploy-gui/views/home/docker/networks/ → gui-views.md
 - networks.component.gv — Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
+
+### rustploy-gui/views/home/docker/registry/ → gui-views.md
 - registry.component.gv — Registry — repositórios/tags do registry OCI embutido (Fase 1: só push/pull via docker CLI; sem…
+
+### rustploy-gui/views/home/docker/retention_form/ → gui-views.md
 - retention_form.component.gv — Retenção de tags do registry: ligar e quantas tags manter.
+
+### rustploy-gui/views/home/docker/volumes/ → gui-views.md
 - volumes.component.gv — Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela stack Compose) ou, se o…
 
+### rustploy-gui/views/home/infra/ → gui-views.md
+- infra.component.gv — Tela Infra (handlers/infra.luau): bancos, brokers e armazenamentos que o servidor oferece aos…
+
+### rustploy-gui/views/home/ingress/ → gui-views.md
+- ingress.component.gv — Seção `ingress` (view = ingress) das telas globais; importada por home.component.gv.
+
+### rustploy-gui/views/home/monitoring/ → gui-views.md
+- monitoring.component.gv — Seção `monitoring` (view = monitoring) das telas globais; importada por home.component.gv.
+
+### rustploy-gui/views/home/route_editor/ → gui-views.md
+- route_editor.component.gv — Editor de uma rota própria.
+
+### rustploy-gui/views/home/route_rule/ → gui-views.md
+- route_rule.component.gv — Uma regra de caminho da rota.
+
+### rustploy-gui/views/home/running/ → gui-views.md
+- running.component.gv — Seção `running` (view = running) das telas globais; importada por home.component.gv.
+
+### rustploy-gui/views/home/schedules/ → gui-views.md
+- schedules.component.gv — Seção `schedules` (view = schedules) das telas globais; importada por home.component.gv.
+
 ### rustploy-gui/views/home/settings/ → gui-views.md
+- settings.component.gv — Seção `settings` (view = settings) das telas globais; importada por home.component.gv.
+
+### rustploy-gui/views/home/settings/backups/ → gui-views.md
 - backups.component.gv — Settings → Backups: o destino S3 dos backups de dados dos serviços (plano em…
 - backups.vm.luau — Settings → Backups: o formulário do destino S3.
+
+### rustploy-gui/views/home/settings/git/ → gui-views.md
 - git.component.gv — Git: contas conectadas + formulário de conexão
 - git.vm.luau — Settings → Git: o formulário de conexão de uma conta Gitea ou GitHub.
+
+### rustploy-gui/views/home/settings/gitsync/ → gui-views.md
 - gitsync.component.gv — Settings → Sincronização: o estado de infra (projetos, serviços, jobs, secrets cifrados) versionado…
+
+### rustploy-gui/views/home/settings/gitsync_form/ → gui-views.md
 - gitsync_form.component.gv — Configuração do Git Sync: modo, repositório, conta e branch.
+
+### rustploy-gui/views/home/settings/language/ → gui-views.md
 - language.component.gv — Idioma: escolha do idioma da interface (antes ficava na barra do topo e no login).
+
+### rustploy-gui/views/home/settings/maintenance/ → gui-views.md
 - maintenance.component.gv — Manutenção: limpeza automática de recursos do runtime sem uso (ver…
 - maintenance.vm.luau — Settings → Manutenção: o formulário da limpeza automática do Docker.
+
+### rustploy-gui/views/home/settings/recover/ → gui-views.md
 - recover.component.gv — Settings → Recuperar: recuperar este servidor (git + chave de recuperação + backups no S3), Fase 4…
+
+### rustploy-gui/views/home/settings/recover_form/ → gui-views.md
 - recover_form.component.gv — Dados para recuperar o servidor.
+
+### rustploy-gui/views/home/settings/recovery_file_form/ → gui-views.md
 - recovery_file_form.component.gv — O que vai no arquivo de recuperação junto com a chave (parte do que o Git Sync usa).
+
+### rustploy-gui/views/home/settings/recoverykey/ → gui-views.md
 - recoverykey.component.gv — Settings → Chave de recuperação (plano em docs/arquivo/plano-chave-de-recuperacao.md).
+
+### rustploy-gui/views/home/settings/updates/ → gui-views.md
 - updates.component.gv — Atualizações: pergunta ao daemon se há release mais nova (Command::CheckUpdate).
+
+### rustploy-gui/views/home/settings/web/ → gui-views.md
 - web.component.gv — Web Server (default)
+
+### rustploy-gui/views/home/settings/web_form/ → gui-views.md
 - web_form.component.gv — E-mail do Let's Encrypt e domínio público do registry.
 
+### rustploy-gui/views/home/volumes/ → gui-views.md
+- volumes.component.gv — Tela Volumes (handlers/volumes.luau): os volumes que guardam dados, com quem monta cada um (serviço…
+
+### rustploy-gui/views/log_window/ → gui-views.md
+- log_window.screen.gv — Janela de LOGS AO VIVO (runtime OU build): motor Glacier próprio e ISOLADO do app principal, aberta…
+
+### rustploy-gui/views/login/ → gui-views.md
+- login.component.gv — Tela de login: um campo, o token de conexão (base64 de host:porta::token), com um select dos…
+
+### rustploy-gui/views/main_window/ → gui-views.md
+- main_window.screen.gv — Janela principal: titlebar própria, bordas de resize e o login ou o shell, com o script…
+
+### rustploy-gui/views/new_job_window/ → gui-views.md
+- new_job_window.screen.gv — Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do app principal…
+
+### rustploy-gui/views/new_project_form/ → gui-views.md
+- new_project_form.screen.gv — Janela "Novo projeto": motor Glacier próprio, aberto por open_window a partir do app principal…
+
+### rustploy-gui/views/new_registry_token_window/ → gui-views.md
+- new_registry_token_window.screen.gv — Janela "Novo token do registry": motor Glacier próprio, aberto por open_window a partir do app…
+
 ### rustploy-gui/views/new_service/ → gui-views.md
+- new_service.component.gv — Wizard "Novo serviço" (view=new_service): tipo → formulário por tipo, espelhando o fluxo do antigo…
+
+### rustploy-gui/views/new_service/app_form/ → gui-views.md
 - app_form.component.gv — Nova aplicação ou stack Compose: só o nome; a origem se configura depois.
+
+### rustploy-gui/views/new_service/database_form/ → gui-views.md
 - database_form.component.gv — Novo banco, broker ou storage do tipo escolhido no passo anterior.
+
+### rustploy-gui/views/new_service/import_form/ → gui-views.md
 - import_form.component.gv — Passo "Importar" do assistente: o que se digita é do ViewModel; o relatório da análise é do…
+
+### rustploy-gui/views/new_service/template_form/ → gui-views.md
 - template_form.component.gv — Configuração de um template: o nome é do ViewModel; cada variável tem o ViewModel dela.
+
+### rustploy-gui/views/new_service/template_var/ → gui-views.md
 - template_var.component.gv — Uma variável de template.
+
+### rustploy-gui/views/new_service_window/ → gui-views.md
+- new_service_window.screen.gv — Janela do wizard "Novo serviço": motor Glacier próprio, aberto por open_window…
 
 ### rustploy-gui/views/scripts/ → gui-scripts.md
 - access_key.luau — o token de conexão: endereço do daemon + token da API numa string só, para o login ter um campo.
@@ -1330,47 +1494,131 @@
 - api.luau — cliente HTTP/JSON da API do daemon.
 
 ### rustploy-gui/views/service/ → gui-views.md
+- service.component.gv — Detalhe de um serviço: cabeçalho com ações (deploy, stop, reload) e as abas General (fonte)…
+
+### rustploy-gui/views/service/access/ → gui-views.md
 - access.component.gv — Aba "Acessos" de um item da Infra (handlers/infra.luau): quais projetos o alcançam, o que cada um…
+
+### rustploy-gui/views/service/advanced/ → gui-views.md
 - advanced.component.gv — Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências (ordem de subida) e…
+
+### rustploy-gui/views/service/backup_policy/ → gui-views.md
 - backup_policy.component.gv — Política de backup no S3: liga, frequência, horário (UTC), cópias e parar o serviço.
+
+### rustploy-gui/views/service/connection/ → gui-views.md
 - connection.component.gv — Connection (valores copiáveis)
+
+### rustploy-gui/views/service/dados/ → gui-views.md
 - dados.component.gv — Dados do serviço: exportar/importar os volumes (ou o dump do banco)
+
+### rustploy-gui/views/service/databases/ → gui-views.md
 - databases.component.gv — Databases (só no servidor compartilhado): os databases dele, para quais projetos, com Editar.
+
+### rustploy-gui/views/service/deployments/ → gui-views.md
 - deployments.component.gv — Deployments
+
+### rustploy-gui/views/service/domains/ → gui-views.md
 - domains.component.gv — Domains (editável): lista de rotas HTTP (domínio → porta de container, TLS por rota), mais o form…
 - domains.vm.luau — aba Domains: o que está sendo digitado nos dois formulários (domínio e porta TCP) e os comandos da…
+
+### rustploy-gui/views/service/edit_shared_database/ → gui-views.md
 - edit_shared_database.component.gv — Edição de um database compartilhado: variável, limites e como entregar.
+
+### rustploy-gui/views/service/environment/ → gui-views.md
 - environment.component.gv — Environment
+
+### rustploy-gui/views/service/export_data/ → gui-views.md
 - export_data.component.gv — Exportar os dados do serviço, cifrados ou não.
+
+### rustploy-gui/views/service/general/ → gui-views.md
 - general.component.gv — General (source / build, editável)
+
+### rustploy-gui/views/service/general_compose/ → gui-views.md
 - general_compose.component.gv — Editor do YAML de um serviço Compose (bancos/brokers); o corpo do `if @service_source_kind ==…
+
+### rustploy-gui/views/service/general_git/ → gui-views.md
 - general_git.component.gv — Sub-aba Git do provider: URL/imagem crua; corpo do `if @provider_tab == "git"` de…
+
+### rustploy-gui/views/service/general_gitea/ → gui-views.md
 - general_gitea.component.gv — Sub-aba conta conectada (Gitea/GitHub): picker conta/repo/branch; corpo do `if @provider_tab ==…
+
+### rustploy-gui/views/service/general_registry/ → gui-views.md
 - general_registry.component.gv — Sub-aba Registry do provider: escolhe repositório e tag do registry embutido; corpo do `if…
+
+### rustploy-gui/views/service/general_zip/ → gui-views.md
 - general_zip.component.gv — Sub-aba Zip do provider: upload local com Dockerfile na raiz; corpo do `if @provider_tab == "zip"`…
+
+### rustploy-gui/views/service/healthcheck/ → gui-views.md
 - healthcheck.component.gv — Healthcheck (editável)
+
+### rustploy-gui/views/service/infra_grant/ → gui-views.md
 - infra_grant.component.gv — Dar a um projeto acesso a um item da Infra (banco, vhost, bucket ou a instância).
+
+### rustploy-gui/views/service/jobs/ → gui-views.md
 - jobs.component.gv — Aba "Jobs" do serviço: a fila de pré-deploy, na ordem em que roda, e os jobs que têm este serviço…
+
+### rustploy-gui/views/service/links/ → gui-views.md
 - links.component.gv — Vínculos: os serviços que este USA (docs/plano-recursos-e-vinculos.md).
+
+### rustploy-gui/views/service/logs/ → gui-views.md
 - logs.component.gv — Aba Logs do detalhe do serviço (importada por service.component.gv).
+
+### rustploy-gui/views/service/migrar/ → gui-views.md
 - migrar.component.gv — Migrar este banco para um servidor compartilhado
+
+### rustploy-gui/views/service/new_shared_database/ → gui-views.md
 - new_shared_database.component.gv — Novo database num servidor compartilhado, para um projeto consumidor.
+
+### rustploy-gui/views/service/pick_and_add/ → gui-views.md
 - pick_and_add.component.gv — Escolher um item e adicioná-lo: dependência, consumidor ou job de pré-deploy.
+
+### rustploy-gui/views/service/runtime/ → gui-views.md
 - runtime.component.gv — O formulário de execução da aba Avançado: réplicas, comando de execução, autostart e auto-deploy…
+
+### rustploy-gui/views/service/volume_attach/ → gui-views.md
 - volume_attach.component.gv — O formulário "montar volume" da aba Data: um volume existente (ou um nome novo), o caminho no…
 
+### rustploy-gui/views/service_export_window/ → gui-views.md
+- service_export_window.screen.gv — Janela "Exportar serviço": motor Glacier próprio, aberto por open_window a partir do app principal…
+
+### rustploy-gui/views/services_reorder_window/ → gui-views.md
+- services_reorder_window.screen.gv — Janela "Reordenar serviços": motor Glacier próprio, aberto por open_window a partir do app…
+
 ### rustploy-gui/views/shell/ → gui-views.md
+- shell.component.gv — Casca do app conectado: sidebar, topbar e as views de projeto (Deployments, Projects, serviços de…
+
+### rustploy-gui/views/shell/deployments/ → gui-views.md
 - deployments.component.gv — Lista de deployments (view = deployments); importada por shell.component.gv.
+
+### rustploy-gui/views/shell/destroy_environment/ → gui-views.md
 - destroy_environment.component.gv — Destruir ambiente: o nome digitado é a confirmação, com a escolha de apagar os dados.
+
+### rustploy-gui/views/shell/job/ → gui-views.md
 - job.component.gv — Tela de um job (view = job), com a estrutura da tela de serviço.
+
+### rustploy-gui/views/shell/new_environment/ → gui-views.md
 - new_environment.component.gv — O nome do ambiente novo e o botão de criar.
+
+### rustploy-gui/views/shell/project_databases/ → gui-views.md
 - project_databases.component.gv — Aba "Bancos compartilhados" do projeto: os databases gerenciados que o projeto usa (a env var é do…
 - project_databases.vm.luau — aba "Bancos compartilhados" do projeto: o formulário de "usar um banco compartilhado", a edição de…
+
+### rustploy-gui/views/shell/project_env/ → gui-views.md
 - project_env.component.gv — Aba Variáveis do projeto.
+
+### rustploy-gui/views/shell/project_environments/ → gui-views.md
 - project_environments.component.gv — Aba Ambientes do projeto (handlers/environments.luau).
+
+### rustploy-gui/views/shell/project_jobs/ → gui-views.md
 - project_jobs.component.gv — Aba Jobs do projeto.
+
+### rustploy-gui/views/shell/project_secrets/ → gui-views.md
 - project_secrets.component.gv — Aba Secrets do projeto; a condição de carregamento vai na chamada.
+
+### rustploy-gui/views/shell/project_services/ → gui-views.md
 - project_services.component.gv — Projeto aberto (view = project_services): cabeçalho/edição, sub-abas e grade de serviços; cada…
+
+### rustploy-gui/views/shell/projects/ → gui-views.md
 - projects.component.gv — Lista de projetos (view = projects); importada por shell.component.gv.
 
 ### rustploy-gui/views/styles/ → gui-views.md

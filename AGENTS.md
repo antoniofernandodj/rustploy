@@ -308,8 +308,12 @@ Onde cada coisa vive hoje:
   `min_size`, `decorations`, `icon`) e a `tray`. O `main_window_settings()` em
   `app/mod.rs` ficou só com o que o markup não descreve (`application_id`), e o
   builder não chama `.title()`/`.main_size()`.
+- **Uma pasta por tela e por componente** (estilo Angular): `<nome>/<nome>.component.gv` (ou `.screen.gv`), com o
+  `<nome>.vm.luau` ao lado quando o ViewModel é separado; filhos ficam em subpastas do pai
+  (`views/home/docker/volumes/`). Só o `app.gv` fica na raiz de `views/`. Os scripts de janela continuam em
+  `views/scripts/`: o script de topo só acha módulos por nome simples a partir da própria pasta.
 - **As telas são filhas do `app`**, cada uma no seu `*.screen.gv`:
-  `screen(name = app, initial = true, src = "main_window.screen.gv")` é a
+  `screen(name = app, initial = true, src = "main_window/main_window.screen.gv")` é a
   principal (a titlebar, as bordas de resize e o script `app.luau`) e as janelas
   auxiliares são `screen(name = log | new_job | new_service | …,
   src = "….screen.gv")`. O `app.gv` não tem tela escrita nele; o
@@ -505,7 +509,7 @@ chama, como Node.js):
 - do script de entrada (`app.luau`, na raiz) → caminho completo:
   `require("handlers/connection")`.
 
-**ViewModel e Model** (glacier-ui 0.175; piloto: aba Domains, `views/service/domains.vm.luau`):
+**ViewModel e Model** (glacier-ui 0.175; piloto: aba Domains, `views/service/domains/domains.vm.luau`):
 
 - **Model** (`views/scripts/models/<assunto>.luau`): fala com a API e transforma o dado. Não escreve no
   `ctx`, não abre toast nem diálogo; devolve o resultado. Testado em `tests/models/`.
