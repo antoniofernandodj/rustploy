@@ -281,3 +281,27 @@ dados, job, environment, job_env_panel, new_service, deployments, gitsync, proje
 mover os campos que só ela usa para `state`, receber o resto por `prop`, tirar de `ctx.d.luau`, rodar o `ctx-na-view.py` e
 ver o número cair. Cuidado herdado da Etapa 2: o `glacier test` não vê função que sumiu de um caminho só do sucesso (o
 `load_settings` do connect quase se perdeu e só o luau-lsp pegou) — rode `tools/check-gui.sh` a cada passo.
+
+### Etapa 3 — estado em 2026-12-09 (padrões que funcionaram)
+
+Medido: leituras de VM/props em `.gv` 570 → 627; leituras de `ctx` global 1.280 → 1.249; campos de `ctx` lidos por `.gv`
+504 → 469; `ctx.` em `views/` 1.544 → ~1.440. glacier-ui 0.182.6 (`vm.ctx` dentro do VM) e 0.182.7 (`init` com
+`fetch` em VM montado depois) foram publicados para isso.
+
+1. **spec como prop.** O hub grava só `ctx.service_spec`; cada aba/VM recebe `spec` por prop e deriva suas linhas com
+   `computed` (Conexão, Avançado, Links, Environment, domínios/portas/healthcheck no `service.vm`).
+2. **Carga assíncrona no `init`.** Dados que exigem RPC (Logs, URL interna da Conexão, repositórios Git no `general.vm`)
+   carregam no `init` do VM com `reset_on` na prop de identidade (`service_id`, `spec`, `session`).
+3. **Lista de opções = `state` preenchido no `init`** (um `computed` não pode ir em `::options`; lista ligada a *prop*
+   abre vazia → copiar para `state`, com a prop também em `reset_on`; prop e state não podem ter o mesmo nome).
+4. **Listas do snapshot por revisão.** O stream só avança `ctx.snap_rev`; cada aba do Runtime recebe `rev` por prop e refaz
+   a lista no `init` (`reset_on = {"rev"}`). Filtro e busca já chamam `rebuild_lists`.
+5. **Botão de copiar** = `copy_value(@valor)`; **Models** em `handlers/`/`domain/` recebem parâmetros, nunca leem `ctx`.
+6. **Escrita morta**: varredura de `ctx.x =` que ninguém lê (8 campos removidos); vale repetir de vez em quando.
+
+**Não feito (precisa de RPC extra ou de atualização ao vivo, e não foi visto numa GUI real):** deployments/releases, webhook,
+pré-deploy (jobs do projeto), aquecimento (`service_warm_*`), cabeçalho do serviço (status/cores/tempo), o assistente de
+novo serviço, o bloco de ~200 sementes do `connection.luau`, `stream.luau` e as janelas (`open_window{data}`). Também
+pendentes do desenho combinado: prefixo `@app.` nos `.gv` + regra do `glacier check`, e passar `ctx` por parâmetro nos
+pontos de entrada sem `vm` (janelas, callbacks do SSE). **Não verificado em GUI real:** `init` assíncrono (Logs, Conexão,
+Git do general) — a GUI de desenvolvimento cede ao app instalado por `single_instance`.
