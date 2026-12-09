@@ -18,7 +18,16 @@ function M.hint(url, key) — - Dica `host:porta · cnVzdH…TjQ=` de a qual ser
 
 ### ctx.d.luau — GERADO POR `glacier check --tipos` — não edite à mão: a próxima geração apaga.
 
+### dotenv_actions.luau — Salvar e cancelar o editor .env, por escopo.
+local owner_of(scope)
+function M.import(scope, text)
+function M.cancel(scope)
+
 ### download.luau — salvar um arquivo "para baixar" (chave de recuperação, token do registry): vai direto para a pasta…
+
+### filters.luau — Filtros das listas (Runtime e Volumes).
+function M.on(name)
+function M.set(name, value)
 
 ### format.luau — fachada: reexporta os builders de views/scripts/fmt_*.luau sob um único módulo, para os handlers…
 
@@ -50,14 +59,21 @@ function M.provider_picked(form, provider_id)
 function M.repo_picked(form, full_name)
 function M.collect(form) — O que o formulário diz, validado; `nil` deixa o motivo em `form.failure`.
 
+### job_draft_env.luau — As variáveis do job NOVO: o job ainda não existe, então ficam nesta lista e vão no próprio…
+local publish()
+function M.reset()
+function M.add(typed_key, typed_value, from_secret) — - Devolve se a variável entrou (o formulário só se esvazia nesse caso).
+function M.delete(position)
+function M.at(position)
+function M.set_key(position, key) — - Muda a linha sem republicar a lista (o campo é de quem está digitando).
+function M.set_value(position, value)
+function M.vars() — - Como o JobCreate quer; chave vazia sai.
+
 ### job_env_actions.luau — as funções globais que os botões do painel das envs do job chamam…
 function job_env_delete(key)
 function job_env_text_toggle()
-function job_env_text_cancel()
-function job_env_import()
 function job_env_reorder(reorder_json)
-function job_secret_name_change(name, value) — Linha editável no lugar (o sufixo da ação é a chave gravada da variável).
-function job_env_to_secret(key)
+function job_env_to_secret(key) — Linha editável no lugar (o sufixo da ação é a chave gravada da variável).
 function job_secret_to_env(name)
 function job_env_to_project(key)
 function job_secret_to_project(name)
@@ -75,8 +91,8 @@ local secret_options(job, job_names) — Os secrets que uma variável do job pod
 function Core.load() — Relê o job (e os nomes dos secrets dele) e espalha no ctx.
 function Core.delete(key)
 function Core.text_toggle()
-function Core.text_cancel()
-function Core.import()
+function Core.cancel_text()
+function Core.import_text(text)
 function Core.reorder(reorder_json) — Reordena (arraste): `reorder_json` é um JSON array de keys na nova ordem (linhas `__c<idx>` são…
 function Core.row_apply(key, rename_to, new_value) — Grava a variável do job editada no lugar (a linha é o ViewModel components/env_row.vm.luau, que já…
 function Core.secret_name_change(name, value)
@@ -100,19 +116,17 @@ function log_window_load_older() — Botão "Carregar anteriores": a página de 
 function copy_ctx(key) — Botão "Copiar" da markup: copia a chave de contexto e avisa por toast.
 function init()
 
+### move_target.luau — O serviço de destino dos "↓ para o serviço" das abas do projeto.
+function M.get()
+function M.set(service_id)
+
 ### new_job_window.luau — script da JANELA "Novo job", um motor Glacier próprio e ISOLADO do app principal (aberto via…
 local client()
 local decode(json_text)
 function init()
-local draft_env_publish()
 local draft_env_secret_options() — Os secrets que a variável pode usar, na ordem em que o daemon procura: serviço gatilho, projeto.
 function draft_env_start()
-function new_job_env_use_secret(value)
-function new_job_env_add()
 function new_job_env_delete(index)
-function new_job_env_row_key(index, value)
-function new_job_env_row_value(index, value)
-function field(key, value) — onChange dos inputs (mesma convenção `field:<chave>` do app principal).
 function new_job_pick_project(project_id)
 function new_job_pick_service(service_id)
 function new_job_pick_no_service() — Job 100% autônomo: sem serviço gatilho, só as env vars do projeto.
@@ -120,22 +134,14 @@ function new_job_back()
 function cancel()
 
 ### new_project_window.luau — script da JANELA de "Novo projeto", um motor Glacier próprio e ISOLADO do app principal (aberto via…
-local client() — Reconstrói o cliente da API a partir da conexão semeada no contexto.
 function init()
-function new_project_show_validation_errors(_erros_json) — on_validation_error do form(...): as falhas já vêm prontas em JSON (`[{campo,msg}]`) e os…
-function submit_project() — on_submit do form(...): só roda quando a validação (rules="required" no campo NOME) passou, então…
 function cancel() — Botão "Cancelar": fecha ESTA janela (close_window fecha a janela dona deste motor com precisão, sem…
 
 ### new_registry_token_window.luau — script da JANELA "Novo token do registry", um motor Glacier próprio e ISOLADO do app principal…
-local client()
-function copy_ctx(key) — Botão "Copiar" da markup: copia a chave de contexto e avisa por toast.
 function init()
-function new_registry_token_show_validation_errors(_erros_json) — on_validation_error do form(...) — NOME é `rules="required"`; o motor já publicou…
-function new_registry_token_create()
 
 ### new_service_window.luau — script da JANELA do wizard "Novo serviço", um motor Glacier próprio e ISOLADO do app principal…
 function init()
-function field(key, value) — Setter genérico de campo (on_change="field:<chave>" dos inputs do wizard).
 
 ### recovery_kit.luau — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
 function M.crc32(bytes) — - CRC-32 (IEEE), bit a bit — o mesmo do daemon.
@@ -144,20 +150,17 @@ local u32_at(bytes, at) — - `u32` little-endian que começa no byte `at` (1-ba
 function M.decode(bytes) — - Lê e confere o arquivo.
 types: Kit
 
+### revision.luau — Manda os campos do cabeçalho voltarem ao valor do servidor.
+function M.bump()
+
 ### service_export_window.luau — script da JANELA "Exportar serviço", um motor Glacier próprio e ISOLADO do app principal (aberto…
-local client()
 local render() — Reconstrói a lista exibida (☑/☐ por variável do projeto) a partir de `picked`.
 local pick(rule)
-function copy_ctx(key) — Botão "Copiar" da markup: copia a chave de contexto e avisa por toast.
 function init()
-function field(key, value)
 function export_toggle(key)
 function export_suggested()
 function export_all()
 function export_none()
-local generate() — Pede o pacote ao daemon com as escolhas da tela.
-function export_save()
-function export_show() — Mostra o pacote como texto (com o botão Copiar) para quem não quer arquivo.
 
 ### services_reorder_window.luau — script da JANELA "Reordenar serviços", um motor Glacier próprio e ISOLADO do app principal (aberto…
 local client()

@@ -45,21 +45,21 @@ motor: window.close, window.drag, window.minimize
 
 ### new_project_form.screen.gv — Janela "Novo projeto": motor Glacier próprio, aberto por open_window a partir do app principal…
 <screen "t(">
+imports: NewProjectFields
 script: scripts/new_project_window.luau
-handlers: cancel, new_project_show_validation_errors, submit_project
 motor: window.close, window.drag, window.minimize
 
 ### new_registry_token_window.screen.gv — Janela "Novo token do registry": motor Glacier próprio, aberto por open_window a partir do app…
 <screen "t(">
+imports: RegistryTokenSteps
 script: scripts/new_registry_token_window.luau
-handlers: copy_ctx, new_registry_token_create, new_registry_token_show_validation_errors
 motor: window.close, window.drag, window.minimize
 
 ### new_service.component.gv — Wizard "Novo serviço" (view=new_service): tipo → formulário por tipo, espelhando o fluxo do antigo…
 <component>
-imports: AppForm, DatabaseForm, ImportForm, PickerRow, TemplateForm, TemplateRow
+imports: AppForm, DatabaseForm, ImportForm, PickerRow, TemplateForm, TemplateRow, TemplateSearch
 usa: AppForm, DatabaseForm, PickerRow, TemplateForm, TemplateRow
-handlers: new_service_back, new_service_broker, new_service_cancel, new_service_database, new_service_kind, new_service_pick_template, new_service_storage, new_service_template_search
+handlers: new_service_back, new_service_broker, new_service_cancel, new_service_database, new_service_kind, new_service_pick_template, new_service_storage
 
 ### new_service_window.screen.gv — Janela do wizard "Novo serviço": motor Glacier próprio, aberto por open_window…
 <screen "t(">
@@ -69,16 +69,17 @@ motor: window.close, window.drag, window.minimize
 
 ### service.component.gv — Detalhe de um serviço: cabeçalho com ações (deploy, stop, reload) e as abas General (fonte)…
 <component>
-imports: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceJobsTab, ServiceLogsTab, ServiceMigrarTab, TabButton
-usa: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceJobsTab, ServiceLogsTab, ServiceMigrarTab, TabButton, rp-badge
+imports: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDescription, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceJobsTab, ServiceLogsTab, ServiceMigrarTab, ServiceTitle, TabButton
+usa: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDescription, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceJobsTab, ServiceLogsTab, ServiceMigrarTab, ServiceTitle, TabButton, rp-badge
 abas: general, connection, environment, domains, migrar, dados, databases, access, deployments, jobs, healthcheck, logs, advanced
-handlers: nav_infra, open_export_window, open_logs_window, open_project, service_deploy, service_description_change, service_rebuild, service_reload, service_stop, service_title_change, service_warm, tab
+handlers: nav_infra, open_export_window, open_logs_window, open_project, service_deploy, service_rebuild, service_reload, service_stop, service_warm, tab
 
 ### service_export_window.screen.gv — Janela "Exportar serviço": motor Glacier próprio, aberto por open_window a partir do app principal…
 <screen "t(">
+imports: ExportActions
 script: scripts/service_export_window.luau
-handlers: copy_ctx, export_all, export_none, export_save, export_show, export_suggested, export_toggle
-motor: field, window.close, window.drag, window.minimize
+handlers: export_all, export_none, export_suggested, export_toggle
+motor: window.close, window.drag, window.minimize
 
 ### services_reorder_window.screen.gv — Janela "Reordenar serviços": motor Glacier próprio, aberto por open_window a partir do app…
 <screen "t(">
@@ -88,13 +89,18 @@ motor: window.close, window.drag, window.minimize
 
 ### shell.component.gv — Casca do app conectado: sidebar, topbar e as views de projeto (Deployments, Projects, serviços de…
 <component>
-imports: DeploymentsView, HomeViews, JobView, LoadingRow, NavItem, PickerRow, ProjectCard, ProjectServicesView, ProjectsView, RunningCard, ServiceCard, ServiceDetail, StatCard, StateCell, TabButton, TableLink, TemplateRow, rp-badge
+imports: DeploymentsView, HomeViews, JobView, LoadingRow, NavItem, PickerRow, ProjectCard, ProjectServicesView, ProjectsView, RunningCard, ServiceCard, ServiceDetail, StatCard, StateCell, TabButton, TableLink, TemplateRow, TopSearch, rp-badge
 usa: NavItem
 views: job
-handlers: disconnect, nav_deploy_engine, nav_deployments, nav_docker, nav_infra, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_schedules, nav_settings, nav_support, nav_volumes, search_changed, state_git_open, stop_all
+handlers: disconnect, nav_deploy_engine, nav_deployments, nav_docker, nav_infra, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_schedules, nav_settings, nav_support, nav_volumes, state_git_open, stop_all
 motor: app:drawer::toggle:menu
 
 ## rustploy-gui/views/components/
+
+### accept_links_toggle.component.gv — A trava do banco compartilhado: aceita vínculos novos de outros projetos?
+<component>
+props: owner, server, caption
+handlers: flip
 
 ### add_env_form.component.gv — "Nova variável" do projeto, do serviço ou do job.
 <component>
@@ -110,6 +116,11 @@ handlers: submit
 <component>
 props: color, label
 
+### dotenv_editor.component.gv — O editor .env em texto (projeto, serviço e job).
+<component>
+props: scope, owner, server, revision
+handlers: cancel, save
+
 ### env_row.component.gv — Uma variável de ambiente editável no lugar (projeto, serviço ou job): chave e valor sem borda…
 <component>
 props: scope, row
@@ -122,6 +133,20 @@ local changes(vm) — O que mudou em relação ao gravado: a chave nova (ou nil)
 local write(scope, key, rename_to, new_value) — Quem grava: o job tem o seu (job_env_core), projeto e serviço dividem um.
 local load(vm)
 comandos: undo, save
+
+### export_actions.component.gv — Opção de valores, botões e a pré-visualização da janela "Exportar serviço".
+<component>
+handlers: copy_text, save, show
+
+### filter_flag.component.gv — Um filtro de lista (checkbox).
+<component>
+props: flag, caption
+handlers: flip
+
+### infra_move_picker.component.gv — "Mover um serviço para a Infra".
+<component>
+props: session
+handlers: pick
 
 ### job_card.component.gv — Card de job (Sidebar → Jobs e aba Jobs do projeto), com a cara do card de serviço.
 <component>
@@ -136,26 +161,54 @@ imports: TabButton
 usa: TabButton
 handlers: pick_kind, pick_provider, pick_repo, pick_source
 
+### job_description.component.gv — Descrição do job.
+<component>
+props: owner, server, revision
+handlers: change
+
 ### job_env_panel.component.gv — Painel das envs e dos secrets de UM job, com os mesmos botões da aba Environment do serviço.
 <component>
-imports: AddEnvForm, AddSecretForm, EnvRow
-usa: AddEnvForm, AddSecretForm, EnvRow
-handlers: job_env_delete, job_env_import, job_env_reorder, job_env_text_cancel, job_env_text_toggle, job_env_to_project, job_env_to_secret, job_secret_copy, job_secret_delete, job_secret_hide, job_secret_name_change, job_secret_reveal, job_secret_to_env, job_secret_to_project
+imports: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
+usa: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
+handlers: job_env_delete, job_env_reorder, job_env_text_toggle, job_env_to_project, job_env_to_secret, job_secret_copy, job_secret_delete, job_secret_hide, job_secret_reveal, job_secret_to_env, job_secret_to_project
 
 ### job_form.component.gv — O formulário de um job: a janela "Novo job" (`mode = "new"`) e a aba Geral da tela do job (`mode =…
 <component>
 props: mode, job_id, session
-imports: JobConfig
-usa: JobConfig
-handlers: create, new_job_back, new_job_env_add, new_job_env_delete, new_job_env_row_key, new_job_env_row_value, new_job_env_use_secret, save
+imports: JobConfig, NewJobEnvAdd, NewJobEnvRow
+usa: JobConfig, NewJobEnvRow
+handlers: create, new_job_back, new_job_env_delete, save
+
+### job_title.component.gv — Título editável do job.
+<component>
+props: owner, server, revision
+handlers: change
 
 ### loading_row.component.gv — Linha "Carregando dados…" com spinner.
 <component>
 props: note
 
+### move_target_picker.component.gv — Seletor do serviço de destino.
+<component>
+props: owner
+handlers: pick
+
 ### nav_item.component.gv — Item de navegação da sidebar: ícone (sempre visível) + rótulo (some abaixo de 900px de largura…
 <component>
 props: label, icon, target, action, badge, extra
+
+### new_job_env_add.component.gv — "Adicionar variável" da janela Novo job.
+<component>
+handlers: add, use_secret
+
+### new_job_env_row.component.gv — Uma variável do job novo, editável no lugar.
+<component>
+props: var_number, secret, from_secret, stamp
+handlers: type_key, type_value
+
+### new_project_fields.component.gv — Campos da janela "Novo projeto".
+<component>
+handlers: cancel, submit
 
 ### picker_row.component.gv — Linha de escolha do wizard "Novo serviço": título + subtítulo à esquerda e um botão de ação à…
 <component>
@@ -166,17 +219,52 @@ props: title, subtitle, button_label, action
 props: id, name, service_count, running_count, description, description_short, description_truncated, description_popover_key, can_delete, filler, environment_label
 handlers: delete_project, open_project
 
+### project_description.component.gv — Descrição do projeto, no cabeçalho.
+<component>
+props: owner, server, revision
+handlers: change
+
+### project_title.component.gv — Nome do projeto, no cabeçalho.
+<component>
+props: owner, server, revision
+handlers: change
+
+### prune_bar.component.gv — "Limpar tudo, não só dangling" + o botão de limpeza.
+<component>
+props: kind, caption
+handlers: clean
+
+### registry_token_steps.component.gv — Os dois passos da janela "Novo token do registry": pedir e revelar.
+<component>
+handlers: copy_login, submit
+motor: window.close
+
 ### running_card.component.gv — Card de serviço do painel "Em execução": o resumo especializado por tipo (branch para Git, motor…
 <component>
 props: filler, id, name, port, status_label, status_color, kind_label, branch, detail, domains, cpu, mem, checks, has_webhook, webhook, webhook_shown, reveal_label, has_warm, warm_label, warm_color
 usa: rp-badge
 handlers: copy_webhook, open_service, running_deploy, running_toggle_reveal, service_stop_id
 
+### secret_name.component.gv — O nome de um secret, editável no lugar (renomeia sozinho; ver handlers/secret_rows.luau).
+<component>
+props: scope, secret, revision
+handlers: change
+
 ### service_card.component.gv — Card de serviço da aba "Serviços" de um projeto — o análogo do ProjectCard.
 <component>
 props: id, name, description, description_whole, description_truncated, description_popover_key, port, status_color, status_label, has_warm, has_pending, warm_label, warm_color, warm_reason, cpu, mem, filler, can_delete, container_name, container_id, container_name_full, container_id_full, container_extra
 usa: rp-badge
 handlers: copy_container_id, copy_container_name, open_export_window, open_service, service_card_deploy, service_stop_id, stop_delete_service
+
+### service_description.component.gv — Descrição no cabeçalho do serviço.
+<component>
+props: owner, server, revision
+handlers: change
+
+### service_title.component.gv — Título editável do serviço.
+<component>
+props: owner, server, revision
+handlers: change
 
 ### stat_card.component.gv — Tile de KPI do cabeçalho (STATUS/UPTIME/SERVICES/CPU/…).
 <component>
@@ -198,6 +286,24 @@ handlers: open_project, open_service
 ### template_row.component.gv — Linha do catálogo de templates de aplicação: logo à esquerda (vetor ou raster conforme logo_kind)…
 <component>
 props: name, description, logo, logo_kind, action
+
+### template_search.component.gv — Busca do catálogo de templates.
+<component>
+handlers: type_term
+
+### top_search.component.gv — A busca da barra superior (filtra as listas).
+<component>
+handlers: type_query
+
+### warm_toggle.component.gv — "Reaquecer após a limpeza": grava na hora (não é campo do spec).
+<component>
+props: owner, server, caption, locked
+handlers: flip
+
+### webhook_url.component.gv — A URL do webhook num campo só de leitura, com o Copiar colado.
+<component>
+props: url
+handlers: copy_url
 
 ## rustploy-gui/views/home/
 
@@ -222,9 +328,9 @@ handlers: docker_tab
 
 ### infra.component.gv — Tela Infra (handlers/infra.luau): bancos, brokers e armazenamentos que o servidor oferece aos…
 <component>
-imports: ServiceCard
-usa: ServiceCard
-handlers: infra_adopt, infra_plan, infra_plan_cancel, infra_refresh, open_infra_wizard_window
+imports: InfraMovePicker, ServiceCard
+usa: InfraMovePicker, ServiceCard
+handlers: infra_adopt, infra_plan_cancel, infra_refresh, open_infra_wizard_window
 
 ### ingress.component.gv — Seção `ingress` (view = ingress) das telas globais; importada por home.component.gv.
 <component>
@@ -271,9 +377,9 @@ handlers: settings_tab_pick
 
 ### volumes.component.gv — Tela Volumes (handlers/volumes.luau): os volumes que guardam dados, com quem monta cada um (serviço…
 <component>
-imports: AdoptVolumeForm, StatCard
-usa: AdoptVolumeForm, StatCard
-handlers: volumes_adopt, volumes_refresh, volumes_remove, volumes_toggle
+imports: AdoptVolumeForm, FilterFlag, StatCard
+usa: AdoptVolumeForm, FilterFlag, StatCard
+handlers: volumes_adopt, volumes_refresh, volumes_remove
 
 ## rustploy-gui/views/home/deploy_engine/
 
@@ -304,16 +410,15 @@ handlers: docker_prune_containers, docker_remove_container, docker_stop_containe
 
 ### images.component.gv — Images — projeto/serviço é melhor esforço (inferido pela tag; imagens manuais/de terceiros ficam…
 <component>
-imports: StateCell
-usa: StateCell
-handlers: docker_only_used, docker_prune_images, docker_remove_image
-motor: field
+imports: FilterFlag, PruneBar, StateCell
+usa: FilterFlag, PruneBar, StateCell
+handlers: docker_remove_image
 
 ### networks.component.gv — Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
 <component>
-imports: StateCell
-usa: StateCell
-handlers: docker_only_used, docker_prune_networks, docker_remove_network
+imports: FilterFlag, StateCell
+usa: FilterFlag, StateCell
+handlers: docker_prune_networks, docker_remove_network
 
 ### registry.component.gv — Registry — repositórios/tags do registry OCI embutido (Fase 1: só push/pull via docker CLI; sem…
 <component>
@@ -328,10 +433,9 @@ handlers: save
 
 ### volumes.component.gv — Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela stack Compose) ou, se o…
 <component>
-imports: StateCell
-usa: StateCell
-handlers: docker_only_used, docker_prune_volumes, docker_remove_volume
-motor: field
+imports: FilterFlag, PruneBar, StateCell
+usa: FilterFlag, PruneBar, StateCell
+handlers: docker_remove_volume
 
 ## rustploy-gui/views/home/settings/
 
@@ -457,9 +561,9 @@ handlers: infra_release, infra_remove, infra_revoke
 
 ### advanced.component.gv — Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências (ordem de subida) e…
 <component>
-imports: AdvancedRuntimeForm, LinkPanel, PickAndAdd
-usa: AdvancedRuntimeForm, LinkPanel, PickAndAdd
-handlers: accept_links_toggle, consumer_delete, dependency_delete
+imports: AcceptLinksToggle, AdvancedRuntimeForm, LinkPanel, PickAndAdd
+usa: AcceptLinksToggle, AdvancedRuntimeForm, LinkPanel, PickAndAdd
+handlers: consumer_delete, dependency_delete
 
 ### backup_policy.component.gv — Política de backup no S3: liga, frequência, horário (UTC), cópias e parar o serviço.
 <component>
@@ -485,9 +589,9 @@ handlers: copy_ctx, shared_database_delete, shared_database_edit, shared_databas
 
 ### deployments.component.gv — Deployments
 <component>
-imports: StateCell
-usa: StateCell
-handlers: copy_ctx, delete_deployment, deployment_logs, regenerate_webhook, release_compare, release_diff_close, release_rollback
+imports: StateCell, WebhookUrl
+usa: StateCell, WebhookUrl
+handlers: delete_deployment, deployment_logs, regenerate_webhook, release_compare, release_diff_close, release_rollback
 
 ### domains.component.gv — Domains (editável): lista de rotas HTTP (domínio → porta de container, TLS por rota), mais o form…
 <component>
@@ -506,9 +610,9 @@ handlers: save, shared_database_edit_cancel
 
 ### environment.component.gv — Environment
 <component>
-imports: AddEnvForm, AddSecretForm, EnvRow
-usa: AddEnvForm, AddSecretForm, EnvRow
-handlers: env_delete, env_export, env_import, env_reorder, env_text_cancel, env_text_toggle, env_to_project, env_to_secret, secret_copy, service_secret_delete, service_secret_hide, service_secret_name_change, service_secret_reveal, service_secret_to_env, service_secret_to_project
+imports: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
+usa: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
+handlers: env_delete, env_export, env_reorder, env_text_toggle, env_to_project, env_to_secret, secret_copy, service_secret_delete, service_secret_hide, service_secret_reveal, service_secret_to_env, service_secret_to_project
 
 ### export_data.component.gv — Exportar os dados do serviço, cifrados ou não.
 <component>
@@ -586,7 +690,9 @@ handlers: submit_consumer, submit_dependency, submit_pre_deploy
 ### runtime.component.gv — O formulário de execução da aba Avançado: réplicas, comando de execução, autostart e auto-deploy…
 <component>
 props: service_id, saved, source_kind, run_args, warm_present, warm_checked, warm_locked, warm_locked_reason, action_message
-handlers: save, service_warm_after_cleanup_toggle
+imports: WarmToggle
+usa: WarmToggle
+handlers: save
 
 ### volume_attach.component.gv — O formulário "montar volume" da aba Data: um volume existente (ou um nome novo), o caminho no…
 <component>
@@ -608,10 +714,10 @@ handlers: confirm_destroy, environment_destroy_cancel
 
 ### job.component.gv — Tela de um job (view = job), com a estrutura da tela de serviço.
 <component>
-imports: JobEnvPanel, JobForm, TabButton
-usa: JobForm, TabButton, rp-badge
+imports: JobDescription, JobEnvPanel, JobForm, JobTitle, TabButton
+usa: JobDescription, JobForm, JobTitle, TabButton, rp-badge
 abas: general, env, runs, advanced
-handlers: job_back, job_delete, job_description_change, job_name_change, job_rebuild, job_run_cancel, job_run_now, job_tab, job_toggle, job_warm, open_job_logs_window
+handlers: job_back, job_delete, job_rebuild, job_run_cancel, job_run_now, job_tab, job_toggle, job_warm, open_job_logs_window
 
 ### new_environment.component.gv — O nome do ambiente novo e o botão de criar.
 <component>
@@ -632,9 +738,9 @@ comandos: show, copy_url, edit, cancel_edit, save_edit, use, delete
 
 ### project_env.component.gv — Aba Variáveis do projeto.
 <component>
-imports: AddEnvForm, EnvRow
-usa: AddEnvForm, EnvRow
-handlers: move_target_pick, project_env_delete, project_env_export, project_env_import, project_env_reorder, project_env_text_cancel, project_env_text_toggle, project_env_to_secret, project_env_to_service, project_secret_to_env
+imports: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker
+usa: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker
+handlers: project_env_delete, project_env_export, project_env_reorder, project_env_text_toggle, project_env_to_secret, project_env_to_service, project_secret_to_env
 
 ### project_environments.component.gv — Aba Ambientes do projeto (handlers/environments.luau).
 <component>
@@ -650,16 +756,16 @@ handlers: open_new_job_window
 
 ### project_secrets.component.gv — Aba Secrets do projeto; a condição de carregamento vai na chamada.
 <component>
-imports: AddSecretForm
-usa: AddSecretForm
-handlers: move_target_pick, project_secret_name_change, project_secret_to_env, project_secret_to_service, secret_copy, secret_delete, secret_hide, secret_reveal
+imports: AddSecretForm, MoveTargetPicker, SecretName
+usa: AddSecretForm, MoveTargetPicker, SecretName
+handlers: project_secret_to_env, project_secret_to_service, secret_copy, secret_delete, secret_hide, secret_reveal
 
 ### project_services.component.gv — Projeto aberto (view = project_services): cabeçalho/edição, sub-abas e grade de serviços; cada…
 <component>
-imports: ProjectDatabasesTab, ProjectEnvTab, ProjectEnvironmentsTab, ProjectJobsTab, ProjectSecretsTab, ServiceCard, TabButton
-usa: ProjectDatabasesTab, ProjectEnvTab, ProjectSecretsTab, ServiceCard, TabButton
+imports: ProjectDatabasesTab, ProjectDescription, ProjectEnvTab, ProjectEnvironmentsTab, ProjectJobsTab, ProjectSecretsTab, ProjectTitle, ServiceCard, TabButton
+usa: ProjectDatabasesTab, ProjectDescription, ProjectEnvTab, ProjectSecretsTab, ProjectTitle, ServiceCard, TabButton
 abas: env, secrets, jobs, environments, databases, services
-handlers: delete_project, nav_projects, open_new_service_window, open_services_reorder_window, project_deploy, project_description_change, project_tab, project_title_change
+handlers: delete_project, nav_projects, open_new_service_window, open_services_reorder_window, project_deploy, project_tab
 
 ### projects.component.gv — Lista de projetos (view = projects); importada por shell.component.gv.
 <component>

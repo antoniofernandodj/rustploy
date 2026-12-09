@@ -1,6 +1,6 @@
 # Plano: completar a migração da rustploy-gui para ViewModel
 
-**Status:** implementado (2026-12-08, app 0.1.123). O que continua no `ctx` está listado abaixo, por decisão.
+**Status:** implementado (2026-12-08, app 0.1.124). O que continua no `ctx` está listado abaixo, por decisão.
 
 Migrado e conferido na tela (digitado, enviado e lido no que o daemon recebeu): Migrar, ambientes (criar e
 destruir), retenção do registry, bancos compartilhados (criar e editar), adotar volume, política de backup,
@@ -20,9 +20,17 @@ Duas armadilhas novas: com `on_toggle`/`on_change` o motor **não** grava o valo
 componente dentro de `each` os `vm.props` podem vir vazios nos comandos (guardar no estado no `init`). O Enter só
 enviava formulários com `form_control`: corrigido no glacier-ui 0.182.3 (afetava a v0.1.132).
 
-**Ficam no `ctx`, por decisão:** janelas isoladas de um formulário só (novo projeto, token do registry,
-exportar serviço), que já têm contexto próprio; editores de env e nome/descrição do cabeçalho, que o snapshot
-reescreve e o ViewModel não receberia.
+**Na 0.1.124** o restante passou para ViewModel: janelas isoladas, buscas e filtros, cabeçalhos
+(nome/descrição), editores `.env`, nome de secret, destino do movimento, variáveis do job novo e volume do
+Compose. Quando o valor é publicado pelo app, o ViewModel recebe como prop e usa `reset_on`.
+
+**O que continua no `ctx`, e por quê:** o texto da janela de log (o motor acrescenta linhas direto numa chave);
+o menu lateral (estado de interface); e as seleções que só o app grava, com `on_change` (servidor lembrado no
+login, conta/repositório Git e repositório/tag do registry na General): não há texto digitado a preservar, e o
+`save` do ViewModel pai precisaria ler o estado de um filho.
+
+Armadilha nova: componente com campo editável dentro de `each (key = …)` cuja chave é o próprio valor editado é
+recriado ao gravar, e o cursor volta ao início. Não usar o valor editável como chave.
 
 O glacier-ui 0.182 ganhou `component(scope = parent)`: um filho usa o ViewModel de quem o usa. Vale por
 nível (cada intermediário precisa dele).

@@ -479,8 +479,6 @@ function test_visoes__o_ingress_abre_na_aba_de_dominios() — - o Ingress abre n
 function test_visoes__as_configuracoes_abrem_na_aba_web() — - as configurações abrem na aba web
 function test_visoes__nav_generico_vai_para_a_visao_pedida_e_ignora_valor() — - nav genérico vai para a visão pedida e ignora valor vazio
 function test_abas_e_campos__cada_aba_grava_a_sua_chave() — - cada aba grava a sua chave
-function test_abas_e_campos__o_setter_generico_field_grava_a_chave_com_o() — - o setter genérico field grava a chave com o valor
-function test_abas_e_campos__a_busca_guarda_o_texto_como_veio_e_nao_quebra() — - a busca guarda o texto como veio e não quebra sem snapshot
 
 ### recover.test.luau — Settings → Recuperar: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão…
 local nova(ctx_inicial)
@@ -888,14 +886,14 @@ function test_janela_exportar_servico__todas_nenhuma_e_sugeridas() — - todas, 
 function test_janela_exportar_servico__o_plano_bloqueado_repassa_o_motivo() — - o plano bloqueado repassa o motivo
 function test_janela_exportar_servico__plano_vazio_ou_ilegivel_nao_quebra_sem() — - plano vazio ou ilegível não quebra: sem variáveis e lista []
 function test_janela_exportar_servico__mostrar_o_pacote_sem_conexao_explica_o() — - mostrar o pacote sem conexão explica o que fazer
-function test_janela_exportar_servico__o_setter_field_grava_a_chave_pedida() — - o setter field grava a chave pedida
+function test_janela_exportar_servico__os_valores_vao_por_padrao() — - os valores vão no pacote por padrão
 local semente(n)
 function test_janela_logs__o_historico_semeado_vira_texto_uma_linha_por() — - o histórico semeado vira texto, uma linha por evento, terminado em \\n
 function test_janela_logs__sem_semente_a_janela_abre_vazia() — - sem semente a janela abre vazia
 function test_janela_logs__semente_ilegivel_e_tratada_como_vazia() — - semente ilegível é tratada como vazia
 function test_janela_logs__o_titulo_padrao_e_logs_e_o_que_o_pai_mandou_vale() — - o título padrão é Logs, e o que o pai mandou vale
-function test_janela_novo_projeto__o_init_zera_mensagens_e_semeia_os_campos() — - o init zera mensagens e semeia os campos sem pisar no que veio
-function test_janela_novo_projeto__a_falha_de_validacao_so_avisa() — - a falha de validação só avisa
+function test_janela_novo_projeto__o_init_zera_as_mensagens() — - o init zera as mensagens
+function test_janela_novo_projeto__sem_nome_o_erro_fica_no_campo() — - sem nome, o erro fica no campo e nada é enviado
 function test_janela_novo_projeto__criar_sem_a_conexao_semeada_manda_reabrir() — - criar sem a conexão semeada manda reabrir a janela
 function test_janela_novo_token_do_registry__o_init_abre_no_formulario_com() — - o init abre no formulário com escopo de leitura
 function test_janela_novo_token_do_registry__os_escopos_oferecidos_sao_pull_e() — - os escopos oferecidos são pull e push
@@ -906,7 +904,6 @@ function test_janela_novo_servico__abre_escolhendo_o_tipo_com_o_formulario() —
 function test_janela_novo_servico__pedida_para_importar_abre_direto_no_passo() — - pedida para importar, abre direto no passo de importação
 function test_janela_novo_servico__o_passo_de_importacao_nasce_zerado() — - o passo de importação nasce zerado
 function test_janela_novo_servico__catalogo_ilegivel_nao_derruba_a_janela() — - catálogo ilegível não derruba a janela
-function test_janela_novo_servico__o_setter_field_existe_nesta_janela_digitar() — - o setter field existe nesta janela (digitar nos inputs escreve no ctx)
 local reordenar()
 local ordem(tela)
 function test_janela_reordenar_servicos__o_init_mostra_a_ordem_recebida() — - o init mostra os serviços na ordem recebida, numerados

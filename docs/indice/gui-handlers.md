@@ -49,15 +49,14 @@ function deploy_engine_close_detail()
 ### docker.luau — limpeza de recursos Docker sem uso (imagens, volumes, redes).
 local prune(command, label)
 function docker_prune_containers()
-function docker_prune_images()
-function docker_prune_volumes()
+function M.prune_images(all)
+function M.prune_volumes(all)
 function docker_prune_networks()
 local remove_one(command, doing)
 function docker_remove_container(container_id) — Cada par confirm→do_* espelha o padrão de delete_deployment: o `confirm` suspende e, se o usuário…
 function docker_stop_container(container_id) — Para um container ÓRFÃO ("removido no git"): o daemon recusa o que ainda pertence a um serviço do…
 function docker_remove_image(image_id)
 function docker_remove_volume(name)
-function docker_only_used(key, value) — "Somente em uso" (on_toggle="docker_only_used:<chave>"): grava a chave e remonta as listas — o…
 function docker_remove_network(network_id)
 
 ### env_row_save.luau — grava uma variável editada no lugar na aba Variáveis do projeto ou na Environment do serviço (a…
@@ -115,7 +114,7 @@ local trimmed(value)
 local fail(response)
 local succeed(message)
 function infra_refresh()
-function infra_plan(service_id)
+function M.plan(service_id)
 function infra_plan_cancel()
 function infra_adopt()
 function infra_release(service_id)
@@ -136,6 +135,8 @@ local write_name()
 local write_description()
 function job_name_change(value)
 function job_description_change(value)
+function M.name_change(value)
+function M.description_change(value)
 function job_name_flush() — As gravações em si, para os testes (`glacier test` não dispara os `after`).
 function job_description_flush()
 
@@ -167,7 +168,7 @@ function M.pick(form, target_id) — Escolheu o serviço em "Vincular a": limpa 
 function M.edit(form, target_id) — "Editar": carrega o vínculo no formulário; salvar substitui o vínculo inteiro.
 function M.build(form) — O vínculo que o formulário descreve; `nil` sem serviço escolhido.
 
-### nav.luau — navegação da sidebar/tabs e busca do topbar.
+### nav.luau — navegação da sidebar/tabs.
 local goto_view(view)
 function nav_deployments()
 function nav_deploy_engine()
@@ -191,12 +192,16 @@ function deploy_engine_tab(tab_name)
 function deploy_tab(tab_name)
 function tab(tab_name) — Abas do service detail e do healthcheck kind.
 function select_provider_tab(tab_name)
-function field(key, value) — Setter genérico de campo (on_change="field:<chave>").
-function search_changed(search_text)
 
 ### new_job.luau — "Criar job" da janela "Novo job".
-local env_vars() — As linhas como o JobCreate as quer (`{ key, value = { Plain } | { Secret } }`); chave vazia sai.
 function M.create(form)
+
+### new_project.luau — cria o projeto pedido na janela "Novo projeto" (motor próprio).
+function M.create(title, summary)
+
+### new_registry_token.luau — cria o token do registry, mostra o comando de login e grava o arquivo com o segredo.
+local client()
+function M.create(form, title, access_scope)
 
 ### project_databases.luau — aba "Bancos compartilhados" do projeto (shell/project_databases.component.gv): os databases…
 function M.seed() — Semeia as chaves que a aba lê (antes do primeiro load).
@@ -218,8 +223,8 @@ function project_env_delete(key)
 function project_env_reorder(reorder_json)
 function project_env_text_toggle()
 function project_env_export()
-function project_env_text_cancel()
-function project_env_import()
+local cancel_env_text()
+local import_env_text(text)
 function copy_webhook(url) — Painel "Em execução": copia a URL COMPLETA do webhook (o card mostra o token mascarado até o…
 function running_toggle_reveal(service_id) — Alterna entre token mascarado e visível no card; reconstrói a lista na hora (sem rede) a partir do…
 function service_stop_id(service_id)
@@ -281,20 +286,18 @@ function route_delete(route_id)
 
 ### secret_rows.luau — o NOME do secret editável no lugar, nas listas de secrets do projeto…
 local draft_id(scope, name)
-function M.bind(scope, rows_json) — Recebe o JSON de `format.secret_rows` e devolve o mesmo com `bind_name` em cada linha, depois de…
-local bind_key_of(list_key, name) — A chave do ctx do campo do secret `name` na lista publicada em `ctx[list_key]`.
+function M.draft(scope, name)
 
 ### secrets.luau — aba "Secrets" do projeto: criar/sobrescrever e apagar valores cifrados, e o atalho "usar secret" da…
 local known_names() — Nomes atualmente conhecidos (do snapshot já renderizado), para saber se um SecretSet cria ou…
 function M.add_secret(name, value)
 function secret_delete(name)
-function move_target_pick(service_id)
 local target_service() — Devolve o serviço de destino escolhido, ou avisa e devolve nil.
 function project_env_to_secret(key)
 function project_secret_to_env(name)
 function project_secret_to_service(name)
 function project_env_to_service(key)
-function project_secret_name_change(name, value)
+function M.secret_name_change(name, value)
 function secret_reveal(name)
 function secret_hide(name)
 
@@ -316,7 +319,13 @@ function service_backup_delete(key)
 function M.load(service_id, description) — Chamado pelo fetch_service_detail.
 local service_description_write()
 function service_description_change(value) — on_change da descrição do cabeçalho.
+function M.change(value)
 function service_description_flush() — A gravação em si, para os testes (`glacier test` não dispara os `after`).
+
+### service_export.luau — pede o pacote do serviço ao daemon e o grava.
+local client()
+function M.generate(include_values) — Pede o pacote ao daemon com as escolhas da tela.
+function M.save(include_values)
 
 ### service_jobs.luau — o que a aba Jobs do serviço lista além da fila.
 function M.update() — Aba Jobs do serviço aberto: os que o têm como gatilho e não estão na fila de pré-deploy (a fila é a…
@@ -344,6 +353,7 @@ function migration_rollback()
 function migration_discard()
 function service_rename_show_validation_errors(_erros_json) — on_validation_error do form(name = service_rename): o motor já acendeu o :invalid e publicou…
 function service_title_change(value) — on_change do título do cabeçalho (input disfarçado de título).
+function M.title_change(value)
 function save_service_name() — (legado: o botão "Renomear" da aba General foi substituído pelo título editável acima; mantido por…
 function M.suggest_ports() — Sugestões de porta do container, para a aba Domains.
 function M.save_compose(loaded_id, content)
@@ -353,7 +363,7 @@ function M.add_link(link) — "Este serviço usa ...": acrescenta (ou substitui)
 function link_delete(target_id)
 local add_consumer(picked) — "Quem usa este serviço": a mesma edição, feita do lado de quem é usado (grava no serviço…
 function consumer_delete(consumer_id)
-function accept_links_toggle(_scope, value) — A trava do banco compartilhado: aceita vínculos novos de outros projetos?
+function M.accept_links(accept) — A trava do banco compartilhado: aceita vínculos novos de outros projetos?
 local add_dependency(picked) — Adiciona o serviço escolhido às dependências.
 function dependency_delete(dependency_id)
 local materialize_pre_deploy(spec) — Move o `pre_deploy_job_id` legado pra `pre_deploy_job_ids` — mesmo idioma de `materialize_domains`.
@@ -384,16 +394,16 @@ function env_to_secret(key) — "→ secret" numa variável em claro: o valor pa
 function service_secret_reveal(name) — 👁 num secret do serviço: pede o valor ao daemon (SecretReveal, que grava auditoria: quem, qual…
 function service_secret_hide(name)
 function secret_copy(ref) — Copia o valor já revelado (a chave é "escopo:nome", a mesma da linha).
-function service_secret_name_change(name, value) — O nome de um secret do SERVIÇO aberto, editado no lugar (handlers/secret_rows.luau): renomeia meio…
+function M.secret_name_change(name, value) — O nome de um secret do SERVIÇO aberto, editado no lugar (handlers/secret_rows.luau): renomeia meio…
 local service_move(op, name, done_message) — Move genérico (SecretMove) de uma coisa do SERVIÇO aberto; `done_message` é o aviso de sucesso.
 function service_secret_to_env(name) — 🔓 num secret do serviço (ou numa variável que aponta para um): volta a ser uma variável em claro do…
 function service_secret_to_project(name) — ↑ secret do serviço → secret do projeto (todos os serviços do projeto passam a enxergá-lo).
 function env_to_project(key) — ↑ variável em claro do serviço → variável do projeto (todos os serviços herdam).
 function env_delete(key)
-function env_import()
+function M.import_text(text)
 function env_export()
 function env_text_toggle()
-function env_text_cancel()
+function M.cancel_text()
 function env_reorder(reorder_json) — Reordena env (arraste): `value` é um JSON array de keys na nova ordem.
 function deployment_logs(deployment_id) — Abre os build logs de um deployment numa JANELA à parte (mesma janela genérica dos runtime logs…
 function delete_deployment(deployment_id)
@@ -443,7 +453,7 @@ local warm_targets_apply(response)
 function M.warm_targets_load()
 local warm_target_choice_set(id, warm) — Grava a escolha de um item.
 function warm_target_toggle(id, value) — Checkbox de um item na Manutenção: fica pendente até o "Salvar".
-function service_warm_after_cleanup_toggle(value) — Toggle da aba Advanced do serviço: grava na hora (não é campo do spec).
+function M.set_service_warm(value) — Toggle da aba Advanced do serviço: grava na hora (não é campo do spec).
 function M.docker_cleanup_load() — Carregado uma vez na conexão (handlers/connection.luau::load_settings) — não faz parte do snapshot…
 function M.docker_cleanup_save(config) — Grava a config (já no formato do protocolo, vinda do ViewModel).
 function M.docker_cleanup_run_now() — Botão "Executar agora" (a confirmação é do ViewModel): roda os recursos marcados fora do horário…
@@ -496,14 +506,13 @@ function M.load()
 function M.unused_options() — Volumes que dá para escolher no "usar volume existente": nomeados, sem quem monte (os órfãos…
 function M.borrowed_by(service_id) — Os volumes emprestados (externos) que um serviço Compose monta, pelo último VolumeList (recarregado…
 function volumes_refresh()
-function volumes_toggle(key, value)
 function volumes_adopt(volume_name)
 function volumes_adopt_cancel()
 function M.adopt(service_id, typed_target)
 function volumes_remove(volume_name)
 function compose_volume_pick()
 function compose_volume_cancel()
-function M.insert_into_compose(content) — Devolve o YAML com o volume declarado, ou nil se nada mudou.
+function M.insert_into_compose(content, choice) — Devolve o YAML com o volume declarado, ou nil se nada mudou.
 
 ### wizard.luau — wizard "Novo serviço".
 local new_service_is_broker(kind_id)
@@ -518,5 +527,6 @@ function new_service_database(database_kind) — Banco escolhido: pré-preenche 
 function new_service_storage(storage_kind) — Storage escolhido (RustFS/MinIO): também compartilha o passo db_form.
 function new_service_broker(broker_kind) — Broker escolhido: compartilha o passo db_form (mesmas chaves ns_db_*).
 function new_service_pick_template(template_id) — Template escolhido: carrega nome/slug + variáveis editáveis (do catálogo).
-function new_service_template_search(search_text) — Busca do catálogo de templates (filtra o cache no cliente).
+function M.search_term() — Busca do catálogo de templates (filtra o cache no cliente).
+function M.search(search_text)
 function M.create(form) — - Cria o serviço com o que o formulário do passo atual tem.

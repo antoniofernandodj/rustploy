@@ -7,7 +7,7 @@
 > `agente:` (só quando há) = sob `rustploy-gui/src/agent/` (API de agente da GUI; `catalog` = só documentado).
 
 ## Projects
-ProjectCreate | daemon: projects/project_create | gui: handlers/projects, new_project_window | web: app
+ProjectCreate | daemon: projects/project_create | gui: handlers/new_project, handlers/projects | web: app
 ProjectDelete | daemon: projects/project_delete | gui: handlers/projects | web: app
 ProjectUpdate | daemon: projects/project_update | gui: handlers/projects | web: app, screens/project_detail
 ProjectList | daemon: projects/project_list | gui: handlers/projects, handlers/services | web: screens/service_detail
@@ -110,7 +110,7 @@ SecretRename — Renomeia um **secret** (do projeto, ou do serviço se `service_
 
 ## Pacote de serviço
 ServiceExportPlan — O que dá para levar do serviço: suas variáveis e as do projeto (com a… | daemon: features/iac/service_export/plan | gui: handlers/bundle | web: screens/service_bundle
-ServiceExport — Gera o pacote (YAML) do serviço. | daemon: features/iac/service_export/export | gui: service_export_window | web: screens/service_bundle
+ServiceExport — Gera o pacote (YAML) do serviço. | daemon: features/iac/service_export/export | gui: handlers/service_export | web: screens/service_bundle
 ServiceDataPlan — Dados do serviço (volumes): o que um export levaria. | daemon: (inline em dispatch.rs) | gui: handlers/services | web: screens/service_detail
 ServicePortSuggestions — Portas do container que o serviço provavelmente tem (o que o… | daemon: (inline em dispatch.rs) | gui: handlers/services | web: screens/service_detail
 BackupDestinationGet — O destino S3 dos backups de dados (sem a chave secreta). | daemon: data_backup/backup_destination_get | gui: models/backup_destination | web: app
@@ -218,7 +218,7 @@ RegistryTagDelete — Remove a tag; se outra tag apontar pro mesmo digest (mesmo
 RegistryRepoDelete | daemon: registry/commands::repo_delete | gui: handlers/registry | web: app
 RegistryGc — Garbage collection do registry: remove manifests pendurados (sem tag… | daemon: registry/commands::gc | gui: handlers/registry | web: app
 RegistryRetentionSet — Grava a política de retenção de tags (ligar/desligar e quantas… | daemon: registry/commands::retention_set | gui: handlers/registry | web: app
-RegistryTokenCreate — Cria um token de acesso (Basic auth) — `scope` é `"pull"` ou `"push"`. | daemon: registry/commands::token_create | gui: new_registry_token_window | web: app
+RegistryTokenCreate — Cria um token de acesso (Basic auth) — `scope` é `"pull"` ou `"push"`. | daemon: registry/commands::token_create | gui: handlers/new_registry_token | web: app
 RegistryTokenList | daemon: registry/commands::token_list | gui: handlers/registry | web: app
 RegistryTokenRevoke | daemon: registry/commands::token_revoke | gui: handlers/registry | web: app
 DeployQueuePromote — Move um deploy enfileirado para o início da fila ("furar fila"). | daemon: deploys/deploy_queue_promote | gui: handlers/deploy_queue | web: app
