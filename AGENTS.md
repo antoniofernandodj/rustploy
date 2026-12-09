@@ -317,7 +317,11 @@ Onde cada coisa vive hoje:
   `shell` — o nome `handlers` importa: é por ele que o `glacier check` avisa handler sem uso), `domain/` (models
   e regras puras), `presentation/` (a antiga `format/`: dado → texto/linhas), `infra/` (`net/`, `state`,
   `download`) e `support/` (`helpers`, `revision`, `filters`). Na raiz ficam só os pontos de entrada: `app.luau` e
-  os `*_window.luau`, porque o `require` de um script de topo só acha módulos pela pasta dele. Ainda há
+  os `*_window.luau`, porque o `require` de um script de topo só acha módulos pela pasta dele.
+  `handlers/services/services.luau` é só a fachada: o detalhe do serviço vive em `handlers/services/detail/` (um
+  módulo por aba/assunto), todos preenchendo a mesma tabela `M` de `detail/hub.luau` — os consumidores e os
+  testes que trocam uma função (`fetch_service_detail`) enxergam uma tabela só; o que vários módulos dividem
+  (timers do título, mapa de releases, helpers puros) está em `detail/common.luau`. Ainda há
   dependências para cima a desfazer (`state` → `handlers`, `job_env_core` → `handlers`).
 - **As telas são filhas do `app`**, cada uma no seu `*.screen.gv`:
   `screen(name = app, initial = true, src = "main_window/main_window.screen.gv")` é a

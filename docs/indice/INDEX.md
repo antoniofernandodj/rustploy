@@ -1506,9 +1506,30 @@
 - service_description.luau — campo "Descrição" do cabeçalho do serviço (service.component.gv): grava só a descrição com…
 - service_export.luau — pede o pacote do serviço ao daemon e o grava.
 - service_jobs.luau — o que a aba Jobs do serviço lista além da fila.
-- services.luau — detalhe do serviço (service.component.gv): fetch completo, mutações de spec/env, ciclo de vida…
+- services.luau — detalhe do serviço (service.component.gv): a fachada.
 - volumes.luau — tela Volumes (home/volumes.component.gv): cada volume com quem monta (serviço e caminho…
 - wizard.luau — wizard "Novo serviço".
+
+### rustploy-gui/views/scripts/handlers/services/detail/ → gui-handlers.md
+- common.luau — o que mais de um módulo do detalhe usa.
+- copy.luau — copiar nome/id do container e valores de ctx.
+- data.luau — dados do serviço (aba Dados).
+- deployments.luau — deployments (build log + delete).
+- detail.luau — o fetch completo do painel de detalhe do serviço.
+- environment.luau — variáveis de ambiente e segredos.
+- execution_logs.luau — logs por execução (aba Logs).
+- gitea_picker.luau — picker Gitea (conta → repos → branches).
+- hub.luau — a tabela `M` do detalhe do serviço: cada módulo de detail/ define as suas funções nela, e…
+- lifecycle.luau — ciclo de vida (deploy/reload/stop).
+- links.luau — vínculos (dependências, consumidores, pré-deploy).
+- migration.luau — migração para banco compartilhado (aba Migrar).
+- mounted_volumes.luau — volumes montados (aba Dados).
+- registry_picker.luau — select de repositório/tag do registry embutido.
+- releases.luau — comparar e voltar release.
+- rename.luau — renomear o serviço (aba General).
+- shared_database.luau — servidor de banco compartilhado (aba Databases).
+- spec_mutation.luau — ServiceGet → muta → ServiceUpdate.
+- webhook.luau — webhook de deploy.
 
 ### rustploy-gui/views/scripts/handlers/settings/ → gui-handlers.md
 - language.luau — idioma da interface: restaura o escolhido da última vez, troca ao vivo e lembra.

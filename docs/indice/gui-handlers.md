@@ -280,115 +280,7 @@ function M.save(include_values)
 ### service_jobs.luau — o que a aba Jobs do serviço lista além da fila.
 function M.update() — Aba Jobs do serviço aberto: os que o têm como gatilho e não estão na fila de pré-deploy (a fila é a…
 
-### services.luau — detalhe do serviço (service.component.gv): fetch completo, mutações de spec/env, ciclo de vida…
-local split_registry_image(image) — Separa `host/repo:tag` em (repo, tag).
-local repo_full_name(clone_url) — "dono/nome" a partir da URL de clone (GitHub e Gitea).
-local pre_deploy_checks_ids(spec) — Fila efetiva de pré-deploy check: `pre_deploy_job_ids` quando não vazia, senão cai no…
-function copy_container_name(name) — Copiar nome/id do container do card (valor de item do ForEach: o `clipboard:` da markup não o…
-function copy_container_id(container_id)
-function copy_ctx(key) — Botões "Copiar" da markup: copia o valor da chave de contexto e avisa por toast (o `clipboard:`…
-function open_service(service_id, tab_name) — Abrir o detalhe de um serviço: navega e dispara o fetch (spec + logs + deployments + provedores…
-function M.fetch_service_detail(service_id) — One-shot: monta TODAS as chaves svc_*/f_* do painel de detalhe (equivalente a…
-function M.load_shared_state(spec, service_id) — Preenche service_can_share / service_shared e, se compartilhado, a aba Databases: os databases dele…
-local shared_database_row(shared_database_id) — A linha (servidor ou consumidor) com esse id, das duas listas da aba.
-function shared_database_edit_reset()
-function shared_database_edit(shared_database_id) — Abre o formulário de edição com os valores atuais (nas duas pontas).
-function shared_database_edit_cancel()
-function M.update_shared_database(form) — Grava: env var (renomeia sem perder o valor) e limites.
-function shared_enable()
-function shared_disable()
-function shared_database_show(shared_database_id)
-function M.create_shared_database(form)
-function shared_database_delete(shared_database_id)
-function migration_refresh()
-function migration_rollback()
-function migration_discard()
-function service_rename_show_validation_errors(_erros_json) — on_validation_error do form(name = service_rename): o motor já acendeu o :invalid e publicou…
-function service_title_change(value) — on_change do título do cabeçalho (input disfarçado de título).
-function M.title_change(value)
-function save_service_name() — (legado: o botão "Renomear" da aba General foi substituído pelo título editável acima; mantido por…
-function M.suggest_ports() — Sugestões de porta do container, para a aba Domains.
-function M.save_compose(loaded_id, content)
-function M.refresh_links(spec, service_id) — ── Vínculos ────────────────────────────────────────────────────────────────
-local with_other_spec(other_id, mutate) — Grava o spec de OUTRO serviço (o consumidor), do mesmo jeito que o with_spec grava o deste: lê…
-function M.add_link(link) — "Este serviço usa ...": acrescenta (ou substitui) o vínculo montado pelo formulário.
-function link_delete(target_id)
-local add_consumer(picked) — "Quem usa este serviço": a mesma edição, feita do lado de quem é usado (grava no serviço…
-function consumer_delete(consumer_id)
-function M.accept_links(accept) — A trava do banco compartilhado: aceita vínculos novos de outros projetos?
-local add_dependency(picked) — Adiciona o serviço escolhido às dependências.
-function dependency_delete(dependency_id)
-local materialize_pre_deploy(spec) — Move o `pre_deploy_job_id` legado pra `pre_deploy_job_ids` — mesmo idioma de `materialize_domains`.
-local add_pre_deploy_check(picked) — Adiciona o job escolhido ao FIM da fila — a ordem de adição É a ordem de execução; reordene…
-function pre_deploy_check_delete(job_id)
-function pre_deploy_check_reorder(reorder_json) — Reordena a fila (arraste): `v` é um JSON array de job_ids na nova ordem (mesmo formato de…
-local registry_image(repo, tag) — Imagem montada a partir da seleção; sempre pelo loopback do registry embutido (o mesmo endereço que…
-local registry_picker_fetch_tags(repo)
-function M.registry_picker_load(image) — Chamada quando o serviço abre: tags do repositório da imagem atual.
-function M.registry_repo_picked(repo)
-function M.registry_tag_picked(repo, tag)
-function M.save_general(form)
-function archive_upload_cancel()
-function M.upload_zip(archive_path)
-function M.data_reset()
-function M.data_parts_text(parts) — - Texto das partes do plano: uma por linha, `BD`/`VOL` na frente.
-function M.data_load() — - Abre a aba: pede o plano (só metadados) e mostra o que um export levaria.
-function M.export_data(encrypt)
-function data_pick_file()
-function data_preview() — - 1º passo: o daemon confere o pacote e diz o que seria substituído (nada - muda).
-function data_confirm() — - 2º passo: confirmado, envia de novo e aplica.
-function M.add_env(key, raw_value, from_secret)
-function M.add_secret(name, value) — Cria (ou sobrescreve) um secret do SERVIÇO aberto.
-function service_secret_delete(name)
-function env_to_secret(key) — "→ secret" numa variável em claro: o valor passa a ser guardado cifrado e a variável vira uma…
-function service_secret_reveal(name) — 👁 num secret do serviço: pede o valor ao daemon (SecretReveal, que grava auditoria: quem, qual…
-function service_secret_hide(name)
-function secret_copy(ref) — Copia o valor já revelado (a chave é "escopo:nome", a mesma da linha).
-function M.secret_name_change(name, value) — O nome de um secret do SERVIÇO aberto, editado no lugar (handlers/projects/secret_rows.luau)…
-local service_move(op, name, done_message) — Move genérico (SecretMove) de uma coisa do SERVIÇO aberto; `done_message` é o aviso de sucesso.
-function service_secret_to_env(name) — 🔓 num secret do serviço (ou numa variável que aponta para um): volta a ser uma variável em claro do…
-function service_secret_to_project(name) — ↑ secret do serviço → secret do projeto (todos os serviços do projeto passam a enxergá-lo).
-function env_to_project(key) — ↑ variável em claro do serviço → variável do projeto (todos os serviços herdam).
-function env_delete(key)
-function M.import_text(text)
-function env_export()
-function env_text_toggle()
-function M.cancel_text()
-function env_reorder(reorder_json) — Reordena env (arraste): `value` é um JSON array de keys na nova ordem.
-function deployment_logs(deployment_id) — Abre os build logs de um deployment numa JANELA à parte (mesma janela genérica dos runtime logs…
-function delete_deployment(deployment_id)
-function M.publish_volumes(service_record)
-function service_volume_detach(index_text)
-function release_compare(release_id) — "Comparar": o que um "voltar para esta" mudaria (do declarado agora para a release), num painel na…
-function release_diff_close()
-function release_rollback(release_id) — "Voltar para esta": sobrescreve a configuração do serviço com a da release e faz o deploy com a…
-function M.set_webhook_url(url) — A URL do webhook é longa (base + service_id + token de 48 hex).
-function regenerate_webhook() — Regenerar invalida o token antigo NA HORA: qualquer webhook já cadastrado no GitHub/Gitea/Docker…
-local service_lifecycle(command, message)
-local deploy_single(requested_service_id) — Deploy de um serviço (a partir de um card / detalhe).
-local plan_order_text(items) — Texto da ordem do plano: "1.
-local run_batch(command) — Executa um comando em lote (DeployWithDependencies/ProjectDeploy) e avisa quantos serviços entraram…
-local start_deploy(requested_service_id)
-function project_deploy() — Botão "Deploy" do projeto: mostra a ordem de tudo e pede aceitar/rejeitar.
-function running_deploy(service_id) — Atalho "Deploy" do painel "Em execução": dispara o deploy sem abrir o serviço.
-function service_deploy()
-function service_card_deploy(service_id) — Botão ▶ do cartão do serviço na lista do projeto: o mesmo deploy da tela do serviço, sem abri-la.
-function service_rebuild()
-function service_reload()
-function service_stop()
-function service_warm() — Aquece o serviço (constrói a imagem para popular o cache de build) sem fazer deploy: o container no…
-function M.gitea_account_picked(provider_id)
-local render_log_executions()
-function M.reset_log_executions()
-function M.load_log_executions() — Lê `LogsExecutions` e separa a execução "atual" (a que a janela ao vivo mostra) das passadas.
-function log_exec_toggle(key)
-function log_exec_toggle_all()
-function log_exec_open(key) — Janela só de uma execução passada: histórico daquela execução (com data e hora), sem ao vivo.
-local delete_log_executions(keys, message)
-function log_exec_delete(key)
-function log_exec_delete_selected()
-function open_logs_window() — Abre os "Logs de execução" — só a execução ATUAL (ou a mais recente, com o serviço parado) — numa…
-function M.add_picked(kind, picked) — - O botão "adicionar" de `service/pick_and_add.component.gv`.
+### services.luau — detalhe do serviço (service.component.gv): a fachada.
 
 ### volumes.luau — tela Volumes (home/volumes.component.gv): cada volume com quem monta (serviço e caminho…
 local format_bytes(bytes)
@@ -424,6 +316,155 @@ function new_service_pick_template(template_id) — Template escolhido: carrega 
 function M.search_term() — Busca do catálogo de templates (filtra o cache no cliente).
 function M.search(search_text)
 function M.create(form) — - Cria o serviço com o que o formulário do passo atual tem.
+
+## rustploy-gui/views/scripts/handlers/services/detail/
+
+### common.luau — o que mais de um módulo do detalhe usa.
+local split_registry_image(image) — Separa `host/repo:tag` em (repo, tag).
+local repo_full_name(clone_url) — "dono/nome" a partir da URL de clone (GitHub e Gitea).
+local pre_deploy_checks_ids(spec) — Fila efetiva de pré-deploy check: `pre_deploy_job_ids` quando não vazia, senão cai no…
+
+### copy.luau — copiar nome/id do container e valores de ctx.
+function copy_container_name(name) — Copiar nome/id do container do card (valor de item do ForEach: o `clipboard:` da markup não o…
+function copy_container_id(container_id)
+function copy_ctx(key) — Botões "Copiar" da markup: copia o valor da chave de contexto e avisa por toast (o `clipboard:`…
+
+### data.luau — dados do serviço (aba Dados).
+function M.data_reset()
+function M.data_parts_text(parts) — - Texto das partes do plano: uma por linha, `BD`/`VOL` na frente.
+function M.data_load() — - Abre a aba: pede o plano (só metadados) e mostra o que um export levaria.
+function M.export_data(encrypt)
+function data_pick_file()
+function data_preview() — - 1º passo: o daemon confere o pacote e diz o que seria substituído (nada - muda).
+function data_confirm() — - 2º passo: confirmado, envia de novo e aplica.
+
+### deployments.luau — deployments (build log + delete).
+function deployment_logs(deployment_id) — Abre os build logs de um deployment numa JANELA à parte (mesma janela genérica dos runtime logs…
+function delete_deployment(deployment_id)
+
+### detail.luau — o fetch completo do painel de detalhe do serviço.
+function open_service(service_id, tab_name) — Abrir o detalhe de um serviço: navega e dispara o fetch (spec + logs + deployments + provedores…
+function M.fetch_service_detail(service_id) — One-shot: monta TODAS as chaves svc_*/f_* do painel de detalhe (equivalente a…
+
+### environment.luau — variáveis de ambiente e segredos.
+function M.add_secret(name, value) — Cria (ou sobrescreve) um secret do SERVIÇO aberto.
+function service_secret_delete(name)
+function env_to_secret(key) — "→ secret" numa variável em claro: o valor passa a ser guardado cifrado e a variável vira uma…
+function service_secret_reveal(name) — 👁 num secret do serviço: pede o valor ao daemon (SecretReveal, que grava auditoria: quem, qual…
+function service_secret_hide(name)
+function secret_copy(ref) — Copia o valor já revelado (a chave é "escopo:nome", a mesma da linha).
+function M.secret_name_change(name, value) — O nome de um secret do SERVIÇO aberto, editado no lugar (handlers/projects/secret_rows.luau)…
+local service_move(op, name, done_message) — Move genérico (SecretMove) de uma coisa do SERVIÇO aberto; `done_message` é o aviso de sucesso.
+function service_secret_to_env(name) — 🔓 num secret do serviço (ou numa variável que aponta para um): volta a ser uma variável em claro do…
+function service_secret_to_project(name) — ↑ secret do serviço → secret do projeto (todos os serviços do projeto passam a enxergá-lo).
+function env_to_project(key) — ↑ variável em claro do serviço → variável do projeto (todos os serviços herdam).
+function env_delete(key)
+function M.import_text(text)
+function env_export()
+function env_text_toggle()
+function M.cancel_text()
+function env_reorder(reorder_json) — Reordena env (arraste): `value` é um JSON array de keys na nova ordem.
+
+### execution_logs.luau — logs por execução (aba Logs).
+local render_log_executions()
+function M.reset_log_executions()
+function M.load_log_executions() — Lê `LogsExecutions` e separa a execução "atual" (a que a janela ao vivo mostra) das passadas.
+function log_exec_toggle(key)
+function log_exec_toggle_all()
+function log_exec_open(key) — Janela só de uma execução passada: histórico daquela execução (com data e hora), sem ao vivo.
+local delete_log_executions(keys, message)
+function log_exec_delete(key)
+function log_exec_delete_selected()
+function open_logs_window() — Abre os "Logs de execução" — só a execução ATUAL (ou a mais recente, com o serviço parado) — numa…
+
+### gitea_picker.luau — picker Gitea (conta → repos → branches).
+function M.gitea_account_picked(provider_id)
+
+### hub.luau — a tabela `M` do detalhe do serviço: cada módulo de detail/ define as suas funções nela, e…
+types: ServicesModule
+
+### lifecycle.luau — ciclo de vida (deploy/reload/stop).
+local service_lifecycle(command, message)
+local deploy_single(requested_service_id) — Deploy de um serviço (a partir de um card / detalhe).
+local plan_order_text(items) — Texto da ordem do plano: "1.
+local run_batch(command) — Executa um comando em lote (DeployWithDependencies/ProjectDeploy) e avisa quantos serviços entraram…
+local start_deploy(requested_service_id)
+function project_deploy() — Botão "Deploy" do projeto: mostra a ordem de tudo e pede aceitar/rejeitar.
+function running_deploy(service_id) — Atalho "Deploy" do painel "Em execução": dispara o deploy sem abrir o serviço.
+function service_deploy()
+function service_card_deploy(service_id) — Botão ▶ do cartão do serviço na lista do projeto: o mesmo deploy da tela do serviço, sem abri-la.
+function service_rebuild()
+function service_reload()
+function service_stop()
+function service_warm() — Aquece o serviço (constrói a imagem para popular o cache de build) sem fazer deploy: o container no…
+
+### links.luau — vínculos (dependências, consumidores, pré-deploy).
+function M.refresh_links(spec, service_id)
+local with_other_spec(other_id, mutate) — Grava o spec de OUTRO serviço (o consumidor), do mesmo jeito que o with_spec grava o deste: lê…
+function M.add_link(link) — "Este serviço usa ...": acrescenta (ou substitui) o vínculo montado pelo formulário.
+function link_delete(target_id)
+local add_consumer(picked) — "Quem usa este serviço": a mesma edição, feita do lado de quem é usado (grava no serviço…
+function consumer_delete(consumer_id)
+function M.accept_links(accept) — A trava do banco compartilhado: aceita vínculos novos de outros projetos?
+local add_dependency(picked) — Adiciona o serviço escolhido às dependências.
+function dependency_delete(dependency_id)
+local materialize_pre_deploy(spec) — Move o `pre_deploy_job_id` legado pra `pre_deploy_job_ids` — mesmo idioma de `materialize_domains`.
+local add_pre_deploy_check(picked) — Adiciona o job escolhido ao FIM da fila — a ordem de adição É a ordem de execução; reordene…
+function pre_deploy_check_delete(job_id)
+function pre_deploy_check_reorder(reorder_json) — Reordena a fila (arraste): `v` é um JSON array de job_ids na nova ordem (mesmo formato de…
+function M.add_picked(kind, picked) — - O botão "adicionar" de `service/pick_and_add.component.gv`.
+
+### migration.luau — migração para banco compartilhado (aba Migrar).
+function migration_refresh()
+function migration_rollback()
+function migration_discard()
+
+### mounted_volumes.luau — volumes montados (aba Dados).
+function M.publish_volumes(service_record)
+function service_volume_detach(index_text)
+
+### registry_picker.luau — select de repositório/tag do registry embutido.
+local registry_image(repo, tag) — Imagem montada a partir da seleção; sempre pelo loopback do registry embutido (o mesmo endereço que…
+local registry_picker_fetch_tags(repo)
+function M.registry_picker_load(image) — Chamada quando o serviço abre: tags do repositório da imagem atual.
+function M.registry_repo_picked(repo)
+function M.registry_tag_picked(repo, tag)
+function M.save_general(form)
+function archive_upload_cancel()
+function M.upload_zip(archive_path)
+
+### releases.luau — comparar e voltar release.
+function release_compare(release_id) — "Comparar": o que um "voltar para esta" mudaria (do declarado agora para a release), num painel na…
+function release_diff_close()
+function release_rollback(release_id) — "Voltar para esta": sobrescreve a configuração do serviço com a da release e faz o deploy com a…
+
+### rename.luau — renomear o serviço (aba General).
+function service_rename_show_validation_errors(_erros_json) — on_validation_error do form(name = service_rename): o motor já acendeu o :invalid e publicou…
+function service_title_change(value) — on_change do título do cabeçalho (input disfarçado de título).
+function M.title_change(value)
+function save_service_name() — (legado: o botão "Renomear" da aba General foi substituído pelo título editável acima; mantido por…
+function M.suggest_ports() — Sugestões de porta do container, para a aba Domains.
+function M.save_compose(loaded_id, content)
+
+### shared_database.luau — servidor de banco compartilhado (aba Databases).
+function M.load_shared_state(spec, service_id) — Preenche service_can_share / service_shared e, se compartilhado, a aba Databases: os databases dele…
+local shared_database_row(shared_database_id) — A linha (servidor ou consumidor) com esse id, das duas listas da aba.
+function shared_database_edit_reset()
+function shared_database_edit(shared_database_id) — Abre o formulário de edição com os valores atuais (nas duas pontas).
+function shared_database_edit_cancel()
+function M.update_shared_database(form) — Grava: env var (renomeia sem perder o valor) e limites.
+function shared_enable()
+function shared_disable()
+function shared_database_show(shared_database_id)
+function M.create_shared_database(form)
+function shared_database_delete(shared_database_id)
+
+### spec_mutation.luau — ServiceGet → muta → ServiceUpdate.
+local with_spec(mutate) — `ServiceSpec.update` com o retorno na tela: a mensagem da aba, o toast e o fetch do detalhe.
+
+### webhook.luau — webhook de deploy.
+function M.set_webhook_url(url) — A URL do webhook é longa (base + service_id + token de 48 hex).
+function regenerate_webhook() — Regenerar invalida o token antigo NA HORA: qualquer webhook já cadastrado no GitHub/Gitea/Docker…
 
 ## rustploy-gui/views/scripts/handlers/settings/
 
