@@ -62,17 +62,17 @@ MetricsSubscribe | daemon: (inline em dispatch.rs) | gui: — | web: —
 MetricsUnsubscribe | daemon: (inline em dispatch.rs) | gui: — | web: —
 ServiceConnectionInfo — Host e URL de conexão **dentro** da rede Docker do projeto (montada… | daemon: services/service_connection_info | gui: handlers/services/detail/detail | web: screens/service_detail
 SharedAccessList — Projetos autorizados a alcançar um servidor de banco compartilhado. | daemon: databases/shared_access::list | gui: — | web: —
-SharedAccessGrant — Autoriza um projeto: conecta o servidor à rede dele sob o alias… | daemon: databases/shared_access::grant | gui: handlers/platform/infra | web: screens/infra
-SharedAccessRevoke | daemon: databases/shared_access::revoke | gui: handlers/platform/infra | web: screens/infra
-InfraList — Seção Infra: itens com seus recursos e projetos autorizados. | daemon: databases/infra::list | gui: handlers/platform/infra | web: screens/infra
+SharedAccessGrant — Autoriza um projeto: conecta o servidor à rede dele sob o alias… | daemon: databases/shared_access::grant | gui: domain/infra_store | web: screens/infra
+SharedAccessRevoke | daemon: databases/shared_access::revoke | gui: domain/infra_store | web: screens/infra
+InfraList — Seção Infra: itens com seus recursos e projetos autorizados. | daemon: databases/infra::list | gui: presentation/infra_view | web: screens/infra
 InfraCreate — Cria um item de infra (o wizard de banco/broker/storage; `project_id`… | daemon: databases/infra::create | gui: handlers/services/wizard | web: app
-InfraAdoptPlan — Prévia de adotar um serviço na Infra. | daemon: databases/infra::plan | gui: handlers/platform/infra | web: screens/infra
-InfraAdopt — Adota o serviço: só marca; container, dados e variáveis não mudam. | daemon: databases/infra::adopt | gui: handlers/platform/infra | web: screens/infra
-InfraRelease — Desfaz a adoção. | daemon: databases/infra::release | gui: handlers/platform/infra | web: screens/infra
+InfraAdoptPlan — Prévia de adotar um serviço na Infra. | daemon: databases/infra::plan | gui: domain/infra_store | web: screens/infra
+InfraAdopt — Adota o serviço: só marca; container, dados e variáveis não mudam. | daemon: databases/infra::adopt | gui: domain/infra_store | web: screens/infra
+InfraRelease — Desfaz a adoção. | daemon: databases/infra::release | gui: domain/infra_store | web: screens/infra
 InfraProjectEnv — Nomes das variáveis que a Infra entrega a um projeto. | daemon: databases/infra::delivered_env | gui: — | web: —
 ManagedDatabaseList — Databases gerenciados de um servidor compartilhado. | daemon: databases/managed_database::list | gui: handlers/services/detail/shared_database | web: screens/service_detail
-ManagedDatabaseCreate — Cria database + usuário, autoriza o projeto e grava a env var nele. | daemon: databases/managed_database::create | gui: domain/managed_database, handlers/platform/infra, handlers/services/detail/shared_database | web: screens/infra, screens/project_detail, screens/service_detail
-ManagedDatabaseDelete — Remove database + usuário do servidor (**apaga os dados**). | daemon: databases/managed_database::delete | gui: domain/managed_database, handlers/platform/infra, handlers/services/detail/shared_database | web: screens/infra, screens/project_detail, screens/service_detail
+ManagedDatabaseCreate — Cria database + usuário, autoriza o projeto e grava a env var nele. | daemon: databases/managed_database::create | gui: domain/infra_store, domain/managed_database, handlers/services/detail/shared_database | web: screens/infra, screens/project_detail, screens/service_detail
+ManagedDatabaseDelete — Remove database + usuário do servidor (**apaga os dados**). | daemon: databases/managed_database::delete | gui: domain/infra_store, domain/managed_database, handlers/services/detail/shared_database | web: screens/infra, screens/project_detail, screens/service_detail
 ManagedDatabaseUpdate — Edita um database gerenciado sem apagar dados: renomeia a env var… | daemon: databases/managed_database::update | gui: domain/managed_database, handlers/services/detail/shared_database | web: screens/project_detail, screens/service_detail
 ManagedDatabaseListAll — Todos os databases gerenciados (de todos os servidores). | daemon: databases/managed_database::list_all | gui: handlers/projects/project_databases, handlers/services/detail/migration | web: screens/project_detail, screens/service_detail
 MigrationStart — Inicia a migração (corre em segundo plano; acompanhe com… | daemon: databases/migration::start | gui: domain/migration | web: screens/service_detail
@@ -102,7 +102,7 @@ StateGitResume — Retoma a sincronização pausada por histórico divergido (de
 StateGitResolve — Resolve a divergência **sem usar o terminal**: descarta um dos lados… | daemon: (inline em dispatch.rs) | gui: handlers/settings/state_git | web: app
 StateGitDismissRemoval — Esquece uma marca de "removido no git" (`id` vem em… | daemon: (inline em dispatch.rs) | gui: handlers/settings/state_git | web: app
 InfraAuditAllow — Marca (ou desmarca) uma **suspeita** da auditoria como "não é… | daemon: (inline em dispatch.rs) | gui: handlers/settings/state_git | web: app
-StopContainer — Para um container (`id` completo, vindo de `RuntimeContainers`). | daemon: runtime/runtime_remove::stop_container | gui: handlers/platform/runtime | web: app
+StopContainer — Para um container (`id` completo, vindo de `RuntimeContainers`). | daemon: runtime/runtime_remove::stop_container | gui: domain/runtime_api | web: app
 SecretMove — Move um item entre env e secret, ou entre escopos. | daemon: secrets/secret_move | gui: handlers/jobs/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: screens/job_env, screens/project_detail, screens/service_detail
 EnvKeyRename — Renomeia a **chave** de uma env (do projeto, ou do serviço se… | daemon: secrets/env_key_rename | gui: handlers/jobs/job_env_core, handlers/projects/env_row_save | web: env_rows, screens/job_env, screens/project_detail, screens/service_detail
 EnvValueSet — Troca só o **valor** de uma env existente (do projeto, ou do serviço… | daemon: secrets/env_value_set | gui: handlers/jobs/job_env_core, handlers/projects/env_row_save | web: env_rows
@@ -148,11 +148,11 @@ ServiceWarmStatusList — O status de aquecimento (`ServiceWarmStatus`) de todos
 ServiceWarm — Aquece o serviço: constrói a imagem dele na vaga única da fila, para… | daemon: runtime/runtime_cleanup::service_warm | gui: handlers/services/detail/lifecycle | web: app
 
 ## Docker cleanup
-PruneContainers | daemon: runtime/runtime_prune::prune_containers | gui: handlers/platform/runtime | web: app
-PruneVolumes — `all=true` remove volumes mesmo que não sejam anônimos (equivalente… | daemon: runtime/runtime_prune::prune_volumes | gui: handlers/platform/runtime | web: app
-PruneImages — `all=true` remove toda imagem sem uso, não só as dangling/untagged… | daemon: runtime/runtime_prune::prune_images | gui: handlers/platform/runtime | web: app
+PruneContainers | daemon: runtime/runtime_prune::prune_containers | gui: domain/runtime_api | web: app
+PruneVolumes — `all=true` remove volumes mesmo que não sejam anônimos (equivalente… | daemon: runtime/runtime_prune::prune_volumes | gui: domain/runtime_api | web: app
+PruneImages — `all=true` remove toda imagem sem uso, não só as dangling/untagged… | daemon: runtime/runtime_prune::prune_images | gui: domain/runtime_api | web: app
 PruneBuildCache | daemon: runtime/runtime_prune::prune_build_cache | gui: — | web: —
-PruneNetworks | daemon: runtime/runtime_prune::prune_networks | gui: handlers/platform/runtime | web: app
+PruneNetworks | daemon: runtime/runtime_prune::prune_networks | gui: domain/runtime_api | web: app
 
 ## Limpeza automática
 RuntimeCleanupConfigGet | daemon: runtime/runtime_cleanup::get_config | gui: handlers/settings/settings, infra/net/legacy | web: app
@@ -168,19 +168,19 @@ RuntimeNetworks | daemon: runtime/runtime_inventory::list_networks | gui: — | 
 RuntimeContainers — Todo container do host (rodando + parado), para a sub-aba Containers. | daemon: runtime/runtime_inventory::list_containers | gui: — | web: —
 
 ## Remoção INDIVIDUAL de um recurso Docker
-RemoveContainer | daemon: runtime/runtime_remove::remove_container | gui: handlers/platform/runtime | web: app
-RemoveImage | daemon: runtime/runtime_remove::remove_image | gui: handlers/platform/runtime | web: app
-RemoveVolume | daemon: runtime/runtime_remove::remove_volume | gui: handlers/platform/runtime, handlers/services/volumes | web: app, screens/volumes
+RemoveContainer | daemon: runtime/runtime_remove::remove_container | gui: domain/runtime_api | web: app
+RemoveImage | daemon: runtime/runtime_remove::remove_image | gui: domain/runtime_api | web: app
+RemoveVolume | daemon: runtime/runtime_remove::remove_volume | gui: domain/runtime_api, handlers/services/volumes | web: app, screens/volumes
 VolumeList — A tela **Volumes**: cada volume com o dono, o órfão, o backup e… | daemon: runtime/runtime_inventory::list_volume_info | gui: handlers/services/volumes | web: app, screens/service_detail, screens/volumes
 ComposeInsertExternalVolume — Insere no texto de um Compose a declaração `external: true` de um… | daemon: features/service_data/compose_volumes/insert_external_volume | gui: handlers/services/volumes | web: screens/service_detail
-RemoveNetwork | daemon: runtime/runtime_remove::remove_network | gui: handlers/platform/runtime | web: app
+RemoveNetwork | daemon: runtime/runtime_remove::remove_network | gui: domain/runtime_api | web: app
 StopAllManaged — Stops every container labeled `rustploy.managed=true`, regardless of… | daemon: runtime/runtime_inventory::stop_all_managed | gui: handlers/projects/projects | web: app
 
 ## Ingress proxy
 IngressRoutes — Lê a tabela de rotas do ingress (domínios + portas). | daemon: observability/ingress::routes | gui: — | web: —
-RouteList — As rotas próprias (domínio → caminhos de serviços, redirect, senha)… | daemon: observability/RpResponse::Routes | gui: handlers/platform/routes | web: screens/ingress
-RouteSave — Cria (`id` vazio) ou atualiza uma rota. | daemon: observability/ingress::route_save | gui: handlers/platform/routes | web: screens/ingress
-RouteDelete — Apaga uma rota (o domínio passa a responder 404). | daemon: observability/ingress::route_delete | gui: handlers/platform/routes | web: screens/ingress
+RouteList — As rotas próprias (domínio → caminhos de serviços, redirect, senha)… | daemon: observability/RpResponse::Routes | gui: domain/routes_store | web: screens/ingress
+RouteSave — Cria (`id` vazio) ou atualiza uma rota. | daemon: observability/ingress::route_save | gui: domain/routes_store | web: screens/ingress
+RouteDelete — Apaga uma rota (o domínio passa a responder 404). | daemon: observability/ingress::route_delete | gui: domain/routes_store | web: screens/ingress
 IngressReconcile — Recalcula as rotas a partir dos containers que realmente existem no… | daemon: observability/ingress::reconcile | gui: — | web: —
 
 ## Env var backup / restore
@@ -213,14 +213,14 @@ Snapshot — Snapshot completo do dashboard como JSON (o mesmo que o SSE… | da
 ## Registry OCI embutido
 RegistryStatus | daemon: registry/commands::status | gui: — | web: —
 RegistryRepoList | daemon: registry/commands::repo_list | gui: — | web: —
-RegistryTagList | daemon: registry/commands::tag_list | gui: handlers/platform/registry, handlers/services/detail/registry_picker | web: app, screens/service_detail
-RegistryTagDelete — Remove a tag; se outra tag apontar pro mesmo digest (mesmo manifest)… | daemon: registry/commands::tag_delete | gui: handlers/platform/registry | web: app
-RegistryRepoDelete | daemon: registry/commands::repo_delete | gui: handlers/platform/registry | web: app
-RegistryGc — Garbage collection do registry: remove manifests pendurados (sem tag… | daemon: registry/commands::gc | gui: handlers/platform/registry | web: app
-RegistryRetentionSet — Grava a política de retenção de tags (ligar/desligar e quantas… | daemon: registry/commands::retention_set | gui: handlers/platform/registry | web: app
-RegistryTokenCreate — Cria um token de acesso (Basic auth) — `scope` é `"pull"` ou `"push"`. | daemon: registry/commands::token_create | gui: handlers/platform/new_registry_token | web: app
-RegistryTokenList | daemon: registry/commands::token_list | gui: handlers/platform/registry | web: app
-RegistryTokenRevoke | daemon: registry/commands::token_revoke | gui: handlers/platform/registry | web: app
+RegistryTagList | daemon: registry/commands::tag_list | gui: domain/registry_api, handlers/services/detail/registry_picker | web: app, screens/service_detail
+RegistryTagDelete — Remove a tag; se outra tag apontar pro mesmo digest (mesmo manifest)… | daemon: registry/commands::tag_delete | gui: domain/registry_api | web: app
+RegistryRepoDelete | daemon: registry/commands::repo_delete | gui: domain/registry_api | web: app
+RegistryGc — Garbage collection do registry: remove manifests pendurados (sem tag… | daemon: registry/commands::gc | gui: domain/registry_api | web: app
+RegistryRetentionSet — Grava a política de retenção de tags (ligar/desligar e quantas… | daemon: registry/commands::retention_set | gui: domain/registry_api | web: app
+RegistryTokenCreate — Cria um token de acesso (Basic auth) — `scope` é `"pull"` ou `"push"`. | daemon: registry/commands::token_create | gui: domain/registry_api | web: app
+RegistryTokenList | daemon: registry/commands::token_list | gui: domain/registry_api | web: app
+RegistryTokenRevoke | daemon: registry/commands::token_revoke | gui: domain/registry_api | web: app
 DeployQueuePromote — Move um deploy enfileirado para o início da fila ("furar fila"). | daemon: deploys/deploy_queue_promote | gui: domain/deploy_queue_api | web: app
 DeployQueueReorder — Reordena a fila para exatamente a ordem dada (ids de deployment). | daemon: deploys/deploy_queue_reorder | gui: domain/deploy_queue_api | web: app
 DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon: deploys/deploy_queue_pause | gui: domain/deploy_queue_api | web: app

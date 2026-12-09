@@ -224,6 +224,16 @@ Dificuldade real: os handlers escrevem em campos de `ctx` que vários `.gv`, o `
 (`deploy_engine_detail_*`, `route_form_*`, `new_registry_token_*`…). Absorver de verdade é levar esse estado para o `state`
 do VM e religar o `.gv`, não só mover código.
 
-Feito: `deploy_queue` (129 linhas) → `fila.vm` + `executando.vm` + `domain/deploy_queue_api`.
-Falta: platform (infra 415, routes 332, registry 286, runtime 250, new_registry_token 94), settings (1565), projects
-(2055), services (5282, 29 arquivos), jobs (1800), shell (1834) e as janelas soltas em `scripts/`.
+**Etapa 2 — platform FEITA (2026-12-09):** `handlers/platform/` foi apagado (6 scripts, ~1,5 mil linhas). A lógica foi
+para os ViewModels; as conversas com o daemon para Models em `domain/` (`deploy_queue_api`, `registry_api`,
+`routes_store`, `infra_store`, `runtime_api`); o que a tela de Infra lê no ctx ficou em `presentation/infra_view` e a
+lista de tokens do registry em `presentation/registry_view`. Efeito líquido em `views/scripts`: 100 → 101 arquivos e
+20,8 → 20,0 mil linhas (os Models são arquivos novos; o ganho de verdade é a lógica de tela morar no VM).
+
+Achados do smoke nesta etapa (o `glacier test` não vê): **a `init` de um ViewModel não pode esperar a rede** (a chamada
+`rpc` dentro da init aborta em silêncio; carregue dentro de um comando, como `runtime_tab` ou `nav_ingress`);
+**toast dentro da `init` não aparece**; um VM cujo `state` o `.gv` não lê não é instanciado na montagem (não conte com
+a init dele).
+
+Falta: settings (1565), projects (2055), services (5282, 29 arquivos), jobs (1800), shell (1834: `stream.luau`,
+`nav.luau`, `connection.luau`) e as janelas soltas em `scripts/`.

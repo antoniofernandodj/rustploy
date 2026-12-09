@@ -98,7 +98,7 @@ comandos: flip
 props: session
 handlers: pick
 
-### infra_move_picker.vm.luau
+### infra_move_picker.vm.luau — escolher um serviço existente para mover para a Infra: mostra o plano (o que muda, o que fica, o…
 comandos: pick
 
 ## rustploy-gui/views/components/job_card/
@@ -271,7 +271,7 @@ comandos: change
 props: kind, caption
 handlers: clean
 
-### prune_bar.vm.luau
+### prune_bar.vm.luau — a barra "Limpar sem uso" das abas Imagens e Volumes (só os dangling/anônimos, ou todos os sem uso).
 comandos: clean
 
 ## rustploy-gui/views/components/registry_token_steps/
@@ -281,7 +281,9 @@ comandos: clean
 handlers: copy_login, submit
 motor: window.close
 
-### registry_token_steps.vm.luau
+### registry_token_steps.vm.luau — a janela "Novo token do registry": cria o token, mostra o comando de login e grava o arquivo com o…
+local trim(text)
+local create(vm, title, access_scope)
 comandos: submit, copy_login
 
 ## rustploy-gui/views/components/running_card/
@@ -489,8 +491,8 @@ imports: InfraMovePicker, ServiceCard
 usa: InfraMovePicker, ServiceCard
 handlers: infra_adopt, infra_plan_cancel, infra_refresh, open_infra_wizard_window
 
-### infra.vm.luau — os botões de Infra; a lógica está nos handlers.
-local infra()
+### infra.vm.luau — a tela Infra: recarregar, abrir o assistente e o painel de "mover para a Infra" (plano → confirmar).
+local store()
 local wizard()
 comandos: open_infra_wizard_window, infra_refresh, infra_plan_cancel, infra_adopt
 
@@ -503,9 +505,12 @@ usa: RouteEditor, StatCard, TabButton, TableLink
 abas: custom, domains, ports
 handlers: ingress_tab, route_delete, route_edit, route_new
 
-### ingress.vm.luau — os botões de rotas do ingress; a lógica está nos handlers.
-local routes()
+### ingress.vm.luau — a tela Ingress: abas e a lista de rotas próprias (abrir o editor, apagar).
+local store()
+local state()
 local nav()
+local load_routes() — Recarrega a lista de rotas (depois de apagar).
+local open_editor(route)
 comandos: ingress_tab, route_new, route_edit, route_delete
 
 ## rustploy-gui/views/home/monitoring/
@@ -524,7 +529,8 @@ imports: RouteRule
 usa: RouteRule
 handlers: add_rule, close, forward, pick_project, redirect, save
 
-### route_editor.vm.luau
+### route_editor.vm.luau — o editor de uma rota (painel da tela Ingress): projeto, domínio, TLS, caminhos ou redirect e senha.
+local store()
 comandos: pick_project, forward, redirect, add_rule, close, save
 
 ## rustploy-gui/views/home/route_rule/
@@ -534,7 +540,8 @@ comandos: pick_project, forward, redirect, add_rule, close, save
 props: rule_number, stamp, removable
 handlers: pick_service, remove, toggle_strip, type_path, type_port
 
-### route_rule.vm.luau
+### route_rule.vm.luau — uma linha de caminho do editor de rotas (caminho → serviço:porta).
+local store()
 comandos: type_path, pick_service, type_port, toggle_strip, remove
 
 ## rustploy-gui/views/home/running/
@@ -558,8 +565,7 @@ usa: RuntimeContainersTab, RuntimeImagesTab, RuntimeNetworksTab, RuntimeRegistry
 abas: containers, images, volumes, networks, registry
 handlers: runtime_tab
 
-### runtime.vm.luau — os botões da tela; a lógica está nos handlers.
-local nav()
+### runtime.vm.luau — as abas da tela Runtime.
 comandos: runtime_tab
 
 ## rustploy-gui/views/home/runtime/containers/
@@ -570,8 +576,12 @@ imports: StateCell
 usa: StateCell
 handlers: runtime_prune_containers, runtime_remove_container, runtime_stop_container
 
-### containers.vm.luau — os botões de containers; a lógica está nos handlers.
-local runtime()
+### containers.vm.luau — Runtime > Containers: limpar os parados, parar e remover um container.
+local api()
+local runtime_api()
+local confirmed(title, message, label)
+local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
+local pruned(ok, response)
 comandos: runtime_prune_containers, runtime_remove_container, runtime_stop_container
 
 ## rustploy-gui/views/home/runtime/images/
@@ -582,8 +592,11 @@ imports: FilterFlag, PruneBar, StateCell
 usa: FilterFlag, PruneBar, StateCell
 handlers: runtime_remove_image
 
-### images.vm.luau — os botões de imagens; a lógica está nos handlers.
-local runtime()
+### images.vm.luau — Runtime > Imagens: remover uma imagem (a limpeza em lote é do prune_bar).
+local api()
+local runtime_api()
+local confirmed(title, message, label)
+local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
 comandos: runtime_remove_image
 
 ## rustploy-gui/views/home/runtime/networks/
@@ -594,8 +607,11 @@ imports: FilterFlag, StateCell
 usa: FilterFlag, StateCell
 handlers: runtime_prune_networks, runtime_remove_network
 
-### networks.vm.luau — os botões de redes; a lógica está nos handlers.
-local runtime()
+### networks.vm.luau — Runtime > Networks: limpar as redes sem uso e remover uma rede.
+local api()
+local runtime_api()
+local confirmed(title, message, label)
+local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
 comandos: runtime_prune_networks, runtime_remove_network
 
 ## rustploy-gui/views/home/runtime/registry/
@@ -606,8 +622,14 @@ imports: RetentionForm
 usa: RetentionForm
 handlers: registry_close_repo, registry_gc, registry_open_repo, registry_open_token_window, registry_remove_repo, registry_remove_tag, registry_remove_token
 
-### registry.vm.luau — os botões de registry; a lógica está nos handlers.
-local registry()
+### registry.vm.luau — Runtime > Registry: navega repositório → tags (buscadas sob demanda, não vêm no snapshot), remove…
+local api()
+local registry_api()
+local stream()
+local format()
+local confirm_removal(title, message, label)
+local open_repo(vm, name)
+local close_repo(vm)
 comandos: registry_open_repo, registry_close_repo, registry_remove_tag, registry_remove_repo, registry_gc, registry_open_token_window, registry_remove_token
 
 ## rustploy-gui/views/home/runtime/retention_form/
@@ -617,7 +639,7 @@ comandos: registry_open_repo, registry_close_repo, registry_remove_tag, registry
 props: saved_enabled, saved_keep_last
 handlers: save
 
-### retention_form.vm.luau
+### retention_form.vm.luau — política de retenção de tags do registry (ligar/desligar e quantas manter).
 comandos: save
 
 ## rustploy-gui/views/home/runtime/volumes/
@@ -628,8 +650,11 @@ imports: FilterFlag, PruneBar, StateCell
 usa: FilterFlag, PruneBar, StateCell
 handlers: runtime_remove_volume
 
-### volumes.vm.luau — os botões de volumes; a lógica está nos handlers.
-local runtime()
+### volumes.vm.luau — Runtime > Volumes: remover um volume (a limpeza em lote é do prune_bar).
+local api()
+local runtime_api()
+local confirmed(title, message, label)
+local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
 comandos: runtime_remove_volume
 
 ## rustploy-gui/views/home/schedules/
@@ -989,8 +1014,11 @@ imports: InfraGrantForm
 usa: InfraGrantForm
 handlers: infra_release, infra_remove, infra_revoke
 
-### access.vm.luau — os botões de acesso à infra; a lógica está nos handlers.
-local infra()
+### access.vm.luau — acessos do item da Infra aberto: tirá-lo da Infra, apagar um banco/bucket e revogar o acesso de um…
+local store()
+local api()
+local confirmed(title, message, label)
+local report(ok, response, success_message)
 comandos: infra_release, infra_remove, infra_revoke
 
 ## rustploy-gui/views/service/advanced/
@@ -1178,7 +1206,7 @@ comandos: save
 props: service_id
 handlers: grant
 
-### infra_grant.vm.luau
+### infra_grant.vm.luau — dar a um projeto acesso ao item da Infra aberto (instância inteira, ou um banco/bucket com nome).
 comandos: grant
 
 ## rustploy-gui/views/service/jobs/

@@ -88,6 +88,23 @@ function M.form(healthcheck) — Os campos do formulário a partir do `spec.heal
 function M.apply(spec, form) — Grava os campos no `spec.healthcheck`; um número ilegível mantém o gravado.
 types: Form
 
+### infra_store.luau — o Model da tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o servidor…
+function M.set_items(list) — A lista achatada do último InfraList (quem a busca é presentation/infra_view).
+function M.items()
+function M.products()
+local projects()
+function M.project_name(project_id)
+function M.item_by_id(service_id)
+function M.in_use(item) — Os serviços no ar que usam o item, em qualquer projeto.
+function M.is_infra(service_id) — Se o serviço é da infra, pelo que já está na memória (sem esperar o daemon).
+function M.plan(api, service_id) — Ações: devolvem (ok, resposta); quem chama avisa o usuário.
+function M.adopt(api, service_id)
+function M.release(api, service_id)
+function M.grant(api, item, project_id, typed_name) — `item` é o item da Infra aberto; `typed_name` só vale para bucket/banco (a instância inteira não…
+function M.remove(api, resource_id)
+function M.revoke(api, service_id, project_id)
+function M.find_resource(resource_id) — O item que tem este recurso (banco/bucket), com o recurso.
+
 ### job_draft_env.luau — As variáveis do job NOVO: o job ainda não existe, então ficam nesta lista e vão no próprio…
 local publish()
 function M.reset()
@@ -121,6 +138,49 @@ local u16_at(bytes, at) — - `u16` little-endian que começa no byte `at` (1-ba
 local u32_at(bytes, at) — - `u32` little-endian que começa no byte `at` (1-based); `nil` se faltar.
 function M.decode(bytes) — - Lê e confere o arquivo.
 types: Kit
+
+### registry_api.luau — a conversa com a API do registry embutido: devolve (ok, resposta), sem ctx, toast nem diálogo.
+function M.tag_list(api, repo)
+function M.tag_delete(api, repo, tag)
+function M.repo_delete(api, repo)
+function M.gc(api)
+function M.retention_set(api, enabled, keep_last)
+function M.token_list(api)
+function M.token_revoke(api, name)
+function M.token_create(api, name, scope)
+
+### routes_store.luau — o Model das rotas próprias (tela Ingress): as rotas do último RouteList, as linhas de caminho do…
+local trim(text)
+local blank_rule(path_prefix)
+local service_name(snap, service_id)
+function M.project_options(snap)
+function M.service_options(snap, project_id)
+local target_label(snap, route)
+function M.load(api, snap) — Busca as rotas, guarda por id e devolve as linhas da tabela.
+function M.publish_list(target, api, snap) — Busca as rotas e publica a lista (e a contagem) no ctx que lhe passam.
+function M.route(route_id)
+function M.publish_rules(target) — Publica as linhas de caminho no ctx.
+function M.open_form(snap, route) — O formulário do editor (nova rota ou a partir de `route`) e as linhas de caminho correspondentes.
+function M.reset_rule_services() — Trocar de projeto zera o serviço de cada linha (os serviços são do projeto).
+function M.rule_add()
+function M.rule_remove(index_text) — Remove a linha `index_text` (sempre sobra ao menos uma); devolve se removeu.
+function M.rule_at(index_text)
+function M.set_rule(index_text, field_name, value)
+local is_true(value)
+function M.build_route(form) — Monta a rota a gravar a partir do formulário (o estado do VM do editor).
+function M.save(api, route)
+function M.delete(api, route_id)
+
+### runtime_api.luau — a conversa com a API do runtime (containers, imagens, volumes e redes do host): limpeza em lote e…
+function M.prune_containers(api)
+function M.prune_images(api, all)
+function M.prune_volumes(api, all)
+function M.prune_networks(api)
+function M.remove_container(api, id)
+function M.stop_container(api, id) — Para um container ÓRFÃO ("removido no git"): o daemon recusa o que ainda pertence a um serviço do…
+function M.remove_image(api, id)
+function M.remove_volume(api, name)
+function M.remove_network(api, id)
 
 ### runtime_cleanup.luau — a configuração da limpeza automática do Docker: da `RuntimeCleanupConfig` do daemon para os campos…
 function M.form(config)
@@ -201,6 +261,13 @@ function M.git_providers(providers)
 function M.git_repos(repositories)
 function M.git_branches(branches)
 
+### infra_view.luau — o que a tela Infra lê no ctx, derivado do Model (domain/infra_store): cartões por categoria, linhas…
+local projects()
+local cards(category) — Uma grade de cards por categoria, com o MESMO card de serviço do projeto.
+local publish_access() — Aba "Acessos" do item aberto na tela de serviço.
+function M.publish()
+function M.load()
+
 ### jobs.luau — formata Job/JobSummary/JobRun (tarefas one-shot via docker-compose) pra exibição: tela global…
 function M.recurrence_label(recurrence) — Resumo textual de uma `Recurrence?` (serde externally-tagged: `nil` = só manual…
 function M.run_status(run) — Rótulo/cor (mesmo esquema de StateCell) da última execução de um job.
@@ -217,6 +284,9 @@ function M.runs(runs) — Histórico de execuções (`Command::JobRunHistory`) �
 function M.repos(repositories, term) — Lista de repositórios (filtrada pela busca global, como runtime_images etc.).
 function M.tags(tags) — Tags de UM repositório (sem filtro de busca — lista pequena, buscada sob demanda ao abrir o…
 function M.tokens(tokens) — Tokens de acesso (Basic auth) — sem filtro de busca (lista tipicamente pequena, buscada uma vez ao…
+
+### registry_view.luau — a lista de tokens do registry no ctx (`registry_tokens`, `registry_tokens_count`).
+function M.refresh_tokens()
 
 ### running.luau — painel "Em execução".
 local in_rows(services) — Agrupa os cards em linhas de COLUMNS; a última é completada com espaçadores (`filler = true`) para…

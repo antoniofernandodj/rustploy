@@ -79,76 +79,6 @@ function M.warm(job_id) — Aquece o job (baixa as imagens que faltam e popula o
 ### new_job.luau — "Criar job" da janela "Novo job".
 function M.create(form)
 
-## rustploy-gui/views/scripts/handlers/platform/
-
-### infra.luau — tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o servidor oferece aos…
-local projects()
-local project_name(project_id)
-local item_by_id(service_id)
-local in_use(item) — Os serviços no ar que usam o item, em qualquer projeto.
-local cards(category) — Uma grade de cards por categoria, com o MESMO card de serviço do projeto.
-local publish_access() — Aba "Acessos" do item aberto na tela de serviço.
-function M.publish()
-function M.is_infra(service_id) — Se o serviço é da infra, pelo que já está na memória (sem esperar o daemon).
-function M.load()
-local trimmed(value)
-local fail(response)
-local succeed(message)
-function M.refresh()
-function M.plan(service_id)
-function M.plan_cancel()
-function M.adopt()
-function M.release(service_id)
-function M.grant(project_id, typed_name)
-function M.remove(resource_id)
-function M.revoke(access)
-
-### new_registry_token.luau — cria o token do registry, mostra o comando de login e grava o arquivo com o segredo.
-local client()
-function M.create(form, title, access_scope)
-
-### registry.luau — sub-aba Runtime > Registry: navega repo→tags (fetch sob demanda, tags não vêm no snapshot…
-function M.open_repo(name) — Abre a visão de tags de um repositório: fetch on-demand (tags não vêm no snapshot periódico, só a…
-function M.close_repo()
-function M.remove_tag(tag_name)
-function M.remove_repo(name)
-function M.gc()
-function M.save_retention(enabled, keep_text) — Salva a política de retenção de tags (ligar/desligar e quantas manter).
-function M.refresh_tokens() — ── Tokens de acesso (Basic auth) ──────────────────────────────────────── Lista não vem no snapshot…
-function M.open_token_window() — Abre a janela separada de criação (segredo só aparece lá, uma vez — ver…
-function M.remove_token(name)
-
-### routes.luau — rotas próprias na tela Ingress (home/ingress.component.gv): lista, editor num painel e apagar.
-local service_name(service_id)
-local project_options()
-local service_options(project_id)
-function M.publish_rules() — Só em abrir, adicionar, remover e trocar de projeto: durante a digitação cada linha guarda o…
-local target_label(route)
-function M.load()
-local open_editor(route)
-function M.new()
-function M.edit(route_id)
-function M.project_changed(project_id)
-function M.rule_add()
-function M.rule_remove(index_text)
-function M.rule_at(index_text)
-function M.set_rule(index_text, field_name, value)
-function M.save(form)
-function M.delete(route_id)
-
-### runtime.luau — limpeza de recursos Docker sem uso (imagens, volumes, redes).
-local prune(command, label)
-function M.prune_containers()
-function M.prune_images(all)
-function M.prune_volumes(all)
-function M.prune_networks()
-local remove_one(command, doing)
-function M.remove_container(container_id) — Cada par confirm→do_* espelha o padrão de delete_deployment: o `confirm` suspende e, se o usuário…
-function M.stop_container(container_id) — Para um container ÓRFÃO ("removido no git"): o daemon recusa o que ainda pertence a um serviço do…
-function M.remove_image(image_id)
-function M.remove_volume(name)
-function M.remove_network(network_id)
-
 ## rustploy-gui/views/scripts/handlers/projects/
 
 ### env_row_save.luau — grava uma variável editada no lugar na aba Variáveis do projeto ou na Environment do serviço (a…
@@ -595,7 +525,6 @@ function M.nav_support()
 function M.on_back() — Voltar uma visão: Backspace, Alt+← e o botão "voltar" do mouse (o motor chama `on_back` quando a…
 function nav(view) — Genérico p/ NavItem que usa action="nav" com value=target (se algum usar).
 function M.project_tab(tab_name) — Abas (TabButton dispara `project_tab:services`, `runtime_tab:images`, …).
-function M.runtime_tab(tab_name)
 function M.ingress_tab(tab_name) — Abas da tela Ingress: domains, ports, custom.
 function M.deploy_engine_tab(tab_name)
 function M.deploy_tab(tab_name)

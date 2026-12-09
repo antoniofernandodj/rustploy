@@ -1167,7 +1167,7 @@
 
 ### rustploy-gui/views/components/infra_move_picker/ → gui-views.md
 - infra_move_picker.component.gv — "Mover um serviço para a Infra".
-- infra_move_picker.vm.luau
+- infra_move_picker.vm.luau — escolher um serviço existente para mover para a Infra: mostra o plano (o que muda, o que fica, o…
 
 ### rustploy-gui/views/components/job_card/ → gui-views.md
 - job_card.component.gv — Card de job (Sidebar → Jobs e aba Jobs do projeto), com a cara do card de serviço.
@@ -1235,11 +1235,11 @@
 
 ### rustploy-gui/views/components/prune_bar/ → gui-views.md
 - prune_bar.component.gv — "Limpar tudo, não só dangling" + o botão de limpeza.
-- prune_bar.vm.luau
+- prune_bar.vm.luau — a barra "Limpar sem uso" das abas Imagens e Volumes (só os dangling/anônimos, ou todos os sem uso).
 
 ### rustploy-gui/views/components/registry_token_steps/ → gui-views.md
 - registry_token_steps.component.gv — Os dois passos da janela "Novo token do registry": pedir e revelar.
-- registry_token_steps.vm.luau
+- registry_token_steps.vm.luau — a janela "Novo token do registry": cria o token, mostra o comando de login e grava o arquivo com o…
 
 ### rustploy-gui/views/components/running_card/ → gui-views.md
 - running_card.component.gv — Card de serviço do painel "Em execução": o resumo especializado por tipo (branch para Git, motor…
@@ -1317,22 +1317,22 @@
 
 ### rustploy-gui/views/home/infra/ → gui-views.md
 - infra.component.gv — Tela Infra (handlers/platform/infra.luau): bancos, brokers e armazenamentos que o servidor oferece…
-- infra.vm.luau — os botões de Infra; a lógica está nos handlers.
+- infra.vm.luau — a tela Infra: recarregar, abrir o assistente e o painel de "mover para a Infra" (plano → confirmar).
 
 ### rustploy-gui/views/home/ingress/ → gui-views.md
 - ingress.component.gv — Seção `ingress` (view = ingress) das telas globais; importada por home.component.gv.
-- ingress.vm.luau — os botões de rotas do ingress; a lógica está nos handlers.
+- ingress.vm.luau — a tela Ingress: abas e a lista de rotas próprias (abrir o editor, apagar).
 
 ### rustploy-gui/views/home/monitoring/ → gui-views.md
 - monitoring.component.gv — Seção `monitoring` (view = monitoring) das telas globais; importada por home.component.gv.
 
 ### rustploy-gui/views/home/route_editor/ → gui-views.md
 - route_editor.component.gv — Editor de uma rota própria.
-- route_editor.vm.luau
+- route_editor.vm.luau — o editor de uma rota (painel da tela Ingress): projeto, domínio, TLS, caminhos ou redirect e senha.
 
 ### rustploy-gui/views/home/route_rule/ → gui-views.md
 - route_rule.component.gv — Uma regra de caminho da rota.
-- route_rule.vm.luau
+- route_rule.vm.luau — uma linha de caminho do editor de rotas (caminho → serviço:porta).
 
 ### rustploy-gui/views/home/running/ → gui-views.md
 - running.component.gv — Seção `running` (view = running) das telas globais; importada por home.component.gv.
@@ -1340,31 +1340,31 @@
 
 ### rustploy-gui/views/home/runtime/ → gui-views.md
 - runtime.component.gv — Seção `runtime` (view = runtime) das telas globais; importada por home.component.gv.
-- runtime.vm.luau — os botões da tela; a lógica está nos handlers.
+- runtime.vm.luau — as abas da tela Runtime.
 
 ### rustploy-gui/views/home/runtime/containers/ → gui-views.md
 - containers.component.gv — Containers — um por serviço gerido pelo Rustploy (ligação com projeto/serviço é direta, já que o…
-- containers.vm.luau — os botões de containers; a lógica está nos handlers.
+- containers.vm.luau — Runtime > Containers: limpar os parados, parar e remover um container.
 
 ### rustploy-gui/views/home/runtime/images/ → gui-views.md
 - images.component.gv — Images — projeto/serviço é melhor esforço (inferido pela tag; imagens manuais/de terceiros ficam…
-- images.vm.luau — os botões de imagens; a lógica está nos handlers.
+- images.vm.luau — Runtime > Imagens: remover uma imagem (a limpeza em lote é do prune_bar).
 
 ### rustploy-gui/views/home/runtime/networks/ → gui-views.md
 - networks.component.gv — Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
-- networks.vm.luau — os botões de redes; a lógica está nos handlers.
+- networks.vm.luau — Runtime > Networks: limpar as redes sem uso e remover uma rede.
 
 ### rustploy-gui/views/home/runtime/registry/ → gui-views.md
 - registry.component.gv — Registry — repositórios/tags do registry OCI embutido (Fase 1: só push/pull via docker CLI; sem…
-- registry.vm.luau — os botões de registry; a lógica está nos handlers.
+- registry.vm.luau — Runtime > Registry: navega repositório → tags (buscadas sob demanda, não vêm no snapshot), remove…
 
 ### rustploy-gui/views/home/runtime/retention_form/ → gui-views.md
 - retention_form.component.gv — Retenção de tags do registry: ligar e quantas tags manter.
-- retention_form.vm.luau
+- retention_form.vm.luau — política de retenção de tags do registry (ligar/desligar e quantas manter).
 
 ### rustploy-gui/views/home/runtime/volumes/ → gui-views.md
 - volumes.component.gv — Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela stack Compose) ou, se o…
-- volumes.vm.luau — os botões de volumes; a lógica está nos handlers.
+- volumes.vm.luau — Runtime > Volumes: remover um volume (a limpeza em lote é do prune_bar).
 
 ### rustploy-gui/views/home/schedules/ → gui-views.md
 - schedules.component.gv — Seção `schedules` (view = schedules) das telas globais; importada por home.component.gv.
@@ -1499,11 +1499,15 @@
 - deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (ok, resposta), sem ctx, toast nem diálogo.
 - git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
 - healthcheck.luau — o healthcheck de um serviço: do spec para os campos do formulário (texto) e dos campos de volta…
+- infra_store.luau — o Model da tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o servidor…
 - job_draft_env.luau — As variáveis do job NOVO: o job ainda não existe, então ficam nesta lista e vão no próprio…
 - jobs_api.luau — a conversa com a API dos jobs: devolve (ok, resposta), sem ctx, toast nem diálogo.
 - managed_database.luau — os databases gerenciados que um projeto usa: monta os comandos de criar e atualizar e fala com a…
 - migration.luau — iniciar a migração de um banco para um servidor compartilhado.
 - recovery_kit.luau — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
+- registry_api.luau — a conversa com a API do registry embutido: devolve (ok, resposta), sem ctx, toast nem diálogo.
+- routes_store.luau — o Model das rotas próprias (tela Ingress): as rotas do último RouteList, as linhas de caminho do…
+- runtime_api.luau — a conversa com a API do runtime (containers, imagens, volumes e redes do host): limpeza em lote e…
 - runtime_cleanup.luau — a configuração da limpeza automática do Docker: da `RuntimeCleanupConfig` do daemon para os campos…
 - service_runtime.luau — o que a aba Avançado edita no serviço: réplicas, comando de execução, autostart e auto-deploy pelo…
 - service_spec.luau — o spec de um serviço: o que fala com a API (ServiceGet → muta → ServiceUpdate) e o que transforma…
@@ -1516,13 +1520,6 @@
 - job_screen.luau — a tela de um job (shell/job.component.gv): nome e descrição editados no lugar, abas Geral…
 - jobs.luau — ações da tela global "Jobs" (sidebar) e da aba "Jobs" do projeto: rodar agora, aquecer…
 - new_job.luau — "Criar job" da janela "Novo job".
-
-### rustploy-gui/views/scripts/handlers/platform/ → gui-handlers.md
-- infra.luau — tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o servidor oferece aos…
-- new_registry_token.luau — cria o token do registry, mostra o comando de login e grava o arquivo com o segredo.
-- registry.luau — sub-aba Runtime > Registry: navega repo→tags (fetch sob demanda, tags não vêm no snapshot…
-- routes.luau — rotas próprias na tela Ingress (home/ingress.component.gv): lista, editor num painel e apagar.
-- runtime.luau — limpeza de recursos Docker sem uso (imagens, volumes, redes).
 
 ### rustploy-gui/views/scripts/handlers/projects/ → gui-handlers.md
 - env_row_save.luau — grava uma variável editada no lugar na aba Variáveis do projeto ou na Environment do serviço (a…
@@ -1593,8 +1590,10 @@
 - dashboard.luau — builders de lista do dashboard (deployments/projects/ services/docker/ingress/monitoring/deploy…
 - format.luau — fachada: reexporta os builders de views/scripts/fmt_*.luau sob um único módulo, para os handlers…
 - git.luau — builders dos provedores/repositórios/branches Git conectados (Gitea/GitHub) — Settings → Git e o…
+- infra_view.luau — o que a tela Infra lê no ctx, derivado do Model (domain/infra_store): cartões por categoria, linhas…
 - jobs.luau — formata Job/JobSummary/JobRun (tarefas one-shot via docker-compose) pra exibição: tela global…
 - registry.luau — formata repositórios/tags do registry OCI embutido pra exibição na sub-aba Runtime > Registry.
+- registry_view.luau — a lista de tokens do registry no ctx (`registry_tokens`, `registry_tokens_count`).
 - running.luau — painel "Em execução".
 - runtime_cleanup.luau — resumo textual da limpeza automática de Docker (Settings → Manutenção).
 - service_detail.luau — builders da tela de detalhe de serviço (source, healthcheck, env vars, logs, deployments, domains…
@@ -1615,7 +1614,7 @@
 
 ### rustploy-gui/views/service/access/ → gui-views.md
 - access.component.gv — Aba "Acessos" de um item da Infra (handlers/platform/infra.luau): quais projetos o alcançam, o que…
-- access.vm.luau — os botões de acesso à infra; a lógica está nos handlers.
+- access.vm.luau — acessos do item da Infra aberto: tirá-lo da Infra, apagar um banco/bucket e revogar o acesso de um…
 
 ### rustploy-gui/views/service/advanced/ → gui-views.md
 - advanced.component.gv — Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências (ordem de subida) e…
@@ -1682,7 +1681,7 @@
 
 ### rustploy-gui/views/service/infra_grant/ → gui-views.md
 - infra_grant.component.gv — Dar a um projeto acesso a um item da Infra (banco, vhost, bucket ou a instância).
-- infra_grant.vm.luau
+- infra_grant.vm.luau — dar a um projeto acesso ao item da Infra aberto (instância inteira, ou um banco/bucket com nome).
 
 ### rustploy-gui/views/service/jobs/ → gui-views.md
 - jobs.component.gv — Aba "Jobs" do serviço: a fila de pré-deploy, na ordem em que roda, e os jobs que têm este serviço…
