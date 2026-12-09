@@ -331,6 +331,8 @@ function M.save(include_values)
 function M.update() — Aba Jobs do serviço aberto: os que o têm como gatilho e não estão na fila de pré-deploy (a fila é a…
 
 ### services.luau — detalhe do serviço (service.component.gv): fetch completo, mutações de spec/env, ciclo de vida…
+local split_registry_image(image) — Separa `host/repo:tag` em (repo, tag).
+local repo_full_name(clone_url) — "dono/nome" a partir da URL de clone (GitHub e Gitea).
 local pre_deploy_checks_ids(spec) — Fila efetiva de pré-deploy check: `pre_deploy_job_ids` quando não vazia, senão cai no…
 function copy_container_name(name) — Copiar nome/id do container do card (valor de item do ForEach: o `clipboard:` da markup não o…
 function copy_container_id(container_id)
@@ -370,13 +372,11 @@ local materialize_pre_deploy(spec) — Move o `pre_deploy_job_id` legado pra `pr
 local add_pre_deploy_check(picked) — Adiciona o job escolhido ao FIM da fila — a ordem de adição É a ordem de execução; reordene…
 function pre_deploy_check_delete(job_id)
 function pre_deploy_check_reorder(reorder_json) — Reordena a fila (arraste): `v` é um JSON array de job_ids na nova ordem (mesmo formato de…
-local split_registry_image(image) — Separa `host/repo:tag` em (repo, tag).
-function registry_picker_image() — Imagem montada a partir da seleção; sempre pelo loopback do registry embutido (o mesmo endereço que…
-local registry_picker_refresh_image()
+local registry_image(repo, tag) — Imagem montada a partir da seleção; sempre pelo loopback do registry embutido (o mesmo endereço que…
 local registry_picker_fetch_tags(repo)
-function registry_picker_load(image) — Chamada quando o serviço abre: preenche repo/tag a partir da imagem atual.
-function registry_picker_repo_pick(repo)
-function registry_picker_tag_pick(tag)
+function M.registry_picker_load(image) — Chamada quando o serviço abre: tags do repositório da imagem atual.
+function M.registry_repo_picked(repo)
+function M.registry_tag_picked(repo, tag)
 function M.save_general(form)
 function archive_upload_cancel()
 function M.upload_zip(archive_path)
@@ -427,8 +427,7 @@ function service_rebuild()
 function service_reload()
 function service_stop()
 function service_warm() — Aquece o serviço (constrói a imagem para popular o cache de build) sem fazer deploy: o container no…
-function gitea_provider_pick(provider_id)
-function M.gitea_repo_picked(full_name) — Devolve a URL de clone e a branch padrão do repositório escolhido.
+function M.gitea_account_picked(provider_id)
 local render_log_executions()
 function M.reset_log_executions()
 function M.load_log_executions() — Lê `LogsExecutions` e separa a execução "atual" (a que a janela ao vivo mostra) das passadas.

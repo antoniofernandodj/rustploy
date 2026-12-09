@@ -26,7 +26,9 @@ motor: textarea_end, textarea_top, window.close, window.drag, window.maximize, w
 ### login.component.gv — Tela de login: um campo, o token de conexão (base64 de host:porta::token), com um select dos…
 <component>
 props: seed
-handlers: copy_ctx, forget, language_select_english, language_select_portuguese, submit, type_token, update_app_apply, update_app_cancel
+imports: ManualCommand
+usa: ManualCommand
+handlers: forget, language_select_english, language_select_portuguese, submit, type_token, update_app_apply, update_app_cancel
 
 ### main_window.screen.gv — Janela principal: titlebar própria, bordas de resize e o login ou o shell, com o script…
 <screen "Rustploy">
@@ -187,6 +189,11 @@ handlers: change
 ### loading_row.component.gv — Linha "Carregando dados…" com spinner.
 <component>
 props: note
+
+### manual_command.component.gv — O comando de atualização manual: campo só de leitura com o Copiar colado.
+<component>
+props: value
+handlers: copy_ctx
 
 ### move_target_picker.component.gv — Seletor do serviço de destino.
 <component>
@@ -637,11 +644,11 @@ handlers: save
 
 ### general_gitea.component.gv — Sub-aba conta conectada (Gitea/GitHub): picker conta/repo/branch; corpo do `if @provider_tab ==…
 <component>
-handlers: gitea_provider_pick, pick_repo, save
+handlers: pick_account, pick_repo, save
 
 ### general_registry.component.gv — Sub-aba Registry do provider: escolhe repositório e tag do registry embutido; corpo do `if…
 <component>
-handlers: registry_picker_repo_pick, registry_picker_tag_pick, save
+handlers: pick_image_repo, pick_image_tag, save
 
 ### general_zip.component.gv — Sub-aba Zip do provider: upload local com Dockerfile na raiz; corpo do `if @provider_tab == "zip"`…
 <component>

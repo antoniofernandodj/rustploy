@@ -1,6 +1,6 @@
 # Plano: completar a migração da rustploy-gui para ViewModel
 
-**Status:** implementado (2026-12-08, app 0.1.124). O que continua no `ctx` está listado abaixo, por decisão.
+**Status:** implementado (2026-12-08, app 0.1.125). O que continua no `ctx` está listado abaixo, por decisão.
 
 Migrado e conferido na tela (digitado, enviado e lido no que o daemon recebeu): Migrar, ambientes (criar e
 destruir), retenção do registry, bancos compartilhados (criar e editar), adotar volume, política de backup,
@@ -24,10 +24,12 @@ enviava formulários com `form_control`: corrigido no glacier-ui 0.182.3 (afetav
 (nome/descrição), editores `.env`, nome de secret, destino do movimento, variáveis do job novo e volume do
 Compose. Quando o valor é publicado pelo app, o ViewModel recebe como prop e usa `reset_on`.
 
-**O que continua no `ctx`, e por quê:** o texto da janela de log (o motor acrescenta linhas direto numa chave);
-o menu lateral (estado de interface); e as seleções que só o app grava, com `on_change` (servidor lembrado no
-login, conta/repositório Git e repositório/tag do registry na General): não há texto digitado a preservar, e o
-`save` do ViewModel pai precisaria ler o estado de um filho.
+**Na 0.1.125** os seletores restantes também passaram: servidor salvo no login, conta e repositório Git,
+repositório e tag do registry (e o comando de atualização manual, só de leitura). Os valores iniciais vão na
+semente da aba General, calculados antes de o formulário abrir.
+
+**O que continua no `ctx`:** o texto da janela de log (o motor acrescenta linhas direto numa chave) e o estado de
+abrir o menu lateral. Nenhum é campo de formulário.
 
 Armadilha nova: componente com campo editável dentro de `each (key = …)` cuja chave é o próprio valor editado é
 recriado ao gravar, e o cursor volta ao início. Não usar o valor editável como chave.

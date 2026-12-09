@@ -2426,3 +2426,12 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Não verificado:** conta conectada, registry e zip na General; "esquecer" no login; mover para a Infra, aceitar
   vínculos, aquecimento, webhook, busca de template, filtros de volumes e redes; Windows.
 - **Atualizar com dados:** seguro. Daemon, protocolo e dados não mudam; os servidores não precisam ser atualizados.
+
+## v0.1.135 (2026-12-09): seletores restantes em ViewModel (app 0.1.125)
+
+- **Entrou:** servidor salvo no login, conta e repositório Git e repositório e tag do registry passaram para
+  ViewModel. Só o app muda; o daemon continua 0.1.102.
+- **Verificado:** `glacier test`, lint, CI; na tela, contra um daemon isolado com conta Git e registry simulados:
+  escolher e salvar nos dois casos; servidor salvo, digitar sobre ele e "esquecer".
+- **Não verificado:** conta Git e registry reais; Gitea instalado num subcaminho da URL; envio de zip; Windows.
+- **Atualizar com dados:** seguro. Daemon, protocolo e dados não mudam.

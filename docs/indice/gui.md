@@ -508,8 +508,8 @@ function test_recovery_kit__preenche_a_tela_recuperar() — - a tela Recuperar p
 ### registry_picker.test.luau — Sub-aba Registry do serviço: o select de repositório/tag monta a imagem do registry embutido.
 local nova(ctx_inicial)
 function test_registry_picker__repo_e_tag_montam_a_imagem() — - repo + tag viram a imagem pelo loopback do registry
-function test_registry_picker__trocar_o_repo_zera_a_tag() — - trocar o repositório zera a tag
-function test_registry_picker__carrega_a_imagem_atual() — - imagem existente é desmontada em repo e tag (host descartado)
+function test_registry_picker__trocar_o_repo_limpa_a_imagem() — - trocar o repositório limpa a imagem montada
+function test_registry_picker__carrega_a_imagem_atual() — - a imagem existente perde o host e volta pelo loopback
 
 ### registry_retention.test.luau — Retenção de tags do registry (views/home/docker/retention_form.component.gv).
 local form(props)

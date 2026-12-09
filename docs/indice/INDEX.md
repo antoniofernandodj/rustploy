@@ -1158,6 +1158,7 @@
 - job_form.component.gv — O formulário de um job: a janela "Novo job" (`mode = "new"`) e a aba Geral da tela do job (`mode =…
 - job_title.component.gv — Título editável do job.
 - loading_row.component.gv — Linha "Carregando dados…" com spinner.
+- manual_command.component.gv — O comando de atualização manual: campo só de leitura com o Copiar colado.
 - move_target_picker.component.gv — Seletor do serviço de destino.
 - nav_item.component.gv — Item de navegação da sidebar: ícone (sempre visível) + rótulo (some abaixo de 900px de largura…
 - new_job_env_add.component.gv — "Adicionar variável" da janela Novo job.
