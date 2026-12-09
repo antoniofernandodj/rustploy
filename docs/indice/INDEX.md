@@ -260,13 +260,6 @@
 - reconcile.rs — Corrige deployments marcados Live que já não estão no ar (`fix_stale_live`), sem tocar em serviço…
 - releases.rs — `Command::ReleaseList`, `ReleaseDiff` e `ReleaseRollback`.
 
-### rustploy-daemon/crates/daemon/src/api/handlers/docker/ → daemon-api.md
-- docker_cleanup.rs — `Command::DockerCleanupConfig*` e `DockerCleanupRunNow`: config e disparo manual da limpeza…
-- docker_inventory.rs — Docker-wide inventory for the Docker tab: every image/volume/network on the host (not just…
-- docker_prune.rs — `Command::Prune*`: limpeza manual de containers, volumes, imagens, build cache e redes; a lógica…
-- docker_remove.rs — Remoção INDIVIDUAL de um recurso Docker (o par por-item dos `docker_prune`): um container, imagem…
-- mod.rs — Handlers de docker: o `dispatch` recebe os `Command` da seção e chama o handler certo.
-
 ### rustploy-daemon/crates/daemon/src/api/handlers/git/ → daemon-api.md
 - git_branch_list.rs — `Command::GitBranchList`: branches de um repositório num provedor git conectado.
 - git_oauth_start.rs — `Command::GitOAuthStart`: monta a URL de autorização OAuth do provedor git e guarda o `state` CSRF.
@@ -318,8 +311,15 @@
 - project_update.rs — `Command::ProjectUpdate`: renomeia/redescreve um projeto.
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/registry/ → daemon-api.md
-- commands.rs — Sub-aba Docker > Registry: navegação (repositórios/tags), delete e GC do registry OCI embutido…
+- commands.rs — Sub-aba Runtime > Registry: navegação (repositórios/tags), delete e GC do registry OCI embutido…
 - mod.rs — Handlers de registry: o `dispatch` recebe os `Command` da seção e chama o handler certo.
+
+### rustploy-daemon/crates/daemon/src/api/handlers/runtime/ → daemon-api.md
+- mod.rs — Handlers de runtime: o `dispatch` recebe os `Command` da seção e chama o handler certo.
+- runtime_cleanup.rs — `Command::RuntimeCleanupConfig*` e `RuntimeCleanupRunNow`: config e disparo manual da limpeza…
+- runtime_inventory.rs — Docker-wide inventory for the Runtime tab: every image/volume/network on the host (not just…
+- runtime_prune.rs — `Command::Prune*`: limpeza manual de containers, volumes, imagens, build cache e redes; a lógica…
+- runtime_remove.rs — Remoção INDIVIDUAL de um recurso Docker (o par por-item dos `runtime_prune`): um container, imagem…
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/secrets/ → daemon-api.md
 - env_key_rename.rs — `Command::EnvKeyRename`: renomeia a chave de uma env (projeto ou serviço) mantendo o valor.
@@ -382,7 +382,6 @@
 - data_backup.rs — Backup dos dados dos serviços para um S3.
 - database.rs
 - deployment.rs
-- docker_inventory.rs
 - env.rs
 - environment.rs — **Ambiente**: o mesmo projeto, outra instância (homologação, preview…).
 - git.rs
@@ -396,6 +395,7 @@
 - registry.rs
 - release.rs — **Release**: o que rodou num deploy que chegou a Live — a imagem fixada e a configuração congelada…
 - route.rs — **Rota**: o que o proxy faz com um domínio, fora do serviço.
+- runtime_inventory.rs
 - service.rs
 - service_bundle.rs
 - service_data.rs — Dados de um serviço (volumes) que podem ser exportados e importados.
@@ -592,6 +592,7 @@
 ### rustploy-daemon/crates/daemon/src/protocol/ → daemon-domain.md
 - command.rs — `Command`: tudo o que o cliente pede ao daemon.
 - event.rs — `Event`: o que o SSE entrega ao cliente.
+- legacy.rs — Os nomes `Docker*` de antes de a seção virar **Runtime**: clientes já instalados e agentes…
 - logs.rs — Linhas de log: stream de origem e entradas de container/build.
 - mod.rs — Protocolo da API: `Command` (o que o cliente pede), `Response` e `Event` (o que o SSE entrega).
 - response.rs — `Response`: a resposta a cada `Command`.
@@ -668,7 +669,6 @@
 ### rustploy-daemon/crates/daemon/webui/screens/ → webui.md
 - dashboard.js — tela "Deployments" (view padrão do shell).
 - deploy_engine.js — tela "Deploy Engine": fila global (um deploy por vez), execução em andamento e histórico das…
-- docker.js — tela "Docker": containers/imagens/volumes/networks do host inteiro (não só recursos geridos pelo…
 - infra.js — seção "Infra": bancos, brokers e armazenamentos que o servidor oferece aos projetos.
 - ingress.js — tela "Ingress": rotas ativas no reverse proxy (por domínio) e portas TCP de host expostas…
 - job_env.js — aba "Variáveis e secrets" da tela do job: as envs e os secrets de UM job, com os mesmos botões da…
@@ -678,6 +678,7 @@
 - project_detail.js — projeto aberto (view=project_services no client iced): sub-abas Serviços/Variáveis/Secrets/Jobs.
 - projects.js
 - running.js — tela "Em execução": só os projetos com serviço rodando e, dentro de cada um, só os serviços rodando.
+- runtime.js — tela "Docker": containers/imagens/volumes/networks do host inteiro (não só recursos geridos pelo…
 - schedules.js — tela "Schedules": jobs one-shot (docker-compose) agendados ou manuais, de todos os projetos.
 - service_bundle.js
 - service_detail.js — detalhe de um serviço.
@@ -1042,10 +1043,11 @@
 
 ### rustploy-gui/tests/format/ → gui.md
 - dashboard.test.luau
-- docker_cleanup.test.luau
 - git_registry.test.luau
 - jobs.test.luau
+- legacy_names.test.luau — Um daemon de antes do nome "Runtime" (net/legacy.luau).
 - links.test.luau — Vínculos (aba Advanced): docs/plano-recursos-e-vinculos.md.
+- runtime_cleanup.test.luau
 - service_detail.test.luau
 - shared_databases.test.luau — Banco compartilhado do lado de quem usa (aba Databases num serviço comum)…
 - state_git.test.luau
@@ -1064,7 +1066,7 @@
 - recovery_key.test.luau — Settings → Chave de recuperação: sem conexão os handlers são inertes, a tela nasce sem chave, e…
 - recovery_kit.test.luau — O arquivo de recuperação (`.rpkit`): o leitor em Luau abre o MESMO vetor de bytes que o teste do…
 - registry_picker.test.luau — Sub-aba Registry do serviço: o select de repositório/tag monta a imagem do registry embutido.
-- registry_retention.test.luau — Retenção de tags do registry (views/home/docker/retention_form/retention_form.component.gv).
+- registry_retention.test.luau — Retenção de tags do registry (views/home/runtime/retention_form/retention_form.component.gv).
 - service_backup.test.luau — Aba Dados → Backup no S3: sem conexão os handlers são inertes (o botão pode ser clicado quando a…
 - service_description.test.luau — Descrição do serviço no cabeçalho (handlers/service_description.luau): grava sozinha depois do…
 - settings_save.test.luau — Settings → Web Server → Salvar (`handlers/settings.save`).
@@ -1299,28 +1301,6 @@
 ### rustploy-gui/views/home/deploy_engine/historico/ → gui-views.md
 - historico.component.gv — Aba "Histórico" do Deploy Engine; importada por deploy_engine.component.gv.
 
-### rustploy-gui/views/home/docker/ → gui-views.md
-- docker.component.gv — Seção `docker` (view = docker) das telas globais; importada por home.component.gv.
-
-### rustploy-gui/views/home/docker/containers/ → gui-views.md
-- containers.component.gv — Containers — um por serviço gerido pelo Rustploy (ligação com projeto/serviço é direta, já que o…
-
-### rustploy-gui/views/home/docker/images/ → gui-views.md
-- images.component.gv — Images — projeto/serviço é melhor esforço (inferido pela tag; imagens manuais/de terceiros ficam…
-
-### rustploy-gui/views/home/docker/networks/ → gui-views.md
-- networks.component.gv — Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
-
-### rustploy-gui/views/home/docker/registry/ → gui-views.md
-- registry.component.gv — Registry — repositórios/tags do registry OCI embutido (Fase 1: só push/pull via docker CLI; sem…
-
-### rustploy-gui/views/home/docker/retention_form/ → gui-views.md
-- retention_form.component.gv — Retenção de tags do registry: ligar e quantas tags manter.
-- retention_form.vm.luau
-
-### rustploy-gui/views/home/docker/volumes/ → gui-views.md
-- volumes.component.gv — Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela stack Compose) ou, se o…
-
 ### rustploy-gui/views/home/infra/ → gui-views.md
 - infra.component.gv — Tela Infra (handlers/infra.luau): bancos, brokers e armazenamentos que o servidor oferece aos…
 
@@ -1340,6 +1320,28 @@
 
 ### rustploy-gui/views/home/running/ → gui-views.md
 - running.component.gv — Seção `running` (view = running) das telas globais; importada por home.component.gv.
+
+### rustploy-gui/views/home/runtime/ → gui-views.md
+- runtime.component.gv — Seção `runtime` (view = runtime) das telas globais; importada por home.component.gv.
+
+### rustploy-gui/views/home/runtime/containers/ → gui-views.md
+- containers.component.gv — Containers — um por serviço gerido pelo Rustploy (ligação com projeto/serviço é direta, já que o…
+
+### rustploy-gui/views/home/runtime/images/ → gui-views.md
+- images.component.gv — Images — projeto/serviço é melhor esforço (inferido pela tag; imagens manuais/de terceiros ficam…
+
+### rustploy-gui/views/home/runtime/networks/ → gui-views.md
+- networks.component.gv — Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
+
+### rustploy-gui/views/home/runtime/registry/ → gui-views.md
+- registry.component.gv — Registry — repositórios/tags do registry OCI embutido (Fase 1: só push/pull via docker CLI; sem…
+
+### rustploy-gui/views/home/runtime/retention_form/ → gui-views.md
+- retention_form.component.gv — Retenção de tags do registry: ligar e quantas tags manter.
+- retention_form.vm.luau
+
+### rustploy-gui/views/home/runtime/volumes/ → gui-views.md
+- volumes.component.gv — Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela stack Compose) ou, se o…
 
 ### rustploy-gui/views/home/schedules/ → gui-views.md
 - schedules.component.gv — Seção `schedules` (view = schedules) das telas globais; importada por home.component.gv.
@@ -1470,11 +1472,11 @@
 
 ### rustploy-gui/views/scripts/format/ → gui-scripts.md
 - dashboard.luau — builders de lista do dashboard (deployments/projects/ services/docker/ingress/monitoring/deploy…
-- docker_cleanup.luau — resumo textual da limpeza automática de Docker (Settings → Manutenção).
 - git.luau — builders dos provedores/repositórios/branches Git conectados (Gitea/GitHub) — Settings → Git e o…
 - jobs.luau — formata Job/JobSummary/JobRun (tarefas one-shot via docker-compose) pra exibição: tela global…
-- registry.luau — formata repositórios/tags do registry OCI embutido pra exibição na sub-aba Docker > Registry.
+- registry.luau — formata repositórios/tags do registry OCI embutido pra exibição na sub-aba Runtime > Registry.
 - running.luau — painel "Em execução".
+- runtime_cleanup.luau — resumo textual da limpeza automática de Docker (Settings → Manutenção).
 - service_detail.luau — builders da tela de detalhe de serviço (source, healthcheck, env vars, logs, deployments, domains…
 - state_git.luau — a sincronização do estado com o git (Fases 6 e 7 de docs/arquivo/plano-backup-estado-em-git.md)…
 - time.luau — timestamps e durações.
@@ -1486,7 +1488,6 @@
 - bundle_import.luau — passo "Importar" do wizard "Novo serviço": recria aqui um serviço exportado de outro servidor.
 - connection.luau — ciclo de vida da sessão: init (semeia o contexto), login/logout, configurações do daemon buscadas…
 - deploy_queue.luau — gerência da fila global de deploys (um por vez) na tela Deploy Engine: cancelar/promover um item…
-- docker.luau — limpeza de recursos Docker sem uso (imagens, volumes, redes).
 - env_row_save.luau — grava uma variável editada no lugar na aba Variáveis do projeto ou na Environment do serviço (a…
 - env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
 - environments.luau — aba Ambientes do projeto (shell/project_environments.component.gv).
@@ -1504,8 +1505,9 @@
 - projects.luau — grade de projetos: criar/editar/remover projeto, variáveis de ambiente de projeto, ações de serviço…
 - recover.luau — Settings → Recuperar: recuperar este servidor a partir do git + chave de recuperação + backups no…
 - recovery_key.luau — Settings → Chave de recuperação (docs/arquivo/plano-chave-de-recuperacao.md).
-- registry.luau — sub-aba Docker > Registry: navega repo→tags (fetch sob demanda, tags não vêm no snapshot…
+- registry.luau — sub-aba Runtime > Registry: navega repo→tags (fetch sob demanda, tags não vêm no snapshot…
 - routes.luau — rotas próprias na tela Ingress (home/ingress.component.gv): lista, editor num painel e apagar.
+- runtime.luau — limpeza de recursos Docker sem uso (imagens, volumes, redes).
 - secret_rows.luau — o NOME do secret editável no lugar, nas listas de secrets do projeto…
 - secrets.luau — aba "Secrets" do projeto: criar/sobrescrever e apagar valores cifrados, e o atalho "usar secret" da…
 - service_backup.luau — aba Dados → "Backup no S3": os backups dos dados do serviço no S3…
@@ -1521,17 +1523,18 @@
 
 ### rustploy-gui/views/scripts/models/ → gui-scripts.md
 - backup_destination.luau — o destino S3 dos backups de dados: o que se digita vira o `BackupDestination` do protocolo e as…
-- docker_cleanup.luau — a configuração da limpeza automática do Docker: da `DockerCleanupConfig` do daemon para os campos…
 - git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
 - healthcheck.luau — o healthcheck de um serviço: do spec para os campos do formulário (texto) e dos campos de volta…
 - managed_database.luau — os databases gerenciados que um projeto usa: monta os comandos de criar e atualizar e fala com a…
 - migration.luau — iniciar a migração de um banco para um servidor compartilhado.
+- runtime_cleanup.luau — a configuração da limpeza automática do Docker: da `RuntimeCleanupConfig` do daemon para os campos…
 - service_runtime.luau — o que a aba Avançado edita no serviço: réplicas, comando de execução, autostart e auto-deploy pelo…
 - service_spec.luau — o spec de um serviço: o que fala com a API (ServiceGet → muta → ServiceUpdate) e o que transforma…
 - service_volume.luau — montar um volume num serviço: valida o que se digitou e fala com a API.
 
 ### rustploy-gui/views/scripts/net/ → gui-scripts.md
 - api.luau — cliente HTTP/JSON da API do daemon.
+- legacy.luau — um daemon de antes do nome "Runtime" fala `Docker*` /`docker_*`.
 
 ### rustploy-gui/views/service/ → gui-views.md
 - service.component.gv — Detalhe de um serviço: cabeçalho com ações (deploy, stop, reload) e as abas General (fonte)…

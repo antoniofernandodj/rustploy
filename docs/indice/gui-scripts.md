@@ -184,8 +184,8 @@ function M.job_grid(rows_json, show_owner) — Cards de job em fileiras de N col
 local order_with_environments(projects) — Card de projeto, agregando contagem de serviços de `pairs_`.
 local description_budget()
 local project_card(project, service_pairs)
-function M.docker_rows(service_pairs, term) — Linhas Docker (containers gerenciados) derivadas dos serviços, ordenadas.
-function M.docker_containers(containers, term) — Containers do host (DockerContainerInfo): todos, rodando + parados.
+function M.runtime_rows(service_pairs, term) — Linhas Docker (containers gerenciados) derivadas dos serviços, ordenadas.
+function M.runtime_containers(containers, term) — Containers do host (RuntimeContainerInfo): todos, rodando + parados.
 function M.ingress(service_pairs) — Ingress: uma linha por rota de domínio (não filtrado pela busca).
 local deploy_step_index(state)
 local deploy_stepper(info)
@@ -193,10 +193,6 @@ local iso_to_epoch_seconds(iso_timestamp)
 function M.deploy_engine_detail(info)
 function M.deploy_engine_detail_steps(info)
 local item_label(info, budget) — A fila do Deploy Engine tem deploys, execuções de job e aquecimentos de job.
-
-### docker_cleanup.luau — resumo textual da limpeza automática de Docker (Settings → Manutenção).
-function M.resource_label(name)
-function M.last_run_summary(last_run) — `lr`: `DockerCleanupLastRun?` (`{ at, results: { { resource, count, reclaimed_bytes, error } } }`).
 
 ### git.luau — builders dos provedores/repositórios/branches Git conectados (Gitea/GitHub) — Settings → Git e o…
 local kind_label(kind) — Rótulo amigável do tipo de provedor a partir do enum do wire (GitProviderKind).
@@ -216,8 +212,8 @@ function M.pre_deploy_queue(spec, jobs) — Fila de checks de pré-deploy do ser
 function M.pre_deploy_available(spec, jobs) — Jobs do projeto que AINDA NÃO estão na fila — opções do `<select>` de "adicionar à fila" (evita…
 function M.runs(runs) — Histórico de execuções (`Command::JobRunHistory`) — usado pra listar runs e abrir "Ver logs"…
 
-### registry.luau — formata repositórios/tags do registry OCI embutido pra exibição na sub-aba Docker > Registry.
-function M.repos(repositories, term) — Lista de repositórios (filtrada pela busca global, como docker_images etc.).
+### registry.luau — formata repositórios/tags do registry OCI embutido pra exibição na sub-aba Runtime > Registry.
+function M.repos(repositories, term) — Lista de repositórios (filtrada pela busca global, como runtime_images etc.).
 function M.tags(tags) — Tags de UM repositório (sem filtro de busca — lista pequena, buscada sob demanda ao abrir o…
 function M.tokens(tokens) — Tokens de acesso (Basic auth) — sem filtro de busca (lista tipicamente pequena, buscada uma vez ao…
 
@@ -227,6 +223,10 @@ function M.mask_webhook(url) — `https://host/webhook/<id>/<token>` → `https:
 local detail_line(service) — Linha especializada por tipo: o que importa de cada um num relance.
 local checks_text(checks)
 local matches(term, texts)
+
+### runtime_cleanup.luau — resumo textual da limpeza automática de Docker (Settings → Manutenção).
+function M.resource_label(name)
+function M.last_run_summary(last_run) — `lr`: `RuntimeCleanupLastRun?` (`{ at, results: { { resource, count, reclaimed_bytes, error } } }`).
 
 ### service_detail.luau — builders da tela de detalhe de serviço (source, healthcheck, env vars, logs, deployments, domains…
 function M.containers(containers) — Lista de containers do serviço (id + nome + estado) → linhas para a UI de detalhe.
@@ -316,14 +316,6 @@ function M.test(api, form) — Grava, lê e apaga um objeto pequeno no S3, com o
 function M.clear(api)
 types: Form
 
-### docker_cleanup.luau — a configuração da limpeza automática do Docker: da `DockerCleanupConfig` do daemon para os campos…
-function M.form(config)
-local recurrence(form)
-local retention_hours(value) — Horas de retenção do formulário → inteiro >= 0; vazio ou inválido volta ao padrão (168 = uma…
-function M.config(form, last_run_at) — A `DockerCleanupConfig` do protocolo.
-function M.any_selected(form) — Algum recurso marcado para limpar (o "Executar agora" exige).
-types: Form
-
 ### git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
 function M.label(kind) — O nome do provedor para o usuário.
 function M.create_command(form) — O comando de criação ou, no lugar dele, o motivo de o formulário não servir.
@@ -344,6 +336,14 @@ types: Form
 
 ### migration.luau — iniciar a migração de um banco para um servidor compartilhado.
 function M.complete(database, destination)
+
+### runtime_cleanup.luau — a configuração da limpeza automática do Docker: da `RuntimeCleanupConfig` do daemon para os campos…
+function M.form(config)
+local recurrence(form)
+local retention_hours(value) — Horas de retenção do formulário → inteiro >= 0; vazio ou inválido volta ao padrão (168 = uma…
+function M.config(form, last_run_at) — A `RuntimeCleanupConfig` do protocolo.
+function M.any_selected(form) — Algum recurso marcado para limpar (o "Executar agora" exige).
+types: Form
 
 ### service_runtime.luau — o que a aba Avançado edita no serviço: réplicas, comando de execução, autostart e auto-deploy pelo…
 function M.form(spec)
@@ -375,3 +375,8 @@ function M:rpc_checked(command) — - Como `rpc`, mas trata `Response::Err { cod
 function M.probe(base_url) — - Sonda `GET /api/version` (leitura pura: o cliente repete 1× sozinho numa - falha de rede).
 function M.new(base_url, token)
 types: Client
+
+### legacy.luau — um daemon de antes do nome "Runtime" fala `Docker*` /`docker_*`.
+function M.old_command(command) — - O mesmo comando com o nome antigo; nil quando ele não mudou de nome.
+function M.response(response) — - A resposta de um daemon antigo com o nome atual.
+function M.frame(frame) — - Um quadro do SSE (snapshot, patch ou evento) com os nomes atuais.

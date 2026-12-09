@@ -310,7 +310,7 @@ Onde cada coisa vive hoje:
   builder não chama `.title()`/`.main_size()`.
 - **Uma pasta por tela e por componente** (estilo Angular): `<nome>/<nome>.component.gv` (ou `.screen.gv`), com o
   `<nome>.vm.luau` ao lado quando o ViewModel é separado; filhos ficam em subpastas do pai
-  (`views/home/docker/volumes/`). Só o `app.gv` fica na raiz de `views/`. Os scripts de janela continuam em
+  (`views/home/runtime/volumes/`). Só o `app.gv` fica na raiz de `views/`. Os scripts de janela continuam em
   `views/scripts/`: o script de topo só acha módulos por nome simples a partir da própria pasta.
 - **As telas são filhas do `app`**, cada uma no seu `*.screen.gv`:
   `screen(name = app, initial = true, src = "main_window/main_window.screen.gv")` é a
@@ -388,7 +388,7 @@ A GUI e a webui falam **inglês** e **pt-BR**; o inglês é o padrão, o seletor
 `localStorage` na webui). **Texto novo de interface entra nos dois idiomas, nos dois clientes** —
 um texto sem entrada não quebra nada (aparece como foi escrito), mas é divergência silenciosa.
 
-- **GUI, markup (`.gv`):** nunca texto solto: `text(t("docker_images.no_images"))` (glacier-ui
+- **GUI, markup (`.gv`):** nunca texto solto: `text(t("runtime_images.no_images"))` (glacier-ui
   ≥ 0.169; num texto composto, `"… {t('chave')}"`, com aspas simples por dentro). A chave é semântica (`<tela>.<texto_em_inglês>`, ou `common.` se vale
   para mais de uma tela) e vive em `rustploy-gui/locales/en.json` **e** `pt-BR.json`. Valores
   entram como argumentos: `t("shell.projects", projects_count = projects_count)` com
@@ -416,7 +416,7 @@ um texto sem entrada não quebra nada (aparece como foi escrito), mas é diverg�
 
 Vale para a GUI (Luau, `.gv`) e para a webui (JS, `index.html`), e a regra é a
 mesma nos dois lados: **o nome se explica sozinho, sem glossário**. Quem lê
-`ctx.docker_cleanup_kinds` não precisa abrir outro arquivo para saber o que é;
+`ctx.runtime_cleanup_kinds` não precisa abrir outro arquivo para saber o que é;
 com `ctx.dc_kinds` precisaria. Antes de criar um nome, confira se ele passa nas
 regras abaixo.
 
@@ -427,8 +427,8 @@ regras abaixo.
 3. **O prefixo da tela fica sempre** nas chaves de `ctx` e nos handlers, mesmo
    dentro do arquivo da própria tela: o `ctx` é um espaço de nomes **plano** por
    janela, então `new_job_name` não encurta para `name`.
-4. **Webui = o mesmo nome em camelCase** (`docker_cleanup_kind` →
-   `dockerCleanupKind`). Se mudar um lado, mude o outro.
+4. **Webui = o mesmo nome em camelCase** (`runtime_cleanup_kind` →
+   `runtimeCleanupKind`). Se mudar um lado, mude o outro.
 5. **Sufixos com significado fixo:** `*_count` (contagem), `*_label` (texto pronto
    para exibir), `*_message` (mensagem de status), `*_error` (erro),
    `is_*`/`has_*`/`can_*` (booleano), `*_id` (identificador — diga **de quê**:
@@ -452,7 +452,7 @@ regras abaixo.
 | `import_` · `export_` | importar/exportar serviço (bundle) |
 | `manifest_` | exportar/importar o manifesto (IaC) |
 | `project_env_` · `project_secret_` | variáveis e segredos do projeto |
-| `docker_cleanup_` | limpeza automática do Docker |
+| `runtime_cleanup_` | limpeza automática do Runtime (Docker/Podman) |
 | `deploy_engine_` | tela da fila de deploys |
 | `job_actions_` | painel "Ações do job" (aquecer, rodar, editar…) de uma linha de job |
 | `log_window_` | janela de logs |
@@ -1028,8 +1028,8 @@ A raiz tem só `main.rs` e as pastas.
     path de cada requisição, escrita por swap atômico do ponteiro quando o executor
     promove um deploy. `ingress/tls.rs` — ACME via `instant-acme` + `rustls`, com
     renovação automática em background.
-- **`api/handlers/docker/docker_inventory.rs`** — listagem do host inteiro para a aba
-  Docker (`DockerImages`/`Volumes`/`Networks`/`Containers`), não só o que é do
+- **`api/handlers/runtime/runtime_inventory.rs`** — listagem do host inteiro para a aba
+  Runtime (`RuntimeImages`/`Volumes`/`Networks`/`Containers`; `protocol/legacy.rs` mantém os nomes `Docker*` para clientes antigos), não só o que é do
   rustploy. Imagens e volumes vêm de **uma** chamada `docker system df` — o
   único endpoint do Docker Engine que já calcula contagem de uso de graça;
   networks são cruzadas à mão com `list_containers(all: true)`, porque o
@@ -1234,7 +1234,7 @@ resolve, não necessariamente ao diretório de lançamento.
   sub-abas `project_env`/`project_secrets`/`project_jobs`), `home.component.gv`
   (só o roteador `if @view` das telas globais: Monitoring/Ingress/Deploy Engine/
   Docker/Settings/Schedules; cada uma é um arquivo em `views/home/`, e o Docker e o
-  Settings ainda se dividem por sub-aba em `views/home/docker/` e
+  Settings ainda se dividem por sub-aba em `views/home/runtime/` e
   `views/home/settings/`), `service.component.gv`
   (cabeçalho do serviço, a fileira de abas e o roteador `if @tab`; **cada aba é
   um arquivo em `views/service/`**, e a `general` ainda se divide em

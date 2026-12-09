@@ -54,27 +54,6 @@ struct ActiveDeployInfo { deployment_id, service_id, service_name, project_name,
 struct DeployEngineSummary { version, uptime_secs, active, recent, total_24h, successful_24h, failed_24h, queued, paused }
 (8 testes)
 
-### docker_inventory.rs
-struct DockerImageInfo { id, tags, size_bytes, created, containers, project, service } — One Docker image (from `docker system df`), independent of whether it's currently used by any…
-struct DockerVolumeInfo { name, driver, mountpoint, in_use, ref_count, size_bytes, service_id, service, project, orphan_of, has_backup_policy } — One Docker volume, independent of rustploy ownership (rustploy itself only ever bind-mounts host…
-struct VolumeMountUse { service_id, service, project, container_path, borrowed } — Quem monta um volume e onde (tela Volumes).
-struct VolumeInfo { name, size_bytes, in_use, service_id, service, project, orphan_of, has_backup_policy, anonymous, mounts } — Um volume na tela **Volumes**: o inventário com dono, órfão, backup e quem monta.
-struct DockerContainerInfo { id, name, image, state, status, managed, project, service, removed_in_git }
-struct DockerNetworkInfo { id, name, driver, scope, in_use, container_count, project } — One Docker network.
-fn default_warm_after_cleanup() -> bool
-fn default_cleanup_retention_hours() -> u32
-struct DockerCleanupConfig { enabled, recurrence, containers, images, images_all, volumes, volumes_all, networks, build_cache, build_cache_older_than_hours, images_older_than_hours, warm_after_cleanup, warm_after_cleanup_choices, last_run_at, next_run_at } — Configuração de limpeza automática de recursos Docker não usados (containers parados, imagens…
-enum WarmTargetKind { Service, Job } — O que um item da lista "aquecer depois da limpeza" é.
-struct WarmAfterCleanupTarget { id, kind, project_id, project_name, name, warm, default_warm, pre_deploy } — Um serviço (com build: Git ou zip) ou job que a limpeza pode aquecer em seguida.
-struct WarmAfterCleanupTargets { cleanup_enabled, warm_after_cleanup, targets } — A lista "aquecer depois da limpeza" (`Command::WarmAfterCleanupTargets`), com o que as telas…
-impl DockerCleanupConfig
-  fn any_resource_enabled() -> bool
-  fn recompute_next_run(now) — Recalcula `next_run_at` a partir de `last_run_at` (ou de `now` quando nunca rodou) — chamado ao…
-struct DockerCleanupResourceResult { resource, count, reclaimed_bytes, error } — Resultado da limpeza de UM recurso, dentro de uma execução — usado tanto no resumo persistido…
-struct DockerCleanupLastRun { at, results } — Resumo persistido da última execução (chave `KEY_DOCKER_CLEANUP_LAST_RUN` em `daemon_settings`)…
-const DEFAULT_CLEANUP_RETENTION_HOURS
-impl Default for DockerCleanupConfig
-
 ### env.rs
 fn resolve_env_vars(project, service) — Resolve as variáveis de ambiente para um serviço, combinando as do projeto e as do serviço.
 struct EnvVar { key, value }
@@ -203,6 +182,27 @@ fn redirect_location(to, path_and_query) -> String — O `Location` de um redire
 fn validate_route_shape(route) -> Result<(), String> — Valida a forma de uma rota (o que não depende do resto do estado).
 (3 testes)
 
+### runtime_inventory.rs
+struct RuntimeImageInfo { id, tags, size_bytes, created, containers, project, service } — One Docker image (from `docker system df`), independent of whether it's currently used by any…
+struct RuntimeVolumeInfo { name, driver, mountpoint, in_use, ref_count, size_bytes, service_id, service, project, orphan_of, has_backup_policy } — One Docker volume, independent of rustploy ownership (rustploy itself only ever bind-mounts host…
+struct VolumeMountUse { service_id, service, project, container_path, borrowed } — Quem monta um volume e onde (tela Volumes).
+struct VolumeInfo { name, size_bytes, in_use, service_id, service, project, orphan_of, has_backup_policy, anonymous, mounts } — Um volume na tela **Volumes**: o inventário com dono, órfão, backup e quem monta.
+struct RuntimeContainerInfo { id, name, image, state, status, managed, project, service, removed_in_git }
+struct RuntimeNetworkInfo { id, name, driver, scope, in_use, container_count, project } — One Docker network.
+fn default_warm_after_cleanup() -> bool
+fn default_cleanup_retention_hours() -> u32
+struct RuntimeCleanupConfig { enabled, recurrence, containers, images, images_all, volumes, volumes_all, networks, build_cache, build_cache_older_than_hours, images_older_than_hours, warm_after_cleanup, warm_after_cleanup_choices, last_run_at, next_run_at } — Configuração de limpeza automática de recursos Docker não usados (containers parados, imagens…
+enum WarmTargetKind { Service, Job } — O que um item da lista "aquecer depois da limpeza" é.
+struct WarmAfterCleanupTarget { id, kind, project_id, project_name, name, warm, default_warm, pre_deploy } — Um serviço (com build: Git ou zip) ou job que a limpeza pode aquecer em seguida.
+struct WarmAfterCleanupTargets { cleanup_enabled, warm_after_cleanup, targets } — A lista "aquecer depois da limpeza" (`Command::WarmAfterCleanupTargets`), com o que as telas…
+impl RuntimeCleanupConfig
+  fn any_resource_enabled() -> bool
+  fn recompute_next_run(now) — Recalcula `next_run_at` a partir de `last_run_at` (ou de `now` quando nunca rodou) — chamado ao…
+struct RuntimeCleanupResourceResult { resource, count, reclaimed_bytes, error } — Resultado da limpeza de UM recurso, dentro de uma execução — usado tanto no resumo persistido…
+struct RuntimeCleanupLastRun { at, results } — Resumo persistido da última execução (chave `KEY_DOCKER_CLEANUP_LAST_RUN` em `daemon_settings`)…
+const DEFAULT_CLEANUP_RETENTION_HOURS
+impl Default for RuntimeCleanupConfig
+
 ### service.rs
 struct ServiceSpec { name, description, project_id, source, port, host_port, tcp_ports, domain, tls_enabled, env_vars, env_comments, volumes, healthcheck, replicas, resources, run_command, run_args, product, domains, pre_deploy_job_id, pre_deploy_job_ids, shared, depends_on, autostart, registry_auto_deploy, links }
 fn default_autostart() -> bool
@@ -301,15 +301,23 @@ enum StateGitResolveChoice { UseRemote, UseLocal } — Como resolver um históri
 enum SecretMoveOp { EnvToSecret, SecretToEnv, ServiceSecretToProject, ProjectSecretToService, EnvServiceToProject, EnvProjectToService, EnvJobToProject, JobSecretToProject } — As operações de [`Command::SecretMove`].
 enum SecretKind { Password, Hex, Base64Url } — O formato do valor que [`Command::SecretGenerate`] sorteia.
 enum SecretOnExists { Fail, Keep, Replace } — O que [`Command::SecretGenerate`] faz quando o secret já existe no escopo.
-enum Command { ProjectCreate, ProjectDelete, ProjectUpdate, ProjectList, ProjectServicesReorder, EnvironmentCreate, EnvironmentList, EnvironmentCompare, EnvironmentPromote, EnvironmentDestroy, ProjectEnvSet, ServiceCreate, ServiceUpdate, ServiceDescriptionSet, ServiceDelete, ServiceVolumeAttach, ServiceVolumeDetach, ServiceList, ServiceGet, DeployStart, DeployWithDependencies, ProjectDeploy, DeployWithDependenciesPlan, ProjectDeployPlan, DeployAbort, DeployRollback, ReleaseList, ReleaseDiff, ReleaseRollback, DeployHistory, DeployDelete, ServiceStop, ServiceReload, RecentDeployments, GetBuildLogs, LogsGet, LogsHistory, LogsExecutions, LogsExecutionDelete, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, ServiceConnectionInfo, SharedAccessList, SharedAccessGrant, SharedAccessRevoke, InfraList, InfraCreate, InfraAdoptPlan, InfraAdopt, InfraRelease, InfraProjectEnv, ManagedDatabaseList, ManagedDatabaseCreate, ManagedDatabaseDelete, ManagedDatabaseUpdate, ManagedDatabaseListAll, MigrationStart, MigrationGet, MigrationList, MigrationRollback, MigrationDiscard, GetWebhookUrl, RegenerateWebhookToken, GetDaemonSettings, SetDaemonSettings, SecretSet, SecretGenerate, SecretDelete, SecretList, SecretReveal, InfraAudit, InfraDownload, StateGitStatus, StateGitConfigure, StateGitSyncNow, StateGitResume, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, StopContainer, SecretMove, EnvKeyRename, EnvValueSet, SecretRename, ServiceExportPlan, ServiceExport, ServiceDataPlan, ServicePortSuggestions, BackupDestinationGet, BackupDestinationSet, BackupDestinationClear, BackupDestinationTest, ServiceBackupList, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, ServerRecoverStatus, ServerRecoverRun, ServerRecoverCancel, RecoveryKeyStatus, RecoveryKeyGenerate, ServiceImport, JobCreate, JobUpdate, JobDelete, JobDescriptionSet, JobRename, JobList, JobListAll, JobRunNow, JobRunCancel, JobRunHistory, GetJobLogs, JobWarmStatus, JobWarm, ServiceWarmStatusList, ServiceWarm, PruneContainers, PruneVolumes, PruneImages, PruneBuildCache, PruneNetworks, DockerCleanupConfigGet, DockerCleanupConfigSet, DockerCleanupRunNow, WarmAfterCleanupTargets, WarmAfterCleanupChoiceSet, DockerImages, DockerVolumes, DockerNetworks, DockerContainers, RemoveContainer, RemoveImage, RemoveVolume, VolumeList, ComposeInsertExternalVolume, RemoveNetwork, StopAllManaged, IngressRoutes, RouteList, RouteSave, RouteDelete, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DaemonStatus, DeployEngineStatus, CheckUpdate, ApplyUpdate, UpdateStatus, UpdateRollback, ApplyAppUpdate, GitProviderList, GitProviderCreate, GitProviderDelete, GitOAuthStart, GitRepoList, GitBranchList, WizardCatalog, WizardCreate, Snapshot, RegistryStatus, RegistryRepoList, RegistryTagList, RegistryTagDelete, RegistryRepoDelete, RegistryGc, RegistryRetentionSet, RegistryTokenCreate, RegistryTokenList, RegistryTokenRevoke, DeployQueuePromote, DeployQueueReorder, DeployQueuePause }
+enum Command { ProjectCreate, ProjectDelete, ProjectUpdate, ProjectList, ProjectServicesReorder, EnvironmentCreate, EnvironmentList, EnvironmentCompare, EnvironmentPromote, EnvironmentDestroy, ProjectEnvSet, ServiceCreate, ServiceUpdate, ServiceDescriptionSet, ServiceDelete, ServiceVolumeAttach, ServiceVolumeDetach, ServiceList, ServiceGet, DeployStart, DeployWithDependencies, ProjectDeploy, DeployWithDependenciesPlan, ProjectDeployPlan, DeployAbort, DeployRollback, ReleaseList, ReleaseDiff, ReleaseRollback, DeployHistory, DeployDelete, ServiceStop, ServiceReload, RecentDeployments, GetBuildLogs, LogsGet, LogsHistory, LogsExecutions, LogsExecutionDelete, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, ServiceConnectionInfo, SharedAccessList, SharedAccessGrant, SharedAccessRevoke, InfraList, InfraCreate, InfraAdoptPlan, InfraAdopt, InfraRelease, InfraProjectEnv, ManagedDatabaseList, ManagedDatabaseCreate, ManagedDatabaseDelete, ManagedDatabaseUpdate, ManagedDatabaseListAll, MigrationStart, MigrationGet, MigrationList, MigrationRollback, MigrationDiscard, GetWebhookUrl, RegenerateWebhookToken, GetDaemonSettings, SetDaemonSettings, SecretSet, SecretGenerate, SecretDelete, SecretList, SecretReveal, InfraAudit, InfraDownload, StateGitStatus, StateGitConfigure, StateGitSyncNow, StateGitResume, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, StopContainer, SecretMove, EnvKeyRename, EnvValueSet, SecretRename, ServiceExportPlan, ServiceExport, ServiceDataPlan, ServicePortSuggestions, BackupDestinationGet, BackupDestinationSet, BackupDestinationClear, BackupDestinationTest, ServiceBackupList, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, ServerRecoverStatus, ServerRecoverRun, ServerRecoverCancel, RecoveryKeyStatus, RecoveryKeyGenerate, ServiceImport, JobCreate, JobUpdate, JobDelete, JobDescriptionSet, JobRename, JobList, JobListAll, JobRunNow, JobRunCancel, JobRunHistory, GetJobLogs, JobWarmStatus, JobWarm, ServiceWarmStatusList, ServiceWarm, PruneContainers, PruneVolumes, PruneImages, PruneBuildCache, PruneNetworks, RuntimeCleanupConfigGet, RuntimeCleanupConfigSet, RuntimeCleanupRunNow, WarmAfterCleanupTargets, WarmAfterCleanupChoiceSet, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, RemoveContainer, RemoveImage, RemoveVolume, VolumeList, ComposeInsertExternalVolume, RemoveNetwork, StopAllManaged, IngressRoutes, RouteList, RouteSave, RouteDelete, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DaemonStatus, DeployEngineStatus, CheckUpdate, ApplyUpdate, UpdateStatus, UpdateRollback, ApplyAppUpdate, GitProviderList, GitProviderCreate, GitProviderDelete, GitOAuthStart, GitRepoList, GitBranchList, WizardCatalog, WizardCreate, Snapshot, RegistryStatus, RegistryRepoList, RegistryTagList, RegistryTagDelete, RegistryRepoDelete, RegistryGc, RegistryRetentionSet, RegistryTokenCreate, RegistryTokenList, RegistryTokenRevoke, DeployQueuePromote, DeployQueueReorder, DeployQueuePause }
 fn backup_stop_default() -> bool
 fn null_as_empty(d) -> Result<String, D::Error> — `null` vira `""` num campo `String` cujo vazio já significa "nenhum".
 (17 testes)
 
 ### event.rs — `Event`: o que o SSE entrega ao cliente.
-enum Event { DeployStateChanged, DeployProgress, BuildLog, LogLine, ContainerMetrics, SystemMetrics, ServiceStatusChanged, DaemonReady, Error, JobLogLine, JobRunStateChanged, DeployQueueChanged, DockerCleanupCompleted, JobWarmChanged, ServiceWarmChanged, RegistryPush }
+enum Event { DeployStateChanged, DeployProgress, BuildLog, LogLine, ContainerMetrics, SystemMetrics, ServiceStatusChanged, DaemonReady, Error, JobLogLine, JobRunStateChanged, DeployQueueChanged, RuntimeCleanupCompleted, JobWarmChanged, ServiceWarmChanged, RegistryPush }
 impl Event
   fn matches(service_id) -> bool
+
+### legacy.rs — Os nomes `Docker*` de antes de a seção virar **Runtime**: clientes já instalados e agentes…
+const NAMES — (nome atual, nome antigo) dos comandos e das respostas.
+const SSE_KEYS — Chaves do snapshot e dos eventos do SSE.
+fn is_legacy_command(command) -> bool — O comando (em JSON) veio com um nome antigo?
+fn legacy_response(response) -> Value — Devolve a resposta com o nome antigo; `Ok`, `Err` e o resto passam como estão.
+fn legacy_sse(frame) -> String — Um quadro do SSE com as chaves antigas.
+(2 testes)
 
 ### logs.rs — Linhas de log: stream de origem e entradas de container/build.
 enum LogStream { Stdout, Stderr }
@@ -321,6 +329,6 @@ struct BuildLogLine { stream, line, timestamp }
 ### mod.rs — Protocolo da API: `Command` (o que o cliente pede), `Response` e `Event` (o que o SSE entrega).
 
 ### response.rs — `Response`: a resposta a cada `Command`.
-enum Response { Ok, Project, Projects, Service, Services, Deployment, Deployments, Volumes, ComposeWithVolume, Routes, Route, Environments, EnvironmentComparison, Releases, ReleaseDiff, DeployBatch, Logs, LogsHistory, LogsExecutions, LogsExecutionsDeleted, BuildLogs, DeploymentSummaries, DaemonStatus, UpdateInfo, UpdateProgress, AppUpdated, DeployEngineStatus, Pong, WebhookUrl, SharedAccessList, Infra, InfraAdoptPlan, InfraDeliveredEnv, Migration, Migrations, ManagedDatabases, ConnectionInfo, DaemonSettings, SecretNames, SecretGenerated, StateGit, InfraAudit, InfraFiles, SecretValue, ServiceExportPlan, ServiceBundleYaml, ServiceDataPlan, ServicePortSuggestions, BackupDestination, ServiceBackups, ServerRecover, ServiceImportReport, GitProviders, GitProviderInfo, OAuthUrl, GitRepos, GitBranches, PruneResult, DockerCleanupConfig, EnvBackupSnapshots, DockerImages, DockerVolumes, DockerNetworks, DockerContainers, StopAllResult, IngressRoutes, WizardCatalog, Snapshot, Job, Jobs, JobSummaries, JobRun, JobRuns, JobLogs, JobWarmStatus, JobWarmRequested, WarmAfterCleanupTargets, ServiceWarmStatuses, ServiceWarmRequested, RegistryStatus, RegistryRepos, RegistryTags, RegistryGcResult, RegistryTokenCreated, RegistryTokens, RecoveryKey, RecoveryKeyGenerated, Err }
+enum Response { Ok, Project, Projects, Service, Services, Deployment, Deployments, Volumes, ComposeWithVolume, Routes, Route, Environments, EnvironmentComparison, Releases, ReleaseDiff, DeployBatch, Logs, LogsHistory, LogsExecutions, LogsExecutionsDeleted, BuildLogs, DeploymentSummaries, DaemonStatus, UpdateInfo, UpdateProgress, AppUpdated, DeployEngineStatus, Pong, WebhookUrl, SharedAccessList, Infra, InfraAdoptPlan, InfraDeliveredEnv, Migration, Migrations, ManagedDatabases, ConnectionInfo, DaemonSettings, SecretNames, SecretGenerated, StateGit, InfraAudit, InfraFiles, SecretValue, ServiceExportPlan, ServiceBundleYaml, ServiceDataPlan, ServicePortSuggestions, BackupDestination, ServiceBackups, ServerRecover, ServiceImportReport, GitProviders, GitProviderInfo, OAuthUrl, GitRepos, GitBranches, PruneResult, RuntimeCleanupConfig, EnvBackupSnapshots, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, StopAllResult, IngressRoutes, WizardCatalog, Snapshot, Job, Jobs, JobSummaries, JobRun, JobRuns, JobLogs, JobWarmStatus, JobWarmRequested, WarmAfterCleanupTargets, ServiceWarmStatuses, ServiceWarmRequested, RegistryStatus, RegistryRepos, RegistryTags, RegistryGcResult, RegistryTokenCreated, RegistryTokens, RecoveryKey, RecoveryKeyGenerated, Err }
 impl Response
   fn err(code, message) -> Self

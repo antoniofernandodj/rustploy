@@ -102,7 +102,7 @@ StateGitResume — Retoma a sincronização pausada por histórico divergido (de
 StateGitResolve — Resolve a divergência **sem usar o terminal**: descarta um dos lados… | daemon: (inline em dispatch.rs) | gui: handlers/state_git | web: app
 StateGitDismissRemoval — Esquece uma marca de "removido no git" (`id` vem em… | daemon: (inline em dispatch.rs) | gui: handlers/state_git | web: app
 InfraAuditAllow — Marca (ou desmarca) uma **suspeita** da auditoria como "não é… | daemon: (inline em dispatch.rs) | gui: handlers/state_git | web: app
-StopContainer — Para um container (`id` completo, vindo de `DockerContainers`). | daemon: docker/docker_remove::stop_container | gui: handlers/docker | web: app
+StopContainer — Para um container (`id` completo, vindo de `RuntimeContainers`). | daemon: runtime/runtime_remove::stop_container | gui: handlers/runtime | web: app
 SecretMove — Move um item entre env e secret, ou entre escopos. | daemon: secrets/secret_move | gui: handlers/secrets, handlers/services, job_env_core | web: screens/job_env, screens/project_detail, screens/service_detail
 EnvKeyRename — Renomeia a **chave** de uma env (do projeto, ou do serviço se… | daemon: secrets/env_key_rename | gui: handlers/env_row_save, job_env_core | web: env_rows, screens/job_env, screens/project_detail, screens/service_detail
 EnvValueSet — Troca só o **valor** de uma env existente (do projeto, ou do serviço… | daemon: secrets/env_value_set | gui: handlers/env_row_save, job_env_core | web: env_rows
@@ -144,37 +144,37 @@ JobRunHistory | daemon: jobs/job_run_history | gui: handlers/job_screen | web: a
 GetJobLogs | daemon: jobs/get_job_logs | gui: handlers/jobs | web: app
 JobWarmStatus — Fonte única da verdade de "este job está quente?": confere se as… | daemon: jobs/job_warm_status | gui: — | web: —
 JobWarm — Aquece o job (baixa as imagens que faltam e popula o cache de build)… | daemon: jobs/job_warm | gui: handlers/jobs | web: app
-ServiceWarmStatusList — O status de aquecimento (`ServiceWarmStatus`) de todos os serviços… | daemon: docker/docker_cleanup::service_warm_status_list | gui: — | web: —
-ServiceWarm — Aquece o serviço: constrói a imagem dele na vaga única da fila, para… | daemon: docker/docker_cleanup::service_warm | gui: handlers/services | web: app
+ServiceWarmStatusList — O status de aquecimento (`ServiceWarmStatus`) de todos os serviços… | daemon: runtime/runtime_cleanup::service_warm_status_list | gui: — | web: —
+ServiceWarm — Aquece o serviço: constrói a imagem dele na vaga única da fila, para… | daemon: runtime/runtime_cleanup::service_warm | gui: handlers/services | web: app
 
 ## Docker cleanup
-PruneContainers | daemon: docker/docker_prune::prune_containers | gui: handlers/docker | web: app
-PruneVolumes — `all=true` remove volumes mesmo que não sejam anônimos (equivalente… | daemon: docker/docker_prune::prune_volumes | gui: handlers/docker | web: app
-PruneImages — `all=true` remove toda imagem sem uso, não só as dangling/untagged… | daemon: docker/docker_prune::prune_images | gui: handlers/docker | web: app
-PruneBuildCache | daemon: docker/docker_prune::prune_build_cache | gui: — | web: —
-PruneNetworks | daemon: docker/docker_prune::prune_networks | gui: handlers/docker | web: app
+PruneContainers | daemon: runtime/runtime_prune::prune_containers | gui: handlers/runtime | web: app
+PruneVolumes — `all=true` remove volumes mesmo que não sejam anônimos (equivalente… | daemon: runtime/runtime_prune::prune_volumes | gui: handlers/runtime | web: app
+PruneImages — `all=true` remove toda imagem sem uso, não só as dangling/untagged… | daemon: runtime/runtime_prune::prune_images | gui: handlers/runtime | web: app
+PruneBuildCache | daemon: runtime/runtime_prune::prune_build_cache | gui: — | web: —
+PruneNetworks | daemon: runtime/runtime_prune::prune_networks | gui: handlers/runtime | web: app
 
 ## Limpeza automática
-DockerCleanupConfigGet | daemon: docker/docker_cleanup::get_config | gui: handlers/settings | web: app
-DockerCleanupConfigSet | daemon: docker/docker_cleanup::set_config | gui: handlers/settings | web: app
-DockerCleanupRunNow | daemon: docker/docker_cleanup::run_now | gui: handlers/settings | web: app
-WarmAfterCleanupTargets — Os serviços (com build) e jobs que a limpeza pode aquecer em seguida… | daemon: docker/docker_cleanup::warm_targets | gui: handlers/services, handlers/settings | web: app
-WarmAfterCleanupChoiceSet — Escolhe se `id` (serviço ou job) é aquecido depois da limpeza. | daemon: docker/docker_cleanup::warm_choice_set | gui: handlers/settings | web: app
+RuntimeCleanupConfigGet | daemon: runtime/runtime_cleanup::get_config | gui: handlers/settings, net/legacy | web: app
+RuntimeCleanupConfigSet | daemon: runtime/runtime_cleanup::set_config | gui: handlers/settings, net/legacy | web: app
+RuntimeCleanupRunNow | daemon: runtime/runtime_cleanup::run_now | gui: handlers/settings, net/legacy | web: app
+WarmAfterCleanupTargets — Os serviços (com build) e jobs que a limpeza pode aquecer em seguida… | daemon: runtime/runtime_cleanup::warm_targets | gui: handlers/services, handlers/settings | web: app
+WarmAfterCleanupChoiceSet — Escolhe se `id` (serviço ou job) é aquecido depois da limpeza. | daemon: runtime/runtime_cleanup::warm_choice_set | gui: handlers/settings | web: app
 
 ## Docker inventory
-DockerImages | daemon: docker/docker_inventory::list_images | gui: — | web: —
-DockerVolumes | daemon: docker/docker_inventory::list_volumes | gui: — | web: —
-DockerNetworks | daemon: docker/docker_inventory::list_networks | gui: — | web: —
-DockerContainers — Todo container do host (rodando + parado), para a sub-aba Containers. | daemon: docker/docker_inventory::list_containers | gui: — | web: —
+RuntimeImages | daemon: runtime/runtime_inventory::list_images | gui: — | web: —
+RuntimeVolumes | daemon: runtime/runtime_inventory::list_volumes | gui: — | web: —
+RuntimeNetworks | daemon: runtime/runtime_inventory::list_networks | gui: — | web: —
+RuntimeContainers — Todo container do host (rodando + parado), para a sub-aba Containers. | daemon: runtime/runtime_inventory::list_containers | gui: — | web: —
 
 ## Remoção INDIVIDUAL de um recurso Docker
-RemoveContainer | daemon: docker/docker_remove::remove_container | gui: handlers/docker | web: app
-RemoveImage | daemon: docker/docker_remove::remove_image | gui: handlers/docker | web: app
-RemoveVolume | daemon: docker/docker_remove::remove_volume | gui: handlers/docker, handlers/volumes | web: app, screens/volumes
-VolumeList — A tela **Volumes**: cada volume com o dono, o órfão, o backup e… | daemon: docker/docker_inventory::list_volume_info | gui: handlers/volumes | web: app, screens/service_detail, screens/volumes
+RemoveContainer | daemon: runtime/runtime_remove::remove_container | gui: handlers/runtime | web: app
+RemoveImage | daemon: runtime/runtime_remove::remove_image | gui: handlers/runtime | web: app
+RemoveVolume | daemon: runtime/runtime_remove::remove_volume | gui: handlers/runtime, handlers/volumes | web: app, screens/volumes
+VolumeList — A tela **Volumes**: cada volume com o dono, o órfão, o backup e… | daemon: runtime/runtime_inventory::list_volume_info | gui: handlers/volumes | web: app, screens/service_detail, screens/volumes
 ComposeInsertExternalVolume — Insere no texto de um Compose a declaração `external: true` de um… | daemon: features/service_data/compose_volumes/insert_external_volume | gui: handlers/volumes | web: screens/service_detail
-RemoveNetwork | daemon: docker/docker_remove::remove_network | gui: handlers/docker | web: app
-StopAllManaged — Stops every container labeled `rustploy.managed=true`, regardless of… | daemon: docker/docker_inventory::stop_all_managed | gui: handlers/projects | web: app
+RemoveNetwork | daemon: runtime/runtime_remove::remove_network | gui: handlers/runtime | web: app
+StopAllManaged — Stops every container labeled `rustploy.managed=true`, regardless of… | daemon: runtime/runtime_inventory::stop_all_managed | gui: handlers/projects | web: app
 
 ## Ingress proxy
 IngressRoutes — Lê a tabela de rotas do ingress (domínios + portas). | daemon: observability/ingress::routes | gui: — | web: —
@@ -229,4 +229,4 @@ DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon:
 
 - Só GUI (2): ServiceList, JobList
 - Só webui (1): ServiceCreate
-- Nem GUI nem webui (29): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, InfraAudit, StateGitStatus, JobListAll, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, DockerImages, DockerVolumes, DockerNetworks, DockerContainers, IngressRoutes, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList
+- Nem GUI nem webui (29): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, InfraAudit, StateGitStatus, JobListAll, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, IngressRoutes, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList

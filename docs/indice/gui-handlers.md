@@ -46,19 +46,6 @@ function queue_toggle_pause() — Pausa/retoma a fila.
 function deploy_engine_open_detail(service_id)
 function deploy_engine_close_detail()
 
-### docker.luau — limpeza de recursos Docker sem uso (imagens, volumes, redes).
-local prune(command, label)
-function docker_prune_containers()
-function M.prune_images(all)
-function M.prune_volumes(all)
-function docker_prune_networks()
-local remove_one(command, doing)
-function docker_remove_container(container_id) — Cada par confirm→do_* espelha o padrão de delete_deployment: o `confirm` suspende e, se o usuário…
-function docker_stop_container(container_id) — Para um container ÓRFÃO ("removido no git"): o daemon recusa o que ainda pertence a um serviço do…
-function docker_remove_image(image_id)
-function docker_remove_volume(name)
-function docker_remove_network(network_id)
-
 ### env_row_save.luau — grava uma variável editada no lugar na aba Variáveis do projeto ou na Environment do serviço (a…
 
 ### env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
@@ -178,15 +165,15 @@ function nav_schedules()
 function nav_ingress()
 function nav_volumes()
 function nav_infra()
-function nav_docker()
+function nav_runtime()
 function nav_projects()
 function nav_settings()
 function state_git_open() — Botão "Abrir" do aviso do topo da sincronização com o git.
 function nav_support()
 function on_back() — Voltar uma visão: Backspace, Alt+← e o botão "voltar" do mouse (o motor chama `on_back` quando a…
 function nav(view) — Genérico p/ NavItem que usa action="nav" com value=target (se algum usar).
-function project_tab(tab_name) — Abas (TabButton dispara `project_tab:services`, `docker_tab:images`, …).
-function docker_tab(tab_name)
+function project_tab(tab_name) — Abas (TabButton dispara `project_tab:services`, `runtime_tab:images`, …).
+function runtime_tab(tab_name)
 function ingress_tab(tab_name) — Abas da tela Ingress: domains, ports, custom.
 function deploy_engine_tab(tab_name)
 function deploy_tab(tab_name)
@@ -255,7 +242,7 @@ function recovery_key_save_again() — - "Baixar de novo" (a pessoa moveu/apagou
 function recovery_key_copy()
 function recovery_key_dismiss() — - "Guardei em lugar seguro": esquece a privada.
 
-### registry.luau — sub-aba Docker > Registry: navega repo→tags (fetch sob demanda, tags não vêm no snapshot…
+### registry.luau — sub-aba Runtime > Registry: navega repo→tags (fetch sob demanda, tags não vêm no snapshot…
 function registry_open_repo(name) — Abre a visão de tags de um repositório: fetch on-demand (tags não vêm no snapshot periódico, só a…
 function registry_close_repo()
 function registry_remove_tag(tag_name)
@@ -283,6 +270,19 @@ function M.rule_at(index_text)
 function M.set_rule(index_text, field_name, value)
 function M.save(form)
 function route_delete(route_id)
+
+### runtime.luau — limpeza de recursos Docker sem uso (imagens, volumes, redes).
+local prune(command, label)
+function runtime_prune_containers()
+function M.prune_images(all)
+function M.prune_volumes(all)
+function runtime_prune_networks()
+local remove_one(command, doing)
+function runtime_remove_container(container_id) — Cada par confirm→do_* espelha o padrão de delete_deployment: o `confirm` suspende e, se o usuário…
+function runtime_stop_container(container_id) — Para um container ÓRFÃO ("removido no git"): o daemon recusa o que ainda pertence a um serviço do…
+function runtime_remove_image(image_id)
+function runtime_remove_volume(name)
+function runtime_remove_network(network_id)
 
 ### secret_rows.luau — o NOME do secret editável no lugar, nas listas de secrets do projeto…
 local draft_id(scope, name)
@@ -446,16 +446,16 @@ local git_provider_users(provider_id) — Quem (serviço ou job) ainda clona com
 function M.save(typed_email, typed_registry_domain) — Settings → Web Server → Salvar.
 function git_provider_delete(provider_id)
 function infra_download()
-local docker_cleanup_apply_config(config) — A config gravada vira o formulário da aba (JSON, para a prop `saved` do ViewModel de Manutenção…
+local runtime_cleanup_apply_config(config) — A config gravada vira o formulário da aba (JSON, para a prop `saved` do ViewModel de Manutenção…
 local warm_targets_publish() — Republica no ctx tudo que lê `State.warm_targets`: a lista da Manutenção e o toggle da aba Advanced…
 local warm_targets_apply(response)
 function M.warm_targets_load()
 local warm_target_choice_set(id, warm) — Grava a escolha de um item.
 function warm_target_toggle(id, value) — Checkbox de um item na Manutenção: fica pendente até o "Salvar".
 function M.set_service_warm(value) — Toggle da aba Advanced do serviço: grava na hora (não é campo do spec).
-function M.docker_cleanup_load() — Carregado uma vez na conexão (handlers/connection.luau::load_settings) — não faz parte do snapshot…
-function M.docker_cleanup_save(config) — Grava a config (já no formato do protocolo, vinda do ViewModel).
-function M.docker_cleanup_run_now() — Botão "Executar agora" (a confirmação é do ViewModel): roda os recursos marcados fora do horário…
+function M.runtime_cleanup_load() — Carregado uma vez na conexão (handlers/connection.luau::load_settings) — não faz parte do snapshot…
+function M.runtime_cleanup_save(config) — Grava a config (já no formato do protocolo, vinda do ViewModel).
+function M.runtime_cleanup_run_now() — Botão "Executar agora" (a confirmação é do ViewModel): roda os recursos marcados fora do horário…
 function M.update_check(force) — Pergunta ao daemon se há release mais nova (Command::CheckUpdate: só leitura, com cache de horas no…
 function update_check_now()
 function M.update_app_check() — Pergunta ao GitHub se há versão nova do app.

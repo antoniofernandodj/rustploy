@@ -157,14 +157,14 @@ function test_projetos__conta_servicos_e_os_que_estao_rodando_e_so_deixa() — -
 function test_projetos__descricao_longa_vem_cortada_com_popover() — - descrição longa: o card leva o começo cortado e a chave do popover
 function test_projetos__orcamento_da_descricao_segue_a_largura_do_card() — - o corte são 2 linhas na largura do card: coluna mais larga cabe mais texto
 function test_projetos__a_busca_olha_nome_e_descricao() — - a busca olha nome e descrição
-function test_docker__docker_rows_ordena_por_nome_e_resume_a_imagem() — - docker_rows ordena por nome e resume a imagem
-function test_docker__imagens_ordenadas_por_tag_sem_sha256_e_com_none_para_as() — - imagens: ordenadas por tag, sem sha256: e com <none> para as sem tag
-function test_docker__imagens_em_uso_dono_e_tamanhos_crus_para_ordenar() — - imagens: em uso, dono e tamanhos crus para ordenar
-function test_docker__imagens_somente_em_uso_esconde_as_orfas_e_a_busca_olha() — - imagens: 'somente em uso' esconde as órfãs, e a busca olha tags e dono
-function test_docker__volumes_filtro_de_uso_tamanho_desconhecido_e_dono() — - volumes: filtro de uso, tamanho desconhecido e dono
-function test_docker__redes_ordem_contagem_de_containers_e_filtro() — - redes: ordem, contagem de containers e filtro
-function test_docker__containers_dono_removivel_so_parado_imagem_sem_sha256() — - containers: dono, removível só parado, imagem sem sha256:
-function test_docker__containers_a_busca_olha_nome_imagem_estado_e_dono() — - containers: a busca olha nome, imagem, estado e dono
+function test_runtime__runtime_rows_ordena_por_nome_e_resume_a_imagem() — - runtime_rows ordena por nome e resume a imagem
+function test_runtime__imagens_ordenadas_por_tag_sem_sha256_e_com_none_para_as() — - imagens: ordenadas por tag, sem sha256: e com <none> para as sem tag
+function test_runtime__imagens_em_uso_dono_e_tamanhos_crus_para_ordenar() — - imagens: em uso, dono e tamanhos crus para ordenar
+function test_runtime__imagens_somente_em_uso_esconde_as_orfas_e_a_busca_olha() — - imagens: 'somente em uso' esconde as órfãs, e a busca olha tags e dono
+function test_runtime__volumes_filtro_de_uso_tamanho_desconhecido_e_dono() — - volumes: filtro de uso, tamanho desconhecido e dono
+function test_runtime__redes_ordem_contagem_de_containers_e_filtro() — - redes: ordem, contagem de containers e filtro
+function test_runtime__containers_dono_removivel_so_parado_imagem_sem_sha256() — - containers: dono, removível só parado, imagem sem sha256:
+function test_runtime__containers_a_busca_olha_nome_imagem_estado_e_dono() — - containers: a busca olha nome, imagem, estado e dono
 function test_ingress_portas_e_monitoramento__ingress_uma_linha_por_rota_com() — - ingress: uma linha por rota, com a porta do upstream
 function test_ingress_portas_e_monitoramento__ingress_ignora_dominio_em() — - ingress ignora domínio em branco e entende o campo legado
 function test_ingress_portas_e_monitoramento__portas_de_host_so_quem_tem_host() — - portas de host: só quem tem host_port, em ordem numérica
@@ -191,15 +191,6 @@ function test_motor_de_deploy__o_historico_escolhe_o_icone_pelo_resultado() — 
 function test_motor_de_deploy__o_historico_leva_o_id_do_projeto() — - o histórico leva o id do projeto, achado pelo serviço
 function test_motor_de_deploy__ativos_e_fila_levam_o_id_do_projeto() — - ativos e fila levam o id do projeto, achado pelo serviço
 
-### docker_cleanup.test.luau
-local target(id, kind, project_id, warm, extra)
-function test_lista_agrupa_por_projeto() — - um cabeçalho por projeto e os itens embaixo, na ordem do daemon
-function test_escolha_pendente_vence() — - a escolha ainda não salva vence a do daemon
-function test_sem_lista() — - sem lista ainda, nada
-function test_toggle_travado_sem_limpeza() — - toggle do serviço: travado e desmarcado quando a limpeza está desligada
-function test_toggle_travado_sem_aquecimento() — - toggle do serviço: travado quando o aquecimento geral está desligado
-function test_toggle_editavel() — - toggle do serviço: editável com tudo ligado, com a escolha do daemon
-
 ### git_registry.test.luau
 function test_provedor_conectado_mostra_o_login() — - provedor conectado mostra o @login
 function test_provedor_sem_conta_diz_que_nao_esta_conectado() — - provedor sem conta diz que não está conectado
@@ -210,11 +201,11 @@ function test_format_registry__repos_filtra_pelo_termo_e_formata_contagem_e() �
 function test_format_registry__repos_sem_termo_traz_todos_com_defaults() — - repos sem termo traz todos, com defaults seguros
 function test_format_registry__tags_encurtam_o_digest_para_12_e_guardam_o() — - tags encurtam o digest para 12 e guardam o completo
 function test_format_registry__tokens_que_nunca_foram_usados_dizem_nunca() — - tokens que nunca foram usados dizem nunca
-function test_format_docker_cleanup__resource_label_traduz_os_conhecidos_e() — - resource_label traduz os conhecidos e devolve o resto
-function test_format_docker_cleanup__sem_execucao_anterior() — - sem execução anterior
-function test_format_docker_cleanup__resumo_soma_os_bytes_e_lista_cada() — - resumo soma os bytes e lista cada recurso
-function test_format_docker_cleanup__um_recurso_com_erro_avisa_e_nao_soma() — - um recurso com erro avisa e não soma contagem
-function test_format_docker_cleanup__execucao_sem_resultados_mostra_so_o() — - execução sem resultados mostra só o cabeçalho
+function test_format_runtime_cleanup__resource_label_traduz_os_conhecidos_e() — - resource_label traduz os conhecidos e devolve o resto
+function test_format_runtime_cleanup__sem_execucao_anterior() — - sem execução anterior
+function test_format_runtime_cleanup__resumo_soma_os_bytes_e_lista_cada() — - resumo soma os bytes e lista cada recurso
+function test_format_runtime_cleanup__um_recurso_com_erro_avisa_e_nao_soma() — - um recurso com erro avisa e não soma contagem
+function test_format_runtime_cleanup__execucao_sem_resultados_mostra_so_o() — - execução sem resultados mostra só o cabeçalho
 
 ### jobs.test.luau
 function test_recorrencia__sem_recorrencia_e_manual() — - sem recorrência é manual
@@ -244,6 +235,10 @@ function test_historico__cada_execucao_com_seu_estado_codigo_de_saida_e() — - 
 function test_historico__sem_execucoes_da() — - sem execuções dá []
 function test_grade_de_jobs__ordena_e_completa_a_fileira() — - a grade de cards ordena por projeto e nome e completa a fileira
 
+### legacy_names.test.luau — Um daemon de antes do nome "Runtime" (net/legacy.luau).
+function test_nomes_antigos__comando_e_resposta() — - comando e resposta antigos
+function test_nomes_antigos__quadros_do_sse() — - snapshot, patch e evento antigos
+
 ### links.test.luau — Vínculos (aba Advanced): docs/plano-recursos-e-vinculos.md.
 local par(id, nome, projeto, extras)
 function test_vinculos__prefixo_padrao_igual_ao_do_daemon() — - prefixo padrão igual ao do daemon
@@ -253,6 +248,15 @@ function test_vinculos__linha_mostra_o_recurso() — - Fase 2: a linha mostra o 
 function test_vinculos__campo_de_recurso_segue_o_servico_escolhido() — - o campo de recurso segue o tipo do serviço escolhido em "Vincular a"
 function test_vinculos__nome_da_variavel_trocado_ou_omitido() — - nomes das variáveis: trocado, não entregar e o padrão (igual a ServiceLink::env_name)
 function test_vinculos__linha_mostra_nomes_efetivos_e_aviso() — - a linha do vínculo mostra os nomes efetivos e avisa a variável já digitada
+
+### runtime_cleanup.test.luau
+local target(id, kind, project_id, warm, extra)
+function test_lista_agrupa_por_projeto() — - um cabeçalho por projeto e os itens embaixo, na ordem do daemon
+function test_escolha_pendente_vence() — - a escolha ainda não salva vence a do daemon
+function test_sem_lista() — - sem lista ainda, nada
+function test_toggle_travado_sem_limpeza() — - toggle do serviço: travado e desmarcado quando a limpeza está desligada
+function test_toggle_travado_sem_aquecimento() — - toggle do serviço: travado quando o aquecimento geral está desligado
+function test_toggle_editavel() — - toggle do serviço: editável com tudo ligado, com a escolha do daemon
 
 ### service_detail.test.luau
 local postgres_vars()
@@ -322,7 +326,7 @@ function test_state_git__removed_rows() — - removidos no git: nome, tipo, proj
 function test_state_git__audit_rows() — - auditoria: certeza não pode ser liberada; suspeita sim; liberada pode - voltar a travar
 function test_state_git__container_owner() — - dono do container: o órfão é dito como tal
 function test_state_git__context_padroes_e_booleans() — - contexto: as flags saem booleanas e os padrões não deixam `nil`
-function test_state_git__docker_containers_can_stop_so_no_orfao_rodando() — - Runtime → Containers: só o órfão que ainda roda oferece "Parar"
+function test_state_git__runtime_containers_can_stop_so_no_orfao_rodando() — - Runtime → Containers: só o órfão que ainda roda oferece "Parar"
 
 ### time.test.luau
 function test_duracoes__format_seconds() — - format_seconds
@@ -511,7 +515,7 @@ function test_registry_picker__repo_e_tag_montam_a_imagem() — - repo + tag vir
 function test_registry_picker__trocar_o_repo_limpa_a_imagem() — - trocar o repositório limpa a imagem montada
 function test_registry_picker__carrega_a_imagem_atual() — - a imagem existente perde o host e volta pelo loopback
 
-### registry_retention.test.luau — Retenção de tags do registry (views/home/docker/retention_form/retention_form.component.gv).
+### registry_retention.test.luau — Retenção de tags do registry (views/home/runtime/retention_form/retention_form.component.gv).
 local form(props)
 function test_o_formulario_parte_do_salvo()
 function test_salvar_sem_conexao_e_inerte() — - sem conexão, salvar não faz nada (a conexão pode cair no instante do clique)
@@ -645,7 +649,7 @@ function test_shell_cada_visao__running() — - running
 function test_shell_cada_visao__monitoring() — - monitoring
 function test_shell_cada_visao__ingress() — - ingress
 function test_shell_cada_visao__deploy_engine() — - deploy_engine
-function test_shell_cada_visao__docker() — - docker
+function test_shell_cada_visao__runtime() — - runtime
 function test_shell_cada_visao__settings() — - settings
 function test_shell_cada_visao__schedules() — - schedules
 function test_shell_cada_visao__support() — - support
@@ -677,10 +681,10 @@ function test_janela_novo_servico_relatorio_de_importacao() — - passo Importar
 function test_janela_exportar_servico_renderiza() — - janela Exportar serviço: renderiza com o plano semeado
 function test_deploy_engine_abas() — - as três abas do Deploy Engine, com fila, execução (stepper + popup) e - histórico
 function test_ingress_portas_do_host() — - portas do host na tela de ingress
-local docker()
-function test_docker_cada_aba() — - cada aba do Docker avalia
-function test_docker_a_celula_da_linha_e_avaliada() — - a célula da tabela sai avaliada com a linha (`@c.name`), não só o cabeçalho
-function test_docker_registry_com_repositorio_selecionado() — - o registry com um repositório selecionado lista as tags
+local runtime()
+function test_runtime_cada_aba() — - cada aba do Runtime avalia
+function test_runtime_a_celula_da_linha_e_avaliada() — - a célula da tabela sai avaliada com a linha (`@c.name`), não só o cabeçalho
+function test_runtime_registry_com_repositorio_selecionado() — - o registry com um repositório selecionado lista as tags
 local grade(job) — Uma fileira da grade com os campos que o card de job recebe.
 local grade_um(job)
 function test_agenda_job_parado() — - job parado: estado frio e as ações no card — menos cancelar

@@ -389,8 +389,8 @@ comandos: copy_url
 
 ### home.component.gv — Telas globais da sidebar, cada uma numa seção por valor de view: Monitoring, Ingress, Deploy…
 <component>
-imports: HomeDeployEngine, HomeDocker, HomeInfra, HomeIngress, HomeMonitoring, HomeRunning, HomeSchedules, HomeSettings, HomeVolumes
-views: running, monitoring, ingress, deploy_engine, docker, volumes, infra, settings, schedules, support
+imports: HomeDeployEngine, HomeInfra, HomeIngress, HomeMonitoring, HomeRunning, HomeRuntime, HomeSchedules, HomeSettings, HomeVolumes
+views: running, monitoring, ingress, deploy_engine, runtime, volumes, infra, settings, schedules, support
 
 ## rustploy-gui/views/home/adopt_volume/
 
@@ -433,65 +433,6 @@ handlers: queue_cancel, queue_promote, queue_reorder, queue_toggle_pause
 <component>
 imports: StateCell, TableLink
 usa: StateCell, TableLink
-
-## rustploy-gui/views/home/docker/
-
-### docker.component.gv — Seção `docker` (view = docker) das telas globais; importada por home.component.gv.
-<component>
-imports: DockerContainersTab, DockerImagesTab, DockerNetworksTab, DockerRegistryTab, DockerVolumesTab, StatCard, TabButton
-usa: DockerContainersTab, DockerImagesTab, DockerNetworksTab, DockerRegistryTab, DockerVolumesTab, StatCard, TabButton
-abas: containers, images, volumes, networks, registry
-handlers: docker_tab
-
-## rustploy-gui/views/home/docker/containers/
-
-### containers.component.gv — Containers — um por serviço gerido pelo Rustploy (ligação com projeto/serviço é direta, já que o…
-<component>
-imports: StateCell
-usa: StateCell
-handlers: docker_prune_containers, docker_remove_container, docker_stop_container
-
-## rustploy-gui/views/home/docker/images/
-
-### images.component.gv — Images — projeto/serviço é melhor esforço (inferido pela tag; imagens manuais/de terceiros ficam…
-<component>
-imports: FilterFlag, PruneBar, StateCell
-usa: FilterFlag, PruneBar, StateCell
-handlers: docker_remove_image
-
-## rustploy-gui/views/home/docker/networks/
-
-### networks.component.gv — Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
-<component>
-imports: FilterFlag, StateCell
-usa: FilterFlag, StateCell
-handlers: docker_prune_networks, docker_remove_network
-
-## rustploy-gui/views/home/docker/registry/
-
-### registry.component.gv — Registry — repositórios/tags do registry OCI embutido (Fase 1: só push/pull via docker CLI; sem…
-<component>
-imports: RetentionForm
-usa: RetentionForm
-handlers: registry_close_repo, registry_gc, registry_open_repo, registry_open_token_window, registry_remove_repo, registry_remove_tag, registry_remove_token
-
-## rustploy-gui/views/home/docker/retention_form/
-
-### retention_form.component.gv — Retenção de tags do registry: ligar e quantas tags manter.
-<component>
-props: saved_enabled, saved_keep_last
-handlers: save
-
-### retention_form.vm.luau
-comandos: save
-
-## rustploy-gui/views/home/docker/volumes/
-
-### volumes.component.gv — Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela stack Compose) ou, se o…
-<component>
-imports: FilterFlag, PruneBar, StateCell
-usa: FilterFlag, PruneBar, StateCell
-handlers: docker_remove_volume
 
 ## rustploy-gui/views/home/infra/
 
@@ -546,6 +487,65 @@ comandos: type_path, pick_service, type_port, toggle_strip, remove
 imports: RunningCard, StatCard
 usa: RunningCard, StatCard
 handlers: open_project
+
+## rustploy-gui/views/home/runtime/
+
+### runtime.component.gv — Seção `runtime` (view = runtime) das telas globais; importada por home.component.gv.
+<component>
+imports: RuntimeContainersTab, RuntimeImagesTab, RuntimeNetworksTab, RuntimeRegistryTab, RuntimeVolumesTab, StatCard, TabButton
+usa: RuntimeContainersTab, RuntimeImagesTab, RuntimeNetworksTab, RuntimeRegistryTab, RuntimeVolumesTab, StatCard, TabButton
+abas: containers, images, volumes, networks, registry
+handlers: runtime_tab
+
+## rustploy-gui/views/home/runtime/containers/
+
+### containers.component.gv — Containers — um por serviço gerido pelo Rustploy (ligação com projeto/serviço é direta, já que o…
+<component>
+imports: StateCell
+usa: StateCell
+handlers: runtime_prune_containers, runtime_remove_container, runtime_stop_container
+
+## rustploy-gui/views/home/runtime/images/
+
+### images.component.gv — Images — projeto/serviço é melhor esforço (inferido pela tag; imagens manuais/de terceiros ficam…
+<component>
+imports: FilterFlag, PruneBar, StateCell
+usa: FilterFlag, PruneBar, StateCell
+handlers: runtime_remove_image
+
+## rustploy-gui/views/home/runtime/networks/
+
+### networks.component.gv — Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
+<component>
+imports: FilterFlag, StateCell
+usa: FilterFlag, StateCell
+handlers: runtime_prune_networks, runtime_remove_network
+
+## rustploy-gui/views/home/runtime/registry/
+
+### registry.component.gv — Registry — repositórios/tags do registry OCI embutido (Fase 1: só push/pull via docker CLI; sem…
+<component>
+imports: RetentionForm
+usa: RetentionForm
+handlers: registry_close_repo, registry_gc, registry_open_repo, registry_open_token_window, registry_remove_repo, registry_remove_tag, registry_remove_token
+
+## rustploy-gui/views/home/runtime/retention_form/
+
+### retention_form.component.gv — Retenção de tags do registry: ligar e quantas tags manter.
+<component>
+props: saved_enabled, saved_keep_last
+handlers: save
+
+### retention_form.vm.luau
+comandos: save
+
+## rustploy-gui/views/home/runtime/volumes/
+
+### volumes.component.gv — Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela stack Compose) ou, se o…
+<component>
+imports: FilterFlag, PruneBar, StateCell
+usa: FilterFlag, PruneBar, StateCell
+handlers: runtime_remove_volume
 
 ## rustploy-gui/views/home/schedules/
 
@@ -1089,7 +1089,7 @@ motor: window.close, window.drag, window.minimize
 imports: DeploymentsView, HomeViews, JobView, LoadingRow, NavItem, PickerRow, ProjectCard, ProjectServicesView, ProjectsView, RunningCard, ServiceCard, ServiceDetail, StatCard, StateCell, TabButton, TableLink, TemplateRow, TopSearch, rp-badge
 usa: NavItem
 views: job
-handlers: disconnect, nav_deploy_engine, nav_deployments, nav_docker, nav_infra, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_schedules, nav_settings, nav_support, nav_volumes, state_git_open, stop_all
+handlers: disconnect, nav_deploy_engine, nav_deployments, nav_infra, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_runtime, nav_schedules, nav_settings, nav_support, nav_volumes, state_git_open, stop_all
 motor: app:drawer::toggle:menu
 
 ## rustploy-gui/views/shell/deployments/

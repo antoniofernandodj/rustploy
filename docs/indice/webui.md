@@ -84,16 +84,16 @@ function savePrefs(preferences)
     queueReorder(order)
     queueTogglePause()
     toastPrune(result) — Toast de um prune, com o Response::PruneResult{count,reclaimed_bytes} quando o daemon o devolve…
-    dockerPruneContainers()
-    dockerPruneImages()
-    dockerPruneVolumes()
-    dockerPruneNetworks()
-    dockerStopContainer(containerId) — Para um container órfão ("removido no git").
-    dockerRemoveContainer(containerId)
-    dockerRemoveImage(imageId)
-    dockerRemoveVolume(name)
-    dockerRemoveNetwork(networkId)
-    dockerSetTab(tab) — Troca a sub-aba Docker; ao entrar em "registry" busca os tokens (não vêm no snapshot periódico…
+    runtimePruneContainers()
+    runtimePruneImages()
+    runtimePruneVolumes()
+    runtimePruneNetworks()
+    runtimeStopContainer(containerId) — Para um container órfão ("removido no git").
+    runtimeRemoveContainer(containerId)
+    runtimeRemoveImage(imageId)
+    runtimeRemoveVolume(name)
+    runtimeRemoveNetwork(networkId)
+    runtimeSetTab(tab) — Troca a sub-aba Runtime; ao entrar em "registry" busca os tokens (não vêm no snapshot periódico…
     registryOpenRepo(name)
     registryCloseRepo()
     registryRefreshTokens() — Sem rpcChecked de propósito (mesmo comportamento silencioso do Luau — falha aqui não é acionável…
@@ -181,14 +181,14 @@ function savePrefs(preferences)
     gitProviderUsers(providerId) — Quem (serviço ou job) ainda clona com esta conta, como "projeto/nome" — do snapshot.
     gitProviderDelete(providerId)
     infraDownload() — "Baixar infra": o daemon devolve os mesmos arquivos que o `state_git` grava no repositório (secrets…
-    dockerCleanupApplyConfig(config) — Recorrência (Option<Recurrence>, externally-tagged) → campos do formulário — mesmo formato do…
+    runtimeCleanupApplyConfig(config) — Recorrência (Option<Recurrence>, externally-tagged) → campos do formulário — mesmo formato do…
     warmTargetsApply(targets)
     warmTargetsLoad()
     warmTargetChoiceSet(id, warm) — Grava a escolha de um item na hora (o toggle da tela do serviço).
-    dockerCleanupLoad()
-    dockerCleanupBuildRecurrence()
-    dockerCleanupSave()
-    dockerCleanupRunNow() — Botão "Executar agora": roda os recursos marcados fora do horário agendado, independente do…
+    runtimeCleanupLoad()
+    runtimeCleanupBuildRecurrence()
+    runtimeCleanupSave()
+    runtimeCleanupRunNow() — Botão "Executar agora": roda os recursos marcados fora do horário agendado, independente do…
     serviceStop()
     serviceReload()
     cleanLogEntry(logEntry) — LogEntry/LogLine cru → { stream, line, timestamp } com ANSI limpo e truncado (defesa contra uma…
@@ -281,12 +281,12 @@ function deployDetailRows(info) — Detalhe do deploy para o modal: uma linha po
 function itemLabel(info) — Deploy Engine: "Executando agora".
 function deployEngineActiveRows(active)
 function deployEngineQueuedRows(queued) — Deploy Engine: "Na fila" (o primeiro é o próximo a rodar).
-function dockerContainerRows(list, term) — Containers do host (rodando + parados).
+function runtimeContainerRows(list, term) — Containers do host (rodando + parados).
 function containerStateLabel(state) — Rótulo/kind de um estado bruto do Docker ("running","exited",...).
 function containerStopped(state) — Porta literal de format/util.luau::container_stopped — só os parados podem ser removidos (o Docker…
-function dockerImageRows(list, term)
-function dockerVolumeRows(list, term)
-function dockerNetworkRows(list, term)
+function runtimeImageRows(list, term)
+function runtimeVolumeRows(list, term)
+function runtimeNetworkRows(list, term)
 function registryRepoRows(list, term) — Lista de repositórios (filtrada pela busca global).
 function registryTagRows(list) — Tags de UM repositório (sem filtro — lista pequena, buscada sob demanda).
 function registryTokenRows(list) — Tokens de acesso Basic auth (sem filtro — lista pequena).
@@ -300,8 +300,8 @@ function jobSummaryRows(list, term, inflight) — Tela global "Jobs": uma linha 
 function oauthRedirectUri(base, kind) — Redirect URI do OAuth (`{base}/oauth/{gitea|github}/callback`).
 function gitKindLabel(kind)
 function gitProviderRows(list) — Porta literal de format/git.luau::git_providers.
-function dockerCleanupResourceLabel(name)
-function dockerCleanupLastRunSummary(lastRun) — `lr`: `DockerCleanupLastRun?` (`{ at, results: [{ resource, count, reclaimed_bytes, error }] }`).
+function runtimeCleanupResourceLabel(name)
+function runtimeCleanupLastRunSummary(lastRun) — `lr`: `RuntimeCleanupLastRun?` (`{ at, results: [{ resource, count, reclaimed_bytes, error }] }`).
 function deployEngineRecentRows(recent) — Deploy Engine: "Histórico 24h".
 function jobRunRows(runs) — Histórico de execuções de um job (`JobRunHistory`).
 
@@ -322,8 +322,8 @@ function registerIcons(Alpine)
 
 ### index.html — Casca única da webui (Alpine.js): login, shell e todas as telas, uma seção por view, cada uma com o…
 seções: Login, Shell (sidebar + topbar + conteúdo), Deploy Engine, Monitoring, Ingress, Docker, Jobs, Tela de um job, Modais globais de Jobs, Settings, Projects, Projeto aberto, Novo serviço (wizard por passos, porta de new_service.gv), Janela: novo/editar projeto (wm.js), Janela: exportar serviço (screens/service_bundle.js), Janela: logs ao vivo do serviço (destacável da aba Logs), Janela: log de uma execução passada (histórico, sem ao vivo), Detalhe de serviço
-x-data: dashboard, deployEngine, docker, infraAccess, infraScreen, ingress, jobDetail, jobEnv, login, monitoring, newService, projectDetail, projectWin, projects, running, schedules, serviceDetail, serviceExport, serviceImport, settings, volumesScreen
-chama: String, abortDeployment, addDomain, addEnvVar, addRouteRule, addSecret, addServiceSecret, addTcpPort, analyze, attachVolume, backupDestinationClear, backupDestinationLoad, backupDestinationSave, backupDestinationTest, backupNow, blur, cancel, cancelAdopt, cancelCompose, cancelProjectDatabaseEdit, cancelSharedDatabaseEdit, chooseEnv, clear, clearFinished, close, closeBuildLog, closeDeployPlan, closeDetail, closeEnvText, closeJobLogs, closeNewJob, closeNewService, closeProjectWin, closeReleaseDiff, closeRouteEditor, closeServicesReorder, closeTokenModal, compareRelease, confirmAdopt, confirmDeployPlan, confirmDestroyEnvironment, confirmImportData, consumerAdd, consumerDelete, copy, copyProjectDatabaseUrl, copySecret, copyServiceSecret, copyText, copyToClipboard, create, createEnvironment, createSharedDatabase, deleteBackup, deleteDomain, deleteEnvVar, deleteProject, deleteProjectDatabase, deleteRoute, deleteSecret, deleteService, deleteServiceSecret, deleteSharedDatabase, deleteTcpPort, dependencyAdd, dependencyDelete, deployPlanOnlyService, deployRollback, deployServiceFromList, deployStart, describeJob, descriptionBlur, descriptionInput, detachVolume, discardOldDatabase, disconnect, dismissToast, dockerCleanupRunNow, dockerCleanupSave, dockerPruneContainers, dockerPruneImages, dockerPruneNetworks, dockerPruneVolumes, dockerRemoveContainer, dockerRemoveImage, dockerRemoveNetwork, dockerRemoveVolume, dockerSetTab, dockerStopContainer, download, dragEnd, dragStart, dropOn, editProjectDatabase, editSharedDatabase, envToProject, envToSecret, exportData, gitProviderConnect, gitProviderDelete, gitProviderRefresh, giteaProviderPick, giteaRepoPick, gotoApp, gotoBroker, gotoCompose, gotoDatabase, gotoImport, gotoStorage, gotoTemplate, gotoType, grant, hideSecret, hideServiceSecret, infraDownload, initAdvancedForm, initGeneralForm, initHealthcheckForm, insertComposeVolume, jobBack, jobDelete, jobRebuild, jobRunCancel, jobRunNow, jobToggle, jobWarm, linkAdd, linkDelete, linkEdit, linkFormReset, linkTargetChanged, load, loadBackups, loadData, loadEnvironments, loadJobRuns, loadMigration, nav, newJobBack, newJobCreate, newJobGitProviderPick, newJobGitRepoPick, newJobPickNoService, newJobPickProject, newJobPickService, newJobSetSourceTab, newRegistryTokenCreate, onArchiveFileChange, open, openAdopt, openComposeVolume, openDatabasesTab, openDestroyEnvironment, openDetail, openEnvText, openEnvironmentsTab, openExportWin, openJob, openJobLogs, openNewJob, openNewJobForService, openNewService, openProject, openProjectWin, openRouteEditor, openService, openServicesReorder, openTokenModal, persistPrefs, pickAll, pickBroker, pickDataFile, pickDatabase, pickFile, pickNone, pickStorage, pickSuggested, pickSuggestion, pickTemplate, planAdopt, preDeployCheckAdd, preDeployCheckDelete, preDeployCheckMove, previewImportData, projectEnvToSecret, projectEnvToService, projectRename, projectSecretToEnv, projectSecretToService, promoteEnvironment, queueCancel, queuePromote, queueTogglePause, recoverCancel, recoverLoadKit, recoverRun, recoverStart, recoverStatusLoad, recoveryKeyDismiss, recoveryKeyGenerate, recoveryKeyLoad, recoveryKeyOpen, recoveryKeySaveAgain, regenWebhook, registryCloseRepo, registryGc, registryOpenRepo, registryPickerRepoPick, registryRemoveRepo, registryRemoveTag, registryRemoveToken, release, remove, removeDeployment, removeItem, removeResource, removeRouteRule, rename, renameJob, renameService, requestProjectDeploy, reset, resetEnvRow, restoreBackup, revealSecret, revealServiceSecret, revoke, rollbackMigration, rollbackRelease, saveAdvanced, saveBackupPolicy, saveCompose, saveEnvRow, saveEnvText, saveHealthcheck, saveJobConfig, saveProjectDatabaseEdit, saveRetention, saveRoute, saveServicesReorder, saveSharedDatabaseEdit, saveSource, searchChanged, secretToEnv, secretToProject, select, serviceLogExecutionDelete, serviceLogExecutionLoadOlder, serviceLogExecutionOpen, serviceLogLoadOlder, serviceLogSelectedDelete, serviceLogToggle, serviceLogToggleAll, serviceReload, serviceRename, serviceSecretToEnv, serviceSecretToProject, serviceStop, serviceWarm, servicesReorderMove, servicesReorderStep, set, setData, setEnvDraft, setProviderTab, setServiceTab, setShared, settingsSave, showProjectDatabase, showSharedDatabase, sortBy, startMigration, stateGitAllowFinding, stateGitClear, stateGitConfigure, stateGitDismissRemoval, stateGitFormLoad, stateGitOpen, stateGitResolve, stateGitResume, stateGitSyncNow, stopAll, stopAndDeleteService, stopService, submit, submitApp, submitBroker, submitCompose, submitDatabase, submitSecret, submitStorage, submitTemplate, suggestPorts, titleBlur, titleInput, toggleAcceptLinks, toggleEnvSecretMode, toggleReveal, toggleTcpTls, updateApply, updateCheckNow, updateRollback, uploadArchive, useProjectDatabase, viewBuildLog, warmTargetChoiceSet
+x-data: dashboard, deployEngine, infraAccess, infraScreen, ingress, jobDetail, jobEnv, login, monitoring, newService, projectDetail, projectWin, projects, running, runtime, schedules, serviceDetail, serviceExport, serviceImport, settings, volumesScreen
+chama: String, abortDeployment, addDomain, addEnvVar, addRouteRule, addSecret, addServiceSecret, addTcpPort, analyze, attachVolume, backupDestinationClear, backupDestinationLoad, backupDestinationSave, backupDestinationTest, backupNow, blur, cancel, cancelAdopt, cancelCompose, cancelProjectDatabaseEdit, cancelSharedDatabaseEdit, chooseEnv, clear, clearFinished, close, closeBuildLog, closeDeployPlan, closeDetail, closeEnvText, closeJobLogs, closeNewJob, closeNewService, closeProjectWin, closeReleaseDiff, closeRouteEditor, closeServicesReorder, closeTokenModal, compareRelease, confirmAdopt, confirmDeployPlan, confirmDestroyEnvironment, confirmImportData, consumerAdd, consumerDelete, copy, copyProjectDatabaseUrl, copySecret, copyServiceSecret, copyText, copyToClipboard, create, createEnvironment, createSharedDatabase, deleteBackup, deleteDomain, deleteEnvVar, deleteProject, deleteProjectDatabase, deleteRoute, deleteSecret, deleteService, deleteServiceSecret, deleteSharedDatabase, deleteTcpPort, dependencyAdd, dependencyDelete, deployPlanOnlyService, deployRollback, deployServiceFromList, deployStart, describeJob, descriptionBlur, descriptionInput, detachVolume, discardOldDatabase, disconnect, dismissToast, download, dragEnd, dragStart, dropOn, editProjectDatabase, editSharedDatabase, envToProject, envToSecret, exportData, gitProviderConnect, gitProviderDelete, gitProviderRefresh, giteaProviderPick, giteaRepoPick, gotoApp, gotoBroker, gotoCompose, gotoDatabase, gotoImport, gotoStorage, gotoTemplate, gotoType, grant, hideSecret, hideServiceSecret, infraDownload, initAdvancedForm, initGeneralForm, initHealthcheckForm, insertComposeVolume, jobBack, jobDelete, jobRebuild, jobRunCancel, jobRunNow, jobToggle, jobWarm, linkAdd, linkDelete, linkEdit, linkFormReset, linkTargetChanged, load, loadBackups, loadData, loadEnvironments, loadJobRuns, loadMigration, nav, newJobBack, newJobCreate, newJobGitProviderPick, newJobGitRepoPick, newJobPickNoService, newJobPickProject, newJobPickService, newJobSetSourceTab, newRegistryTokenCreate, onArchiveFileChange, open, openAdopt, openComposeVolume, openDatabasesTab, openDestroyEnvironment, openDetail, openEnvText, openEnvironmentsTab, openExportWin, openJob, openJobLogs, openNewJob, openNewJobForService, openNewService, openProject, openProjectWin, openRouteEditor, openService, openServicesReorder, openTokenModal, persistPrefs, pickAll, pickBroker, pickDataFile, pickDatabase, pickFile, pickNone, pickStorage, pickSuggested, pickSuggestion, pickTemplate, planAdopt, preDeployCheckAdd, preDeployCheckDelete, preDeployCheckMove, previewImportData, projectEnvToSecret, projectEnvToService, projectRename, projectSecretToEnv, projectSecretToService, promoteEnvironment, queueCancel, queuePromote, queueTogglePause, recoverCancel, recoverLoadKit, recoverRun, recoverStart, recoverStatusLoad, recoveryKeyDismiss, recoveryKeyGenerate, recoveryKeyLoad, recoveryKeyOpen, recoveryKeySaveAgain, regenWebhook, registryCloseRepo, registryGc, registryOpenRepo, registryPickerRepoPick, registryRemoveRepo, registryRemoveTag, registryRemoveToken, release, remove, removeDeployment, removeItem, removeResource, removeRouteRule, rename, renameJob, renameService, requestProjectDeploy, reset, resetEnvRow, restoreBackup, revealSecret, revealServiceSecret, revoke, rollbackMigration, rollbackRelease, runtimeCleanupRunNow, runtimeCleanupSave, runtimePruneContainers, runtimePruneImages, runtimePruneNetworks, runtimePruneVolumes, runtimeRemoveContainer, runtimeRemoveImage, runtimeRemoveNetwork, runtimeRemoveVolume, runtimeSetTab, runtimeStopContainer, saveAdvanced, saveBackupPolicy, saveCompose, saveEnvRow, saveEnvText, saveHealthcheck, saveJobConfig, saveProjectDatabaseEdit, saveRetention, saveRoute, saveServicesReorder, saveSharedDatabaseEdit, saveSource, searchChanged, secretToEnv, secretToProject, select, serviceLogExecutionDelete, serviceLogExecutionLoadOlder, serviceLogExecutionOpen, serviceLogLoadOlder, serviceLogSelectedDelete, serviceLogToggle, serviceLogToggleAll, serviceReload, serviceRename, serviceSecretToEnv, serviceSecretToProject, serviceStop, serviceWarm, servicesReorderMove, servicesReorderStep, set, setData, setEnvDraft, setProviderTab, setServiceTab, setShared, settingsSave, showProjectDatabase, showSharedDatabase, sortBy, startMigration, stateGitAllowFinding, stateGitClear, stateGitConfigure, stateGitDismissRemoval, stateGitFormLoad, stateGitOpen, stateGitResolve, stateGitResume, stateGitSyncNow, stopAll, stopAndDeleteService, stopService, submit, submitApp, submitBroker, submitCompose, submitDatabase, submitSecret, submitStorage, submitTemplate, suggestPorts, titleBlur, titleInput, toggleAcceptLinks, toggleEnvSecretMode, toggleReveal, toggleTcpTls, updateApply, updateCheckNow, updateRollback, uploadArchive, useProjectDatabase, viewBuildLog, warmTargetChoiceSet
 
 ### recovery_kit.js — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
 function crc32(bytes) — CRC-32 (IEEE), bit a bit — o mesmo do daemon.
@@ -389,15 +389,6 @@ function openStream(baseUrl, token, path, handlers) — Abre a stream em `path` 
     openDetail(deploymentId)
     closeDetail()
     get: store, engine, active, detail, queued, recent, paused, uptime, successCount, failedCount, totalCount
-
-### docker.js — tela "Docker": containers/imagens/volumes/networks do host inteiro (não só recursos geridos pelo…
-  Alpine.data("docker")
-    syncRetention()
-    saveRetention()
-    openTokenModal()
-    closeTokenModal()
-    newRegistryTokenCreate()
-    get: store, containers, images, volumes, networks, repos, tags, tokens, registryHost, registryStatusLabel
 
 ### infra.js — seção "Infra": bancos, brokers e armazenamentos que o servidor oferece aos projetos.
 const projectsOf(store)
@@ -559,6 +550,15 @@ function maskWebhook(url) — `https://host/webhook/<id>/<token>` → `https://h
   Alpine.data("running")
     toggleReveal(serviceId)
     get: store, projects, totalServices
+
+### runtime.js — tela "Docker": containers/imagens/volumes/networks do host inteiro (não só recursos geridos pelo…
+  Alpine.data("runtime")
+    syncRetention()
+    saveRetention()
+    openTokenModal()
+    closeTokenModal()
+    newRegistryTokenCreate()
+    get: store, containers, images, volumes, networks, repos, tags, tokens, registryHost, registryStatusLabel
 
 ### schedules.js — tela "Schedules": jobs one-shot (docker-compose) agendados ou manuais, de todos os projetos.
   Alpine.data("schedules")

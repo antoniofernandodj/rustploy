@@ -101,6 +101,7 @@ fn call(state, name, args) -> Result<Value, ToolError> — Executa a ferramenta 
 fn proibido_ao_agente(cmd) -> Option<&'static str> — Comandos que o agente (MCP/`rpc`) **nunca** pode executar, qualquer que seja a configuração.
 fn normalize_command(command) -> Value — Aceita o `command` como valor JSON **ou** como texto JSON.
 fn rpc(state, command) -> Result<Value, ToolError> — Executa um `Command` (em JSON) e converte `Response::Err` em falha.
+fn rpc_current(state, command) -> Result<Value, ToolError>
 fn produto_criado(cmd) -> Option<String> — O motor que um comando está subindo como instância nova (banco, fila ou storage).
 fn avisar_instancia_existente(state, produto, resposta) — Se já havia uma instância compartilhada do mesmo motor, a resposta diz qual: vale mesmo para o…
 fn restaurar_mascaras(state, cmd) -> Result<(), ToolError> — O agente só vê as envs mascaradas (`redigir`), e `ServiceUpdate`/`ProjectEnvSet` substituem tudo…
@@ -283,61 +284,6 @@ fn list(state, service_id) -> RpResponse
 fn diff(state, release_id, against_release_id) -> RpResponse
 fn rollback(state, release_id) -> RpResponse — Voltar para uma release: grava o spec dela no serviço (pela mesma validação de um `ServiceUpdate`)…
 
-## rustploy-daemon/crates/daemon/src/api/handlers/docker/
-
-### docker_cleanup.rs — `Command::DockerCleanupConfig*` e `DockerCleanupRunNow`: config e disparo manual da limpeza…
-fn get_config(state) -> RpResponse
-fn set_config(state, config) -> RpResponse
-fn run_now(state) -> RpResponse — Dispara a limpeza fora do horário agendado (botão "Executar agora"), com os recursos marcados…
-fn warm_targets(state) -> RpResponse — `Command::WarmAfterCleanupTargets`: quem a limpeza aquece em seguida.
-fn warm_choice_set(state, id, warm) -> RpResponse — `Command::WarmAfterCleanupChoiceSet`: grava a escolha de um serviço ou job.
-fn service_warm_status_list(state) -> RpResponse — `Command::ServiceWarmStatusList`: o status de aquecimento de cada serviço com build (Git ou zip)…
-fn service_warm(state, service_id, force) -> RpResponse — `Command::ServiceWarm`: aquece um serviço sem fazer deploy dele…
-
-### docker_inventory.rs — Docker-wide inventory for the Docker tab: every image/volume/network on the host (not just…
-struct ServiceIndex { by_safe_name, by_registry_image, by_network, by_service_id, by_compose_project, by_named_volume, by_external_volume, mounts_by_volume, with_backup } — Best-effort project/service ownership lookup, built once per request from the current DB state.
-struct OrphanIndex { by_service_id, by_compose_project } — Serviços que **sumiram do estado por um commit externo** (marca `state_git_removed`), para apontar…
-impl OrphanIndex
-  fn build(state) -> Self
-  fn lookup(labels) -> Option<String>
-impl ServiceIndex
-  fn build(state) -> Self
-  fn volume_owner(name, labels) -> Option<String> — O serviço dono de um volume: pela etiqueta `rustploy.service_id`, pela stack Compose ou pelo nome…
-  fn image_owner(tags) -> (Option<String>, Option<String>) — Resolves an image's owner from its tags: exact match for registry images, `rp_<safe_name>:...`…
-  fn network_project(name) -> Option<String> — Resolves a network's owning project from the stored network name.
-fn list_images(state) -> RpResponse — Lists every image on the host via `docker system df`, the one Docker Engine endpoint that always…
-fn list_volumes(state) -> RpResponse — Lists every volume on the host via `docker system df`, which (unlike the plain volume-list…
-fn compute_df_inventory(state) — Runs `docker system df` once and turns it into both the image and volume inventories (ownership…
-fn list_networks(state) -> RpResponse — Lists every network on the host.
-fn compute_networks(state) -> Result<Vec<DockerNetworkInfo>, String> — The cache miss-path of [`list_networks`]: lists networks and cross-references container attachments…
-fn list_containers(state) -> RpResponse — Lists every container on the host (running + stopped) for the Docker tab's Containers sub-tab.
-fn stop_all_managed(state) -> RpResponse — Stops every rustploy-managed service, regardless of what the DB's status column currently claims…
-fn list_volume_info(state) -> RpResponse — `Command::VolumeList`: a tela **Volumes**.
-(1 testes)
-
-### docker_prune.rs — `Command::Prune*`: limpeza manual de containers, volumes, imagens, build cache e redes; a lógica…
-fn respond(result) -> RpResponse
-fn prune_containers(state) -> RpResponse
-fn prune_volumes(state, all) -> RpResponse
-fn prune_images(state, all) -> RpResponse
-fn prune_build_cache(state) -> RpResponse
-fn prune_networks(state) -> RpResponse
-
-### docker_remove.rs — Remoção INDIVIDUAL de um recurso Docker (o par por-item dos `docker_prune`): um container, imagem…
-fn owning_service(labels, services) -> Option<&'a crate::domain::Service> — O serviço do estado a que um container pertence: pelo label `rustploy.service_id` (serviços…
-fn stop_container(state, id) -> RpResponse — Para um container.
-fn remove_container(state, id) -> RpResponse — `docker rm <id>` (sem `-f`): remove um container PARADO.
-fn remove_image(state, id) -> RpResponse — `docker rmi <id>` (sem `-f`): remove uma imagem sem uso.
-fn remove_image_by_name(state, name) -> Result<(), bollard::errors::Error>
-fn remove_image_tag_by_tag(state, id) -> Result<(), bollard::errors::Error>
-fn needs_untag(e) -> bool — A recusa por ID de imagem com várias tags: o Podman diz "more than one tag", o Docker "referenced…
-fn remove_volume(state, name) -> RpResponse — `docker volume rm <name>` (sem `-f`): remove um volume sem uso.
-fn remove_network(state, id) -> RpResponse — `docker network rm <id>`: remove uma rede sem uso.
-(1 testes)
-
-### mod.rs — Handlers de docker: o `dispatch` recebe os `Command` da seção e chama o handler certo.
-fn dispatch(state, cmd) -> RpResponse
-
 ## rustploy-daemon/crates/daemon/src/api/handlers/git/
 
 ### git_branch_list.rs — `Command::GitBranchList`: branches de um repositório num provedor git conectado.
@@ -489,7 +435,7 @@ fn handle(state, id, name, description) -> RpResponse
 
 ## rustploy-daemon/crates/daemon/src/api/handlers/registry/
 
-### commands.rs — Sub-aba Docker > Registry: navegação (repositórios/tags), delete e GC do registry OCI embutido…
+### commands.rs — Sub-aba Runtime > Registry: navegação (repositórios/tags), delete e GC do registry OCI embutido…
 fn status(state) -> RpResponse
 fn repo_list(state) -> RpResponse
 fn tag_list(state, repo) -> RpResponse
@@ -504,6 +450,61 @@ fn token_revoke(state, name) -> RpResponse
 
 ### mod.rs — Handlers de registry: o `dispatch` recebe os `Command` da seção e chama o handler certo.
 fn dispatch(state, cmd) -> RpResponse
+
+## rustploy-daemon/crates/daemon/src/api/handlers/runtime/
+
+### mod.rs — Handlers de runtime: o `dispatch` recebe os `Command` da seção e chama o handler certo.
+fn dispatch(state, cmd) -> RpResponse
+
+### runtime_cleanup.rs — `Command::RuntimeCleanupConfig*` e `RuntimeCleanupRunNow`: config e disparo manual da limpeza…
+fn get_config(state) -> RpResponse
+fn set_config(state, config) -> RpResponse
+fn run_now(state) -> RpResponse — Dispara a limpeza fora do horário agendado (botão "Executar agora"), com os recursos marcados…
+fn warm_targets(state) -> RpResponse — `Command::WarmAfterCleanupTargets`: quem a limpeza aquece em seguida.
+fn warm_choice_set(state, id, warm) -> RpResponse — `Command::WarmAfterCleanupChoiceSet`: grava a escolha de um serviço ou job.
+fn service_warm_status_list(state) -> RpResponse — `Command::ServiceWarmStatusList`: o status de aquecimento de cada serviço com build (Git ou zip)…
+fn service_warm(state, service_id, force) -> RpResponse — `Command::ServiceWarm`: aquece um serviço sem fazer deploy dele…
+
+### runtime_inventory.rs — Docker-wide inventory for the Runtime tab: every image/volume/network on the host (not just…
+struct ServiceIndex { by_safe_name, by_registry_image, by_network, by_service_id, by_compose_project, by_named_volume, by_external_volume, mounts_by_volume, with_backup } — Best-effort project/service ownership lookup, built once per request from the current DB state.
+struct OrphanIndex { by_service_id, by_compose_project } — Serviços que **sumiram do estado por um commit externo** (marca `state_git_removed`), para apontar…
+impl OrphanIndex
+  fn build(state) -> Self
+  fn lookup(labels) -> Option<String>
+impl ServiceIndex
+  fn build(state) -> Self
+  fn volume_owner(name, labels) -> Option<String> — O serviço dono de um volume: pela etiqueta `rustploy.service_id`, pela stack Compose ou pelo nome…
+  fn image_owner(tags) -> (Option<String>, Option<String>) — Resolves an image's owner from its tags: exact match for registry images, `rp_<safe_name>:...`…
+  fn network_project(name) -> Option<String> — Resolves a network's owning project from the stored network name.
+fn list_images(state) -> RpResponse — Lists every image on the host via `docker system df`, the one Docker Engine endpoint that always…
+fn list_volumes(state) -> RpResponse — Lists every volume on the host via `docker system df`, which (unlike the plain volume-list…
+fn compute_df_inventory(state) — Runs `docker system df` once and turns it into both the image and volume inventories (ownership…
+fn list_networks(state) -> RpResponse — Lists every network on the host.
+fn compute_networks(state) -> Result<Vec<RuntimeNetworkInfo>, String> — The cache miss-path of [`list_networks`]: lists networks and cross-references container attachments…
+fn list_containers(state) -> RpResponse — Lists every container on the host (running + stopped) for the Runtime tab's Containers sub-tab.
+fn stop_all_managed(state) -> RpResponse — Stops every rustploy-managed service, regardless of what the DB's status column currently claims…
+fn list_volume_info(state) -> RpResponse — `Command::VolumeList`: a tela **Volumes**.
+(1 testes)
+
+### runtime_prune.rs — `Command::Prune*`: limpeza manual de containers, volumes, imagens, build cache e redes; a lógica…
+fn respond(result) -> RpResponse
+fn prune_containers(state) -> RpResponse
+fn prune_volumes(state, all) -> RpResponse
+fn prune_images(state, all) -> RpResponse
+fn prune_build_cache(state) -> RpResponse
+fn prune_networks(state) -> RpResponse
+
+### runtime_remove.rs — Remoção INDIVIDUAL de um recurso Docker (o par por-item dos `runtime_prune`): um container, imagem…
+fn owning_service(labels, services) -> Option<&'a crate::domain::Service> — O serviço do estado a que um container pertence: pelo label `rustploy.service_id` (serviços…
+fn stop_container(state, id) -> RpResponse — Para um container.
+fn remove_container(state, id) -> RpResponse — `docker rm <id>` (sem `-f`): remove um container PARADO.
+fn remove_image(state, id) -> RpResponse — `docker rmi <id>` (sem `-f`): remove uma imagem sem uso.
+fn remove_image_by_name(state, name) -> Result<(), bollard::errors::Error>
+fn remove_image_tag_by_tag(state, id) -> Result<(), bollard::errors::Error>
+fn needs_untag(e) -> bool — A recusa por ID de imagem com várias tags: o Podman diz "more than one tag", o Docker "referenced…
+fn remove_volume(state, name) -> RpResponse — `docker volume rm <name>` (sem `-f`): remove um volume sem uso.
+fn remove_network(state, id) -> RpResponse — `docker network rm <id>`: remove uma rede sem uso.
+(1 testes)
 
 ## rustploy-daemon/crates/daemon/src/api/handlers/secrets/
 
@@ -626,7 +627,8 @@ fn legacy_product_key(body) -> Option<String> — Cliente antigo (GUI/webui ante
 fn omitted_spec_fields(current, payload) -> Vec<String> — Campos do `spec` atual que o payload de um `ServiceUpdate` simplesmente não traz.
 fn partial_update_refusal(body, state) -> Option<String> — Recusa um `ServiceUpdate` que omite campos preenchidos do serviço (ver [`omitted_spec_fields`]).
 fn rpc(req, state, caller) -> Response<ApiBody> — `POST /api/rpc`: decode a `Command`, run it through `dispatch`, encode the `Response` back as JSON.
-fn events(state, patch) -> Response<ApiBody> — `GET /api/events`: SSE stream.
+fn events(state, patch, runtime_names) -> Response<ApiBody> — `GET /api/events`: SSE stream.
+fn legacy_frames(rx) -> tokio::sync::mpsc::Receiver<Bytes> — Repassa os quadros com as chaves antigas, para o cliente que não pediu os nomes novos.
 fn service_logs(state, service_id) -> Response<ApiBody> — `GET /api/services/{id}/logs`: SSE dedicado aos logs de container de UM serviço.
 fn deployment_build_logs(state, deployment_id) -> Response<ApiBody> — `GET /api/deployments/{id}/build-logs`: SSE dedicado à saída de `docker build` de UM deployment.
 fn job_run_logs(state, job_run_id) -> Response<ApiBody> — `GET /api/jobs/runs/{id}/logs`: SSE dedicado à saída de UMA execução de job one-shot.
