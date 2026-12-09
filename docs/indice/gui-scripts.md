@@ -190,6 +190,17 @@ function M.config(form, last_run_at) — A `RuntimeCleanupConfig` do protocolo.
 function M.any_selected(form) — Algum recurso marcado para limpar (o "Executar agora" exige).
 types: Form
 
+### saved_servers.luau — Model dos servidores lembrados no login: a lista de `{url, token}` guardada no `storage` do glacier…
+local stored()
+local key_of(item) — - O token de conexão de um item salvo.
+function M.latest_key() — - O mais usado por último (topo da lista): o que o login pré-preenche.
+function M.options_json() — - `{label, value}` para o `<select>`: o rótulo é o `host:porta` (para ver - aonde vai conectar) e o…
+function M.choice_for(access_key) — - O item do select que corresponde ao token digitado ("" se não é nenhum).
+function M.scheme_for(address) — - O esquema (`https`/`http`) com que um `host:porta` já foi salvo, ou nil.
+function M.remember(url, token) — - Salva/atualiza um par e o move para o topo.
+function M.forget(access_key) — - Remove o servidor do token dado.
+types: Saved
+
 ### service_runtime.luau — o que a aba Avançado edita no serviço: réplicas, comando de execução, autostart e auto-deploy pelo…
 function M.form(spec)
 function M.apply(spec, form)

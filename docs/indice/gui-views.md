@@ -915,7 +915,7 @@ motor: textarea_end, textarea_top, window.close, window.drag, window.maximize, w
 
 ### login.component.gv — Tela de login: um campo, o token de conexão (base64 de host:porta::token), com um select dos…
 <component>
-props: seed
+props: token_hint
 imports: ManualCommand
 usa: ManualCommand
 handlers: forget, language_select_english, language_select_portuguese, submit, type_token, update_app_apply, update_app_cancel
@@ -923,6 +923,8 @@ handlers: forget, language_select_english, language_select_portuguese, submit, t
 ### login.vm.luau
 local language()
 local settings()
+local target_of(token) — "conecta em host:porta" sob o campo; vazio quando o token não decodifica.
+local refresh(vm) — Tudo o que o campo mostra deriva do token digitado e da lista salva.
 comandos: language_select_english, language_select_portuguese, update_app_cancel, update_app_apply, type_token, forget, submit
 
 ## rustploy-gui/views/main_window/

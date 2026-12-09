@@ -262,3 +262,22 @@ job), `stream` (SSE), `connection` (login), `detail`/`execution_logs`/`environme
 pelo `stream`), `projects`/`secrets`/`environments`/`env_rows` (idem) e o que os testes substituem. Movê-las para um VM só
 duplicaria código; o passo seguinte, se o dono quiser, é promovê-las a Models em `domain/` (reorganização, não absorção).
 As janelas soltas (`*_window.luau`, ~600 linhas) são o `init()` de cada motor isolado e ficaram como estão.
+
+## Etapa 3 — o estado da tela mora no ViewModel (aberta em 2026-12-09, a pedido do dono)
+
+**O defeito que a Etapa 2 deixou.** Ela moveu o *código* dos handlers para os VMs, mas não o *estado*: os `.gv` seguem lendo
+campos globais do `ctx`, e o VM guarda só o que se digita. Medido por `tools/ctx-na-view.py` (lê cada `.gv`, separa o que vem do
+`state`/`props` do VM e o que vem do `ctx`): **570 leituras de VM/props contra 1.280 de `ctx` global, 504 campos de `ctx`
+distintos, 48 arquivos que misturam os dois**. Exemplo clássico (login): `@token` e `@server_choice` do VM ao lado de
+`@saved_servers`, `@access_key_target`, `@error_access_key` do `ctx`, escritos por um módulo e copiados de volta pelo VM.
+
+**Regra.** Um `.gv` só lê (1) o `state` do seu VM, (2) as `props` que recebe, (3) `computed`. O `ctx` fica para o que é do app
+inteiro (tela/visão atual, seleção, conexão, snapshot do daemon) e **chega à tela por `prop`**, nunca lido de dentro. Quem
+fala com a API/`storage` é um Model (`domain/`), que não toca `ctx`; o VM chama o Model e guarda o resultado no seu `state`.
+
+**Feito:** login (`saved_servers`, `saved_server_choice`, `access_key_target`, `error_access_key`, `login_seed` saíram do
+`ctx`; Model `domain/saved_servers`). **Falta**, na ordem do `ctx-na-view.py` (mais leituras de `ctx` primeiro): service,
+dados, job, environment, job_env_panel, new_service, deployments, gitsync, project_environments, settings, ingress… Cada tela:
+mover os campos que só ela usa para `state`, receber o resto por `prop`, tirar de `ctx.d.luau`, rodar o `ctx-na-view.py` e
+ver o número cair. Cuidado herdado da Etapa 2: o `glacier test` não vê função que sumiu de um caminho só do sucesso (o
+`load_settings` do connect quase se perdeu e só o luau-lsp pegou) — rode `tools/check-gui.sh` a cada passo.
