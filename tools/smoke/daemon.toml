@@ -1,0 +1,41 @@
+# Daemon de teste isolado da bancada de smoke: portas altas só em loopback, tudo sob $SMOKE_DIR.
+[daemon]
+db_path   = "@DIR@/db"
+log_level = "warn"
+
+[api]
+bind_address = "127.0.0.1"
+port         = 29797
+token        = "smoke-token"
+
+[ingress]
+http_port    = 28080
+https_port   = 28443
+bind_address = "127.0.0.1"
+
+[ingress.acme]
+enabled   = false
+email     = ""
+directory = "https://acme-v02.api.letsencrypt.org/directory"
+
+[docker]
+socket_path = "@SOCK@"
+
+[deploy]
+drain_secs  = 10
+image_cache = 2
+
+[metrics]
+interval_secs  = 2
+history_points = 60
+
+[secrets]
+age_key_path = "@DIR@/age.key"
+
+[external_ports]
+range_start = 29000
+range_end   = 29099
+
+[registry]
+enabled = false
+port    = 25100
