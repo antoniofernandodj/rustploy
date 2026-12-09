@@ -24,16 +24,7 @@ function init()
 
 ### new_job_window.luau — script da JANELA "Novo job", um motor Glacier próprio e ISOLADO do app principal (aberto via…
 local client()
-local decode(json_text)
 function init()
-local draft_env_secret_options() — Os secrets que a variável pode usar, na ordem em que o daemon procura: serviço gatilho, projeto.
-function draft_env_start()
-function new_job_env_delete(index)
-function new_job_pick_project(project_id)
-function new_job_pick_service(service_id)
-function new_job_pick_no_service() — Job 100% autônomo: sem serviço gatilho, só as env vars do projeto.
-function new_job_back()
-function cancel()
 
 ### new_project_window.luau — script da JANELA de "Novo projeto", um motor Glacier próprio e ISOLADO do app principal (aberto via…
 function init()
@@ -99,6 +90,14 @@ function M.at(position)
 function M.set_key(position, key) — - Muda a linha sem republicar a lista (o campo é de quem está digitando).
 function M.set_value(position, value)
 function M.vars() — - Como o JobCreate quer; chave vazia sai.
+
+### jobs_api.luau — a conversa com a API dos jobs: devolve (ok, resposta), sem ctx, toast nem diálogo.
+function M.run_now(api, job_id)
+function M.cancel_run(api, job_run_id)
+function M.set_enabled(api, job, enabled) — `JobUpdate` substitui o registro inteiro: reenvia o job como está, só com `enabled` trocado.
+function M.delete(api, job_id)
+function M.warm(api, job_id, force) — Devolve (ok, já_quente_ou_erro): `force` refaz o build sem cache.
+function M.run_logs(api, job_run_id) — As linhas de log já gravadas de uma execução (vazio se a API recusar).
 
 ### managed_database.luau — os databases gerenciados que um projeto usa: monta os comandos de criar e atualizar e fala com a…
 local options(form)

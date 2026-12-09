@@ -1,6 +1,7 @@
 # Plano: completar o MVVM da GUI, por área (começando por jobs)
 
-**Status (2026-12-09):** plano escrito, **nada implementado**. Aguarda aval do dono. Depende do que já existe:
+**Status (2026-12-09):** dono autorizou (commit e push, nunca release). **F0 e jobs (J1–J6) feitos** — ver "Andamento"
+no fim. Depende do que já existe:
 `docs/plano-viewmodel.md` (o motor e os formulários), `docs/plano-tipagem-viewmodel-sintaxe.md` (tipos) e a
 reorganização em camadas de `views/scripts/` (passos 1–3, no `AGENTS.md`).
 
@@ -155,3 +156,29 @@ painel de env com `scope`:
 2. **Confirmar a regra do `ctx`:** estado de aplicação (seleção, navegação, snapshot) fica no `ctx` por enquanto e só
    ganha uma store no fim (área *shell*).
 3. **Confirmar o smoke:** posso criar `tools/smoke/` no repositório (a bancada passa a ser versionada).
+
+## Andamento
+
+**F0 (2026-12-09):** bancada em `tools/smoke/` (Xvfb sem WM, daemon isolado, `ui.py` de clique/roda, `README`). Já
+pagou: o smoke achou três falhas que o `glacier test` não vê (ver a seção "O que um smoke achou" do README dela).
+Os testes de caracterização das globais viraram os testes dos comandos de ViewModel (mesmo efeito, novo ponto de
+entrada); não foi escrita uma camada separada.
+
+**Jobs, feito:**
+
+- **J1** `domain/jobs_api.luau` (Model sem ctx/toast), com `tests/models/jobs_api.test.luau`.
+- **J2** `components/job_card/job_card.vm.luau` (8 comandos); as três telas que usam o cartão ganharam VM
+  (`schedules`, `project_jobs`, `service/jobs`).
+- **J3** `shell/job/job.vm.luau`; `jobs.luau` e `job_screen.luau` não registram mais globais de ação.
+- **J4** `components/job_env_panel/job_env_panel.vm.luau` (11 comandos); `job_env_actions.luau` apagado.
+  **Não feito:** dividir `job_env_core.luau` (768 linhas, estado de módulo, usa `ctx`/`toast`) em Model + ViewModel, e
+  o `scope` para projects/services reaproveitarem. O painel segue chamando o módulo; a divisão fica para quando
+  projects for migrado, que é quando se sabe a interface comum.
+- **J5** `new_job_window/new_job_wizard/` (VM com passo, projeto e serviço); saem 6 campos do `ctx`; o `JobForm`
+  recebe projeto, serviço e conexão por prop. **Não feito:** as envs do rascunho (`new_job_env_*`, 4 campos) seguem
+  no `ctx` via `domain/job_draft_env.luau`.
+- **J6** `handlers/jobs/` sem nenhuma função global; índice regenerado; `check-gui.sh` e `tests/layers.rs` verdes.
+
+Smoke de jobs (clicado): abrir o job pelo cartão, abas, botão `.env`, confirmação de apagar, o assistente inteiro
+(projeto → serviço → formulário → Voltar). **Não clicado:** arrastar para reordenar env (`on_reorder` com comando de VM),
+rodar/cancelar (precisa de container) e criar o job pelo assistente (precisa de teclado).

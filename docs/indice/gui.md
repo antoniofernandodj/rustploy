@@ -632,6 +632,13 @@ function test_env_value_from_draft__plain_secret_e_variavel_que_ja_era_secret() 
 
 ## rustploy-gui/tests/models/
 
+### jobs_api.test.luau — O Model de jobs (views/scripts/domain/jobs_api.luau): o comando certo na API, sem ctx.
+local fake(responses)
+function test_run_now_e_cancel_mandam_o_id()
+function test_set_enabled_reenvia_o_job_com_enabled_trocado()
+function test_warm_devolve_se_ja_estava_quente_e_force_so_quando_pedido()
+function test_run_logs_sem_resposta_e_lista_vazia()
+
 ### service_spec.test.luau — domain/service_spec.luau: o que muda no spec ao mexer em domínios e portas.
 local api_falsa(spec, aceita) — API falsa: guarda o que o ServiceUpdate recebeu.
 function test_dominio_novo_e_repetido()
@@ -684,7 +691,7 @@ function test_login_renderiza() — - a tela de login aparece sem sessão
 function test_visoes_do_shell() — - todas as visões do shell avaliam
 local janela(caminho, dados)
 function test_janela_novo_projeto_renderiza() — - janela Novo projeto
-function test_janela_novo_job_passos_e_recorrencias() — - janela Novo job, em cada passo e em cada tipo de recorrência
+function test_janela_novo_job_passos_e_recorrencias() — - janela Novo job, em cada passo, e o formulário
 function test_janela_de_logs_renderiza() — - janela de logs ao vivo
 local wizard(dados)
 function test_janela_novo_servico_passos() — - wizard Novo serviço, em cada passo
@@ -809,6 +816,22 @@ function test_salvar_envia_o_que_foi_editado()
 function test_numero_ilegivel_mantem_o_gravado()
 function test_trocar_de_servico_volta_ao_gravado()
 
+### job_card.test.luau — Os botões do cartão de job e da tela do job (job_card.vm.luau, job.vm.luau): cada comando manda o…
+local nova()
+local enviados(tela)
+local cartao()
+function test_rodar_agora_manda_JobRunNow()
+function test_pausar_reenvia_o_job_pelo_JobUpdate()
+function test_aquecer_manda_JobWarm()
+function test_apagar_cancelando_nao_manda_nada()
+function test_apagar_confirmando_manda_JobDelete()
+function test_a_tela_do_job_tem_os_mesmos_comandos()
+
+### job_env_panel.test.luau — Os botões do painel de envs do job (job_env_panel.vm.luau): cada comando chega ao job_env_core.
+local aberta()
+function test_o_botao_env_abre_e_fecha_o_editor_de_texto()
+function test_apagar_secret_cancelando_nao_manda_nada()
+
 ### maintenance.test.luau — Settings → Manutenção pelo ViewModel (views/home/settings/maintenance/maintenance.vm.luau): o…
 local tela_manutencao()
 local aba(tela)
@@ -859,7 +882,8 @@ function test_trocar_de_servico_limpa()
 ## rustploy-gui/tests/windows/
 
 ### new_job.test.luau — Janela "Novo job" (scripts/new_job_window.luau): passos do assistente e a validação do formulário.
-local formulario(tela) — O ViewModel do formulário, montado na janela já no passo "form".
+local assistente(tela) — O ViewModel do formulário, montado na janela já no passo "form".
+local formulario(conexao) — O formulário (job_form.vm.luau) sem a janela: o motor de testes só monta ViewModels que o ctx…
 local nova(ctx_inicial)
 function test_novo_job_init__abre_escolhendo_o_projeto_com_o_formulario() — - abre escolhendo o projeto, com o formulário zerado
 function test_novo_job_init__os_catalogos_semeados_pelo_pai_ficam_a() — - os catálogos semeados pelo pai ficam à disposição
@@ -886,7 +910,8 @@ function test_novo_job_criar_so_ate_a_validacao_recusar__fonte_git_pede() — - 
 function test_novo_job_criar_so_ate_a_validacao_recusar__git_com_repositorio() — - git com repositório que não está na lista pede para selecionar de novo
 function test_novo_job_criar_so_ate_a_validacao_recusar__o_formulario() — - o formulário recusado não deixa o botão travado
 function test_novo_job_envs_na_criacao__o_formulario_tem_o_form_de_variaveis() — - ir ao formulário de um job novo zera a lista de variáveis e mostra o form - de adicionar
-function test_novo_job_envs_na_criacao__adicionar_editar_e_remover() — - adicionar, editar no lugar e remover mexem só na lista local
+function test_novo_job_envs_na_criacao__escolher_o_servico_zera_a_lista() — - ir ao formulário de um job novo zera a lista de variáveis
+function test_novo_job_envs_na_criacao__adicionar_e_remover() — - adicionar, editar e remover mexem só na lista local (domain/job_draft_env.luau)
 function test_novo_job_envs_na_criacao__chave_vazia_e_secret_sem_nome_fora() — - secret sem escolher e chave vazia não entram
 
 ### windows.test.luau — Scripts das janelas auxiliares (cada uma é um motor isolado, aberto por open_window com `data`).

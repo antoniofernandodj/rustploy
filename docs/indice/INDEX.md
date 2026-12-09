@@ -101,6 +101,7 @@
 - plano-infra-gerenciada.md — Plano: infra gerenciada pelo próprio Rustploy (bancos, brokers e armazenamento)
 - plano-infra-novo-item-project-id.md — Correção: criar item de Infra falhava na web UI
 - plano-jobs-como-servicos.md — Plano: jobs com a mesma interface dos serviços
+- plano-mvvm-por-area.md — Plano: completar o MVVM da GUI, por área (começando por jobs)
 - plano-porta-tcp-com-https.md — Plano: HTTPS numa porta TCP do host (sem domínio próprio)
 - plano-recursos-e-vinculos.md — Plano: vínculos entre serviços (e confirmação em toda ação destrutiva)
 - plano-roteiro-de-deploy-para-o-agente.md — Plano: o agente orienta como subir um projeto (roteiro de deploy)
@@ -1083,6 +1084,7 @@
 - helpers.test.luau
 
 ### rustploy-gui/tests/models/ → gui.md
+- jobs_api.test.luau — O Model de jobs (views/scripts/domain/jobs_api.luau): o comando certo na API, sem ctx.
 - service_spec.test.luau — domain/service_spec.luau: o que muda no spec ao mexer em domínios e portas.
 
 ### rustploy-gui/tests/tela/ → gui.md
@@ -1096,6 +1098,8 @@
 - domains.test.luau — A aba Domains pelo ViewModel (views/service/domains/domains.vm.luau): o que se digita é da aba, os…
 - git.test.luau — Settings → Git pelo ViewModel (views/home/settings/git/git.vm.luau): o formulário de conexão é da…
 - healthcheck.test.luau — A aba Healthcheck pelo ViewModel (views/service/healthcheck.vm.luau): os campos nascem do…
+- job_card.test.luau — Os botões do cartão de job e da tela do job (job_card.vm.luau, job.vm.luau): cada comando manda o…
+- job_env_panel.test.luau — Os botões do painel de envs do job (job_env_panel.vm.luau): cada comando chega ao job_env_core.
 - maintenance.test.luau — Settings → Manutenção pelo ViewModel (views/home/settings/maintenance/maintenance.vm.luau): o…
 - migration.test.luau — O formulário da aba Migrar (views/service/migrar/migrar.component.gv).
 - project_databases.test.luau — A aba "Bancos compartilhados" do projeto pelo ViewModel…
@@ -1167,6 +1171,7 @@
 
 ### rustploy-gui/views/components/job_card/ → gui-views.md
 - job_card.component.gv — Card de job (Sidebar → Jobs e aba Jobs do projeto), com a cara do card de serviço.
+- job_card.vm.luau — os botões do cartão de job; sem estado, o `job_id` vem de cada clique.
 
 ### rustploy-gui/views/components/job_config/ → gui-views.md
 - job_config.component.gv — Campos de configuração do job (fonte do compose, main service e recorrência).
@@ -1177,6 +1182,7 @@
 
 ### rustploy-gui/views/components/job_env_panel/ → gui-views.md
 - job_env_panel.component.gv — Painel das envs e dos secrets de UM job, com os mesmos botões da aba Environment do serviço.
+- job_env_panel.vm.luau — os botões do painel de envs e secrets de um job; a lógica e o estado do job aberto moram em…
 
 ### rustploy-gui/views/components/job_form/ → gui-views.md
 - job_form.component.gv — O formulário de um job: a janela "Novo job" (`mode = "new"`) e a aba Geral da tela do job (`mode =…
@@ -1346,6 +1352,7 @@
 
 ### rustploy-gui/views/home/schedules/ → gui-views.md
 - schedules.component.gv — Seção `schedules` (view = schedules) das telas globais; importada por home.component.gv.
+- schedules.vm.luau — a tela global de Jobs: abre a janela "Novo job".
 
 ### rustploy-gui/views/home/settings/ → gui-views.md
 - settings.component.gv — Seção `settings` (view = settings) das telas globais; importada por home.component.gv.
@@ -1412,6 +1419,10 @@
 ### rustploy-gui/views/new_job_window/ → gui-views.md
 - new_job_window.screen.gv — Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do app principal…
 
+### rustploy-gui/views/new_job_window/new_job_wizard/ → gui-views.md
+- new_job_wizard.component.gv — O assistente do "Novo job": escolher o projeto, o serviço gatilho e preencher o formulário.
+- new_job_wizard.vm.luau — os passos do "Novo job": projeto, serviço gatilho e formulário.
+
 ### rustploy-gui/views/new_project_form/ → gui-views.md
 - new_project_form.screen.gv — Janela "Novo projeto": motor Glacier próprio, aberto por open_window a partir do app principal…
 
@@ -1463,6 +1474,7 @@
 - git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
 - healthcheck.luau — o healthcheck de um serviço: do spec para os campos do formulário (texto) e dos campos de volta…
 - job_draft_env.luau — As variáveis do job NOVO: o job ainda não existe, então ficam nesta lista e vão no próprio…
+- jobs_api.luau — a conversa com a API dos jobs: devolve (ok, resposta), sem ctx, toast nem diálogo.
 - managed_database.luau — os databases gerenciados que um projeto usa: monta os comandos de criar e atualizar e fala com a…
 - migration.luau — iniciar a migração de um banco para um servidor compartilhado.
 - recovery_kit.luau — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
@@ -1474,7 +1486,6 @@
 ### rustploy-gui/views/scripts/handlers/jobs/ → gui-handlers.md
 - dotenv_actions.luau — Salvar e cancelar o editor .env, por escopo.
 - job_config.luau — o formulário de configuração de um job (fonte, main service, recorrência).
-- job_env_actions.luau — as funções globais que os botões do painel das envs do job chamam…
 - job_env_core.luau — a lógica das envs e secrets de UM job, sem depender da janela principal (sem State/Stream/History)…
 - job_screen.luau — a tela de um job (shell/job.component.gv): nome e descrição editados no lugar, abas Geral…
 - jobs.luau — ações da tela global "Jobs" (sidebar) e da aba "Jobs" do projeto: rodar agora, aquecer…
@@ -1642,6 +1653,7 @@
 
 ### rustploy-gui/views/service/jobs/ → gui-views.md
 - jobs.component.gv — Aba "Jobs" do serviço: a fila de pré-deploy, na ordem em que roda, e os jobs que têm este serviço…
+- jobs.vm.luau — a aba Jobs do serviço: "Novo job" já com o serviço e abrir um job.
 
 ### rustploy-gui/views/service/links/ → gui-views.md
 - links.component.gv — Vínculos: os serviços que este USA (docs/plano-recursos-e-vinculos.md).
@@ -1688,6 +1700,7 @@
 
 ### rustploy-gui/views/shell/job/ → gui-views.md
 - job.component.gv — Tela de um job (view = job), com a estrutura da tela de serviço.
+- job.vm.luau — a tela de um job: voltar, trocar de aba e as ações do cabeçalho.
 
 ### rustploy-gui/views/shell/new_environment/ → gui-views.md
 - new_environment.component.gv — O nome do ambiente novo e o botão de criar.
@@ -1705,6 +1718,7 @@
 
 ### rustploy-gui/views/shell/project_jobs/ → gui-views.md
 - project_jobs.component.gv — Aba Jobs do projeto.
+- project_jobs.vm.luau — a aba Jobs do projeto: abre a janela "Novo job".
 
 ### rustploy-gui/views/shell/project_secrets/ → gui-views.md
 - project_secrets.component.gv — Aba Secrets do projeto; a condição de carregamento vai na chamada.
@@ -1812,3 +1826,12 @@
 - commands.rs — `comandos.md`: uma linha por variante de `Command` ligando as três pontas de uma feature: o handler…
 - main.rs — Gera `docs/indice/`: um mapa de arquivos e símbolos pensado para um agente achar "onde está a…
 - script.rs — Índice dos arquivos que não são Rust: scripts Luau e JS, templates `.gv` (e o nome antigo `.gvb`…
+
+### tools/smoke/
+- README.md — Bancada de smoke visual da GUI
+- daemon.toml
+- down.sh
+- gui.sh
+- seed.sh
+- ui.py
+- up.sh

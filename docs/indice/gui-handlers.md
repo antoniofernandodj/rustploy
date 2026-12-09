@@ -22,19 +22,6 @@ function M.provider_picked(form, provider_id)
 function M.repo_picked(form, full_name)
 function M.collect(form) — O que o formulário diz, validado; `nil` deixa o motivo em `form.failure`.
 
-### job_env_actions.luau — as funções globais que os botões do painel das envs do job chamam…
-function job_env_delete(key)
-function job_env_text_toggle()
-function job_env_reorder(reorder_json)
-function job_env_to_secret(key) — Linha editável no lugar (o sufixo da ação é a chave gravada da variável).
-function job_secret_to_env(name)
-function job_env_to_project(key)
-function job_secret_to_project(name)
-function job_secret_delete(name)
-function job_secret_reveal(name)
-function job_secret_hide(name)
-function job_secret_copy(ref)
-
 ### job_env_core.luau — a lógica das envs e secrets de UM job, sem depender da janela principal (sem State/Stream/History)…
 function Core.job() — O Job cru mais recente (envs atuais), para quem precisa reenviar o JobUpdate.
 local changed()
@@ -64,32 +51,30 @@ function Core.secret_copy(ref) — Copia o valor já revelado (a chave é "job:<
 local load_runs(job_id)
 local show(job_id, tab_name)
 function M.open(job_id)
-function job_open(job_id)
 function M.save(config) — "Salvar" da aba Geral.
-function job_tab(tab_name)
+function M.tab(tab_name)
 function M.back()
-function job_back()
 local write_name()
 local write_description()
-function job_name_change(value)
-function job_description_change(value)
+local job_name_change(value)
+local job_description_change(value)
 function M.name_change(value)
 function M.description_change(value)
-function job_name_flush() — As gravações em si, para os testes (`glacier test` não dispara os `after`).
-function job_description_flush()
+function M.name_flush() — As gravações em si, para os testes (`glacier test` não dispara os `after`).
+function M.description_flush()
 
 ### jobs.luau — ações da tela global "Jobs" (sidebar) e da aba "Jobs" do projeto: rodar agora, aquecer…
-function job_run_now(job_id) — Bloqueia o botão IMEDIATAMENTE ao clicar (antes de qualquer resposta do backend chegar) e trava…
-function job_run_cancel(job_run_id) — Cancela um job_run em execução (ver docs/arquivo/plano-cancelamento-de-jobs.md): mata o processo…
-function job_toggle(job_id) — Pausa/ativa um job: `JobUpdate` substitui o registro inteiro, então reenviamos os campos como estão…
+function M.run_now(job_id) — Bloqueia o botão IMEDIATAMENTE ao clicar (antes de qualquer resposta do backend chegar) e trava…
+function M.run_cancel(job_run_id) — Cancela um job_run em execução (ver docs/arquivo/plano-cancelamento-de-jobs.md): mata o processo…
+function M.toggle(job_id) — Pausa/ativa um job: `JobUpdate` substitui o registro inteiro, então reenviamos os campos como estão…
 local open_new_job(preset) — Abre a janela de cadastro de job (motor Glacier próprio, isolado).
-function open_new_job_window()
-function open_new_job_for_service() — "+ Novo job" da aba Jobs do serviço.
-function open_job_logs_window(job_run_id) — Logs da última execução de um job — mesma janela genérica de logs (log_window.gv/.luau) usada por…
+function M.open_new_job_window()
+function M.open_new_job_for_service() — "+ Novo job" da aba Jobs do serviço.
+function M.open_logs_window(job_run_id) — Logs da última execução de um job — mesma janela genérica de logs (log_window.gv/.luau) usada por…
 local pre_deploy_warning(job_id) — O daemon tira o job apagado da fila de pré-deploy dos serviços sem avisar: a confirmação nomeia…
-function job_delete(job_id)
-function job_rebuild(job_id) — Reconstrói o job do zero (`JobWarm` com `force`): rebaixa as imagens e refaz o build sem cache…
-function job_warm(job_id) — Aquece o job (baixa as imagens que faltam e popula o cache de build) sem executá-lo.
+function M.delete(job_id)
+function M.rebuild(job_id) — Reconstrói o job do zero (`JobWarm` com `force`): rebaixa as imagens e refaz o build sem cache…
+function M.warm(job_id) — Aquece o job (baixa as imagens que faltam e popula o cache de build) sem executá-lo.
 
 ### new_job.luau — "Criar job" da janela "Novo job".
 function M.create(form)

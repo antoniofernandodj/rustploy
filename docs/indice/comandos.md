@@ -91,7 +91,7 @@ SetDaemonSettings | daemon: settings/set_daemon_settings | gui: handlers/setting
 SecretSet | daemon: secrets/secret_set | gui: handlers/jobs/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: app, screens/job_env, screens/service_detail
 SecretGenerate — Sorteia um valor **dentro do daemon** e o grava como secret cifrado… | daemon: secrets/secret_generate | gui: — | web: —
 SecretDelete | daemon: secrets/secret_delete | gui: handlers/jobs/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: app, screens/job_env, screens/service_detail
-SecretList | daemon: secrets/secret_list | gui: handlers/jobs/job_env_core, handlers/jobs/jobs, handlers/services/detail/detail, new_job_window | web: screens/job_env, screens/service_detail
+SecretList | daemon: secrets/secret_list | gui: handlers/jobs/job_env_core, handlers/jobs/jobs, handlers/jobs/new_job, handlers/services/detail/detail | web: screens/job_env, screens/service_detail
 SecretReveal — Devolve o **valor** de um secret (botão "ver valor"). | daemon: secrets/secret_reveal | gui: handlers/jobs/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: screens/job_env, screens/project_detail, screens/service_detail
 InfraAudit — Lista o que está em claro (ou parece estar) no estado de infra — a… | daemon: secrets/infra_audit | gui: — | web: —
 InfraDownload — Baixa a infra: os mesmos arquivos que o `state_git` grava no… | daemon: secrets/infra_download | gui: handlers/settings/settings | web: app
@@ -132,18 +132,18 @@ ServiceImport — Cria UM serviço novo a partir de um pacote, sem sobrescrever 
 
 ## Jobs
 JobCreate | daemon: jobs/job_create | gui: handlers/jobs/new_job | web: app
-JobUpdate | daemon: jobs/job_update | gui: handlers/jobs/job_env_core, handlers/jobs/job_screen, handlers/jobs/jobs | web: app, screens/job_env
-JobDelete | daemon: jobs/job_delete | gui: handlers/jobs/jobs | web: app
+JobUpdate | daemon: jobs/job_update | gui: domain/jobs_api, handlers/jobs/job_env_core, handlers/jobs/job_screen | web: app, screens/job_env
+JobDelete | daemon: jobs/job_delete | gui: domain/jobs_api | web: app
 JobDescriptionSet — Troca só a descrição do job (`""` apaga), sem reenviar o resto. | daemon: jobs/job_description_set | gui: handlers/jobs/job_screen | web: app
 JobRename — Troca só o nome do job, sem reenviar o resto nem mexer no agendamento. | daemon: jobs/job_rename | gui: handlers/jobs/job_screen | web: app
 JobList — Jobs de um único projeto (aba "Jobs" do projeto). | daemon: jobs/job_list | gui: handlers/jobs/job_env_core, handlers/jobs/job_screen, handlers/services/detail/detail | web: —
 JobListAll — Todos os jobs, de todos os projetos (tela global da sidebar "Jobs"). | daemon: jobs/job_list_all | gui: — | web: —
-JobRunNow — Dispara o job imediatamente, fora do agendamento. | daemon: jobs/job_run_now | gui: handlers/jobs/jobs | web: app
-JobRunCancel — Cancela um `job_run` em andamento: mata o processo `docker compose… | daemon: jobs/job_run_cancel | gui: handlers/jobs/jobs | web: app
+JobRunNow — Dispara o job imediatamente, fora do agendamento. | daemon: jobs/job_run_now | gui: domain/jobs_api | web: app
+JobRunCancel — Cancela um `job_run` em andamento: mata o processo `docker compose… | daemon: jobs/job_run_cancel | gui: domain/jobs_api | web: app
 JobRunHistory | daemon: jobs/job_run_history | gui: handlers/jobs/job_screen | web: app
-GetJobLogs | daemon: jobs/get_job_logs | gui: handlers/jobs/jobs | web: app
+GetJobLogs | daemon: jobs/get_job_logs | gui: domain/jobs_api | web: app
 JobWarmStatus — Fonte única da verdade de "este job está quente?": confere se as… | daemon: jobs/job_warm_status | gui: — | web: —
-JobWarm — Aquece o job (baixa as imagens que faltam e popula o cache de build)… | daemon: jobs/job_warm | gui: handlers/jobs/jobs | web: app
+JobWarm — Aquece o job (baixa as imagens que faltam e popula o cache de build)… | daemon: jobs/job_warm | gui: domain/jobs_api | web: app
 ServiceWarmStatusList — O status de aquecimento (`ServiceWarmStatus`) de todos os serviços… | daemon: runtime/runtime_cleanup::service_warm_status_list | gui: — | web: —
 ServiceWarm — Aquece o serviço: constrói a imagem dele na vaga única da fila, para… | daemon: runtime/runtime_cleanup::service_warm | gui: handlers/services/detail/lifecycle | web: app
 

@@ -326,6 +326,11 @@ Onde cada coisa vive hoje:
   para baixo, e `tests/layers.rs` falha se alguém subir (também confere os caminhos de módulo guardados em texto
   nos ViewModels, que o motor só resolve na hora do `require`). `domain/` é o que não depende de tela nem de
   `handlers`; formulário que fala com a API e com o `ctx` (`job_config`, `job_env_core`) fica em `handlers/jobs/`.
+- **MVVM por área** (`docs/plano-mvvm-por-area.md`): a área **jobs** está completa — o `.gv` chama só comandos de
+  ViewModel, a API fica em `domain/jobs_api.luau` e `handlers/jobs/` não registra função global. Falta platform,
+  settings, projects, services e shell. Armadilhas achadas no smoke: comando chamado `open` não despacha;
+  `component(scope = parent)` para o filho que recebe `action = comando()`; `tela:vm` não enxerga componente atrás de
+  `if` guiado por estado de ViewModel. O smoke visual é `tools/smoke/` (`README.md` lá).
 - **As telas são filhas do `app`**, cada uma no seu `*.screen.gv`:
   `screen(name = app, initial = true, src = "main_window/main_window.screen.gv")` é a
   principal (a titlebar, as bordas de resize e o script `app.luau`) e as janelas

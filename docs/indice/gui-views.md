@@ -107,7 +107,11 @@ comandos: pick
 <component>
 props: filler, id, name, description, description_whole, description_truncated, description_popover_key, owner, recurrence, has_recurrence, next_run_at, enabled, running, last_run_id, last_run_label, last_run_kind, warm_label, warm_kind, warm_reason, is_warm
 usa: rp-badge
-handlers: job_delete, job_open, job_rebuild, job_run_cancel, job_run_now, job_toggle, job_warm, open_job_logs_window
+handlers: cancel_run, delete, open_job, open_logs, rebuild, run_now, toggle, warm
+
+### job_card.vm.luau — os botões do cartão de job; sem estado, o `job_id` vem de cada clique.
+local jobs()
+comandos: open_job, run_now, cancel_run, toggle, warm, rebuild, open_logs, delete
 
 ## rustploy-gui/views/components/job_config/
 
@@ -134,19 +138,23 @@ comandos: change
 <component>
 imports: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
 usa: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
-handlers: job_env_delete, job_env_reorder, job_env_text_toggle, job_env_to_project, job_env_to_secret, job_secret_copy, job_secret_delete, job_secret_hide, job_secret_reveal, job_secret_to_env, job_secret_to_project
+handlers: copy_secret, delete_env, delete_secret, env_to_project, env_to_secret, hide_secret, reorder, reveal_secret, secret_to_env, secret_to_project, toggle_text
+
+### job_env_panel.vm.luau — os botões do painel de envs e secrets de um job; a lógica e o estado do job aberto moram em…
+local core()
+comandos: toggle_text, reorder, delete_env, env_to_secret, env_to_project, secret_to_env, secret_to_project, delete_secret, reveal_secret, hide_secret, copy_secret
 
 ## rustploy-gui/views/components/job_form/
 
 ### job_form.component.gv — O formulário de um job: a janela "Novo job" (`mode = "new"`) e a aba Geral da tela do job (`mode =…
 <component>
-props: mode, job_id, session
+props: mode, job_id, session, project_id, trigger_service_id, api_url, api_token
 imports: JobConfig, NewJobEnvAdd, NewJobEnvRow
 usa: JobConfig, NewJobEnvRow
-handlers: create, new_job_back, new_job_env_delete, save
+handlers: create, delete_env, save
 
 ### job_form.vm.luau
-comandos: pick_source, pick_provider, pick_repo, pick_kind, create, save
+comandos: pick_source, pick_provider, pick_repo, pick_kind, delete_env, create, save
 
 ## rustploy-gui/views/components/job_title/
 
@@ -553,7 +561,10 @@ handlers: runtime_remove_volume
 <component>
 imports: JobCard, StatCard
 usa: JobCard, StatCard
-handlers: open_new_job_window
+handlers: new_job
+
+### schedules.vm.luau — a tela global de Jobs: abre a janela "Novo job".
+comandos: new_job
 
 ## rustploy-gui/views/home/settings/
 
@@ -727,11 +738,26 @@ motor: window.close, window.drag, window.maximize, window.minimize, window.resiz
 
 ### new_job_window.screen.gv — Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do app principal…
 <screen "t(">
+imports: NewJobWizard
+usa: NewJobWizard
+script: ../scripts/new_job_window.luau
+motor: window.close, window.drag, window.minimize
+
+## rustploy-gui/views/new_job_window/new_job_wizard/
+
+### new_job_wizard.component.gv — O assistente do "Novo job": escolher o projeto, o serviço gatilho e preencher o formulário.
+<component>
+props: projects, services_all, preset_project_id, preset_project_name, preset_service_id, preset_service_name, api_url, api_token
 imports: JobForm, PickerRow
 usa: JobForm, PickerRow
-script: ../scripts/new_job_window.luau
-handlers: cancel, new_job_back, new_job_pick_no_service, new_job_pick_project, new_job_pick_service
-motor: window.close, window.drag, window.minimize
+handlers: back, pick_no_service, pick_project, pick_service
+motor: window.close
+
+### new_job_wizard.vm.luau — os passos do "Novo job": projeto, serviço gatilho e formulário.
+local new_job()
+local connection(vm)
+local decode(list) — A lista (JSON) de uma prop, já decodificada.
+comandos: pick_project, pick_service, pick_no_service, back
 
 ## rustploy-gui/views/new_project_form/
 
@@ -993,7 +1019,10 @@ comandos: grant
 <component>
 imports: JobCard, PickAndAdd
 usa: JobCard, PickAndAdd
-handlers: job_open, open_new_job_for_service, pre_deploy_check_delete, pre_deploy_check_reorder
+handlers: new_job, open_job, pre_deploy_check_delete, pre_deploy_check_reorder
+
+### jobs.vm.luau — a aba Jobs do serviço: "Novo job" já com o serviço e abrir um job.
+comandos: new_job, open_job
 
 ## rustploy-gui/views/service/links/
 
@@ -1117,7 +1146,12 @@ comandos: confirm_destroy
 imports: JobDescription, JobEnvPanel, JobForm, JobTitle, TabButton
 usa: JobDescription, JobForm, JobTitle, TabButton, rp-badge
 abas: general, env, runs, advanced
-handlers: job_back, job_delete, job_rebuild, job_run_cancel, job_run_now, job_tab, job_toggle, job_warm, open_job_logs_window
+handlers: back, cancel_run, delete, open_logs, rebuild, run_now, tab, toggle, warm
+
+### job.vm.luau — a tela de um job: voltar, trocar de aba e as ações do cabeçalho.
+local jobs()
+local screen()
+comandos: back, tab, run_now, cancel_run, toggle, warm, rebuild, delete, open_logs
 
 ## rustploy-gui/views/shell/new_environment/
 
@@ -1165,7 +1199,10 @@ handlers: environment_bring_from_origin, environment_destroy_ask, environment_de
 <component>
 imports: JobCard
 usa: JobCard
-handlers: open_new_job_window
+handlers: new_job
+
+### project_jobs.vm.luau — a aba Jobs do projeto: abre a janela "Novo job".
+comandos: new_job
 
 ## rustploy-gui/views/shell/project_secrets/
 
