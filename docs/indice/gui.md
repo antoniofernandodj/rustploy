@@ -130,7 +130,7 @@ function init()
 <screen "fixture">
 script: time.luau
 
-### time.luau — Fixture do teste `format_time.rs`: exercita o `format/time.luau` de verdade, através do motor, e…
+### time.luau — Fixture do teste `format_time.rs`: exercita o `presentation/time.luau` de verdade, através do…
 function init()
 
 ## rustploy-gui/tests/format/
@@ -235,7 +235,7 @@ function test_historico__cada_execucao_com_seu_estado_codigo_de_saida_e() — - 
 function test_historico__sem_execucoes_da() — - sem execuções dá []
 function test_grade_de_jobs__ordena_e_completa_a_fileira() — - a grade de cards ordena por projeto e nome e completa a fileira
 
-### legacy_names.test.luau — Um daemon de antes do nome "Runtime" (net/legacy.luau).
+### legacy_names.test.luau — Um daemon de antes do nome "Runtime" (infra/net/legacy.luau).
 function test_nomes_antigos__comando_e_resposta() — - comando e resposta antigos
 function test_nomes_antigos__quadros_do_sse() — - snapshot, patch e evento antigos
 
@@ -378,7 +378,7 @@ function test_orcamento_de_colunas__segue_os_breakpoints_560_900_da_largura() �
 
 ## rustploy-gui/tests/handlers/
 
-### connection.test.luau — Sessão e login (handlers/connection.luau).
+### connection.test.luau — Sessão e login (handlers/shell/connection.luau).
 local nova(ctx_inicial)
 function test_init__a_janela_nasce_no_login_na_visao_de_deployments() — - a janela nasce no login, na visão de deployments, desconectada
 function test_init__o_init_nao_pisa_no_que_ja_estava_no_contexto() — - o init não pisa no que já estava no contexto
@@ -416,7 +416,7 @@ function test_deploy_plan__so_o_servico_faz_o_deploy_simples() — - Só o servi
 function test_deploy_plan__rejeitar_nao_deploya_nada() — - Rejeitar (ou fechar o diálogo): nada mais é enviado ao daemon, nem toast
 function test_deploy_plan__sem_dialogo_pendente_answer_lanca() — - sem diálogo aberto não há o que responder
 
-### env_rows.test.luau — Linha de variável editável no lugar (handlers/env_rows.luau + o ViewModel…
+### env_rows.test.luau — Linha de variável editável no lugar (handlers/projects/env_rows.luau + o ViewModel…
 local nova()
 local publica(tela, secrets) — Publica as linhas do projeto e os secrets que o select oferece (o que stream.luau faz).
 local linha(tela, n, campo) — Um campo (`campo`) da linha publicada `n` (1 = A, 2 = SENHA).
@@ -445,7 +445,7 @@ function test_job_delete__cancelar_nao_manda_nada() — - Remover: cancelar não
 function test_job_delete__confirmar_remove() — - Remover: confirmar manda JobDelete
 function test_job_rebuild__cancelar_nao_manda_nada() — - Reconstruir sem cache: a mesma regra
 local formulario(tela)
-local aberta() — Tela do job (handlers/job_screen.luau).
+local aberta() — Tela do job (handlers/jobs/job_screen.luau).
 function test_job_open__abre_a_tela_com_nome_e_fonte()
 function test_job_name__grava_so_o_nome()
 function test_job_name__vazio_nao_grava()
@@ -474,7 +474,7 @@ function test_atualizacoes__o_init_nao_pisa_no_resultado_anterior() — - o init
 function test_atualizacoes__atualizar_e_reverter_sem_conexao_nao_fazem_nada() — - atualizar e reverter sem conexão não fazem nada (nem pedem confirmação)
 function test_atualizacoes__atualizar_o_app_sem_ponte_nativa_nao_faz_nada() — - atualizar o app sem a ponte nativa (como nos testes) não faz nada
 
-### nav.test.luau — Navegação da sidebar, abas e busca (handlers/nav.luau), sem conexão.
+### nav.test.luau — Navegação da sidebar, abas e busca (handlers/shell/nav.luau), sem conexão.
 local nova()
 function test_visoes__a_sidebar_troca_a_visao_e_limpa_o_servico_selecionado() — - a sidebar troca a visão e limpa o serviço selecionado
 function test_visoes__projetos_tambem_limpa_o_projeto_selecionado() — - projetos também limpa o projeto selecionado
@@ -529,7 +529,7 @@ function test_service_backup__formulario_da_politica_ida_e_volta() — - o formu
 local formulario()
 function test_service_backup__formulario_parte_do_salvo() — - o formulário parte da política gravada
 
-### service_description.test.luau — Descrição do serviço no cabeçalho (handlers/service_description.luau): grava sozinha depois do…
+### service_description.test.luau — Descrição do serviço no cabeçalho (handlers/services/service_description.luau): grava sozinha…
 local nova()
 local com_api(tela)
 local carrega(tela, texto, service_id)
@@ -540,7 +540,7 @@ function test_descricao__flush_manda_so_a_descricao() — - grava só a descriç
 function test_descricao__esvaziar_grava_sem_confirmacao() — - esvaziar grava direto, sem diálogo
 function test_descricao__fetch_nao_atropela_rascunho() — - um fetch durante o debounce não atropela o que está sendo digitado; outro - serviço troca o campo
 
-### settings_save.test.luau — Settings → Web Server → Salvar (`handlers/settings.save`).
+### settings_save.test.luau — Settings → Web Server → Salvar (`handlers/settings/settings.save`).
 local nova()
 local enviados(tela)
 function test_settings_save__envia_o_que_foi_digitado()
@@ -621,7 +621,7 @@ function test_env_value_from_draft__plain_secret_e_variavel_que_ja_era_secret() 
 
 ## rustploy-gui/tests/models/
 
-### service_spec.test.luau — models/service_spec.luau: o que muda no spec ao mexer em domínios e portas.
+### service_spec.test.luau — domain/service_spec.luau: o que muda no spec ao mexer em domínios e portas.
 local api_falsa(spec, aceita) — API falsa: guarda o que o ServiceUpdate recebeu.
 function test_dominio_novo_e_repetido()
 function test_dominio_legado_vira_lista()

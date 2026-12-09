@@ -49,9 +49,9 @@ const AREAS: &[(&str, &str, &[&str])] = &[
         "daemon: deploy, jobs, manutenção e ciclo de vida do serviço",
         &[
             "rustploy-daemon/crates/daemon/src/features/deploy/",
-            "rustploy-daemon/crates/daemon/src/features/jobs/",
+            "rustploy-daemon/crates/daemon/src/handlers/jobs/",
             "rustploy-daemon/crates/daemon/src/features/maintenance/",
-            "rustploy-daemon/crates/daemon/src/features/services/",
+            "rustploy-daemon/crates/daemon/src/handlers/services/",
         ],
     ),
     (

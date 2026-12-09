@@ -6,6 +6,64 @@
 
 ## rustploy-gui/views/scripts/
 
+### app.luau — ponto de entrada do `<script>` de app.gv.
+
+### ctx.d.luau — GERADO POR `glacier check --tipos` — não edite à mão: a próxima geração apaga.
+
+### glacier.d.luau — Definições dos globais que o motor glacier-ui injeta no interpretador Luau em runtime (não existem…
+types: FetchResult, StreamHandle, Viewport, FetchProgress, AbortController, HttpResponse, HttpRequest, HttpError, HttpOptions, HttpRequestSpec, HttpClient, Timer, ZipEntry, StreamOptions, DateDelta, AppUpdateInfo, AppUpdatePlan
+
+### log_window.luau — script da JANELA de logs (runtime OU build) de um serviço/deployment, um motor Glacier próprio e…
+local with_date() — Set COMPLETO do textarea a partir do buf (usado no seed e no corte).
+local set_full()
+local push_batch(events) — Aplica um lote de eventos novos: appenda no fim (barato) ou, se estourou o teto, corta a cauda e…
+local log_event_to_row(event) — Um evento do bus: os endpoints já filtram por id; pegamos o LogLine (runtime), BuildLog (build) ou…
+function log_window_load_older() — Botão "Carregar anteriores": a página de log GUARDADO anterior ao que a janela já mostra…
+function copy_ctx(key) — Botão "Copiar" da markup: copia a chave de contexto e avisa por toast.
+function init()
+
+### new_job_window.luau — script da JANELA "Novo job", um motor Glacier próprio e ISOLADO do app principal (aberto via…
+local client()
+local decode(json_text)
+function init()
+local draft_env_secret_options() — Os secrets que a variável pode usar, na ordem em que o daemon procura: serviço gatilho, projeto.
+function draft_env_start()
+function new_job_env_delete(index)
+function new_job_pick_project(project_id)
+function new_job_pick_service(service_id)
+function new_job_pick_no_service() — Job 100% autônomo: sem serviço gatilho, só as env vars do projeto.
+function new_job_back()
+function cancel()
+
+### new_project_window.luau — script da JANELA de "Novo projeto", um motor Glacier próprio e ISOLADO do app principal (aberto via…
+function init()
+function cancel() — Botão "Cancelar": fecha ESTA janela (close_window fecha a janela dona deste motor com precisão, sem…
+
+### new_registry_token_window.luau — script da JANELA "Novo token do registry", um motor Glacier próprio e ISOLADO do app principal…
+function init()
+
+### new_service_window.luau — script da JANELA do wizard "Novo serviço", um motor Glacier próprio e ISOLADO do app principal…
+function init()
+
+### service_export_window.luau — script da JANELA "Exportar serviço", um motor Glacier próprio e ISOLADO do app principal (aberto…
+local render() — Reconstrói a lista exibida (☑/☐ por variável do projeto) a partir de `picked`.
+local pick(rule)
+function init()
+function export_toggle(key)
+function export_suggested()
+function export_all()
+function export_none()
+
+### services_reorder_window.luau — script da JANELA "Reordenar serviços", um motor Glacier próprio e ISOLADO do app principal (aberto…
+local client()
+local render()
+function init()
+function services_reorder_drag(reorder_json) — Arraste: `reorder_json` é um JSON array de ids na nova ordem (o `reorder_key` do foreach é `id`).
+function services_reorder_apply() — Botão "Reordenar": grava no daemon, avisa a janela principal e fecha.
+function cancel() — Botão "Cancelar": fecha ESTA janela sem gravar.
+
+## rustploy-gui/views/scripts/domain/
+
 ### access_key.luau — o token de conexão: endereço do daemon + token da API numa string só, para o login ter um campo.
 local base64_encode(input) — base64 padrão com padding (`=`).
 local base64_decode(input) — Aceita os dois alfabetos (`+`/`/` e `-`/`_`), com ou sem `=` no fim.
@@ -14,40 +72,24 @@ function M.address_of(url) — - `host:porta` de uma URL salva (`https://h:9797`
 function M.encode(url, token) — - Monta o token de conexão de um par salvo `{url, token}`.
 function M.hint(url, key) — - Dica `host:porta · cnVzdH…TjQ=` de a qual servidor um token se refere.
 
-### app.luau — ponto de entrada do `<script>` de app.gv.
+### backup_destination.luau — o destino S3 dos backups de dados: o que se digita vira o `BackupDestination` do protocolo e as…
+function M.draft(form) — O formato do `BackupDestination` do protocolo.
+function M.get(api) — O destino gravado (sem a chave secreta) ou o erro.
+function M.set(api, form)
+function M.test(api, form) — Grava, lê e apaga um objeto pequeno no S3, com o que está na tela.
+function M.clear(api)
+types: Form
 
-### ctx.d.luau — GERADO POR `glacier check --tipos` — não edite à mão: a próxima geração apaga.
+### git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
+function M.label(kind) — O nome do provedor para o usuário.
+function M.create_command(form) — O comando de criação ou, no lugar dele, o motivo de o formulário não servir.
+function M.connect(api, form) — Cria a conta e, no OAuth, pede a URL de autorização (o Luau não abre o navegador: a tela abre a…
+types: Form, Result
 
-### dotenv_actions.luau — Salvar e cancelar o editor .env, por escopo.
-local owner_of(scope)
-function M.import(scope, text)
-function M.cancel(scope)
-
-### download.luau — salvar um arquivo "para baixar" (chave de recuperação, token do registry): vai direto para a pasta…
-
-### filters.luau — Filtros das listas (Runtime e Volumes).
-function M.on(name)
-function M.set(name, value)
-
-### format.luau — fachada: reexporta os builders de views/scripts/fmt_*.luau sob um único módulo, para os handlers…
-
-### glacier.d.luau — Definições dos globais que o motor glacier-ui injeta no interpretador Luau em runtime (não existem…
-types: FetchResult, StreamHandle, Viewport, FetchProgress, AbortController, HttpResponse, HttpRequest, HttpError, HttpOptions, HttpRequestSpec, HttpClient, Timer, ZipEntry, StreamOptions, DateDelta, AppUpdateInfo, AppUpdatePlan
-
-### helpers.luau — utilitários puros compartilhados pelos handlers_*.luau (sem estado, sem I/O).
-function M.trim(value)
-function M.parse_secret_ref(text)
-function M.valid_env_key(key) — Nome de env var aceito: começa com letra ou `_`; o resto são letras, dígitos, `_`, `.` e `-`.
-function M.confirm_env_key(key, existing_json) — Valida a chave nova antes de gravar: nome inválido avisa e aborta; chave que já existe pede…
-function M.parse_dotenv(text) — Parseia um blob .env em (vars, comments, errors).
-function M.dotenv_errors_message(errors) — Resumo de `errors` para um toast: as 3 primeiras e "+N".
-function M.oauth_redirect_uri(base, provider_segment) — URI de callback OAuth que o usuário registra no app do provedor.
-function M.looks_like_git_url(url) — Heurística: a URL denota um repo Git (clonar+buildar) e não uma imagem.
-function M.normalize_url(raw) — Normaliza a entrada de URL do login para uma base HTTP(S) sem barra final.
-function M.decode_list(value) — Uma chave JSON do `ctx` pode ser a TABELA (gravada como tabela ou semeada com `json.array({})`) ou…
-function M.is_true(value) — Um booleano do `ctx` chega como o `boolean` (um checkbox/toggle que o motor grava direto, ou `ctx.x…
-function M.is_false(value) — O par de `is_true`.
-function M.list_is_empty(value) — `true` se a chave JSON do `ctx` é uma lista vazia (ou não é uma lista legível).
+### healthcheck.luau — o healthcheck de um serviço: do spec para os campos do formulário (texto) e dos campos de volta…
+function M.form(healthcheck) — Os campos do formulário a partir do `spec.healthcheck`.
+function M.apply(spec, form) — Grava os campos no `spec.healthcheck`; um número ilegível mantém o gravado.
+types: Form
 
 ### job_config.luau — o formulário de configuração de um job (fonte, main service, recorrência).
 local client()
@@ -68,19 +110,6 @@ function M.at(position)
 function M.set_key(position, key) — - Muda a linha sem republicar a lista (o campo é de quem está digitando).
 function M.set_value(position, value)
 function M.vars() — - Como o JobCreate quer; chave vazia sai.
-
-### job_env_actions.luau — as funções globais que os botões do painel das envs do job chamam…
-function job_env_delete(key)
-function job_env_text_toggle()
-function job_env_reorder(reorder_json)
-function job_env_to_secret(key) — Linha editável no lugar (o sufixo da ação é a chave gravada da variável).
-function job_secret_to_env(name)
-function job_env_to_project(key)
-function job_secret_to_project(name)
-function job_secret_delete(name)
-function job_secret_reveal(name)
-function job_secret_hide(name)
-function job_secret_copy(ref)
 
 ### job_env_core.luau — a lógica das envs e secrets de UM job, sem depender da janela principal (sem State/Stream/History)…
 function Core.job() — O Job cru mais recente (envs atuais), para quem precisa reenviar o JobUpdate.
@@ -107,41 +136,15 @@ function Core.secret_reveal(name) — 👁: pede o valor ao daemon (SecretReveal
 function Core.secret_hide(name)
 function Core.secret_copy(ref) — Copia o valor já revelado (a chave é "job:<id>:<nome>", a mesma da linha).
 
-### log_window.luau — script da JANELA de logs (runtime OU build) de um serviço/deployment, um motor Glacier próprio e…
-local with_date() — Set COMPLETO do textarea a partir do buf (usado no seed e no corte).
-local set_full()
-local push_batch(events) — Aplica um lote de eventos novos: appenda no fim (barato) ou, se estourou o teto, corta a cauda e…
-local log_event_to_row(event) — Um evento do bus: os endpoints já filtram por id; pegamos o LogLine (runtime), BuildLog (build) ou…
-function log_window_load_older() — Botão "Carregar anteriores": a página de log GUARDADO anterior ao que a janela já mostra…
-function copy_ctx(key) — Botão "Copiar" da markup: copia a chave de contexto e avisa por toast.
-function init()
+### managed_database.luau — os databases gerenciados que um projeto usa: monta os comandos de criar e atualizar e fala com a…
+local options(form)
+local send(api, command) — Devolve o erro (ou nil se deu certo).
+function M.update(api, id, form)
+function M.delete(api, id)
+types: Form
 
-### move_target.luau — O serviço de destino dos "↓ para o serviço" das abas do projeto.
-function M.get()
-function M.set(service_id)
-
-### new_job_window.luau — script da JANELA "Novo job", um motor Glacier próprio e ISOLADO do app principal (aberto via…
-local client()
-local decode(json_text)
-function init()
-local draft_env_secret_options() — Os secrets que a variável pode usar, na ordem em que o daemon procura: serviço gatilho, projeto.
-function draft_env_start()
-function new_job_env_delete(index)
-function new_job_pick_project(project_id)
-function new_job_pick_service(service_id)
-function new_job_pick_no_service() — Job 100% autônomo: sem serviço gatilho, só as env vars do projeto.
-function new_job_back()
-function cancel()
-
-### new_project_window.luau — script da JANELA de "Novo projeto", um motor Glacier próprio e ISOLADO do app principal (aberto via…
-function init()
-function cancel() — Botão "Cancelar": fecha ESTA janela (close_window fecha a janela dona deste motor com precisão, sem…
-
-### new_registry_token_window.luau — script da JANELA "Novo token do registry", um motor Glacier próprio e ISOLADO do app principal…
-function init()
-
-### new_service_window.luau — script da JANELA do wizard "Novo serviço", um motor Glacier próprio e ISOLADO do app principal…
-function init()
+### migration.luau — iniciar a migração de um banco para um servidor compartilhado.
+function M.complete(database, destination)
 
 ### recovery_kit.luau — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
 function M.crc32(bytes) — - CRC-32 (IEEE), bit a bit — o mesmo do daemon.
@@ -150,30 +153,58 @@ local u32_at(bytes, at) — - `u32` little-endian que começa no byte `at` (1-ba
 function M.decode(bytes) — - Lê e confere o arquivo.
 types: Kit
 
-### revision.luau — Manda os campos do cabeçalho voltarem ao valor do servidor.
-function M.bump()
+### runtime_cleanup.luau — a configuração da limpeza automática do Docker: da `RuntimeCleanupConfig` do daemon para os campos…
+function M.form(config)
+local recurrence(form)
+local retention_hours(value) — Horas de retenção do formulário → inteiro >= 0; vazio ou inválido volta ao padrão (168 = uma…
+function M.config(form, last_run_at) — A `RuntimeCleanupConfig` do protocolo.
+function M.any_selected(form) — Algum recurso marcado para limpar (o "Executar agora" exige).
+types: Form
 
-### service_export_window.luau — script da JANELA "Exportar serviço", um motor Glacier próprio e ISOLADO do app principal (aberto…
-local render() — Reconstrói a lista exibida (☑/☐ por variável do projeto) a partir de `picked`.
-local pick(rule)
-function init()
-function export_toggle(key)
-function export_suggested()
-function export_all()
-function export_none()
+### service_runtime.luau — o que a aba Avançado edita no serviço: réplicas, comando de execução, autostart e auto-deploy pelo…
+function M.form(spec)
+function M.apply(spec, form)
+types: Form
 
-### services_reorder_window.luau — script da JANELA "Reordenar serviços", um motor Glacier próprio e ISOLADO do app principal (aberto…
-local client()
-local render()
-function init()
-function services_reorder_drag(reorder_json) — Arraste: `reorder_json` é um JSON array de ids na nova ordem (o `reorder_key` do foreach é `id`).
-function services_reorder_apply() — Botão "Reordenar": grava no daemon, avisa a janela principal e fecha.
-function cancel() — Botão "Cancelar": fecha ESTA janela sem gravar.
+### service_spec.luau — o spec de um serviço: o que fala com a API (ServiceGet → muta → ServiceUpdate) e o que transforma…
+function M.materialize_domains(spec) — Move o domínio legado (domain/tls_enabled) para a lista `domains`.
+function M.put_domain(spec, route) — Acrescenta a rota; o mesmo domínio edita a que existe.
+function M.remove_domain(spec, domain)
+function M.materialize_tcp_ports(spec) — Mesmo idioma de `materialize_domains`: move o `host_port` legado para a lista.
+function M.parse_port(text) — Porta válida (1..65535) ou nil.
+function M.host_port_problem(text) — O que há de errado com o texto de uma porta do formulário (vazio vale).
+function M.container_port_problem(text)
+function M.put_tcp_port(spec, route) — Acrescenta a porta; a mesma porta do host (manual) edita a que existe.
+function M.set_tcp_port_tls(spec, host_port, enabled)
+function M.remove_tcp_port(spec, host_port)
+
+### service_volume.luau — montar um volume num serviço: valida o que se digitou e fala com a API.
+
+## rustploy-gui/views/scripts/infra/
+
+### download.luau — salvar um arquivo "para baixar" (chave de recuperação, token do registry): vai direto para a pasta…
 
 ### state.luau — estado mutável compartilhado entre todos os handlers/*.luau (mesmo interpretador, mesma tabela…
 types: DeployTrack, State
 
-## rustploy-gui/views/scripts/format/
+## rustploy-gui/views/scripts/infra/net/
+
+### api.luau — cliente HTTP/JSON da API do daemon.
+function M.auth_headers(token) — - Só o header `Authorization` (tabela vazia quando não há token).
+function M.failure_text(http_response) — - O texto de uma falha de transporte/HTTP: a mensagem do motor quando a - requisição nem chegou a…
+local decode_body(body) — - Decodifica o corpo; `ok=false` quando não é JSON.
+function M:rpc(command) — - Executa um Command.
+function M:rpc_checked(command) — - Como `rpc`, mas trata `Response::Err { code, message }` como falha.
+function M.probe(base_url) — - Sonda `GET /api/version` (leitura pura: o cliente repete 1× sozinho numa - falha de rede).
+function M.new(base_url, token)
+types: Client
+
+### legacy.luau — um daemon de antes do nome "Runtime" fala `Docker*` /`docker_*`.
+function M.old_command(command) — - O mesmo comando com o nome antigo; nil quando ele não mudou de nome.
+function M.response(response) — - A resposta de um daemon antigo com o nome atual.
+function M.frame(frame) — - Um quadro do SSE (snapshot, patch ou evento) com os nomes atuais.
+
+## rustploy-gui/views/scripts/presentation/
 
 ### dashboard.luau — builders de lista do dashboard (deployments/projects/ services/docker/ingress/monitoring/deploy…
 local grid_metrics()
@@ -193,6 +224,8 @@ local iso_to_epoch_seconds(iso_timestamp)
 function M.deploy_engine_detail(info)
 function M.deploy_engine_detail_steps(info)
 local item_label(info, budget) — A fila do Deploy Engine tem deploys, execuções de job e aquecimentos de job.
+
+### format.luau — fachada: reexporta os builders de views/scripts/fmt_*.luau sob um único módulo, para os handlers…
 
 ### git.luau — builders dos provedores/repositórios/branches Git conectados (Gitea/GitHub) — Settings → Git e o…
 local kind_label(kind) — Rótulo amigável do tipo de provedor a partir do enum do wire (GitProviderKind).
@@ -306,77 +339,26 @@ function M.pre_deploy_checks(spec) — Fila efetiva de pré-deploy check: `pre_d
 function M.service_pair_list(services) — `services` do snapshot é uma lista de { project_name, service }.
 types: ColBudgets
 
-## rustploy-gui/views/scripts/models/
+## rustploy-gui/views/scripts/support/
 
-### backup_destination.luau — o destino S3 dos backups de dados: o que se digita vira o `BackupDestination` do protocolo e as…
-function M.draft(form) — O formato do `BackupDestination` do protocolo.
-function M.get(api) — O destino gravado (sem a chave secreta) ou o erro.
-function M.set(api, form)
-function M.test(api, form) — Grava, lê e apaga um objeto pequeno no S3, com o que está na tela.
-function M.clear(api)
-types: Form
+### filters.luau — Filtros das listas (Runtime e Volumes).
+function M.on(name)
+function M.set(name, value)
 
-### git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
-function M.label(kind) — O nome do provedor para o usuário.
-function M.create_command(form) — O comando de criação ou, no lugar dele, o motivo de o formulário não servir.
-function M.connect(api, form) — Cria a conta e, no OAuth, pede a URL de autorização (o Luau não abre o navegador: a tela abre a…
-types: Form, Result
+### helpers.luau — utilitários puros compartilhados pelos handlers_*.luau (sem estado, sem I/O).
+function M.trim(value)
+function M.parse_secret_ref(text)
+function M.valid_env_key(key) — Nome de env var aceito: começa com letra ou `_`; o resto são letras, dígitos, `_`, `.` e `-`.
+function M.confirm_env_key(key, existing_json) — Valida a chave nova antes de gravar: nome inválido avisa e aborta; chave que já existe pede…
+function M.parse_dotenv(text) — Parseia um blob .env em (vars, comments, errors).
+function M.dotenv_errors_message(errors) — Resumo de `errors` para um toast: as 3 primeiras e "+N".
+function M.oauth_redirect_uri(base, provider_segment) — URI de callback OAuth que o usuário registra no app do provedor.
+function M.looks_like_git_url(url) — Heurística: a URL denota um repo Git (clonar+buildar) e não uma imagem.
+function M.normalize_url(raw) — Normaliza a entrada de URL do login para uma base HTTP(S) sem barra final.
+function M.decode_list(value) — Uma chave JSON do `ctx` pode ser a TABELA (gravada como tabela ou semeada com `json.array({})`) ou…
+function M.is_true(value) — Um booleano do `ctx` chega como o `boolean` (um checkbox/toggle que o motor grava direto, ou `ctx.x…
+function M.is_false(value) — O par de `is_true`.
+function M.list_is_empty(value) — `true` se a chave JSON do `ctx` é uma lista vazia (ou não é uma lista legível).
 
-### healthcheck.luau — o healthcheck de um serviço: do spec para os campos do formulário (texto) e dos campos de volta…
-function M.form(healthcheck) — Os campos do formulário a partir do `spec.healthcheck`.
-function M.apply(spec, form) — Grava os campos no `spec.healthcheck`; um número ilegível mantém o gravado.
-types: Form
-
-### managed_database.luau — os databases gerenciados que um projeto usa: monta os comandos de criar e atualizar e fala com a…
-local options(form)
-local send(api, command) — Devolve o erro (ou nil se deu certo).
-function M.update(api, id, form)
-function M.delete(api, id)
-types: Form
-
-### migration.luau — iniciar a migração de um banco para um servidor compartilhado.
-function M.complete(database, destination)
-
-### runtime_cleanup.luau — a configuração da limpeza automática do Docker: da `RuntimeCleanupConfig` do daemon para os campos…
-function M.form(config)
-local recurrence(form)
-local retention_hours(value) — Horas de retenção do formulário → inteiro >= 0; vazio ou inválido volta ao padrão (168 = uma…
-function M.config(form, last_run_at) — A `RuntimeCleanupConfig` do protocolo.
-function M.any_selected(form) — Algum recurso marcado para limpar (o "Executar agora" exige).
-types: Form
-
-### service_runtime.luau — o que a aba Avançado edita no serviço: réplicas, comando de execução, autostart e auto-deploy pelo…
-function M.form(spec)
-function M.apply(spec, form)
-types: Form
-
-### service_spec.luau — o spec de um serviço: o que fala com a API (ServiceGet → muta → ServiceUpdate) e o que transforma…
-function M.materialize_domains(spec) — Move o domínio legado (domain/tls_enabled) para a lista `domains`.
-function M.put_domain(spec, route) — Acrescenta a rota; o mesmo domínio edita a que existe.
-function M.remove_domain(spec, domain)
-function M.materialize_tcp_ports(spec) — Mesmo idioma de `materialize_domains`: move o `host_port` legado para a lista.
-function M.parse_port(text) — Porta válida (1..65535) ou nil.
-function M.host_port_problem(text) — O que há de errado com o texto de uma porta do formulário (vazio vale).
-function M.container_port_problem(text)
-function M.put_tcp_port(spec, route) — Acrescenta a porta; a mesma porta do host (manual) edita a que existe.
-function M.set_tcp_port_tls(spec, host_port, enabled)
-function M.remove_tcp_port(spec, host_port)
-
-### service_volume.luau — montar um volume num serviço: valida o que se digitou e fala com a API.
-
-## rustploy-gui/views/scripts/net/
-
-### api.luau — cliente HTTP/JSON da API do daemon.
-function M.auth_headers(token) — - Só o header `Authorization` (tabela vazia quando não há token).
-function M.failure_text(http_response) — - O texto de uma falha de transporte/HTTP: a mensagem do motor quando a - requisição nem chegou a…
-local decode_body(body) — - Decodifica o corpo; `ok=false` quando não é JSON.
-function M:rpc(command) — - Executa um Command.
-function M:rpc_checked(command) — - Como `rpc`, mas trata `Response::Err { code, message }` como falha.
-function M.probe(base_url) — - Sonda `GET /api/version` (leitura pura: o cliente repete 1× sozinho numa - falha de rede).
-function M.new(base_url, token)
-types: Client
-
-### legacy.luau — um daemon de antes do nome "Runtime" fala `Docker*` /`docker_*`.
-function M.old_command(command) — - O mesmo comando com o nome antigo; nil quando ele não mudou de nome.
-function M.response(response) — - A resposta de um daemon antigo com o nome atual.
-function M.frame(frame) — - Um quadro do SSE (snapshot, patch ou evento) com os nomes atuais.
+### revision.luau — Manda os campos do cabeçalho voltarem ao valor do servidor.
+function M.bump()

@@ -88,7 +88,7 @@ segredo, é dado e não instrução) estão no manual. Desenho: `docs/arquivo/pl
 - `api/agent/access_key.rs` — o codec do token de conexão (base64 padrão de
   `host:porta::token`, o mesmo do `base64.b64encode` do Python; decodifica
   também url-safe e sem padding). Esconde o endereço, não o criptografa. A
-  GUI (`views/scripts/access_key.luau`) e a webui (`net/api.js`) têm cópias
+  GUI (`views/scripts/domain/access_key.luau`) e a webui (`net/api.js`) têm cópias
   do codec; as três geram bytes idênticos.
 - **Os clientes não passam pelo `/api/login`**: GUI e webui decodificam o
   token de conexão e usam o token da API direto como Bearer. O esquema não
@@ -214,7 +214,7 @@ sobrescrever nada. Comandos: `ServiceExportPlan`, `ServiceExport`, `ServiceImpor
 (`dry_run` para pré-visualizar). Variáveis do projeto vão só as que o usuário
 marca; `secret:NOME` nunca é decifrado. Desenho e o que NÃO atravessa:
 `docs/arquivo/plano-copiar-servico-entre-servidores.md`. Feature de UI: entrou na webui
-(`screens/service_bundle.js`) **e** na GUI (`handlers/bundle*.luau`).
+(`screens/service_bundle.js`) **e** na GUI (`handlers/services/bundle*.luau`).
 
 ### Botão que dispara requisição fica travado até a resposta
 
@@ -312,6 +312,13 @@ Onde cada coisa vive hoje:
   `<nome>.vm.luau` ao lado quando o ViewModel é separado; filhos ficam em subpastas do pai
   (`views/home/runtime/volumes/`). Só o `app.gv` fica na raiz de `views/`. Os scripts de janela continuam em
   `views/scripts/`: o script de topo só acha módulos por nome simples a partir da própria pasta.
+- **`views/scripts/` em camadas** (cada uma só requer as de baixo; `require` relativo, exceto nos scripts de topo):
+  `handlers/<área>/` (as ações que os `.gv` disparam: `services`, `projects`, `jobs`, `platform`, `settings`,
+  `shell` — o nome `handlers` importa: é por ele que o `glacier check` avisa handler sem uso), `domain/` (models
+  e regras puras), `presentation/` (a antiga `format/`: dado → texto/linhas), `infra/` (`net/`, `state`,
+  `download`) e `support/` (`helpers`, `revision`, `filters`). Na raiz ficam só os pontos de entrada: `app.luau` e
+  os `*_window.luau`, porque o `require` de um script de topo só acha módulos pela pasta dele. Ainda há
+  dependências para cima a desfazer (`state` → `handlers`, `job_env_core` → `handlers`).
 - **As telas são filhas do `app`**, cada uma no seu `*.screen.gv`:
   `screen(name = app, initial = true, src = "main_window/main_window.screen.gv")` é a
   principal (a titlebar, as bordas de resize e o script `app.luau`) e as janelas
@@ -398,7 +405,7 @@ um texto sem entrada não quebra nada (aparece como foi escrito), mas é diverg�
   sem entrada, volta como está. Para `string.format`, traduza a máscara: `string.format(i18n.tr("%d
   removido(s)"), n)`. **Nunca** traduza uma tabela no topo do módulo (`local LABELS = { a = i18n.tr(…) }`):
   ela roda uma vez, na carga, e não acompanha a troca de idioma — guarde o texto de origem e
-  traduza no ponto de uso (`i18n.tr(LABELS[name])`). `handlers/language.luau` restaura e troca o idioma.
+  traduza no ponto de uso (`i18n.tr(LABELS[name])`). `handlers/settings/language.luau` restaura e troca o idioma.
 - **Webui:** o catálogo é por texto de origem, em `webui/locales/en.js` e `pt-BR.js`. No HTML,
   `<text x-t>Texto</text>` (conteúdo) e `x-t:placeholder`/`x-t:title` (atributo); dentro de uma
   expressão, `$t('texto')`; no JS, `t("texto")` e `` t`${nome} copiado` `` (a chave é `{0} copiado`).
@@ -507,11 +514,11 @@ chama, como Node.js):
 - irmão no mesmo diretório → nome nu: `require("stream")`;
 - pacote pai a partir de dentro de `handlers/` ou `format/` → `require("../state")`;
 - do script de entrada (`app.luau`, na raiz) → caminho completo:
-  `require("handlers/connection")`.
+  `require("../handlers/shell/connection")`.
 
 **ViewModel e Model** (glacier-ui 0.175; piloto: aba Domains, `views/service/domains/domains.vm.luau`):
 
-- **Model** (`views/scripts/models/<assunto>.luau`): fala com a API e transforma o dado. Não escreve no
+- **Model** (`views/scripts/domain/<assunto>.luau`): fala com a API e transforma o dado. Não escreve no
   `ctx`, não abre toast nem diálogo; devolve o resultado. Testado em `tests/models/`.
 - **ViewModel** (sempre num `<nome>.vm.luau` na pasta do componente, ligado por `viewmodel(src = "<nome>.vm.luau")`
   no nível do `component`, qualquer que seja o tamanho; o motor também aceita `viewmodel { … }` embutido, mas aqui
@@ -818,7 +825,7 @@ handlers que falam HTTP não dão para exercitar. A referência completa (asser�
 `component()`) está na seção "Testes" do `AGENTS.md` que o `glacier new` gera.
 
 **Mapa de `rustploy-gui/tests/`** (o `*.test.luau` novo entra na pasta do assunto; o runner
-desce em subpastas): `format/` (um arquivo por módulo de `views/scripts/format/`) e `lib/`
+desce em subpastas): `format/` (um arquivo por módulo de `views/scripts/presentation/`) e `lib/`
 (`helpers`, `access_key`, `manifest_zip`) são lógica pura;
 `handlers/` e `windows/` chamam handlers por `component("views/app.gv")` (ou pelo `.gv` da
 janela) sem conexão; `tela/running` idem para a visão de rodando, e `tela/missing` usa

@@ -365,6 +365,61 @@ fn handle(state, req) -> RpResponse
 const SECRET_PREFIX
 (12 testes)
 
+## rustploy-daemon/crates/daemon/src/features/jobs/
+
+### context.rs — O que os jobs (runner, agendador, aquecimento) precisam do resto do daemon.
+type ActiveJobs = Arc<Mutex<HashMap<String… — Sinais de cancelamento para `job_run`s em execução: job_run_id → sender de um `watch<bool>` (valor…
+struct JobsContext { db, docker, bus, secrets, db_path, registry_internal_token, active_jobs, warming_jobs, deploy_queue }
+
+### mod.rs — Jobs one-shot (Schedules): execução (`runner`) e agendamento (`scheduler`).
+fn recover_interrupted(db) -> anyhow::Result<usize> — Fecha, como **interrompidas**, as execuções que ficaram sem fim: um daemon que acabou de subir não…
+const INTERRUPTED_EXIT_CODE — Exit code de uma execução interrompida por reinício (o mesmo `-1` que o runner grava quando a…
+(1 testes)
+
+### runner.rs — Execução de um `Job` (tarefa one-shot via docker-compose): resolve rede + env vars do serviço…
+struct JobRunner { db, docker, bus, secrets, db_path, registry_internal_token }
+fn spawn(state, job) -> Result<JobRun> — Cria o `job_run` e dispara a execução em background (`tokio::spawn`) — usado tanto pelo…
+impl JobRunner
+  fn run(job, run_id, cancel_rx)
+  fn run_inner_mirrored(job, run_id, mirror_deployment, cancel_rx) -> Result<i32> — Roda `job` até o `main_service` terminar e devolve o exit code — sem tocar em…
+  fn linha(job_id, run_id, texto) — Uma linha no log da execução (banco + evento ao vivo).
+  fn cancelar_antes_de_comecar(job, run_id) — Cancelada enquanto esperava a vez: nunca começou.
+  fn reschedule(job)
+struct PreDeployRunGuard { db, bus, job_id, run_id, build_dir, armed } — Fecha o `job_run` de um pré-deploy check se o deploy for **abortado** no meio.
+impl PreDeployRunGuard
+  fn new(db, bus, job_id, run_id) -> Self
+  fn with_build_dir(db_path) -> Self — Diretório de build do job (`<db_path>/jobs/<run_id>`), para limpar no abort.
+  fn disarm()
+fn close_aborted_run(db, bus, job_id, run_id) — Fecha como cancelada (mesmo exit code do `JobRunCancel`) uma execução que ainda não terminou, com…
+fn clean_aborted_run(run_id, build_dir) — O resto do que o `run_once` faria no fim e a future abortada não fez: os containers do job (o…
+impl Drop for PreDeployRunGuard
+(3 testes)
+
+### scheduler.rs — Ticker de agendamento dos jobs one-shot — mesmo formato de `metrics.rs`/`env_backup.rs`…
+fn scheduler_loop(state)
+const TICK_SECS
+
+### source.rs — Checkout do repositório de um job git-sourced, compartilhado pela execução (`runner`) e pelo…
+fn clone_git_source(db, secrets, job, git, build_dir, on_progress) -> Result<()> — Clona `git` para dentro de `build_dir` (vira o checkout do job).
+
+### warm.rs — Aquecimento de jobs: deixar no host as imagens e o cache de build que um job usa, para a próxima…
+const WARM_TIMEOUT — Teto de um aquecimento: ele segura a vaga única da fila de deploy.
+struct WarmRecord { fingerprint, warmed_at, pulled_images, has_build }
+fn fingerprint(job) -> String — O que identifica "o mesmo job" para o cache: o compose colado, ou o repositório, a branch e o…
+fn record_key(job_id) -> String
+fn load(db, job_id) -> Option<WarmRecord>
+fn record(db, job, images) — Marca o job como aquecido agora, com o que o compose dele precisa ter no host.
+fn forget(db, job_id) — Esquece o aquecimento de um job apagado.
+enum Verdict { Warm, Cold }
+fn cache_pruned_since(warmed_at, prune) -> bool — O corte de idade da limpeza poupa o cache usado nas últimas N horas: o aquecimento sobreviveu se…
+fn judge(job, record, missing_image, prune) -> Verdict — A decisão, sem tocar em Docker nem no banco: `missing_image` é a primeira imagem do registro…
+fn status(state, job) -> JobWarmStatus — Fonte única da verdade: se o job está quente agora, e por que não, se frio.
+fn request(state, job, force) -> Result<bool, String> — Pede o aquecimento de `job`.
+fn finish(state, job, result) — Fecha um aquecimento (feito, falho ou tirado da fila): solta o "aquecendo" e avisa as telas.
+fn warm_once(state, job, force) -> Result<()> — Aquece com a vaga já em mãos.
+fn warm_in_dir(state, job, project_name, network_name, env_vars, build_dir, force) -> Result<ComposeImages>
+(9 testes)
+
 ## rustploy-daemon/crates/daemon/src/features/observability/
 
 ### container_logs.rs — Streaming dos logs dos containers gerenciados para o event bus, reconectando e encerrando streams…
@@ -506,6 +561,46 @@ const BUSY
 impl Drop for Busy
 impl Drop for Workdir
 (4 testes)
+
+## rustploy-daemon/crates/daemon/src/features/services/
+
+### context.rs — O que criar, atualizar e remover um serviço precisam do resto do daemon.
+struct ServicesContext { db, docker, ingress, tls, deploy }
+
+### create.rs — `Command::ServiceCreate`: cria um serviço, alocando a porta externa automática e liberando-a no…
+fn handle(state, spec) -> RpResponse
+
+### delete.rs — `Command::ServiceDelete`: para e REMOVE os containers do serviço (ou a stack Compose), apaga o…
+fn remove_containers(state, id) -> Result<(), RpResponse> — Containers do serviço: para (réplicas, ou `compose down`, que já os remove) e remove o que sobrar…
+struct VolumeChoice { own, borrowed } — O que fazer com os volumes ao apagar: os **próprios** do serviço e os **emprestados** (externos do…
+fn handle(state, id, choice) -> RpResponse
+
+### description.rs — `Command::ServiceDescriptionSet`: grava só a descrição do serviço, sem reenviar o spec.
+fn set(db, service_id, description) -> Result<Service> — Troca a descrição (texto vazio apaga) e devolve o serviço gravado.
+
+### links.rs — Validação dos **vínculos** de um spec que vai ser gravado (`ServiceSpec::links`).
+struct LinkPlan { grant_servers } — O que a gravação precisa fazer além de salvar: os servidores compartilhados (de outros projetos)…
+fn check(db, spec, self_id) -> Result<LinkPlan, RpResponse>
+fn plan_links(spec, self_id, all, access, stored_links) -> Result<LinkPlan, RpResponse> — As regras que não precisam de grafo (separadas para teste).
+(7 testes)
+
+### mod.rs — Ciclo de vida de um serviço: criar, atualizar (com a sincronização do firewall) e remover.
+fn project_deps(db, project_id) — `(id, nome, depends_on)` de todos os serviços do projeto, para a validação de dependências.
+fn check_depends_on(db, spec, self_id) -> Result<(), crate::protocol::Response> — Valida o `depends_on` de um spec que vai ser gravado (`self_id`: `None` na criação).
+
+### update.rs — `Command::ServiceUpdate`: grava um ServiceSpec novo (porta externa, TLS dos domínios, firewall) sem…
+fn handle(state, id, spec) -> RpResponse
+fn merge_description(stored, incoming) -> Result<Option<String>, String> — A descrição que fica gravada depois de um `ServiceUpdate`.
+fn merge_tcp_tls(stored, incoming) — Porta TCP que chega sem `tls` (cliente de antes do campo, que não o conhece): fica com o que estava…
+fn routes_changed(old, new) -> bool — As rotas que o proxy precisa (portas TCP com a porta do container e o TLS, e domínios) mudaram?
+fn clear_stale_mirror(stored, incoming) — O cliente esvaziou a lista de portas TCP: o `host_port` que ainda vem no spec é só o **espelho…
+fn sync_firewall(state, id, old, new) — Portas que saíram da lista → fecha cada uma (se mais ninguém a usa) e o listener do ingress; portas…
+(5 testes)
+
+### volumes.rs — Montar e desmontar volumes de um serviço Application (`ServiceVolumeAttach`/`Detach`): o jeito de…
+fn other_owner(db, docker, service_id, name) -> Result<Option<String>> — Outro serviço que já é dono do volume nomeado (pelo spec, pela etiqueta ou pela stack Compose).
+fn attach(db, docker, service_id, mount) -> Result<Service>
+fn detach(db, service_id, container_path) -> Result<Service> — Tira a montagem em `container_path`.
 
 ## rustploy-daemon/crates/daemon/src/features/state_git/
 

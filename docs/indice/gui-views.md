@@ -280,7 +280,7 @@ handlers: copy_webhook, open_service, running_deploy, running_toggle_reveal, ser
 
 ## rustploy-gui/views/components/secret_name/
 
-### secret_name.component.gv — O nome de um secret, editável no lugar (renomeia sozinho; ver handlers/secret_rows.luau).
+### secret_name.component.gv — O nome de um secret, editável no lugar (renomeia sozinho; ver handlers/projects/secret_rows.luau).
 <component>
 props: scope, secret, revision
 handlers: change
@@ -436,7 +436,7 @@ usa: StateCell, TableLink
 
 ## rustploy-gui/views/home/infra/
 
-### infra.component.gv — Tela Infra (handlers/infra.luau): bancos, brokers e armazenamentos que o servidor oferece aos…
+### infra.component.gv — Tela Infra (handlers/platform/infra.luau): bancos, brokers e armazenamentos que o servidor oferece…
 <component>
 imports: InfraMovePicker, ServiceCard
 usa: InfraMovePicker, ServiceCard
@@ -688,7 +688,7 @@ comandos: save
 
 ## rustploy-gui/views/home/volumes/
 
-### volumes.component.gv — Tela Volumes (handlers/volumes.luau): os volumes que guardam dados, com quem monta cada um (serviço…
+### volumes.component.gv — Tela Volumes (handlers/services/volumes.luau): os volumes que guardam dados, com quem monta cada um…
 <component>
 imports: AdoptVolumeForm, FilterFlag, StatCard
 usa: AdoptVolumeForm, FilterFlag, StatCard
@@ -827,7 +827,7 @@ handlers: nav_infra, open_export_window, open_logs_window, open_project, service
 
 ## rustploy-gui/views/service/access/
 
-### access.component.gv — Aba "Acessos" de um item da Infra (handlers/infra.luau): quais projetos o alcançam, o que cada um…
+### access.component.gv — Aba "Acessos" de um item da Infra (handlers/platform/infra.luau): quais projetos o alcançam, o que…
 <component>
 imports: InfraGrantForm
 usa: InfraGrantForm
@@ -1153,7 +1153,7 @@ handlers: project_env_delete, project_env_export, project_env_reorder, project_e
 
 ## rustploy-gui/views/shell/project_environments/
 
-### project_environments.component.gv — Aba Ambientes do projeto (handlers/environments.luau).
+### project_environments.component.gv — Aba Ambientes do projeto (handlers/projects/environments.luau).
 <component>
 imports: DestroyEnvironmentForm, NewEnvironmentForm
 usa: DestroyEnvironmentForm, NewEnvironmentForm

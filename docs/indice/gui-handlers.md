@@ -4,110 +4,25 @@
 > `grep -n "nome" <dir><arquivo>` dá a linha. Cada item: `nome(params) — doc`.
 > Luau: `function x(a)` = global (handler que o `.gv` chama pelo nome), `local x(a)` = privada, `function M.x(a)` = exportada pelo módulo.
 
-## rustploy-gui/views/scripts/handlers/
+## rustploy-gui/views/scripts/handlers/jobs/
 
-### bundle.luau — copiar um serviço para outro servidor (lado do app principal): o botão "Exportar serviço" da tela…
-function open_export_window(requested_service_id) — `id` vem do card de serviço (`open_export_window:@id`); sem ele, é o serviço aberto na tela do…
+### dotenv_actions.luau — Salvar e cancelar o editor .env, por escopo.
+local owner_of(scope)
+function M.import(scope, text)
+function M.cancel(scope)
 
-### bundle_import.luau — passo "Importar" do wizard "Novo serviço": recria aqui um serviço exportado de outro servidor.
-local choice_label(status_entry, choice)
-local options_for(status_entry)
-local nonempty(values)
-local build_import_request(form, dry_run)
-local load_providers(api)
-local render_providers()
-local show_report(form, report)
-local analyze_core(form) — Pré-visualização (nada é gravado).
-function M.analyze(form)
-function M.pick_file(form) — "Escolher arquivo…": lê o .yml e já analisa.
-function M.clear(form) — "Trocar pacote": volta ao início, sem lixo do pacote anterior.
-function M.choose(form, key) — Passa para a próxima escolha da variável do projeto (ciclo).
-function M.use_provider(form, provider_id)
-function M.create(form) — Analisa de novo com o que foi digitado e só cria se estiver limpo.
-
-### connection.luau — ciclo de vida da sessão: init (semeia o contexto), login/logout, configurações do daemon buscadas…
-local publish_saved_servers() — Publica `{label, value}` para o `<select>` de servidores salvos: o rótulo é o `host:porta` (para…
-local publish_access_key_target() — A linha "conecta em host:porta" sob o campo, e o item do select que corresponde ao token…
-local remember_server(url, token) — Salva/atualiza um par e o move pro topo da lista — o mais usado por último fica em primeiro, e é…
-function M.set_token(value) — Campo do token de conexão (cada tecla/colagem) e o `<select>` de servidores salvos, cujo valor é o…
-function M.forget() — Botão "Esquecer": remove da lista o servidor do token atual e limpa o campo.
-function init() — ── init: semeia o contexto para a UI pintar antes de qualquer dado ─────────
-local load_settings() — Configurações do daemon + provedores Git, buscados uma vez na conexão (não entram no snapshot para…
-local resolve_base(address) — O esquema de um `host:porta`: o token de conexão não o carrega.
-function connect() — on_submit/on_click do formulário de login: decodifica o token de conexão (base64 de…
-function disconnect() — Logout: nada da sessão anterior pode sobreviver em RAM — nem no `ctx` (o espelho do contexto do…
-function M.connect_with(token)
-
-### deploy_queue.luau — gerência da fila global de deploys (um por vez) na tela Deploy Engine: cancelar/promover um item…
-function queue_cancel(deployment_id) — Cancela um deploy que ainda está esperando na fila (não começou).
-function queue_promote(deployment_id) — Move um deploy enfileirado para o topo da fila ("furar fila").
-function queue_reorder(order_json) — Reordena a fila (arraste): `v` é um JSON array de deployment_ids na nova ordem (mesma forma que o…
-function queue_toggle_pause() — Pausa/retoma a fila.
-function deploy_engine_open_detail(service_id)
-function deploy_engine_close_detail()
-
-### env_row_save.luau — grava uma variável editada no lugar na aba Variáveis do projeto ou na Environment do serviço (a…
-
-### env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
-local is_secret_row(row)
-function M.saved_state(row) — O que está gravado, na forma do rascunho (o formulário da linha).
-local raw_rows(scope) — As linhas cruas do escopo (as de format.env_json_with_comments), decodificadas.
-function M.row(scope, key) — A linha crua da variável `key` (nil se ela não existe mais).
-function M.changes(row, state) — O que mudou em relação ao gravado: a chave nova (ou nil) e o EnvVarValue novo (ou nil).
-function M.publish(scope, rows_json) — Publica a lista do escopo no ctx: as linhas cruas e a lista de secrets do select.
-function M.set_secret_options(scope, options) — Os secrets que uma variável do escopo pode usar ({name, label}); republica a lista.
-types: Draft
-
-### environments.luau — aba Ambientes do projeto (shell/project_environments.component.gv).
-local open_project_record()
-local release_label(number)
-local note_label(note) — O que a tela diz quando um par não tem botão (ou o que o botão vai fazer).
-local change_rows(changes)
-function M.load()
-function M.create(typed_name)
-function environment_open(project_id)
-function environment_open_origin()
-function environment_refresh()
-local promote(index_text, direction)
-function environment_promote_to_origin(index_text)
-function environment_bring_from_origin(index_text)
-local open_destroy(project_id, name)
-function environment_destroy_here()
-function environment_destroy_ask(project_id)
-function environment_destroy_cancel()
-function M.destroy(typed_text, delete_volumes)
-
-### history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão "voltar" do mouse; o motor chama `on_back()`, em…
-local snapshot()
-local same(a, b)
-function History.push() — - Empilha o estado atual.
-function History.register(view, restore) — - Reabre a visão `view` pelo caminho do clique (ver o cabeçalho).
-function History.back() — - Volta uma visão.
-function History.drop(key, id) — - Esquece os retratos que apontam para `id` em `key` (o item foi removido).
-function History.clear()
-function History.size()
-
-### infra.luau — tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o servidor oferece aos…
-local projects()
-local project_name(project_id)
-local item_by_id(service_id)
-local in_use(item) — Os serviços no ar que usam o item, em qualquer projeto.
-local cards(category) — Uma grade de cards por categoria, com o MESMO card de serviço do projeto.
-local publish_access() — Aba "Acessos" do item aberto na tela de serviço.
-function M.publish()
-function M.is_infra(service_id) — Se o serviço é da infra, pelo que já está na memória (sem esperar o daemon).
-function M.load()
-local trimmed(value)
-local fail(response)
-local succeed(message)
-function infra_refresh()
-function M.plan(service_id)
-function infra_plan_cancel()
-function infra_adopt()
-function infra_release(service_id)
-function M.grant(project_id, typed_name)
-function infra_remove(resource_id)
-function infra_revoke(access)
+### job_env_actions.luau — as funções globais que os botões do painel das envs do job chamam…
+function job_env_delete(key)
+function job_env_text_toggle()
+function job_env_reorder(reorder_json)
+function job_env_to_secret(key) — Linha editável no lugar (o sufixo da ação é a chave gravada da variável).
+function job_secret_to_env(name)
+function job_env_to_project(key)
+function job_secret_to_project(name)
+function job_secret_delete(name)
+function job_secret_reveal(name)
+function job_secret_hide(name)
+function job_secret_copy(ref)
 
 ### job_screen.luau — a tela de um job (shell/job.component.gv): nome e descrição editados no lugar, abas Geral…
 local load_runs(job_id)
@@ -140,107 +55,44 @@ function job_delete(job_id)
 function job_rebuild(job_id) — Reconstrói o job do zero (`JobWarm` com `force`): rebaixa as imagens e refaz o build sem cache…
 function job_warm(job_id) — Aquece o job (baixa as imagens que faltam e popula o cache de build) sem executá-lo.
 
-### language.luau — idioma da interface: restaura o escolhido da última vez, troca ao vivo e lembra.
-local language_apply(locale) — Aplica a locale na tela e marca qual dos dois botões está ativo.
-function M.restore() — Chamado uma vez na subida da janela principal.
-function language_select_english()
-function language_select_portuguese()
-
-### link_form.luau — a lógica do formulário de vínculo (service/links.component.gv).
-function M.remember(spec, typed_origins)
-local target_name(target_id)
-function M.hint(form, suffix) — O nome padrão da variável, a partir do prefixo ou do serviço escolhido.
-function M.warning(form, suffix)
-function M.pick(form, target_id) — Escolheu o serviço em "Vincular a": limpa o que estava digitado e guarda o tipo dele…
-function M.edit(form, target_id) — "Editar": carrega o vínculo no formulário; salvar substitui o vínculo inteiro.
-function M.build(form) — O vínculo que o formulário descreve; `nil` sem serviço escolhido.
-
-### nav.luau — navegação da sidebar/tabs.
-local goto_view(view)
-function nav_deployments()
-function nav_deploy_engine()
-function nav_running()
-function nav_monitoring()
-function nav_schedules()
-function nav_ingress()
-function nav_volumes()
-function nav_infra()
-function nav_runtime()
-function nav_projects()
-function nav_settings()
-function state_git_open() — Botão "Abrir" do aviso do topo da sincronização com o git.
-function nav_support()
-function on_back() — Voltar uma visão: Backspace, Alt+← e o botão "voltar" do mouse (o motor chama `on_back` quando a…
-function nav(view) — Genérico p/ NavItem que usa action="nav" com value=target (se algum usar).
-function project_tab(tab_name) — Abas (TabButton dispara `project_tab:services`, `runtime_tab:images`, …).
-function runtime_tab(tab_name)
-function ingress_tab(tab_name) — Abas da tela Ingress: domains, ports, custom.
-function deploy_engine_tab(tab_name)
-function deploy_tab(tab_name)
-function tab(tab_name) — Abas do service detail e do healthcheck kind.
-function select_provider_tab(tab_name)
-
 ### new_job.luau — "Criar job" da janela "Novo job".
 function M.create(form)
 
-### new_project.luau — cria o projeto pedido na janela "Novo projeto" (motor próprio).
-function M.create(title, summary)
+## rustploy-gui/views/scripts/handlers/platform/
+
+### deploy_queue.luau — gerência da fila global de deploys (um por vez) na tela Deploy Engine: cancelar/promover um item…
+function queue_cancel(deployment_id) — Cancela um deploy que ainda está esperando na fila (não começou).
+function queue_promote(deployment_id) — Move um deploy enfileirado para o topo da fila ("furar fila").
+function queue_reorder(order_json) — Reordena a fila (arraste): `v` é um JSON array de deployment_ids na nova ordem (mesma forma que o…
+function queue_toggle_pause() — Pausa/retoma a fila.
+function deploy_engine_open_detail(service_id)
+function deploy_engine_close_detail()
+
+### infra.luau — tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o servidor oferece aos…
+local projects()
+local project_name(project_id)
+local item_by_id(service_id)
+local in_use(item) — Os serviços no ar que usam o item, em qualquer projeto.
+local cards(category) — Uma grade de cards por categoria, com o MESMO card de serviço do projeto.
+local publish_access() — Aba "Acessos" do item aberto na tela de serviço.
+function M.publish()
+function M.is_infra(service_id) — Se o serviço é da infra, pelo que já está na memória (sem esperar o daemon).
+function M.load()
+local trimmed(value)
+local fail(response)
+local succeed(message)
+function infra_refresh()
+function M.plan(service_id)
+function infra_plan_cancel()
+function infra_adopt()
+function infra_release(service_id)
+function M.grant(project_id, typed_name)
+function infra_remove(resource_id)
+function infra_revoke(access)
 
 ### new_registry_token.luau — cria o token do registry, mostra o comando de login e grava o arquivo com o segredo.
 local client()
 function M.create(form, title, access_scope)
-
-### project_databases.luau — aba "Bancos compartilhados" do projeto (shell/project_databases.component.gv): os databases…
-function M.seed() — Semeia as chaves que a aba lê (antes do primeiro load).
-function M.load() — Recarrega a lista do projeto aberto e os servidores que ele pode usar.
-
-### projects.luau — grade de projetos: criar/editar/remover projeto, variáveis de ambiente de projeto, ações de serviço…
-function open_project(project_id, tab_name) — Abrir a lista de serviços de um projeto (grade read-only via snapshot).
-function open_new_project_window() — Abre a janela de cadastro de projeto (motor Glacier próprio, isolado).
-function open_services_reorder_window() — Abre a janela "Reordenar serviços" do projeto aberto, semeada com os serviços na ordem atual (a do…
-function on_broadcast(event, payload) — Recebe mensagens de OUTRAS janelas (glacier broadcast).
-function create_project() — NOTA: create_project (formulário inline, removido da UI em favor da janela acima) é mantido por ser…
-function delete_project(project_id)
-local project_edit_save()
-local project_edit_schedule()
-function project_title_change(value) — on_change do nome (título do cabeçalho).
-function project_description_change(value) — on_change da descrição (subtítulo do cabeçalho).
-local with_project_env(mutate)
-function project_env_delete(key)
-function project_env_reorder(reorder_json)
-function project_env_text_toggle()
-function project_env_export()
-local cancel_env_text()
-local import_env_text(text)
-function copy_webhook(url) — Painel "Em execução": copia a URL COMPLETA do webhook (o card mostra o token mascarado até o…
-function running_toggle_reveal(service_id) — Alterna entre token mascarado e visível no card; reconstrói a lista na hora (sem rede) a partir do…
-function service_stop_id(service_id)
-function stop_delete_service(service_id)
-function stop_all()
-
-### recover.luau — Settings → Recuperar: recuperar este servidor a partir do git + chave de recuperação + backups no…
-function M.step_label(step) — - O rótulo de uma etapa.
-function M.service_row(service) — - A linha de um serviço na tela, a partir do que o daemon devolveu.
-local apply(info)
-function M.load() — - Lê em que ponto a recuperação está e, enquanto roda, repolla.
-function recover_refresh()
-function M.announce_kit(kit) — - Anuncia o kit lido.
-function M.load_kit() — - "Carregar arquivo de recuperação": lê o `.rpkit` gerado junto com a chave - e preenche…
-function M.start(form) — - Passo 1: traz a infra do git, recifra os segredos e lista o que foi achado.
-function recover_run() — - Passo 2: restaura os dados e sobe os serviços na ordem das dependências (em - segundo plano).
-function recover_cancel()
-
-### recovery_key.luau — Settings → Chave de recuperação (docs/arquivo/plano-chave-de-recuperacao.md).
-local set_defaults()
-local refresh_flags() — - Deriva do estado (`configured`, `generated`) as flags e o rótulo que a tela - usa.
-function M.load() — - Lê se há chave configurada e qual é a pública.
-local save_file_now()
-function recovery_key_open() — - Abre a aba (usada pelos avisos de "sem chave" em Backups e Sincronização).
-function M.missing_field(remote_text, provider_id) — - O que falta para gerar o arquivo, ou `nil` se está tudo lá.
-function M.generate(form) — - Gera a chave e já baixa o arquivo de recuperação em Downloads.
-function recovery_key_save_again() — - "Baixar de novo" (a pessoa moveu/apagou o arquivo antes de guardar).
-function recovery_key_copy()
-function recovery_key_dismiss() — - "Guardei em lugar seguro": esquece a privada.
 
 ### registry.luau — sub-aba Runtime > Registry: navega repo→tags (fetch sob demanda, tags não vêm no snapshot…
 function registry_open_repo(name) — Abre a visão de tags de um repositório: fetch on-demand (tags não vêm no snapshot periódico, só a…
@@ -284,6 +136,74 @@ function runtime_remove_image(image_id)
 function runtime_remove_volume(name)
 function runtime_remove_network(network_id)
 
+## rustploy-gui/views/scripts/handlers/projects/
+
+### env_row_save.luau — grava uma variável editada no lugar na aba Variáveis do projeto ou na Environment do serviço (a…
+
+### env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
+local is_secret_row(row)
+function M.saved_state(row) — O que está gravado, na forma do rascunho (o formulário da linha).
+local raw_rows(scope) — As linhas cruas do escopo (as de format.env_json_with_comments), decodificadas.
+function M.row(scope, key) — A linha crua da variável `key` (nil se ela não existe mais).
+function M.changes(row, state) — O que mudou em relação ao gravado: a chave nova (ou nil) e o EnvVarValue novo (ou nil).
+function M.publish(scope, rows_json) — Publica a lista do escopo no ctx: as linhas cruas e a lista de secrets do select.
+function M.set_secret_options(scope, options) — Os secrets que uma variável do escopo pode usar ({name, label}); republica a lista.
+types: Draft
+
+### environments.luau — aba Ambientes do projeto (shell/project_environments.component.gv).
+local open_project_record()
+local release_label(number)
+local note_label(note) — O que a tela diz quando um par não tem botão (ou o que o botão vai fazer).
+local change_rows(changes)
+function M.load()
+function M.create(typed_name)
+function environment_open(project_id)
+function environment_open_origin()
+function environment_refresh()
+local promote(index_text, direction)
+function environment_promote_to_origin(index_text)
+function environment_bring_from_origin(index_text)
+local open_destroy(project_id, name)
+function environment_destroy_here()
+function environment_destroy_ask(project_id)
+function environment_destroy_cancel()
+function M.destroy(typed_text, delete_volumes)
+
+### move_target.luau — O serviço de destino dos "↓ para o serviço" das abas do projeto.
+function M.get()
+function M.set(service_id)
+
+### new_project.luau — cria o projeto pedido na janela "Novo projeto" (motor próprio).
+function M.create(title, summary)
+
+### project_databases.luau — aba "Bancos compartilhados" do projeto (shell/project_databases.component.gv): os databases…
+function M.seed() — Semeia as chaves que a aba lê (antes do primeiro load).
+function M.load() — Recarrega a lista do projeto aberto e os servidores que ele pode usar.
+
+### projects.luau — grade de projetos: criar/editar/remover projeto, variáveis de ambiente de projeto, ações de serviço…
+function open_project(project_id, tab_name) — Abrir a lista de serviços de um projeto (grade read-only via snapshot).
+function open_new_project_window() — Abre a janela de cadastro de projeto (motor Glacier próprio, isolado).
+function open_services_reorder_window() — Abre a janela "Reordenar serviços" do projeto aberto, semeada com os serviços na ordem atual (a do…
+function on_broadcast(event, payload) — Recebe mensagens de OUTRAS janelas (glacier broadcast).
+function create_project() — NOTA: create_project (formulário inline, removido da UI em favor da janela acima) é mantido por ser…
+function delete_project(project_id)
+local project_edit_save()
+local project_edit_schedule()
+function project_title_change(value) — on_change do nome (título do cabeçalho).
+function project_description_change(value) — on_change da descrição (subtítulo do cabeçalho).
+local with_project_env(mutate)
+function project_env_delete(key)
+function project_env_reorder(reorder_json)
+function project_env_text_toggle()
+function project_env_export()
+local cancel_env_text()
+local import_env_text(text)
+function copy_webhook(url) — Painel "Em execução": copia a URL COMPLETA do webhook (o card mostra o token mascarado até o…
+function running_toggle_reveal(service_id) — Alterna entre token mascarado e visível no card; reconstrói a lista na hora (sem rede) a partir do…
+function service_stop_id(service_id)
+function stop_delete_service(service_id)
+function stop_all()
+
 ### secret_rows.luau — o NOME do secret editável no lugar, nas listas de secrets do projeto…
 local draft_id(scope, name)
 function M.draft(scope, name)
@@ -300,6 +220,36 @@ function project_env_to_service(key)
 function M.secret_name_change(name, value)
 function secret_reveal(name)
 function secret_hide(name)
+
+## rustploy-gui/views/scripts/handlers/services/
+
+### bundle.luau — copiar um serviço para outro servidor (lado do app principal): o botão "Exportar serviço" da tela…
+function open_export_window(requested_service_id) — `id` vem do card de serviço (`open_export_window:@id`); sem ele, é o serviço aberto na tela do…
+
+### bundle_import.luau — passo "Importar" do wizard "Novo serviço": recria aqui um serviço exportado de outro servidor.
+local choice_label(status_entry, choice)
+local options_for(status_entry)
+local nonempty(values)
+local build_import_request(form, dry_run)
+local load_providers(api)
+local render_providers()
+local show_report(form, report)
+local analyze_core(form) — Pré-visualização (nada é gravado).
+function M.analyze(form)
+function M.pick_file(form) — "Escolher arquivo…": lê o .yml e já analisa.
+function M.clear(form) — "Trocar pacote": volta ao início, sem lixo do pacote anterior.
+function M.choose(form, key) — Passa para a próxima escolha da variável do projeto (ciclo).
+function M.use_provider(form, provider_id)
+function M.create(form) — Analisa de novo com o que foi digitado e só cria se estiver limpo.
+
+### link_form.luau — a lógica do formulário de vínculo (service/links.component.gv).
+function M.remember(spec, typed_origins)
+local target_name(target_id)
+function M.hint(form, suffix) — O nome padrão da variável, a partir do prefixo ou do serviço escolhido.
+function M.warning(form, suffix)
+function M.pick(form, target_id) — Escolheu o serviço em "Vincular a": limpa o que estava digitado e guarda o tipo dele…
+function M.edit(form, target_id) — "Editar": carrega o vínculo no formulário; salvar substitui o vínculo inteiro.
+function M.build(form) — O vínculo que o formulário descreve; `nil` sem serviço escolhido.
 
 ### service_backup.luau — aba Dados → "Backup no S3": os backups dos dados do serviço no S3…
 function M.reset()
@@ -394,7 +344,7 @@ function env_to_secret(key) — "→ secret" numa variável em claro: o valor pa
 function service_secret_reveal(name) — 👁 num secret do serviço: pede o valor ao daemon (SecretReveal, que grava auditoria: quem, qual…
 function service_secret_hide(name)
 function secret_copy(ref) — Copia o valor já revelado (a chave é "escopo:nome", a mesma da linha).
-function M.secret_name_change(name, value) — O nome de um secret do SERVIÇO aberto, editado no lugar (handlers/secret_rows.luau): renomeia meio…
+function M.secret_name_change(name, value) — O nome de um secret do SERVIÇO aberto, editado no lugar (handlers/projects/secret_rows.luau)…
 local service_move(op, name, done_message) — Move genérico (SecretMove) de uma coisa do SERVIÇO aberto; `done_message` é o aviso de sucesso.
 function service_secret_to_env(name) — 🔓 num secret do serviço (ou numa variável que aponta para um): volta a ser uma variável em claro do…
 function service_secret_to_project(name) — ↑ secret do serviço → secret do projeto (todos os serviços do projeto passam a enxergá-lo).
@@ -440,61 +390,6 @@ function log_exec_delete_selected()
 function open_logs_window() — Abre os "Logs de execução" — só a execução ATUAL (ou a mais recente, com o serviço parado) — numa…
 function M.add_picked(kind, picked) — - O botão "adicionar" de `service/pick_and_add.component.gv`.
 
-### settings.luau — Settings (Web Server) e Settings → Git (provedores Gitea: conectar via OAuth/PAT, atualizar lista…
-local git_provider_refresh_list()
-local git_provider_users(provider_id) — Quem (serviço ou job) ainda clona com esta conta, como "projeto/nome" — do snapshot.
-function M.save(typed_email, typed_registry_domain) — Settings → Web Server → Salvar.
-function git_provider_delete(provider_id)
-function infra_download()
-local runtime_cleanup_apply_config(config) — A config gravada vira o formulário da aba (JSON, para a prop `saved` do ViewModel de Manutenção…
-local warm_targets_publish() — Republica no ctx tudo que lê `State.warm_targets`: a lista da Manutenção e o toggle da aba Advanced…
-local warm_targets_apply(response)
-function M.warm_targets_load()
-local warm_target_choice_set(id, warm) — Grava a escolha de um item.
-function warm_target_toggle(id, value) — Checkbox de um item na Manutenção: fica pendente até o "Salvar".
-function M.set_service_warm(value) — Toggle da aba Advanced do serviço: grava na hora (não é campo do spec).
-function M.runtime_cleanup_load() — Carregado uma vez na conexão (handlers/connection.luau::load_settings) — não faz parte do snapshot…
-function M.runtime_cleanup_save(config) — Grava a config (já no formato do protocolo, vinda do ViewModel).
-function M.runtime_cleanup_run_now() — Botão "Executar agora" (a confirmação é do ViewModel): roda os recursos marcados fora do horário…
-function M.update_check(force) — Pergunta ao daemon se há release mais nova (Command::CheckUpdate: só leitura, com cache de horas no…
-function update_check_now()
-function M.update_app_check() — Pergunta ao GitHub se há versão nova do app.
-local update_app_poll(is_zip) — Acompanha a instalação que o Rust faz numa thread (`app_update.install_start`): atualiza a barra e…
-function update_app_cancel() — Cancela o download em andamento (depois dele, a senha e a instalação não se cancelam).
-function update_app_apply() — Baixa o pacote, pede a senha (pkexec) e instala; ao fim reabre o app.
-local update_progress_text(update_progress) — Texto do que o daemon sabe sobre a atualização em curso ou a última tentativa…
-function M.update_load_progress()
-function update_apply() — Atualiza o daemon pelo app (Command::ApplyUpdate).
-function update_rollback() — Volta os binários para os do backup da última atualização (Command::UpdateRollback).
-function settings_tab_pick(id) — Item do menu vertical de Settings (home/settings.component.gv): abre a seção.
-
-### state_git.luau — Settings → Sync: a sincronização do estado de infra com um repositório git (Fases 6 e 7 de…
-function M.save(form) — Liga/desliga/configura.
-function state_git_clear() — Limpa a configuração do sync: modo `off` e sem repositório, branch nem conta.
-function state_git_sync_now() — "Sincronizar agora": commit pendente, fetch, aplicação do que veio de fora e push.
-function state_git_resume() — Depois de resolver à mão (por SSH): o daemon RELÊ a pasta e valida antes de voltar a andar.
-local resolve(choice, question)
-function state_git_resolve_remote()
-function state_git_resolve_local()
-function state_git_dismiss_removal(removal_id) — Esquece a marca "removido no git" (a pessoa decidiu manter o que ainda roda, ou já limpou).
-local set_allowed(index, allowed)
-function state_git_allow_finding(index) — Marca uma SUSPEITA da auditoria como "não é segredo" (certezas não podem).
-function state_git_block_again(index)
-
-### stream.luau — consumidor do SSE de /api/events: aplica o snapshot periódico (2s) e os eventos vivos do bus…
-local rebuild_lists() — Reconstrói as listas filtradas pela busca a partir do último snapshot — sem rede, para a busca…
-local update_open_project() — Cabeçalho + grade de serviços do projeto aberto (view=project_services).
-local refresh_jobs_summary_local() — Recomputa SÓ `ctx.jobs_summary`/`ctx.jobs_count` (tela global "Jobs") a partir do último snapshot…
-local refresh_deploy_engine_detail(active)
-function M.apply_update_info(update_info) — Preenche a aba Atualizações e o selo do Settings com um UpdateInfo.
-local apply_status_section(daemon_status) — Status do daemon (versão, uptime, contagem de serviços).
-local apply_engine_section(engine) — Deploy Engine: contadores, fila e o cronômetro do deploy em voo.
-local only_light_sections(changed)
-local refresh_now() — Refresh imediato após uma mutação: pega o snapshot completo num único RPC (o mesmo builder do SSE)…
-function deployments_clear_finished() — Limpeza em massa da tela Deployments: apaga (DeployDelete) todo deployment em estado terminal…
-local apply_bus_event(bus_event) — Eventos vivos do bus: métricas e transições de deploy.
-function M.open_stream()
-
 ### volumes.luau — tela Volumes (home/volumes.component.gv): cada volume com quem monta (serviço e caminho…
 local format_bytes(bytes)
 local mounts_label(volume)
@@ -529,3 +424,140 @@ function new_service_pick_template(template_id) — Template escolhido: carrega 
 function M.search_term() — Busca do catálogo de templates (filtra o cache no cliente).
 function M.search(search_text)
 function M.create(form) — - Cria o serviço com o que o formulário do passo atual tem.
+
+## rustploy-gui/views/scripts/handlers/settings/
+
+### language.luau — idioma da interface: restaura o escolhido da última vez, troca ao vivo e lembra.
+local language_apply(locale) — Aplica a locale na tela e marca qual dos dois botões está ativo.
+function M.restore() — Chamado uma vez na subida da janela principal.
+function language_select_english()
+function language_select_portuguese()
+
+### recover.luau — Settings → Recuperar: recuperar este servidor a partir do git + chave de recuperação + backups no…
+function M.step_label(step) — - O rótulo de uma etapa.
+function M.service_row(service) — - A linha de um serviço na tela, a partir do que o daemon devolveu.
+local apply(info)
+function M.load() — - Lê em que ponto a recuperação está e, enquanto roda, repolla.
+function recover_refresh()
+function M.announce_kit(kit) — - Anuncia o kit lido.
+function M.load_kit() — - "Carregar arquivo de recuperação": lê o `.rpkit` gerado junto com a chave - e preenche…
+function M.start(form) — - Passo 1: traz a infra do git, recifra os segredos e lista o que foi achado.
+function recover_run() — - Passo 2: restaura os dados e sobe os serviços na ordem das dependências (em - segundo plano).
+function recover_cancel()
+
+### recovery_key.luau — Settings → Chave de recuperação (docs/arquivo/plano-chave-de-recuperacao.md).
+local set_defaults()
+local refresh_flags() — - Deriva do estado (`configured`, `generated`) as flags e o rótulo que a tela - usa.
+function M.load() — - Lê se há chave configurada e qual é a pública.
+local save_file_now()
+function recovery_key_open() — - Abre a aba (usada pelos avisos de "sem chave" em Backups e Sincronização).
+function M.missing_field(remote_text, provider_id) — - O que falta para gerar o arquivo, ou `nil` se está tudo lá.
+function M.generate(form) — - Gera a chave e já baixa o arquivo de recuperação em Downloads.
+function recovery_key_save_again() — - "Baixar de novo" (a pessoa moveu/apagou o arquivo antes de guardar).
+function recovery_key_copy()
+function recovery_key_dismiss() — - "Guardei em lugar seguro": esquece a privada.
+
+### settings.luau — Settings (Web Server) e Settings → Git (provedores Gitea: conectar via OAuth/PAT, atualizar lista…
+local git_provider_refresh_list()
+local git_provider_users(provider_id) — Quem (serviço ou job) ainda clona com esta conta, como "projeto/nome" — do snapshot.
+function M.save(typed_email, typed_registry_domain) — Settings → Web Server → Salvar.
+function git_provider_delete(provider_id)
+function infra_download()
+local runtime_cleanup_apply_config(config) — A config gravada vira o formulário da aba (JSON, para a prop `saved` do ViewModel de Manutenção…
+local warm_targets_publish() — Republica no ctx tudo que lê `State.warm_targets`: a lista da Manutenção e o toggle da aba Advanced…
+local warm_targets_apply(response)
+function M.warm_targets_load()
+local warm_target_choice_set(id, warm) — Grava a escolha de um item.
+function warm_target_toggle(id, value) — Checkbox de um item na Manutenção: fica pendente até o "Salvar".
+function M.set_service_warm(value) — Toggle da aba Advanced do serviço: grava na hora (não é campo do spec).
+function M.runtime_cleanup_load() — Carregado uma vez na conexão (handlers/shell/connection.luau::load_settings) — não faz parte do…
+function M.runtime_cleanup_save(config) — Grava a config (já no formato do protocolo, vinda do ViewModel).
+function M.runtime_cleanup_run_now() — Botão "Executar agora" (a confirmação é do ViewModel): roda os recursos marcados fora do horário…
+function M.update_check(force) — Pergunta ao daemon se há release mais nova (Command::CheckUpdate: só leitura, com cache de horas no…
+function update_check_now()
+function M.update_app_check() — Pergunta ao GitHub se há versão nova do app.
+local update_app_poll(is_zip) — Acompanha a instalação que o Rust faz numa thread (`app_update.install_start`): atualiza a barra e…
+function update_app_cancel() — Cancela o download em andamento (depois dele, a senha e a instalação não se cancelam).
+function update_app_apply() — Baixa o pacote, pede a senha (pkexec) e instala; ao fim reabre o app.
+local update_progress_text(update_progress) — Texto do que o daemon sabe sobre a atualização em curso ou a última tentativa…
+function M.update_load_progress()
+function update_apply() — Atualiza o daemon pelo app (Command::ApplyUpdate).
+function update_rollback() — Volta os binários para os do backup da última atualização (Command::UpdateRollback).
+function settings_tab_pick(id) — Item do menu vertical de Settings (home/settings.component.gv): abre a seção.
+
+### state_git.luau — Settings → Sync: a sincronização do estado de infra com um repositório git (Fases 6 e 7 de…
+function M.save(form) — Liga/desliga/configura.
+function state_git_clear() — Limpa a configuração do sync: modo `off` e sem repositório, branch nem conta.
+function state_git_sync_now() — "Sincronizar agora": commit pendente, fetch, aplicação do que veio de fora e push.
+function state_git_resume() — Depois de resolver à mão (por SSH): o daemon RELÊ a pasta e valida antes de voltar a andar.
+local resolve(choice, question)
+function state_git_resolve_remote()
+function state_git_resolve_local()
+function state_git_dismiss_removal(removal_id) — Esquece a marca "removido no git" (a pessoa decidiu manter o que ainda roda, ou já limpou).
+local set_allowed(index, allowed)
+function state_git_allow_finding(index) — Marca uma SUSPEITA da auditoria como "não é segredo" (certezas não podem).
+function state_git_block_again(index)
+
+## rustploy-gui/views/scripts/handlers/shell/
+
+### connection.luau — ciclo de vida da sessão: init (semeia o contexto), login/logout, configurações do daemon buscadas…
+local publish_saved_servers() — Publica `{label, value}` para o `<select>` de servidores salvos: o rótulo é o `host:porta` (para…
+local publish_access_key_target() — A linha "conecta em host:porta" sob o campo, e o item do select que corresponde ao token…
+local remember_server(url, token) — Salva/atualiza um par e o move pro topo da lista — o mais usado por último fica em primeiro, e é…
+function M.set_token(value) — Campo do token de conexão (cada tecla/colagem) e o `<select>` de servidores salvos, cujo valor é o…
+function M.forget() — Botão "Esquecer": remove da lista o servidor do token atual e limpa o campo.
+function init() — ── init: semeia o contexto para a UI pintar antes de qualquer dado ─────────
+local load_settings() — Configurações do daemon + provedores Git, buscados uma vez na conexão (não entram no snapshot para…
+local resolve_base(address) — O esquema de um `host:porta`: o token de conexão não o carrega.
+function connect() — on_submit/on_click do formulário de login: decodifica o token de conexão (base64 de…
+function disconnect() — Logout: nada da sessão anterior pode sobreviver em RAM — nem no `ctx` (o espelho do contexto do…
+function M.connect_with(token)
+
+### history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão "voltar" do mouse; o motor chama `on_back()`, em…
+local snapshot()
+local same(a, b)
+function History.push() — - Empilha o estado atual.
+function History.register(view, restore) — - Reabre a visão `view` pelo caminho do clique (ver o cabeçalho).
+function History.back() — - Volta uma visão.
+function History.drop(key, id) — - Esquece os retratos que apontam para `id` em `key` (o item foi removido).
+function History.clear()
+function History.size()
+
+### nav.luau — navegação da sidebar/tabs.
+local goto_view(view)
+function nav_deployments()
+function nav_deploy_engine()
+function nav_running()
+function nav_monitoring()
+function nav_schedules()
+function nav_ingress()
+function nav_volumes()
+function nav_infra()
+function nav_runtime()
+function nav_projects()
+function nav_settings()
+function state_git_open() — Botão "Abrir" do aviso do topo da sincronização com o git.
+function nav_support()
+function on_back() — Voltar uma visão: Backspace, Alt+← e o botão "voltar" do mouse (o motor chama `on_back` quando a…
+function nav(view) — Genérico p/ NavItem que usa action="nav" com value=target (se algum usar).
+function project_tab(tab_name) — Abas (TabButton dispara `project_tab:services`, `runtime_tab:images`, …).
+function runtime_tab(tab_name)
+function ingress_tab(tab_name) — Abas da tela Ingress: domains, ports, custom.
+function deploy_engine_tab(tab_name)
+function deploy_tab(tab_name)
+function tab(tab_name) — Abas do service detail e do healthcheck kind.
+function select_provider_tab(tab_name)
+
+### stream.luau — consumidor do SSE de /api/events: aplica o snapshot periódico (2s) e os eventos vivos do bus…
+local rebuild_lists() — Reconstrói as listas filtradas pela busca a partir do último snapshot — sem rede, para a busca…
+local update_open_project() — Cabeçalho + grade de serviços do projeto aberto (view=project_services).
+local refresh_jobs_summary_local() — Recomputa SÓ `ctx.jobs_summary`/`ctx.jobs_count` (tela global "Jobs") a partir do último snapshot…
+local refresh_deploy_engine_detail(active)
+function M.apply_update_info(update_info) — Preenche a aba Atualizações e o selo do Settings com um UpdateInfo.
+local apply_status_section(daemon_status) — Status do daemon (versão, uptime, contagem de serviços).
+local apply_engine_section(engine) — Deploy Engine: contadores, fila e o cronômetro do deploy em voo.
+local only_light_sections(changed)
+local refresh_now() — Refresh imediato após uma mutação: pega o snapshot completo num único RPC (o mesmo builder do SSE)…
+function deployments_clear_finished() — Limpeza em massa da tela Deployments: apaga (DeployDelete) todo deployment em estado terminal…
+local apply_bus_event(bus_event) — Eventos vivos do bus: métricas e transições de deploy.
+function M.open_stream()
