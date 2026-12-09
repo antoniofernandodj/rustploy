@@ -1,0 +1,157 @@
+# Plano: completar o MVVM da GUI, por área (começando por jobs)
+
+**Status (2026-12-09):** plano escrito, **nada implementado**. Aguarda aval do dono. Depende do que já existe:
+`docs/plano-viewmodel.md` (o motor e os formulários), `docs/plano-tipagem-viewmodel-sintaxe.md` (tipos) e a
+reorganização em camadas de `views/scripts/` (passos 1–3, no `AGENTS.md`).
+
+## Por que este plano existe (em linguagem simples)
+
+Hoje o MVVM entrou **só nas telas de formulário**. Medido no código em 2026-12-09:
+
+- 222 funções globais em `handlers/` (o `.gv` as chama pelo nome) contra 140 comandos de ViewModel;
+- das 60 telas com ViewModel, 54 só **delegam**: o ViewModel guarda o que se digita e chama o handler, que continua
+  sendo o dono do trabalho;
+- o `ctx` (a "mochila" de estado do app inteiro) declara 275 campos, num espaço de nomes único e plano.
+
+Isso funciona, mas tem três custos que já nos morderam: (1) para entender um botão é preciso abrir o `.gv`, um handler
+global e uns 5 campos do `ctx` espalhados; (2) funções globais dividem um espaço só e se sobrescrevem em silêncio;
+(3) o estado compartilhado mal alocado foi a origem de todos os bugs de campo de texto que tivemos (cursor que volta
+ao início, campo que não grava).
+
+Completar o MVVM **não muda o que o usuário vê**. O ganho é de manutenção: cada tela vira uma unidade (o `.gv`, o
+`.vm.luau` ao lado e o Model que fala com a API), testável sem montar o app.
+
+## O que significa "uma área está completa"
+
+Para cada área, a definição de pronto é a mesma:
+
+1. **Nenhum `.gv` da área chama função global** de `handlers/`: tudo é comando de ViewModel.
+2. A conversa com a API mora num **Model** (`domain/` ou `handlers/<área>/…_api.luau`) que **não toca no `ctx`** e não
+   abre toast nem diálogo: devolve o resultado, e o ViewModel decide o que mostrar.
+3. Os campos de `ctx` que só essa área usava **saem** do `ctx.d.luau`; sobra no `ctx` apenas o **estado de aplicação**
+   (a seleção atual, a navegação, o snapshot ao vivo), que não pertence a nenhuma tela.
+4. Os testes da área passam a testar o ViewModel (`viewmodel_test`) e o Model; os testes de tela continuam.
+5. `tests/layers.rs`, o lint e a linha de base do `glacier check` **não pioram**; o número de funções globais da área
+   vai a **zero**.
+6. **Smoke visual real** da área, com clique (ver F0 abaixo), antes de commitar o fim da área.
+
+## Medição por área (2026-12-09)
+
+| Área (`handlers/…`) | Arquivos | Linhas | Funções globais | Campos de `ctx` que toca | Observação |
+|---|---|---|---|---|---|
+| **jobs** | 7 | 1.852 | 27 | 31 | isolada; tem uma janela própria (motor à parte) |
+| platform (ingress, infra, runtime, deploy engine, registry) | 6 | 1.503 | 30 | 52 | telas independentes entre si |
+| settings | 5 | 1.565 | 26 | 66 | várias abas, algumas já com ViewModel |
+| projects | 9 | 2.054 | 32 | 55 | divide o painel de env com services e jobs |
+| services | 29 | 5.277 | 81 | 227 | a maior; muitas abas, deve ser feita aba por aba |
+| shell (nav, stream, connection, history) | 4 | 1.830 | 26 | 225 | **estado de aplicação**: precisa de uma store; por último |
+
+Ordem proposta: **jobs → platform → settings → projects → services → shell**. Razão: começar pelo que é isolado e
+pequeno prova o método com pouco risco; `services` e `shell` ficam para o fim porque tocam o estado compartilhado.
+
+## Regras do método (o que aprendemos nos bugs anteriores)
+
+Estas já custaram retrabalho; valem para toda a migração:
+
+- **Campo de texto não pode regredir.** Cada `input`/`textarea` migrado é conferido com digitação real (inclusive
+  renomear, onde o cursor foi para o início): nada de `key = nome` numa lista cujo item é renomeado, nada de `::value`
+  ligado a `computed` (o motor recusa).
+- **Estado do ViewModel só do que a tela edita.** O que vem do servidor (a lista de jobs, o job aberto) continua
+  entrando como `prop`; o ViewModel não vira cópia do snapshot.
+- **Migrar por substituição, não por reescrita.** Em cada passo o comando novo faz o que o handler fazia, o `.gv` passa
+  a chamá-lo, e só então o handler antigo é apagado. A cada passo os testes de tela e o `cargo test` ficam verdes.
+- **Nome de estado vaza para o widget** e `scope = parent` conta por nível (ver a memória
+  `glacier_viewmodel_armadilhas_de_binding`).
+- **Estado de aplicação não entra em ViewModel de tela.** Se uma tela precisa da seleção atual (`ctx.selected_job`), ela a
+  recebe como `prop`.
+
+## F0 — preparar o terreno (antes de qualquer área)
+
+Duas lacunas nos impedem de migrar com segurança:
+
+1. **A bancada de smoke visual se perdeu duas vezes** (ela morava em `target/tmp`, que é apagado). Recriar e **guardar
+   dentro do repositório**, em `tools/smoke/` (Xvfb sem gerenciador de janelas, daemon de teste isolado, proxy, o
+   `ui.py` de clique, config e banco semente), com um `README` de três comandos. Sem isso, "smoke" fica sendo promessa.
+2. **Testes de caracterização das globais que vão sumir.** Para cada função global da área, um teste que chama a
+   global e afirma o efeito (o `rpc` mandado, o `ctx` resultante). Assim, quando o comando do ViewModel a substituir,
+   o mesmo teste (trocando o ponto de entrada) prova que o comportamento não mudou.
+
+## Jobs, fase a fase
+
+**O que existe hoje** (`handlers/jobs/` e arredores):
+
+| Arquivo | Linhas | Papel |
+|---|---|---|
+| `jobs.luau` | 375 | ações do cartão: rodar, cancelar, ativar/pausar, aquecer, reconstruir, apagar, abrir logs; abre a janela de novo job |
+| `job_screen.luau` | 252 | tela de um job: abas, voltar, nome e descrição editados no lugar |
+| `job_env_actions.luau` + `job_env_core.luau` | 58 + 768 | env e segredos de um job (usados também pela janela de novo job) |
+| `job_config.luau` | 318 | formulário de configuração do job (Git, compose, recorrência) |
+| `new_job.luau` + `new_job_window.luau` | 58 + 181 | assistente "Novo job", numa **janela com motor próprio** |
+
+Telas: `components/job_card`, `shell/job` (a tela do job), `shell/project_jobs`, `home/schedules`, `service/jobs`
+(aba Jobs do serviço), `components/job_env_panel`, `components/job_config` e `components/job_form`. Já têm ViewModel:
+`job_form`, `job_title`, `job_description`, `new_job_env_add`, `new_job_env_row`. Testes que existem:
+`tests/handlers/jobs.test.luau`, `tests/windows/new_job.test.luau`, `tests/handlers/env_rows.test.luau`.
+
+**J1 — Model de jobs.** Extrair de `jobs.luau` as chamadas à API (`JobRunNow`, `JobRunCancel`, `JobToggle`, `JobDelete`,
+`JobRebuild`, `JobWarm`) para `domain/jobs_api.luau`, sem `ctx`, sem toast. As globais de `jobs.luau` passam a ser
+cascas finas sobre o Model. *Pronto quando:* o Model tem testes próprios e os de `jobs.test.luau` seguem verdes.
+
+**J2 — ViewModel do cartão de job** (`components/job_card`). Os 7 botões do cartão (`job_run_now`, `job_run_cancel`,
+`job_toggle`, `job_warm`, `job_rebuild`, `job_delete`, `open_job_logs_window`, `job_open`) viram comandos do
+ViewModel, com o `job_id` vindo como `prop`. As confirmações (apagar, reconstruir) continuam no comando.
+*Pronto quando:* `job_card.component.gv` não chama nenhuma global e o cartão funciona nas três telas que o usam.
+
+**J3 — Tela do job** (`shell/job`). `job_tab`, `job_back`, ações do cabeçalho e as abas viram um ViewModel da tela;
+`job_title`/`job_description` (que já são ViewModels) deixam de delegar para `job_screen.luau`. O estado de
+**aplicação** (`ctx.selected_job`, `ctx.job_section`) **não** entra: continua no `ctx` e chega como `prop`.
+*Pronto quando:* `job_screen.luau` perde as 7 globais e fica só com o que é carregamento de dados.
+
+**J4 — Painel de env do job** (`components/job_env_panel`). As 11 globais de `job_env_actions.luau`
+(`job_env_delete`, `job_env_to_secret`, `job_secret_reveal`…) viram comandos de um ViewModel do painel. O
+`job_env_core.luau` (768 linhas) é dividido: a parte que fala com a API vira Model; a que monta linhas e estado de
+edição vira o ViewModel. **Cuidado:** o mesmo painel existe em projetos e serviços (`add_env_form` já tem uma
+`scope` job/project/service). Por isso o J4 define a interface do ViewModel **já pensando em `scope`**, para
+projects e services reaproveitarem depois, mas só migra o de jobs. É a fase de maior risco (campos de texto, edição no
+lugar, renomear).
+
+**J5 — Janela "Novo job"** (`new_job_window` + `new_job.luau`). É um motor isolado (recebe os dados semeados por
+`open_window`), então é a parte mais fácil de isolar: o assistente de passos (`ctx.new_job_step`, o filtro de serviços,
+o projeto-alvo, as envs do rascunho) vira o ViewModel da janela. Os ~20 campos `ctx.new_job_*` saem.
+
+**J6 — Fechamento.** Apagar as globais que sobraram, tirar os campos do `ctx.d.luau`, atualizar a linha de base do
+lint e o `AGENTS.md`, regenerar o índice, e rodar o smoke de ponta a ponta (criar um job, rodar, ver execuções, editar
+env, apagar, e o assistente de novo job).
+
+**Estimativa de tamanho:** J1 e J2 pequenos; J3 e J5 médios; **J4 grande** (é o que concentra o risco). Cada fase é
+um commit próprio, testado, e **nenhuma fase precisa de release sozinha**.
+
+## Depois de jobs
+
+Cada área repete o ciclo (Model → ViewModel da tela → fechamento), usando o que jobs deixar pronto, especialmente o
+painel de env com `scope`:
+
+- **platform:** uma tela por vez (Ingress, Infra, Runtime, Deploy Engine, Registry), todas independentes.
+- **settings:** por aba; Manutenção, Backups e Git já têm ViewModel e só precisam parar de delegar.
+- **projects:** reaproveita o painel de env de jobs; `projects.luau` (17 globais) é o maior arquivo.
+- **services:** aba por aba (já está dividido em `detail/`), a maior e a mais arriscada por causa do `ctx` (227 campos).
+- **shell:** exige a **store de aplicação** (seleção atual, navegação, snapshot ao vivo). É a única peça nova de
+  arquitetura; fica por último porque só se sabe o desenho certo depois de ver o que as outras áreas realmente
+  precisam do estado compartilhado.
+
+## Riscos
+
+- **Comportamento muda sem querer.** Mitigação: testes de caracterização (F0) e migrar por substituição.
+- **Regressão em campo de texto.** Mitigação: conferir digitação real em cada input; o `viewmodel_test` não pega
+  problema de cursor, só o smoke visual pega.
+- **O ViewModel vira o novo handler gigante.** Mitigação: a API fica no Model; um ViewModel que passe de ~150 linhas
+  é sinal de que a tela deve ser dividida em componentes.
+- **Custo.** São ~14 mil linhas de handlers no total; jobs (1.852) é a medida de calibragem. Depois de jobs vale
+  reestimar o resto com o tempo real gasto.
+
+## O que preciso de você
+
+1. **Aval para começar por F0 + jobs** (J1 a J6), em commits pequenos, sem push nem release até você dizer.
+2. **Confirmar a regra do `ctx`:** estado de aplicação (seleção, navegação, snapshot) fica no `ctx` por enquanto e só
+   ganha uma store no fim (área *shell*).
+3. **Confirmar o smoke:** posso criar `tools/smoke/` no repositório (a bancada passa a ser versionada).

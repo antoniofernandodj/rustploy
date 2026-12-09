@@ -15,6 +15,8 @@ Em `docs/` ficaram só os guias de referência e os planos que ainda não termin
 - [ ] **GUI: tipos de ponta a ponta e ViewModel nas demais telas** (começando pelos serviços). Plano em
   `docs/plano-tipagem-viewmodel-sintaxe.md`: F0, F1.1 e F1.2 saíram na v0.1.127. Próximo: F1.3–F1.5 (motor; a F1.5
   pede o seu aval) ou F2 (tipar props e `ctx`).
+- [ ] **GUI: completar o MVVM por área, começando por jobs** (222 funções globais em `handlers/` ainda, 54 de 60 ViewModels
+  só delegam). Plano em `docs/plano-mvvm-por-area.md`; aguarda o aval do dono (F0 bancada de smoke versionada + J1–J6).
 - [ ] **Podman e Docker no mesmo servidor: nenhum contêiner sai para a internet.** Visto no itemize-ms em 2026-12-01:
   o Docker (sobra de antes da migração para o Podman) seguia ativo e punha `-P FORWARD DROP` no iptables; o tráfego de
   saída das redes `rp_net_*` do Podman era descartado (o TDO não alcançava o Flow; SMTP e SEFAZ também não sairiam).
