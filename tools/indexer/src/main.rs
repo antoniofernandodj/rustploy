@@ -330,27 +330,28 @@ fn check_handlers(root: &Path, files: &[String], errors: &mut Vec<String>) {
         .filter(|p| ext_of(p) == "luau")
         .flat_map(|p| script::luau_globals(&read(p)))
         .collect();
+    // Os comandos do ViewModel de um `.gv`, embutido ou no `.vm.luau` ao lado.
+    let commands_of = |path: &String, text: &str| match script::gv_viewmodel_inline(text) {
+        Some(corpo) => script::vm_commands(&corpo),
+        None => script::gv_viewmodel(text)
+            .map(|src| {
+                let dir = Path::new(path.as_str()).parent().unwrap_or(Path::new(""));
+                script::vm_commands(&read(&dir.join(src).to_string_lossy().into_owned()))
+            })
+            .unwrap_or_default(),
+    };
     // Um `component(scope = parent)` chama comandos do ViewModel de quem o usa:
     // vale qualquer comando de qualquer `.gv`.
     let from_parents: std::collections::BTreeSet<String> = files
         .iter()
         .filter(|p| ext_of(p) == "gv")
-        .filter_map(|p| script::gv_viewmodel_inline(&read(p)))
-        .flat_map(|body| script::vm_commands(&body))
+        .flat_map(|p| commands_of(p, &read(p)))
         .collect();
     // (arquivo, handler): o mesmo handler em dois `.gv` conta duas vezes.
     let mut missing: Vec<String> = Vec::new();
     for path in files.iter().filter(|p| ext_of(p) == "gv" && area_of(p).is_some()) {
         let text = read(path);
-        let commands = match script::gv_viewmodel_inline(&text) {
-            Some(corpo) => script::vm_commands(&corpo),
-            None => script::gv_viewmodel(&text)
-                .map(|src| {
-                    let dir = Path::new(path.as_str()).parent().unwrap_or(Path::new(""));
-                    script::vm_commands(&read(&dir.join(src).to_string_lossy().into_owned()))
-                })
-                .unwrap_or_default(),
-        };
+        let commands = commands_of(path, &text);
         for handler in script::gv_handlers(&text).0 {
             let inherited = text.contains("component(scope = parent)")
                 && from_parents.contains(&handler);

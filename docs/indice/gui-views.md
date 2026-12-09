@@ -19,6 +19,9 @@ motor: notifications.toggle, tray.open, tray.quit
 props: owner, server, caption
 handlers: flip
 
+### accept_links_toggle.vm.luau
+comandos: flip
+
 ## rustploy-gui/views/components/add_env_form/
 
 ### add_env_form.component.gv — "Nova variável" do projeto, do serviço ou do job.
@@ -26,12 +29,18 @@ handlers: flip
 props: scope, owner
 handlers: submit, use_secret
 
+### add_env_form.vm.luau
+comandos: use_secret, submit
+
 ## rustploy-gui/views/components/add_secret_form/
 
 ### add_secret_form.component.gv — "Novo secret" do projeto, do serviço ou do job.
 <component>
 props: scope, owner
 handlers: submit
+
+### add_secret_form.vm.luau
+comandos: submit
 
 ## rustploy-gui/views/components/badge/
 
@@ -46,6 +55,9 @@ props: color, label
 props: scope, owner, server, revision
 handlers: cancel, save
 
+### dotenv_editor.vm.luau
+comandos: save, cancel
+
 ## rustploy-gui/views/components/env_row/
 
 ### env_row.component.gv — Uma variável de ambiente editável no lugar (projeto, serviço ou job): chave e valor sem borda…
@@ -57,7 +69,6 @@ handlers: save, undo
 local decode(value)
 local form(vm)
 local changes(vm) — O que mudou em relação ao gravado: a chave nova (ou nil) e o valor novo.
-local write(scope, key, rename_to, new_value) — Quem grava: o job tem o seu (job_env_core), projeto e serviço dividem um.
 local load(vm)
 comandos: undo, save
 
@@ -67,6 +78,9 @@ comandos: undo, save
 <component>
 handlers: copy_text, save, show
 
+### export_actions.vm.luau
+comandos: save, show, copy_text
+
 ## rustploy-gui/views/components/filter_flag/
 
 ### filter_flag.component.gv — Um filtro de lista (checkbox).
@@ -74,12 +88,18 @@ handlers: copy_text, save, show
 props: flag, caption
 handlers: flip
 
+### filter_flag.vm.luau
+comandos: flip
+
 ## rustploy-gui/views/components/infra_move_picker/
 
 ### infra_move_picker.component.gv — "Mover um serviço para a Infra".
 <component>
 props: session
 handlers: pick
+
+### infra_move_picker.vm.luau
+comandos: pick
 
 ## rustploy-gui/views/components/job_card/
 
@@ -105,6 +125,9 @@ handlers: pick_kind, pick_provider, pick_repo, pick_source
 props: owner, server, revision
 handlers: change
 
+### job_description.vm.luau
+comandos: change
+
 ## rustploy-gui/views/components/job_env_panel/
 
 ### job_env_panel.component.gv — Painel das envs e dos secrets de UM job, com os mesmos botões da aba Environment do serviço.
@@ -122,12 +145,18 @@ imports: JobConfig, NewJobEnvAdd, NewJobEnvRow
 usa: JobConfig, NewJobEnvRow
 handlers: create, new_job_back, new_job_env_delete, save
 
+### job_form.vm.luau
+comandos: pick_source, pick_provider, pick_repo, pick_kind, create, save
+
 ## rustploy-gui/views/components/job_title/
 
 ### job_title.component.gv — Título editável do job.
 <component>
 props: owner, server, revision
 handlers: change
+
+### job_title.vm.luau
+comandos: change
 
 ## rustploy-gui/views/components/loading_row/
 
@@ -142,12 +171,17 @@ props: note
 props: value
 handlers: copy_ctx
 
+### manual_command.vm.luau
+
 ## rustploy-gui/views/components/move_target_picker/
 
 ### move_target_picker.component.gv — Seletor do serviço de destino.
 <component>
 props: owner
 handlers: pick
+
+### move_target_picker.vm.luau
+comandos: pick
 
 ## rustploy-gui/views/components/nav_item/
 
@@ -161,6 +195,9 @@ props: label, icon, target, action, badge, extra
 <component>
 handlers: add, use_secret
 
+### new_job_env_add.vm.luau
+comandos: use_secret, add
+
 ## rustploy-gui/views/components/new_job_env_row/
 
 ### new_job_env_row.component.gv — Uma variável do job novo, editável no lugar.
@@ -168,11 +205,17 @@ handlers: add, use_secret
 props: var_number, secret, from_secret, stamp
 handlers: type_key, type_value
 
+### new_job_env_row.vm.luau
+comandos: type_key, type_value
+
 ## rustploy-gui/views/components/new_project_fields/
 
 ### new_project_fields.component.gv — Campos da janela "Novo projeto".
 <component>
 handlers: cancel, submit
+
+### new_project_fields.vm.luau
+comandos: submit
 
 ## rustploy-gui/views/components/picker_row/
 
@@ -194,12 +237,18 @@ handlers: delete_project, open_project
 props: owner, server, revision
 handlers: change
 
+### project_description.vm.luau
+comandos: change
+
 ## rustploy-gui/views/components/project_title/
 
 ### project_title.component.gv — Nome do projeto, no cabeçalho.
 <component>
 props: owner, server, revision
 handlers: change
+
+### project_title.vm.luau
+comandos: change
 
 ## rustploy-gui/views/components/prune_bar/
 
@@ -208,12 +257,18 @@ handlers: change
 props: kind, caption
 handlers: clean
 
+### prune_bar.vm.luau
+comandos: clean
+
 ## rustploy-gui/views/components/registry_token_steps/
 
 ### registry_token_steps.component.gv — Os dois passos da janela "Novo token do registry": pedir e revelar.
 <component>
 handlers: copy_login, submit
 motor: window.close
+
+### registry_token_steps.vm.luau
+comandos: submit, copy_login
 
 ## rustploy-gui/views/components/running_card/
 
@@ -230,6 +285,9 @@ handlers: copy_webhook, open_service, running_deploy, running_toggle_reveal, ser
 props: scope, secret, revision
 handlers: change
 
+### secret_name.vm.luau
+comandos: change
+
 ## rustploy-gui/views/components/service_card/
 
 ### service_card.component.gv — Card de serviço da aba "Serviços" de um projeto — o análogo do ProjectCard.
@@ -245,12 +303,18 @@ handlers: copy_container_id, copy_container_name, open_export_window, open_servi
 props: owner, server, revision
 handlers: change
 
+### service_description.vm.luau
+comandos: change
+
 ## rustploy-gui/views/components/service_title/
 
 ### service_title.component.gv — Título editável do serviço.
 <component>
 props: owner, server, revision
 handlers: change
+
+### service_title.vm.luau
+comandos: change
 
 ## rustploy-gui/views/components/stat_card/
 
@@ -289,11 +353,17 @@ props: name, description, logo, logo_kind, action
 <component>
 handlers: type_term
 
+### template_search.vm.luau
+comandos: type_term
+
 ## rustploy-gui/views/components/top_search/
 
 ### top_search.component.gv — A busca da barra superior (filtra as listas).
 <component>
 handlers: type_query
+
+### top_search.vm.luau
+comandos: type_query
 
 ## rustploy-gui/views/components/warm_toggle/
 
@@ -302,12 +372,18 @@ handlers: type_query
 props: owner, server, caption, locked
 handlers: flip
 
+### warm_toggle.vm.luau
+comandos: flip
+
 ## rustploy-gui/views/components/webhook_url/
 
 ### webhook_url.component.gv — A URL do webhook num campo só de leitura, com o Copiar colado.
 <component>
 props: url
 handlers: copy_url
+
+### webhook_url.vm.luau
+comandos: copy_url
 
 ## rustploy-gui/views/home/
 
@@ -322,6 +398,9 @@ views: running, monitoring, ingress, deploy_engine, docker, volumes, infra, sett
 <component>
 props: session
 handlers: mount, volumes_adopt_cancel
+
+### adopt_volume.vm.luau
+comandos: mount
 
 ## rustploy-gui/views/home/deploy_engine/
 
@@ -403,6 +482,9 @@ handlers: registry_close_repo, registry_gc, registry_open_repo, registry_open_to
 props: saved_enabled, saved_keep_last
 handlers: save
 
+### retention_form.vm.luau
+comandos: save
+
 ## rustploy-gui/views/home/docker/volumes/
 
 ### volumes.component.gv — Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela stack Compose) ou, se o…
@@ -444,12 +526,18 @@ imports: RouteRule
 usa: RouteRule
 handlers: add_rule, close, forward, pick_project, redirect, save
 
+### route_editor.vm.luau
+comandos: pick_project, forward, redirect, add_rule, close, save
+
 ## rustploy-gui/views/home/route_rule/
 
 ### route_rule.component.gv — Uma regra de caminho da rota.
 <component>
 props: rule_number, stamp, removable
 handlers: pick_service, remove, toggle_strip, type_path, type_port
+
+### route_rule.vm.luau
+comandos: type_path, pick_service, type_port, toggle_strip, remove
 
 ## rustploy-gui/views/home/running/
 
@@ -517,6 +605,9 @@ handlers: infra_download, recovery_key_open, state_git_allow_finding, state_git_
 props: saved_mode, saved_remote, saved_branch, saved_provider_id
 handlers: save, state_git_clear, state_git_sync_now
 
+### gitsync_form.vm.luau
+comandos: save
+
 ## rustploy-gui/views/home/settings/language/
 
 ### language.component.gv — Idioma: escolha do idioma da interface (antes ficava na barra do topo e no login).
@@ -550,12 +641,18 @@ handlers: recover_cancel, recover_run
 <component>
 handlers: load_kit, start
 
+### recover_form.vm.luau
+comandos: load_kit, start
+
 ## rustploy-gui/views/home/settings/recovery_file_form/
 
 ### recovery_file_form.component.gv — O que vai no arquivo de recuperação junto com a chave (parte do que o Git Sync usa).
 <component>
 props: saved_remote, saved_branch, saved_provider_id
 handlers: generate
+
+### recovery_file_form.vm.luau
+comandos: generate
 
 ## rustploy-gui/views/home/settings/recoverykey/
 
@@ -586,6 +683,9 @@ handlers: copy_ctx
 props: saved_email, saved_registry_domain
 handlers: save
 
+### web_form.vm.luau
+comandos: save
+
 ## rustploy-gui/views/home/volumes/
 
 ### volumes.component.gv — Tela Volumes (handlers/volumes.luau): os volumes que guardam dados, com quem monta cada um (serviço…
@@ -610,6 +710,9 @@ props: seed
 imports: ManualCommand
 usa: ManualCommand
 handlers: forget, language_select_english, language_select_portuguese, submit, type_token, update_app_apply, update_app_cancel
+
+### login.vm.luau
+comandos: type_token, forget, submit
 
 ## rustploy-gui/views/main_window/
 
@@ -661,6 +764,9 @@ handlers: new_service_back, new_service_broker, new_service_cancel, new_service_
 props: kind
 handlers: create_application
 
+### app_form.vm.luau
+comandos: create_application
+
 ## rustploy-gui/views/new_service/database_form/
 
 ### database_form.component.gv — Novo banco, broker ou storage do tipo escolhido no passo anterior.
@@ -668,11 +774,17 @@ handlers: create_application
 props: session, default_db_name, default_user
 handlers: create
 
+### database_form.vm.luau
+comandos: create
+
 ## rustploy-gui/views/new_service/import_form/
 
 ### import_form.component.gv — Passo "Importar" do assistente: o que se digita é do ViewModel; o relatório da análise é do…
 <component>
 handlers: analyze, choose, clear, create, pick_file, use_provider
+
+### import_form.vm.luau
+comandos: analyze, pick_file, clear, create, choose, use_provider
 
 ## rustploy-gui/views/new_service/template_form/
 
@@ -683,12 +795,18 @@ imports: TemplateVar
 usa: TemplateVar
 handlers: submit
 
+### template_form.vm.luau
+comandos: submit
+
 ## rustploy-gui/views/new_service/template_var/
 
 ### template_var.component.gv — Uma variável de template.
 <component>
 props: var_number, var_label, var_hint, stamp
 handlers: type_value
+
+### template_var.vm.luau
+comandos: type_value
 
 ## rustploy-gui/views/new_service_window/
 
@@ -729,6 +847,9 @@ handlers: consumer_delete, dependency_delete
 <component>
 props: session, saved_enabled, saved_kind, saved_hours, saved_time, saved_weekday, saved_keep, saved_stop
 handlers: save
+
+### backup_policy.vm.luau
+comandos: save
 
 ## rustploy-gui/views/service/connection/
 
@@ -780,6 +901,9 @@ comandos: add_domain, remove_domain, add_tcp_port, toggle_tcp_tls, remove_tcp_po
 props: session, saved_env, saved_limit, saved_timeout
 handlers: save, shared_database_edit_cancel
 
+### edit_shared_database.vm.luau
+comandos: save
+
 ## rustploy-gui/views/service/environment/
 
 ### environment.component.gv — Environment
@@ -795,6 +919,9 @@ handlers: env_delete, env_export, env_reorder, env_text_toggle, env_to_project, 
 props: session, encrypt_default
 handlers: export
 
+### export_data.vm.luau
+comandos: export
+
 ## rustploy-gui/views/service/general/
 
 ### general.component.gv — General (source / build, editável)
@@ -804,6 +931,9 @@ imports: GeneralCompose, GeneralGit, GeneralGitea, GeneralRegistry, GeneralZip, 
 usa: LoadingRow, TabButton
 abas: git, zip, registry, gitea
 handlers: save, select_provider_tab
+
+### general.vm.luau
+comandos: save_compose, revert_compose, insert_volume, pick_account, pick_image_repo, pick_image_tag, pick_repo, save, upload_zip
 
 ## rustploy-gui/views/service/general_compose/
 
@@ -842,12 +972,20 @@ handlers: archive_upload_cancel, save, upload_zip
 props: service_id, saved, kinds
 handlers: save
 
+### healthcheck.vm.luau — aba Healthcheck: os campos em edição.
+local services()
+local saved(vm)
+comandos: save
+
 ## rustploy-gui/views/service/infra_grant/
 
 ### infra_grant.component.gv — Dar a um projeto acesso a um item da Infra (banco, vhost, bucket ou a instância).
 <component>
 props: service_id
 handlers: grant
+
+### infra_grant.vm.luau
+comandos: grant
 
 ## rustploy-gui/views/service/jobs/
 
@@ -864,6 +1002,9 @@ handlers: job_open, open_new_job_for_service, pre_deploy_check_delete, pre_deplo
 props: session
 handlers: add, cancel, edit, link_delete, pick_target
 
+### links.vm.luau
+comandos: pick_target, edit, cancel, add
+
 ## rustploy-gui/views/service/logs/
 
 ### logs.component.gv — Aba Logs do detalhe do serviço (importada por service.component.gv).
@@ -877,6 +1018,9 @@ handlers: log_exec_delete, log_exec_delete_selected, log_exec_open, log_exec_tog
 props: service_id, default_database
 handlers: migration_discard, migration_refresh, migration_rollback, start
 
+### migrar.vm.luau
+comandos: start
+
 ## rustploy-gui/views/service/new_shared_database/
 
 ### new_shared_database.component.gv — Novo database num servidor compartilhado, para um projeto consumidor.
@@ -884,12 +1028,18 @@ handlers: migration_discard, migration_refresh, migration_rollback, start
 props: service_id
 handlers: create
 
+### new_shared_database.vm.luau
+comandos: create
+
 ## rustploy-gui/views/service/pick_and_add/
 
 ### pick_and_add.component.gv — Escolher um item e adicioná-lo: dependência, consumidor ou job de pré-deploy.
 <component>
 props: kind, service_id, count, label
 handlers: submit_consumer, submit_dependency, submit_pre_deploy
+
+### pick_and_add.vm.luau
+comandos: submit_dependency, submit_consumer, submit_pre_deploy
 
 ## rustploy-gui/views/service/runtime/
 
@@ -900,12 +1050,20 @@ imports: WarmToggle
 usa: WarmToggle
 handlers: save
 
+### runtime.vm.luau — o formulário de execução da aba Avançado (réplicas, comando, autostart, auto-deploy).
+local services()
+local saved(vm)
+comandos: save
+
 ## rustploy-gui/views/service/volume_attach/
 
 ### volume_attach.component.gv — O formulário "montar volume" da aba Data: um volume existente (ou um nome novo), o caminho no…
 <component>
 props: service_id
 handlers: attach
+
+### volume_attach.vm.luau — o formulário "montar volume" da aba Data: o volume existente (ou um nome novo), o caminho no…
+comandos: attach
 
 ## rustploy-gui/views/service_export_window/
 
@@ -949,6 +1107,9 @@ handlers: deployments_clear_finished
 props: session, name_hint
 handlers: confirm_destroy, environment_destroy_cancel
 
+### destroy_environment.vm.luau
+comandos: confirm_destroy
+
 ## rustploy-gui/views/shell/job/
 
 ### job.component.gv — Tela de um job (view = job), com a estrutura da tela de serviço.
@@ -963,6 +1124,9 @@ handlers: job_back, job_delete, job_rebuild, job_run_cancel, job_run_now, job_ta
 ### new_environment.component.gv — O nome do ambiente novo e o botão de criar.
 <component>
 handlers: create
+
+### new_environment.vm.luau
+comandos: create
 
 ## rustploy-gui/views/shell/project_databases/
 

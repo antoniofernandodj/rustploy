@@ -513,11 +513,10 @@ chama, como Node.js):
 
 - **Model** (`views/scripts/models/<assunto>.luau`): fala com a API e transforma o dado. Não escreve no
   `ctx`, não abre toast nem diálogo; devolve o resultado. Testado em `tests/models/`.
-- **ViewModel** (glacier-ui 0.180: **no próprio `.component.gv`**, num `viewmodel { return { state = …, commands = … } }` no nível do
-  `component`, ao lado do `resources` (que é só de recursos): Luau normal entre chaves): o que é da tela — o que se digita, a validação e os comandos. Até umas 60 linhas fica inline; um
-  ViewModel grande (centenas de linhas) vai para `<nome>.vm.luau` ao lado, ligado por `viewmodel(src = …)`. Os dois
-  têm a mesma semântica; `glacier check` confere ambos. Testado em `tests/viewmodel/` montando a tela
-  (`tela:vm("Nome", n)`) ou `viewmodel_test("views/x.component.gv")`. O topo é puro: `require` de Model e helpers;
+- **ViewModel** (sempre num `<nome>.vm.luau` na pasta do componente, ligado por `viewmodel(src = "<nome>.vm.luau")`
+  no nível do `component`, qualquer que seja o tamanho; o motor também aceita `viewmodel { … }` embutido, mas aqui
+  não se usa): o que é da tela — o que se digita, a validação e os comandos. `glacier check` confere. Testado em
+  `tests/viewmodel/` montando a tela (`tela:vm("Nome", n)`) ou `viewmodel_test("views/x/x.vm.luau")`. O topo é puro: `require` de Model e helpers;
   os handlers são pedidos **dentro** do comando.
 - Ficam no `ctx` global: sessão e conexão, navegação (`screen`, `view`, `tab`), seleção
   (`selected_service`) e o dado de snapshot que várias telas leem (chega ao componente por `props`).
