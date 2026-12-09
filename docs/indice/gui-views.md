@@ -541,7 +541,7 @@ handlers: ingress_tab, route_delete, route_edit, route_new
 local store()
 local state()
 local load_routes() — Recarrega a lista de rotas (depois de apagar).
-local open_editor(route)
+local open_editor(vm, route)
 function H.ingress_tab(tab_name) — Abas da tela Ingress: domains, ports, custom.
 comandos: ingress_tab, route_new, route_edit, route_delete
 
@@ -604,6 +604,7 @@ comandos: runtime_tab
 
 ### containers.component.gv — Containers — um por serviço gerido pelo Rustploy (ligação com projeto/serviço é direta, já que o…
 <component>
+props: rev
 imports: StateCell
 usa: StateCell
 handlers: runtime_prune_containers, runtime_remove_container, runtime_stop_container
@@ -614,12 +615,14 @@ local runtime_api()
 local confirmed(title, message, label)
 local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
 local pruned(ok, response)
+local rows() — A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
 comandos: runtime_prune_containers, runtime_remove_container, runtime_stop_container
 
 ## rustploy-gui/views/home/runtime/images/
 
 ### images.component.gv — Images — projeto/serviço é melhor esforço (inferido pela tag; imagens manuais/de terceiros ficam…
 <component>
+props: rev
 imports: FilterFlag, PruneBar, StateCell
 usa: FilterFlag, PruneBar, StateCell
 handlers: runtime_remove_image
@@ -629,12 +632,14 @@ local api()
 local runtime_api()
 local confirmed(title, message, label)
 local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
+local rows() — A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
 comandos: runtime_remove_image
 
 ## rustploy-gui/views/home/runtime/networks/
 
 ### networks.component.gv — Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
 <component>
+props: rev
 imports: FilterFlag, StateCell
 usa: FilterFlag, StateCell
 handlers: runtime_prune_networks, runtime_remove_network
@@ -644,6 +649,7 @@ local api()
 local runtime_api()
 local confirmed(title, message, label)
 local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
+local rows() — A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
 comandos: runtime_prune_networks, runtime_remove_network
 
 ## rustploy-gui/views/home/runtime/registry/
@@ -678,6 +684,7 @@ comandos: save
 
 ### volumes.component.gv — Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela stack Compose) ou, se o…
 <component>
+props: rev
 imports: FilterFlag, PruneBar, StateCell
 usa: FilterFlag, PruneBar, StateCell
 handlers: runtime_remove_volume
@@ -687,6 +694,7 @@ local api()
 local runtime_api()
 local confirmed(title, message, label)
 local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
+local rows() — A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
 comandos: runtime_remove_volume
 
 ## rustploy-gui/views/home/schedules/
@@ -760,7 +768,7 @@ function H.state_git_dismiss_removal(removal_id) — Esquece a marca "removido n
 function H.set_allowed(index, allowed)
 function H.state_git_allow_finding(index) — Marca uma SUSPEITA da auditoria como "não é segredo" (certezas não podem).
 function H.state_git_block_again(index)
-function H.infra_download()
+function H.infra_download(vm)
 comandos: recovery_key_open, infra_download, state_git_resume, state_git_resolve_remote, state_git_resolve_local, state_git_dismiss_removal, state_git_allow_finding, state_git_block_again
 
 ## rustploy-gui/views/home/settings/gitsync_form/
@@ -885,7 +893,7 @@ props: saved_email, saved_registry_domain
 handlers: save
 
 ### web_form.vm.luau
-function H.save(typed_email, typed_registry_domain) — Settings → Web Server → Salvar.
+function H.save(ctx, vm, typed_email, typed_registry_domain) — Settings → Web Server → Salvar.
 comandos: save
 
 ## rustploy-gui/views/home/volumes/
@@ -900,7 +908,7 @@ handlers: volumes_adopt, volumes_refresh, volumes_remove
 local volumes()
 function H.application_service_options()
 function H.volumes_refresh()
-function H.volumes_adopt(volume_name)
+function H.volumes_adopt(vm, volume_name)
 comandos: volumes_refresh, volumes_adopt, volumes_remove
 
 ## rustploy-gui/views/log_window/
@@ -1026,7 +1034,7 @@ function H.options_for(status_entry)
 function H.nonempty(values)
 function H.build_import_request(form, dry_run)
 function H.load_providers(api)
-function H.render_providers()
+function H.render_providers(form)
 function H.show_report(form, report)
 function H.analyze_core(form) — Pré-visualização (nada é gravado).
 function H.analyze(form)
@@ -1071,6 +1079,7 @@ motor: window.close, window.drag, window.minimize
 
 ### service.component.gv — Detalhe de um serviço: cabeçalho com ações (deploy, stop, reload) e as abas General (fonte)…
 <component>
+props: spec, api_url
 imports: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDescription, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceJobsTab, ServiceLogsTab, ServiceMigrarTab, ServiceTitle, TabButton
 usa: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDescription, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceJobsTab, ServiceLogsTab, ServiceMigrarTab, ServiceTitle, TabButton, rp-badge
 abas: general, connection, environment, domains, migrar, dados, databases, access, deployments, jobs, healthcheck, logs, advanced
@@ -1079,7 +1088,7 @@ handlers: nav_infra, open_export_window, open_logs_window, open_project, service
 ### service.vm.luau — os botões da tela; a lógica está nos handlers.
 local projects()
 local bundle()
-local execution_logs()
+local spec_of(vm) — O spec chega como prop (JSON no `ctx`).
 local nav()
 function H.service_lifecycle(command, message)
 function H.service_deploy()
@@ -1108,6 +1117,7 @@ comandos: infra_release, infra_remove, infra_revoke
 
 ### advanced.component.gv — Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências (ordem de subida) e…
 <component>
+props: spec, service_id
 imports: AcceptLinksToggle, AdvancedRuntimeForm, LinkPanel, PickAndAdd
 usa: AcceptLinksToggle, AdvancedRuntimeForm, LinkPanel, PickAndAdd
 handlers: consumer_delete, dependency_delete
@@ -1115,6 +1125,8 @@ handlers: consumer_delete, dependency_delete
 ### advanced.vm.luau — os botões da tela; a lógica está nos handlers.
 function H.consumer_delete(consumer_id)
 function H.dependency_delete(dependency_id)
+local spec_of(vm)
+local project_services(vm) — Os outros serviços do projeto, do snapshot (os candidatos a dependência).
 comandos: consumer_delete, dependency_delete
 
 ## rustploy-gui/views/service/backup_policy/
@@ -1132,14 +1144,20 @@ comandos: save
 
 ### connection.component.gv — Connection (valores copiáveis)
 <component>
+props: spec, service_id, api_url
 usa: rp-badge
-handlers: copy_ctx, shared_disable, shared_enable
+handlers: copy_value, shared_disable, shared_enable
 
 ### connection.vm.luau — os botões da tela; a lógica está nos handlers.
-local copy()
+local spec_of(vm) — O spec chega como prop (JSON no `ctx`).
+local primary_route(spec) — Rota primária: a primeira de `domains`, senão o `domain` legado.
+local merged_env(spec) — Env do projeto + do serviço (o serviço primeiro: o primeiro match por chave vale).
+local external_url(vm)
+local running_containers(vm) — Containers reais em execução: o snapshot anexa a lista a cada serviço.
+local load_internal_url(vm) — A URL interna vem pronta do daemon (host real, usuário/senha/database); sem resposta, o fallback…
 function H.shared_enable()
 function H.shared_disable()
-comandos: copy_ctx, shared_enable, shared_disable
+comandos: copy_value, shared_enable, shared_disable
 
 ## rustploy-gui/views/service/dados/
 
@@ -1171,7 +1189,7 @@ handlers: copy_ctx, shared_database_delete, shared_database_edit, shared_databas
 ### databases.vm.luau — os botões da tela; a lógica está nos handlers.
 local copy()
 function H.shared_database_row(shared_database_id) — A linha (servidor ou consumidor) com esse id, das duas listas da aba.
-function H.shared_database_edit(shared_database_id) — Abre o formulário de edição com os valores atuais (nas duas pontas).
+function H.shared_database_edit(vm, shared_database_id) — Abre o formulário de edição com os valores atuais (nas duas pontas).
 function H.shared_database_show(shared_database_id)
 function H.shared_database_delete(shared_database_id)
 comandos: copy_ctx, shared_database_edit, shared_database_show, shared_database_delete
@@ -1220,6 +1238,7 @@ comandos: shared_database_edit_cancel, save
 
 ### environment.component.gv — Environment
 <component>
+props: spec
 imports: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
 usa: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
 handlers: env_delete, env_export, env_reorder, env_text_toggle, env_to_project, env_to_secret, secret_copy, service_secret_delete, service_secret_hide, service_secret_reveal, service_secret_to_env, service_secret_to_project
@@ -1238,6 +1257,7 @@ function H.env_delete(key)
 function H.env_export()
 function H.env_text_toggle()
 function H.env_reorder(reorder_json) — Reordena env (arraste): `value` é um JSON array de keys na nova ordem.
+local spec_of(vm)
 comandos: service_secret_delete, env_to_secret, service_secret_reveal, service_secret_hide, secret_copy, service_secret_to_env, service_secret_to_project, env_to_project, env_delete, env_export, env_text_toggle, env_reorder
 
 ## rustploy-gui/views/service/export_data/
@@ -1262,12 +1282,13 @@ abas: git, zip, registry, gitea
 handlers: save, select_provider_tab
 
 ### general.vm.luau
-function H.gitea_account_picked(provider_id)
+function H.gitea_account_picked(vm, provider_id)
+function H.gitea_preload(vm, seed) — Serviço já ligado a um provedor Git: pré-carrega os repositórios e as branches do repositório…
 function H.registry_repo_picked(repo)
 function H.registry_tag_picked(repo, tag)
 function H.save_general(form)
 function H.archive_upload_cancel()
-function H.upload_zip(archive_path)
+function H.upload_zip(vm, archive_path)
 function H.save_compose(loaded_id, content)
 function H.compose_volume_pick()
 function H.compose_volume_cancel()
@@ -1344,10 +1365,12 @@ comandos: pre_deploy_check_delete, pre_deploy_check_reorder, new_job, open_job
 
 ### links.component.gv — Vínculos: os serviços que este USA (docs/plano-recursos-e-vinculos.md).
 <component>
-props: session
+props: session, spec, service_id
 handlers: add, cancel, edit, link_delete, pick_target
 
 ### links.vm.luau
+local spec_of(vm) — O spec chega como prop (JSON no `ctx`): decodifica uma vez por cálculo.
+local origins_of(spec)
 function H.build(form) — O vínculo que o formulário descreve; `nil` sem serviço escolhido.
 function H.add_link(link) — "Este serviço usa ...": acrescenta (ou substitui) o vínculo montado pelo formulário.
 function H.link_delete(target_id)
@@ -1357,11 +1380,14 @@ comandos: link_delete, pick_target, edit, cancel, add
 
 ### logs.component.gv — Aba Logs do detalhe do serviço (importada por service.component.gv).
 <component>
+props: service_id, service_name, api_url, api_token
 handlers: log_exec_delete, log_exec_delete_selected, log_exec_open, log_exec_toggle, log_exec_toggle_all, open_logs_window
 
-### logs.vm.luau — os botões da tela; a lógica está nos handlers.
-local execution_logs()
-function H.log_exec_delete(key)
+### logs.vm.luau — a aba Logs: a lista "Execuções anteriores" e a seleção são do ViewModel.
+local target(vm)
+local render(vm)
+local reload(vm)
+local delete(vm, keys, message)
 comandos: log_exec_toggle, log_exec_toggle_all, log_exec_open, log_exec_delete, log_exec_delete_selected, open_logs_window
 
 ## rustploy-gui/views/service/migrar/
@@ -1392,7 +1418,7 @@ comandos: create
 
 ### pick_and_add.component.gv — Escolher um item e adicioná-lo: dependência, consumidor ou job de pré-deploy.
 <component>
-props: kind, service_id, count, label
+props: kind, service_id, count, choices, label
 handlers: submit_consumer, submit_dependency, submit_pre_deploy
 
 ### pick_and_add.vm.luau
@@ -1448,7 +1474,7 @@ motor: window.close, window.drag, window.minimize
 ### shell.component.gv — Casca do app conectado: sidebar, topbar e as views de projeto (Deployments, Projects, serviços de…
 <component>
 imports: DeploymentsView, HomeViews, JobView, LoadingRow, NavItem, PickerRow, ProjectCard, ProjectServicesView, ProjectsView, RunningCard, ServiceCard, ServiceDetail, StatCard, StateCell, TabButton, TableLink, TemplateRow, TopSearch, rp-badge
-usa: NavItem
+usa: NavItem, ServiceDetail
 views: job
 handlers: disconnect, nav_deploy_engine, nav_deployments, nav_infra, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_runtime, nav_schedules, nav_settings, nav_support, nav_volumes, state_git_open, stop_all
 motor: app:drawer::toggle:menu

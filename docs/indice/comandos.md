@@ -26,7 +26,7 @@ ServiceDescriptionSet — Grava só a **descrição** do serviço (texto livre: 
 ServiceDelete — Apaga o serviço. | daemon: services/crate::store::services::get | gui: — | web: app
 ServiceVolumeAttach — Monta um volume num serviço Application: `host_path` é o nome de um… | daemon: features/services/volumes/attach | gui: domain/service_volume | web: screens/service_detail, screens/volumes
 ServiceVolumeDetach — Tira a montagem em `container_path` (os dados ficam no servidor). | daemon: features/services/volumes/detach | gui: handlers/services/detail/mounted_volumes | web: screens/service_detail
-ServiceList | daemon: services/service_list | gui: handlers/services/detail/detail | web: —
+ServiceList | daemon: services/service_list | gui: — | web: —
 ServiceGet | daemon: services/service_get | gui: domain/service_spec, handlers/services/detail/detail, handlers/services/detail/links | web: app, screens/service_detail
 
 ## Deployments
@@ -60,7 +60,7 @@ LogsSubscribe | daemon: (inline em dispatch.rs) | gui: — | web: —
 LogsUnsubscribe | daemon: (inline em dispatch.rs) | gui: — | web: —
 MetricsSubscribe | daemon: (inline em dispatch.rs) | gui: — | web: —
 MetricsUnsubscribe | daemon: (inline em dispatch.rs) | gui: — | web: —
-ServiceConnectionInfo — Host e URL de conexão **dentro** da rede Docker do projeto (montada… | daemon: services/service_connection_info | gui: handlers/services/detail/detail | web: screens/service_detail
+ServiceConnectionInfo — Host e URL de conexão **dentro** da rede Docker do projeto (montada… | daemon: services/service_connection_info | gui: — | web: screens/service_detail
 SharedAccessList — Projetos autorizados a alcançar um servidor de banco compartilhado. | daemon: databases/shared_access::list | gui: — | web: —
 SharedAccessGrant — Autoriza um projeto: conecta o servidor à rede dele sob o alias… | daemon: databases/shared_access::grant | gui: domain/infra_store | web: screens/infra
 SharedAccessRevoke | daemon: databases/shared_access::revoke | gui: domain/infra_store | web: screens/infra
@@ -202,8 +202,8 @@ GitProviderList | daemon: git/git_provider_list | gui: handlers/services/detail/
 GitProviderCreate | daemon: git/git_provider_create | gui: domain/git_provider | web: app
 GitProviderDelete — Remove uma conta git. | daemon: git/git_provider_delete | gui: — | web: app
 GitOAuthStart — Returns the Gitea authorization URL for the client to open in a… | daemon: git/git_oauth_start | gui: domain/git_provider | web: app
-GitRepoList | daemon: git/git_repo_list | gui: handlers/services/detail/detail | web: app, screens/service_detail
-GitBranchList | daemon: git/git_branch_list | gui: handlers/services/detail/detail | web: app, screens/service_detail
+GitRepoList | daemon: git/git_repo_list | gui: — | web: app, screens/service_detail
+GitBranchList | daemon: git/git_branch_list | gui: — | web: app, screens/service_detail
 
 ## Wizard "Novo serviço"
 WizardCatalog | daemon: services/wizard::catalog | gui: handlers/services/wizard | web: app
@@ -227,6 +227,6 @@ DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon:
 
 ## Paridade
 
-- Só GUI (2): ServiceList, JobList
-- Só webui (37): EnvironmentCreate, EnvironmentDestroy, ServiceCreate, ServiceDelete, ProjectDeploy, ProjectDeployPlan, ServiceReload, GetBuildLogs, MigrationRollback, MigrationDiscard, RegenerateWebhookToken, SetDaemonSettings, InfraDownload, StateGitConfigure, StateGitSyncNow, StateGitResume, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServiceExport, ServicePortSuggestions, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, ServerRecoverRun, ServerRecoverCancel, RecoveryKeyGenerate, ServiceImport, JobCreate, ServiceWarm, ComposeInsertExternalVolume, StopAllManaged, ApplyUpdate, UpdateRollback, GitProviderDelete
-- Nem GUI nem webui (29): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, InfraAudit, StateGitStatus, JobListAll, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, IngressRoutes, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList
+- Só GUI (1): JobList
+- Só webui (40): EnvironmentCreate, EnvironmentDestroy, ServiceCreate, ServiceDelete, ProjectDeploy, ProjectDeployPlan, ServiceReload, GetBuildLogs, ServiceConnectionInfo, MigrationRollback, MigrationDiscard, RegenerateWebhookToken, SetDaemonSettings, InfraDownload, StateGitConfigure, StateGitSyncNow, StateGitResume, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServiceExport, ServicePortSuggestions, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, ServerRecoverRun, ServerRecoverCancel, RecoveryKeyGenerate, ServiceImport, JobCreate, ServiceWarm, ComposeInsertExternalVolume, StopAllManaged, ApplyUpdate, UpdateRollback, GitProviderDelete, GitRepoList, GitBranchList
+- Nem GUI nem webui (30): ServiceList, DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, InfraAudit, StateGitStatus, JobListAll, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, IngressRoutes, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList

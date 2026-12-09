@@ -187,15 +187,12 @@ function M.import_text(text)
 function M.cancel_text()
 
 ### execution_logs.luau — logs por execução (aba Logs).
-local render_log_executions()
-function M.reset_log_executions()
-function M.load_log_executions() — Lê `LogsExecutions` e separa a execução "atual" (a que a janela ao vivo mostra) das passadas.
-function M.log_exec_toggle(key)
-function M.log_exec_toggle_all()
-function M.log_exec_open(key) — Janela só de uma execução passada: histórico daquela execução (com data e hora), sem ao vivo.
-function M.delete_log_executions(keys, message)
-function M.log_exec_delete_selected()
-function M.open_logs_window() — Abre os "Logs de execução" — só a execução ATUAL (ou a mais recente, com o serviço parado) — numa…
+function M.key_of(execution) — A chave de uma execução na lista (o primeiro id curto de container).
+function M.list(service_id) — Lê `LogsExecutions` e separa a execução "atual" (a que a janela ao vivo mostra) das passadas.
+function M.open_past(target_server, target) — Janela só de uma execução passada: histórico daquela execução (com data e hora), sem ao vivo.
+function M.delete(service_id, keys, message) — Devolve true quando excluiu (o ViewModel recarrega a lista).
+function M.open_live(target_server) — Abre os "Logs de execução" — só a execução ATUAL (ou a mais recente, com o serviço parado) — numa…
+types: Target
 
 ### hub.luau — a tabela `M` do detalhe do serviço: cada módulo de detail/ define as suas funções nela, e…
 types: ServicesModule
@@ -207,7 +204,7 @@ function M.run_batch(command) — Executa um comando em lote (DeployWithDependen
 function M.start_deploy(requested_service_id)
 
 ### links.luau — vínculos (dependências, consumidores, pré-deploy).
-function M.refresh_links(spec, service_id)
+function M.refresh_links(spec, _service_id) — O spec do serviço aberto vai para o `ctx` UMA vez; as abas Avançado e Vínculos derivam as suas…
 function M.with_other_spec(other_id, mutate) — Grava o spec de OUTRO serviço (o consumidor), do mesmo jeito que o with_spec grava o deste: lê…
 function M.materialize_pre_deploy(spec) — Move o `pre_deploy_job_id` legado pra `pre_deploy_job_ids` — mesmo idioma de `materialize_domains`.
 

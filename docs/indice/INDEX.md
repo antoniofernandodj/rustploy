@@ -26,7 +26,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.182.3 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.182.3/`:
+`glacier-ui` 0.182.7 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.182.7/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -1686,7 +1686,7 @@
 
 ### rustploy-gui/views/service/logs/ → gui-views.md
 - logs.component.gv — Aba Logs do detalhe do serviço (importada por service.component.gv).
-- logs.vm.luau — os botões da tela; a lógica está nos handlers.
+- logs.vm.luau — a aba Logs: a lista "Execuções anteriores" e a seleção são do ViewModel.
 
 ### rustploy-gui/views/service/migrar/ → gui-views.md
 - migrar.component.gv — Migrar este banco para um servidor compartilhado

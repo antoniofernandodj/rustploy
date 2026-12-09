@@ -706,6 +706,7 @@ function test_janela_novo_servico_relatorio_de_importacao() — - passo Importar
 function test_janela_exportar_servico_renderiza() — - janela Exportar serviço: renderiza com o plano semeado
 function test_deploy_engine_abas() — - as três abas do Deploy Engine, com fila, execução (stepper + popup) e - histórico
 function test_ingress_portas_do_host() — - portas do host na tela de ingress
+local mostra_aba(tela, aba) — - abre a aba do Runtime e, nas que têm lista do snapshot, grava as linhas no ViewModel dela
 local runtime()
 function test_runtime_cada_aba() — - cada aba do Runtime avalia
 function test_runtime_a_celula_da_linha_e_avaliada() — - a célula da tabela sai avaliada com a linha (`@c.name`), não só o cabeçalho
