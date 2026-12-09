@@ -1306,11 +1306,11 @@
 
 ### rustploy-gui/views/home/deploy_engine/executando/ → gui-views.md
 - executando.component.gv — Aba "Executando" do Deploy Engine; importada por deploy_engine.component.gv.
-- executando.vm.luau — os botões de deploys em execução; a lógica está nos handlers.
+- executando.vm.luau — deploys em execução: cancelar e abrir/fechar o painel de detalhe de um serviço.
 
 ### rustploy-gui/views/home/deploy_engine/fila/ → gui-views.md
 - fila.component.gv — Aba "Fila" do Deploy Engine; importada por deploy_engine.component.gv.
-- fila.vm.luau — os botões de fila de deploys; a lógica está nos handlers.
+- fila.vm.luau — a fila global de deploys (um por vez): cancelar, furar fila, reordenar por arraste e pausar/retomar.
 
 ### rustploy-gui/views/home/deploy_engine/historico/ → gui-views.md
 - historico.component.gv — Aba "Histórico" do Deploy Engine; importada por deploy_engine.component.gv.
@@ -1496,6 +1496,7 @@
 ### rustploy-gui/views/scripts/domain/ → gui-scripts.md
 - access_key.luau — o token de conexão: endereço do daemon + token da API numa string só, para o login ter um campo.
 - backup_destination.luau — o destino S3 dos backups de dados: o que se digita vira o `BackupDestination` do protocolo e as…
+- deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (ok, resposta), sem ctx, toast nem diálogo.
 - git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
 - healthcheck.luau — o healthcheck de um serviço: do spec para os campos do formulário (texto) e dos campos de volta…
 - job_draft_env.luau — As variáveis do job NOVO: o job ainda não existe, então ficam nesta lista e vão no próprio…
@@ -1517,7 +1518,6 @@
 - new_job.luau — "Criar job" da janela "Novo job".
 
 ### rustploy-gui/views/scripts/handlers/platform/ → gui-handlers.md
-- deploy_queue.luau — gerência da fila global de deploys (um por vez) na tela Deploy Engine: cancelar/promover um item…
 - infra.luau — tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o servidor oferece aos…
 - new_registry_token.luau — cria o token do registry, mostra o comando de login e grava o arquivo com o segredo.
 - registry.luau — sub-aba Runtime > Registry: navega repo→tags (fetch sob demanda, tags não vêm no snapshot…

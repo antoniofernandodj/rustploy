@@ -471,7 +471,7 @@ function test_job_open__destaque_de_quem_abriu() — - o destaque da barra later
 function test_job_form__trocar_fonte_e_recorrencia() — - os botões do formulário (fonte e recorrência) funcionam na tela do job
 
 ### misc.test.luau — Handlers que só mexem no ctx, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
-local fila(tela, nome, ...) — Chama uma função do módulo de handlers da fila (os botões chegam a ela pelos comandos do ViewModel).
+local fila()
 local nova(ctx_inicial)
 function test_deploy_queue_sem_conexao__cancelar_promover_reordenar_e_pausar() — - cancelar, promover, reordenar e pausar são inertes
 function test_deploy_queue_sem_conexao__id_vazio_tambem_nao_faz_nada() — - id vazio também não faz nada

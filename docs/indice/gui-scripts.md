@@ -71,6 +71,12 @@ function M.test(api, form) — Grava, lê e apaga um objeto pequeno no S3, com o
 function M.clear(api)
 types: Form
 
+### deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (ok, resposta), sem ctx, toast nem diálogo.
+function M.cancel(api, deployment_id) — O daemon remove da fila (ou interrompe, se já começou) e devolve o serviço ao repouso.
+function M.promote(api, deployment_id)
+function M.reorder(api, order) — `order` é a lista de deployment_ids na nova ordem.
+function M.set_paused(api, paused)
+
 ### git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
 function M.label(kind) — O nome do provedor para o usuário.
 function M.create_command(form) — O comando de criação ou, no lugar dele, o motivo de o formulário não servir.

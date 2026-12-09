@@ -35,7 +35,7 @@ DeployWithDependencies — Faz o deploy de um serviço **e da árvore de depend�
 ProjectDeploy — Faz o deploy de **todos os serviços do projeto**, cada um com as suas… | daemon: features/deploy/tree/project_deploy | gui: handlers/services/detail/lifecycle | web: app
 DeployWithDependenciesPlan — **Só mostra** o plano de `DeployWithDependencies`, sem enfileirar… | daemon: features/deploy/tree/plan_for_service | gui: handlers/services/detail/lifecycle | web: app
 ProjectDeployPlan — Como `DeployWithDependenciesPlan`, para o `ProjectDeploy` (o projeto… | daemon: features/deploy/tree/plan_for_project | gui: handlers/services/detail/lifecycle | web: app
-DeployAbort | daemon: deploys/deploy_abort | gui: handlers/platform/deploy_queue | web: app
+DeployAbort | daemon: deploys/deploy_abort | gui: domain/deploy_queue_api | web: app
 DeployRollback — Legado: só **consulta** o deploy Live anterior (não redeploya). | daemon: deploys/deploy_rollback | gui: — | web: —
 ReleaseList — As releases do serviço (o que rodou em cada deploy que chegou a… | daemon: deploys/releases::list | gui: handlers/services/detail/detail | web: app
 ReleaseDiff — O que muda indo de `against_release_id` para `release_id`; sem… | daemon: deploys/releases::diff | gui: handlers/services/detail/releases | web: app
@@ -221,9 +221,9 @@ RegistryRetentionSet — Grava a política de retenção de tags (ligar/desligar
 RegistryTokenCreate — Cria um token de acesso (Basic auth) — `scope` é `"pull"` ou `"push"`. | daemon: registry/commands::token_create | gui: handlers/platform/new_registry_token | web: app
 RegistryTokenList | daemon: registry/commands::token_list | gui: handlers/platform/registry | web: app
 RegistryTokenRevoke | daemon: registry/commands::token_revoke | gui: handlers/platform/registry | web: app
-DeployQueuePromote — Move um deploy enfileirado para o início da fila ("furar fila"). | daemon: deploys/deploy_queue_promote | gui: handlers/platform/deploy_queue | web: app
-DeployQueueReorder — Reordena a fila para exatamente a ordem dada (ids de deployment). | daemon: deploys/deploy_queue_reorder | gui: handlers/platform/deploy_queue | web: app
-DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon: deploys/deploy_queue_pause | gui: handlers/platform/deploy_queue | web: app
+DeployQueuePromote — Move um deploy enfileirado para o início da fila ("furar fila"). | daemon: deploys/deploy_queue_promote | gui: domain/deploy_queue_api | web: app
+DeployQueueReorder — Reordena a fila para exatamente a ordem dada (ids de deployment). | daemon: deploys/deploy_queue_reorder | gui: domain/deploy_queue_api | web: app
+DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon: deploys/deploy_queue_pause | gui: domain/deploy_queue_api | web: app
 
 ## Paridade
 

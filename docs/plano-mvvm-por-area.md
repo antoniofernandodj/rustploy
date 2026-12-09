@@ -1,6 +1,6 @@
 # Plano: completar o MVVM da GUI, por área (começando por jobs)
 
-**Status (2026-12-09):** dono autorizou (commit e push, nunca release). **F0, jobs, platform, settings, projects, services e shell feitos (forma módulo + VM fino)** — ver "Andamento"
+**Status (2026-12-09):** dono autorizou (commit e push, nunca release). **ATENÇÃO: só a 1ª etapa (o `.gv` chama só comandos de VM) está feita; os scripts NÃO foram absorvidos — ver "Etapa 2" no fim.** Feitos na 1ª etapa: F0, jobs, platform, settings, projects, services e shell — ver "Andamento"
 no fim. Depende do que já existe:
 `docs/plano-viewmodel.md` (o motor e os formulários), `docs/plano-tipagem-viewmodel-sintaxe.md` (tipos) e a
 reorganização em camadas de `views/scripts/` (passos 1–3, no `AGENTS.md`).
@@ -207,3 +207,23 @@ container rodando.
 
 **Armadilha nova:** componente filho que recebe `action` (NavItem, TemplateRow) precisa de `component(scope = parent)`;
 e um componente `scope = parent` não pode ter VM própria (GeneralCompose/GeneralZip foram para o VM do pai).
+
+
+## Etapa 2 — absorver os scripts nos ViewModels (o objetivo real do dono)
+
+A etapa acima só trocou globais por módulos e pôs um VM fino na frente: `views/scripts` ainda tem ~100 arquivos e
+~20,8 mil linhas (handlers 14 mil), contra ~3,9 mil nos 108 VMs. O objetivo é a lógica de cada área morar no VM
+(`state` + comandos) com o acesso à API num Model (`domain/*_api`), e `handlers/<área>` sumir. Dono escolheu: **área por
+área, apagando o script**; cada área commitada e empurrada ao fechar.
+
+Receita (feita em `platform/deploy_queue`): Model em `domain/<x>_api.luau` (api → ok/resposta, sem ctx/toast); o VM faz
+confirmação, toast e refresh; apagar o handler e o `require` em `app.luau`; testes passam a chamar o VM (`viewmodel_test`
+se o VM tem props próprias, `tela:vm("Nome")` com a visão ligada se ele fica atrás de um `if`).
+
+Dificuldade real: os handlers escrevem em campos de `ctx` que vários `.gv`, o `stream.luau` e os testes leem
+(`deploy_engine_detail_*`, `route_form_*`, `new_registry_token_*`…). Absorver de verdade é levar esse estado para o `state`
+do VM e religar o `.gv`, não só mover código.
+
+Feito: `deploy_queue` (129 linhas) → `fila.vm` + `executando.vm` + `domain/deploy_queue_api`.
+Falta: platform (infra 415, routes 332, registry 286, runtime 250, new_registry_token 94), settings (1565), projects
+(2055), services (5282, 29 arquivos), jobs (1800), shell (1834) e as janelas soltas em `scripts/`.

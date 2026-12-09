@@ -457,8 +457,8 @@ imports: StateCell, TableLink
 usa: StateCell, TableLink
 handlers: deploy_engine_close_detail, deploy_engine_open_detail, queue_cancel
 
-### executando.vm.luau — os botões de deploys em execução; a lógica está nos handlers.
-local deploy_queue()
+### executando.vm.luau — deploys em execução: cancelar e abrir/fechar o painel de detalhe de um serviço.
+local stream()
 comandos: queue_cancel, deploy_engine_open_detail, deploy_engine_close_detail
 
 ## rustploy-gui/views/home/deploy_engine/fila/
@@ -469,8 +469,9 @@ imports: TableLink
 usa: TableLink
 handlers: queue_cancel, queue_promote, queue_reorder, queue_toggle_pause
 
-### fila.vm.luau — os botões de fila de deploys; a lógica está nos handlers.
-local deploy_queue()
+### fila.vm.luau — a fila global de deploys (um por vez): cancelar, furar fila, reordenar por arraste e pausar/retomar.
+local api_and_refresh()
+local report(ok, response, success_message)
 comandos: queue_cancel, queue_promote, queue_reorder, queue_toggle_pause
 
 ## rustploy-gui/views/home/deploy_engine/historico/

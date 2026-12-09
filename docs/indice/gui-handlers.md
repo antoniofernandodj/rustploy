@@ -81,14 +81,6 @@ function M.create(form)
 
 ## rustploy-gui/views/scripts/handlers/platform/
 
-### deploy_queue.luau — gerência da fila global de deploys (um por vez) na tela Deploy Engine: cancelar/promover um item…
-function M.cancel(deployment_id) — Cancela um deploy que ainda está esperando na fila (não começou).
-function M.promote(deployment_id) — Move um deploy enfileirado para o topo da fila ("furar fila").
-function M.reorder(order_json) — Reordena a fila (arraste): `v` é um JSON array de deployment_ids na nova ordem (mesma forma que o…
-function M.toggle_pause() — Pausa/retoma a fila.
-function M.open_detail(service_id)
-function M.close_detail()
-
 ### infra.luau — tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o servidor oferece aos…
 local projects()
 local project_name(project_id)
