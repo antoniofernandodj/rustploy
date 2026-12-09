@@ -1514,12 +1514,10 @@
 - service_volume.luau — montar um volume num serviço: valida o que se digitou e fala com a API.
 
 ### rustploy-gui/views/scripts/handlers/jobs/ → gui-handlers.md
-- dotenv_actions.luau — Salvar e cancelar o editor .env, por escopo.
 - job_config.luau — o formulário de configuração de um job (fonte, main service, recorrência).
 - job_env_core.luau — a lógica das envs e secrets de UM job, sem depender da janela principal (sem State/Stream/History)…
 - job_screen.luau — a tela de um job (shell/job.component.gv): nome e descrição editados no lugar, abas Geral…
 - jobs.luau — ações da tela global "Jobs" (sidebar) e da aba "Jobs" do projeto: rodar agora, aquecer…
-- new_job.luau — "Criar job" da janela "Novo job".
 
 ### rustploy-gui/views/scripts/handlers/projects/ → gui-handlers.md
 - env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
@@ -1532,7 +1530,6 @@
 
 ### rustploy-gui/views/scripts/handlers/services/ → gui-handlers.md
 - bundle.luau — copiar um serviço para outro servidor (lado do app principal): o botão "Exportar serviço" da tela…
-- bundle_import.luau — passo "Importar" do wizard "Novo serviço": recria aqui um serviço exportado de outro servidor.
 - link_form.luau — a lógica do formulário de vínculo (service/links.component.gv).
 - service_backup.luau — aba Dados → "Backup no S3": os backups dos dados do serviço no S3…
 - service_description.luau — campo "Descrição" do cabeçalho do serviço (service.component.gv): grava só a descrição com…
@@ -1545,11 +1542,9 @@
 - common.luau — o que mais de um módulo do detalhe usa.
 - copy.luau — copiar nome/id do container e valores de ctx.
 - data.luau — dados do serviço (aba Dados).
-- deployments.luau — deployments (build log + delete).
 - detail.luau — o fetch completo do painel de detalhe do serviço.
 - environment.luau — variáveis de ambiente e segredos.
 - execution_logs.luau — logs por execução (aba Logs).
-- gitea_picker.luau — picker Gitea (conta → repos → branches).
 - hub.luau — a tabela `M` do detalhe do serviço: cada módulo de detail/ define as suas funções nela, e…
 - lifecycle.luau — ciclo de vida (deploy/reload/stop).
 - links.luau — vínculos (dependências, consumidores, pré-deploy).

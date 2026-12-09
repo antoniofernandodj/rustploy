@@ -486,9 +486,11 @@ function test_atualizacoes__verificar_sem_conexao_nao_faz_nada() — - verificar
 function test_atualizacoes__o_init_nao_pisa_no_resultado_anterior() — - o init não pisa numa consulta que já estava no contexto
 function test_atualizacoes__atualizar_e_reverter_sem_conexao_nao_fazem_nada() — - atualizar e reverter sem conexão não fazem nada (nem pedem confirmação)
 function test_atualizacoes__atualizar_o_app_sem_ponte_nativa_nao_faz_nada() — - atualizar o app sem a ponte nativa (como nos testes) não faz nada
+function test_project_env__acoes_da_aba_existem_no_vm() — - as ações da aba Variáveis do projeto existem no VM (editor .env abre e fecha; apagar/reordenar…
 
 ### nav.test.luau — Navegação da sidebar, abas e busca (handlers/shell/nav.luau), sem conexão.
 local nova()
+local sidebar(tela, acao) — Um clique da sidebar: o comando é do ViewModel do shell.
 function test_visoes__a_sidebar_troca_a_visao_e_limpa_o_servico_selecionado() — - a sidebar troca a visão e limpa o serviço selecionado
 function test_visoes__projetos_tambem_limpa_o_projeto_selecionado() — - projetos também limpa o projeto selecionado
 function test_visoes__o_deploy_engine_abre_na_aba_da_fila_sem_pisar_numa_aba() — - o Deploy Engine abre na aba da fila, sem pisar numa aba já escolhida
@@ -525,6 +527,7 @@ function test_recovery_kit__preenche_a_tela_recuperar() — - a tela Recuperar p
 
 ### registry_picker.test.luau — Sub-aba Registry do serviço: o select de repositório/tag monta a imagem do registry embutido.
 local nova(ctx_inicial)
+local aba(tela)
 function test_registry_picker__repo_e_tag_montam_a_imagem() — - repo + tag viram a imagem pelo loopback do registry
 function test_registry_picker__trocar_o_repo_limpa_a_imagem() — - trocar o repositório limpa a imagem montada
 function test_registry_picker__carrega_a_imagem_atual() — - a imagem existente perde o host e volta pelo loopback

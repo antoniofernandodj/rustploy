@@ -245,7 +245,20 @@ as funções de módulo usadas por um só ViewModel (as compartilhadas ficam no 
 `service_backup` 6/12, `link_form` 1/7, `service_description` 1/5. Testes reescritos para chamar os comandos dos VMs
 (`tela:vm("Alias")`). Medido: `views/scripts` 100 arquivos / 18,8 mil linhas (era 101 / 20,0 mil).
 
-**Falta:** `services/detail/` (19 módulos sobre a tabela única `detail/hub`, que os testes substituem — a ferramenta
-não cobre `function M.x` sobre hub; exige migração à mão), `bundle_import`, `volumes`, `wizard`, jobs (`job_env_core`
-etc.) e shell (`stream`, `nav`, `connection`, compartilhados por várias telas). O que ficou nos módulos de
-settings/projects é uso compartilhado (vários VMs ou `connection`/`nav`/`stream`).
+**Etapa 2 — services/detail, wizard, bundle_import, jobs e nav (2026-12-09, final):** `detail/` (19 módulos sobre a tabela
+`hub`) foi absorvido à mão com uma segunda ferramenta (`absorb_hub`): `deployments` e `gitea_picker` sumiram e os outros
+perderam tudo o que só um VM usa. Também: `bundle_import` apagado, `wizard` 11 de 15, `volumes` 8 de 16, `dotenv_actions`
+e `new_job` apagados, `job_screen` 4 de 14, `job_config` 7 de 10, `recover` 4 de 10 e `nav` 15 de 22. Medido:
+`views/scripts` 95 arquivos / ~16,5 mil linhas (era 101 / 20,0 mil); `handlers/` caiu de ~14 mil para ~8 mil linhas.
+
+Acidente e lição: a ferramenta apagava do módulo funções cujo VM tinha sido **pulado** (conflito de nome `Mod`); as cinco
+ações da aba Variáveis do projeto sumiram por um commit e nenhum teste viu. Corrigido, com teste novo; as ferramentas agora só
+removem o que de fato moveram, e uma checagem estática (`todo accessor().fn / Alias.fn aponta para função que existe`)
+passou a rodar depois de cada passo.
+
+**O que ficou nos handlers e por quê (não é esquecimento):** são os Models compartilhados — funções que **mais de um** VM usa
+ou que carregam estado de módulo: `job_env_core` (estado do rascunho de variáveis do job), `jobs` (ações do card e da tela do
+job), `stream` (SSE), `connection` (login), `detail`/`execution_logs`/`environment`/`lifecycle` (usadas por mais de uma aba e
+pelo `stream`), `projects`/`secrets`/`environments`/`env_rows` (idem) e o que os testes substituem. Movê-las para um VM só
+duplicaria código; o passo seguinte, se o dono quiser, é promovê-las a Models em `domain/` (reorganização, não absorção).
+As janelas soltas (`*_window.luau`, ~600 linhas) são o `init()` de cada motor isolado e ficaram como estão.

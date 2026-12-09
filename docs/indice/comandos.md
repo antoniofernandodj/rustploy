@@ -24,7 +24,7 @@ ServiceCreate | daemon: features/services/create | gui: — | web: app
 ServiceUpdate | daemon: features/services/update | gui: domain/service_spec, handlers/services/detail/links | web: app, screens/service_detail
 ServiceDescriptionSet — Grava só a **descrição** do serviço (texto livre: para que serve, o… | daemon: features/services/description/set | gui: handlers/services/service_description | web: screens/service_detail
 ServiceDelete — Apaga o serviço. | daemon: services/crate::store::services::get | gui: — | web: app
-ServiceVolumeAttach — Monta um volume num serviço Application: `host_path` é o nome de um… | daemon: features/services/volumes/attach | gui: domain/service_volume, handlers/services/volumes | web: screens/service_detail, screens/volumes
+ServiceVolumeAttach — Monta um volume num serviço Application: `host_path` é o nome de um… | daemon: features/services/volumes/attach | gui: domain/service_volume | web: screens/service_detail, screens/volumes
 ServiceVolumeDetach — Tira a montagem em `container_path` (os dados ficam no servidor). | daemon: features/services/volumes/detach | gui: handlers/services/detail/mounted_volumes | web: screens/service_detail
 ServiceList | daemon: services/service_list | gui: handlers/services/detail/detail | web: —
 ServiceGet | daemon: services/service_get | gui: domain/service_spec, handlers/services/detail/detail, handlers/services/detail/links | web: app, screens/service_detail
@@ -32,24 +32,24 @@ ServiceGet | daemon: services/service_get | gui: domain/service_spec, handlers/s
 ## Deployments
 DeployStart | daemon: features/deploy/start | gui: handlers/services/detail/lifecycle, handlers/services/wizard | web: app
 DeployWithDependencies — Faz o deploy de um serviço **e da árvore de dependências dele**… | daemon: features/deploy/tree/deploy_with_dependencies | gui: handlers/services/detail/lifecycle | web: app
-ProjectDeploy — Faz o deploy de **todos os serviços do projeto**, cada um com as suas… | daemon: features/deploy/tree/project_deploy | gui: handlers/services/detail/lifecycle | web: app
+ProjectDeploy — Faz o deploy de **todos os serviços do projeto**, cada um com as suas… | daemon: features/deploy/tree/project_deploy | gui: — | web: app
 DeployWithDependenciesPlan — **Só mostra** o plano de `DeployWithDependencies`, sem enfileirar… | daemon: features/deploy/tree/plan_for_service | gui: handlers/services/detail/lifecycle | web: app
-ProjectDeployPlan — Como `DeployWithDependenciesPlan`, para o `ProjectDeploy` (o projeto… | daemon: features/deploy/tree/plan_for_project | gui: handlers/services/detail/lifecycle | web: app
+ProjectDeployPlan — Como `DeployWithDependenciesPlan`, para o `ProjectDeploy` (o projeto… | daemon: features/deploy/tree/plan_for_project | gui: — | web: app
 DeployAbort | daemon: deploys/deploy_abort | gui: domain/deploy_queue_api | web: app
 DeployRollback — Legado: só **consulta** o deploy Live anterior (não redeploya). | daemon: deploys/deploy_rollback | gui: — | web: —
 ReleaseList — As releases do serviço (o que rodou em cada deploy que chegou a… | daemon: deploys/releases::list | gui: handlers/services/detail/detail | web: app
 ReleaseDiff — O que muda indo de `against_release_id` para `release_id`; sem… | daemon: deploys/releases::diff | gui: handlers/services/detail/releases | web: app
 ReleaseRollback — **Voltar para uma release**: grava o spec dela como o spec atual do… | daemon: deploys/releases::rollback | gui: handlers/services/detail/releases | web: app
 DeployHistory | daemon: deploys/deploy_history | gui: handlers/services/detail/detail | web: app
-DeployDelete | daemon: deploys/deploy_delete | gui: handlers/services/detail/deployments, handlers/shell/stream | web: app
+DeployDelete | daemon: deploys/deploy_delete | gui: handlers/shell/stream | web: app
 
 ## Service lifecycle
-ServiceStop | daemon: features/deploy/stop | gui: handlers/projects/projects, handlers/services/detail/lifecycle | web: app
-ServiceReload | daemon: services/service_reload | gui: handlers/services/detail/lifecycle | web: app
+ServiceStop | daemon: features/deploy/stop | gui: handlers/projects/projects | web: app
+ServiceReload | daemon: services/service_reload | gui: — | web: app
 
 ## Global views
 RecentDeployments | daemon: deploys/recent_deployments | gui: — | web: —
-GetBuildLogs | daemon: deploys/get_build_logs | gui: handlers/services/detail/deployments | web: screens/service_detail
+GetBuildLogs | daemon: deploys/get_build_logs | gui: — | web: screens/service_detail
 
 ## Observability
 LogsGet | daemon: observability/logs_get | gui: handlers/services/detail/execution_logs | web: app
@@ -71,28 +71,28 @@ InfraAdopt — Adota o serviço: só marca; container, dados e variáveis não m
 InfraRelease — Desfaz a adoção. | daemon: databases/infra::release | gui: domain/infra_store | web: screens/infra
 InfraProjectEnv — Nomes das variáveis que a Infra entrega a um projeto. | daemon: databases/infra::delivered_env | gui: — | web: —
 ManagedDatabaseList — Databases gerenciados de um servidor compartilhado. | daemon: databases/managed_database::list | gui: handlers/services/detail/shared_database | web: screens/service_detail
-ManagedDatabaseCreate — Cria database + usuário, autoriza o projeto e grava a env var nele. | daemon: databases/managed_database::create | gui: domain/infra_store, domain/managed_database, handlers/services/detail/shared_database | web: screens/infra, screens/project_detail, screens/service_detail
-ManagedDatabaseDelete — Remove database + usuário do servidor (**apaga os dados**). | daemon: databases/managed_database::delete | gui: domain/infra_store, domain/managed_database, handlers/services/detail/shared_database | web: screens/infra, screens/project_detail, screens/service_detail
-ManagedDatabaseUpdate — Edita um database gerenciado sem apagar dados: renomeia a env var… | daemon: databases/managed_database::update | gui: domain/managed_database, handlers/services/detail/shared_database | web: screens/project_detail, screens/service_detail
+ManagedDatabaseCreate — Cria database + usuário, autoriza o projeto e grava a env var nele. | daemon: databases/managed_database::create | gui: domain/infra_store, domain/managed_database | web: screens/infra, screens/project_detail, screens/service_detail
+ManagedDatabaseDelete — Remove database + usuário do servidor (**apaga os dados**). | daemon: databases/managed_database::delete | gui: domain/infra_store, domain/managed_database | web: screens/infra, screens/project_detail, screens/service_detail
+ManagedDatabaseUpdate — Edita um database gerenciado sem apagar dados: renomeia a env var… | daemon: databases/managed_database::update | gui: domain/managed_database | web: screens/project_detail, screens/service_detail
 ManagedDatabaseListAll — Todos os databases gerenciados (de todos os servidores). | daemon: databases/managed_database::list_all | gui: handlers/projects/project_databases, handlers/services/detail/migration | web: screens/project_detail, screens/service_detail
 MigrationStart — Inicia a migração (corre em segundo plano; acompanhe com… | daemon: databases/migration::start | gui: domain/migration | web: screens/service_detail
 MigrationGet | daemon: databases/migration::get | gui: — | web: —
 MigrationList | daemon: databases/migration::list | gui: handlers/services/detail/migration | web: screens/service_detail
-MigrationRollback — Volta a app para o banco antigo (env var + serviços). | daemon: databases/migration::rollback | gui: handlers/services/detail/migration | web: screens/service_detail
-MigrationDiscard — Remove o banco antigo (**apaga os dados dele**) após o período de… | daemon: databases/migration::discard | gui: handlers/services/detail/migration | web: screens/service_detail
+MigrationRollback — Volta a app para o banco antigo (env var + serviços). | daemon: databases/migration::rollback | gui: — | web: screens/service_detail
+MigrationDiscard — Remove o banco antigo (**apaga os dados dele**) após o período de… | daemon: databases/migration::discard | gui: — | web: screens/service_detail
 
 ## Webhooks
 GetWebhookUrl | daemon: services/get_webhook_url | gui: handlers/services/detail/detail | web: screens/service_detail
-RegenerateWebhookToken | daemon: services/regenerate_webhook_token | gui: handlers/services/detail/webhook | web: screens/service_detail
+RegenerateWebhookToken | daemon: services/regenerate_webhook_token | gui: — | web: screens/service_detail
 GetDaemonSettings | daemon: settings/get_daemon_settings | gui: handlers/shell/connection | web: app
 SetDaemonSettings | daemon: settings/set_daemon_settings | gui: — | web: app
 
 ## Secrets
 SecretSet | daemon: secrets/secret_set | gui: handlers/jobs/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: app, screens/job_env, screens/service_detail
 SecretGenerate — Sorteia um valor **dentro do daemon** e o grava como secret cifrado… | daemon: secrets/secret_generate | gui: — | web: —
-SecretDelete | daemon: secrets/secret_delete | gui: handlers/jobs/job_env_core, handlers/services/detail/environment | web: app, screens/job_env, screens/service_detail
-SecretList | daemon: secrets/secret_list | gui: handlers/jobs/job_env_core, handlers/jobs/jobs, handlers/jobs/new_job, handlers/services/detail/detail | web: screens/job_env, screens/service_detail
-SecretReveal — Devolve o **valor** de um secret (botão "ver valor"). | daemon: secrets/secret_reveal | gui: handlers/jobs/job_env_core, handlers/services/detail/environment | web: screens/job_env, screens/project_detail, screens/service_detail
+SecretDelete | daemon: secrets/secret_delete | gui: handlers/jobs/job_env_core | web: app, screens/job_env, screens/service_detail
+SecretList | daemon: secrets/secret_list | gui: handlers/jobs/job_env_core, handlers/jobs/jobs, handlers/services/detail/detail | web: screens/job_env, screens/service_detail
+SecretReveal — Devolve o **valor** de um secret (botão "ver valor"). | daemon: secrets/secret_reveal | gui: handlers/jobs/job_env_core | web: screens/job_env, screens/project_detail, screens/service_detail
 InfraAudit — Lista o que está em claro (ou parece estar) no estado de infra — a… | daemon: secrets/infra_audit | gui: — | web: —
 InfraDownload — Baixa a infra: os mesmos arquivos que o `state_git` grava no… | daemon: secrets/infra_download | gui: — | web: app
 StateGitStatus — Situação da sincronização do estado de infra com o git. | daemon: (inline em dispatch.rs) | gui: — | web: —
@@ -103,16 +103,16 @@ StateGitResolve — Resolve a divergência **sem usar o terminal**: descarta um 
 StateGitDismissRemoval — Esquece uma marca de "removido no git" (`id` vem em… | daemon: (inline em dispatch.rs) | gui: — | web: app
 InfraAuditAllow — Marca (ou desmarca) uma **suspeita** da auditoria como "não é… | daemon: (inline em dispatch.rs) | gui: — | web: app
 StopContainer — Para um container (`id` completo, vindo de `RuntimeContainers`). | daemon: runtime/runtime_remove::stop_container | gui: domain/runtime_api | web: app
-SecretMove — Move um item entre env e secret, ou entre escopos. | daemon: secrets/secret_move | gui: handlers/jobs/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: screens/job_env, screens/project_detail, screens/service_detail
+SecretMove — Move um item entre env e secret, ou entre escopos. | daemon: secrets/secret_move | gui: handlers/jobs/job_env_core, handlers/projects/secrets | web: screens/job_env, screens/project_detail, screens/service_detail
 EnvKeyRename — Renomeia a **chave** de uma env (do projeto, ou do serviço se… | daemon: secrets/env_key_rename | gui: handlers/jobs/job_env_core | web: env_rows, screens/job_env, screens/project_detail, screens/service_detail
 EnvValueSet — Troca só o **valor** de uma env existente (do projeto, ou do serviço… | daemon: secrets/env_value_set | gui: handlers/jobs/job_env_core | web: env_rows
-SecretRename — Renomeia um **secret** (do projeto, ou do serviço se `service_id`… | daemon: secrets/secret_rename | gui: handlers/jobs/job_env_core, handlers/services/detail/environment | web: screens/job_env, screens/project_detail, screens/service_detail
+SecretRename — Renomeia um **secret** (do projeto, ou do serviço se `service_id`… | daemon: secrets/secret_rename | gui: handlers/jobs/job_env_core | web: screens/job_env, screens/project_detail, screens/service_detail
 
 ## Pacote de serviço
 ServiceExportPlan — O que dá para levar do serviço: suas variáveis e as do projeto (com a… | daemon: features/iac/service_export/plan | gui: handlers/services/bundle | web: screens/service_bundle
 ServiceExport — Gera o pacote (YAML) do serviço. | daemon: features/iac/service_export/export | gui: — | web: screens/service_bundle
 ServiceDataPlan — Dados do serviço (volumes): o que um export levaria. | daemon: (inline em dispatch.rs) | gui: handlers/services/detail/data | web: screens/service_detail
-ServicePortSuggestions — Portas do container que o serviço provavelmente tem (o que o… | daemon: (inline em dispatch.rs) | gui: handlers/services/detail/rename | web: screens/service_detail
+ServicePortSuggestions — Portas do container que o serviço provavelmente tem (o que o… | daemon: (inline em dispatch.rs) | gui: — | web: screens/service_detail
 BackupDestinationGet — O destino S3 dos backups de dados (sem a chave secreta). | daemon: data_backup/backup_destination_get | gui: domain/backup_destination | web: app
 BackupDestinationSet — Grava o destino S3. | daemon: data_backup/backup_destination_set | gui: domain/backup_destination | web: app
 BackupDestinationClear — Apaga o destino gravado (os backups já enviados ficam no S3). | daemon: data_backup/backup_destination_clear | gui: domain/backup_destination | web: app
@@ -122,21 +122,21 @@ ServiceBackupNow — Faz o backup dos dados do serviço para o S3 **em segundo p
 ServiceBackupRestore — Restaura um backup do S3 **substituindo** os dados atuais do serviço… | daemon: data_backup/service_backup_restore | gui: — | web: screens/service_detail
 ServiceBackupDelete — Apaga um backup do S3. | daemon: data_backup/service_backup_delete | gui: — | web: screens/service_detail
 ServiceBackupPolicySet — Grava (ou, com `None`, apaga) a política de backup automático do… | daemon: data_backup/service_backup_policy_set | gui: — | web: screens/service_detail
-ServerRecoverStart — **Recuperar este servidor** (passo 1): num servidor **limpo**, traz a… | daemon: data_backup/server_recover::start | gui: handlers/settings/recover | web: app
+ServerRecoverStart — **Recuperar este servidor** (passo 1): num servidor **limpo**, traz a… | daemon: data_backup/server_recover::start | gui: — | web: app
 ServerRecoverStatus — Em que ponto a recuperação está. | daemon: data_backup/server_recover::status | gui: handlers/settings/recover | web: app
-ServerRecoverRun — Recuperação (passo 2): restaura os dados e sobe cada serviço na ordem… | daemon: data_backup/server_recover::run | gui: handlers/settings/recover | web: app
-ServerRecoverCancel — Desiste: esquece a chave de recuperação da memória. | daemon: data_backup/server_recover::cancel | gui: handlers/settings/recover | web: app
+ServerRecoverRun — Recuperação (passo 2): restaura os dados e sobe cada serviço na ordem… | daemon: data_backup/server_recover::run | gui: — | web: app
+ServerRecoverCancel — Desiste: esquece a chave de recuperação da memória. | daemon: data_backup/server_recover::cancel | gui: — | web: app
 RecoveryKeyStatus — A chave **pública** de recuperação deste servidor (`[secrets]… | daemon: data_backup/recovery_key_status | gui: handlers/settings/recovery_key | web: app
 RecoveryKeyGenerate — **Gera** a chave de recuperação: grava só a pública no `config.toml`… | daemon: data_backup/recovery_key_generate | gui: — | web: app
-ServiceImport — Cria UM serviço novo a partir de um pacote, sem sobrescrever nada. | daemon: features/iac/service_import | gui: handlers/services/bundle_import | web: screens/service_bundle
+ServiceImport — Cria UM serviço novo a partir de um pacote, sem sobrescrever nada. | daemon: features/iac/service_import | gui: — | web: screens/service_bundle
 
 ## Jobs
-JobCreate | daemon: jobs/job_create | gui: handlers/jobs/new_job | web: app
-JobUpdate | daemon: jobs/job_update | gui: domain/jobs_api, handlers/jobs/job_env_core, handlers/jobs/job_screen | web: app, screens/job_env
+JobCreate | daemon: jobs/job_create | gui: — | web: app
+JobUpdate | daemon: jobs/job_update | gui: domain/jobs_api, handlers/jobs/job_env_core | web: app, screens/job_env
 JobDelete | daemon: jobs/job_delete | gui: domain/jobs_api | web: app
 JobDescriptionSet — Troca só a descrição do job (`""` apaga), sem reenviar o resto. | daemon: jobs/job_description_set | gui: handlers/jobs/job_screen | web: app
 JobRename — Troca só o nome do job, sem reenviar o resto nem mexer no agendamento. | daemon: jobs/job_rename | gui: handlers/jobs/job_screen | web: app
-JobList — Jobs de um único projeto (aba "Jobs" do projeto). | daemon: jobs/job_list | gui: handlers/jobs/job_env_core, handlers/jobs/job_screen, handlers/services/detail/detail | web: —
+JobList — Jobs de um único projeto (aba "Jobs" do projeto). | daemon: jobs/job_list | gui: handlers/jobs/job_env_core, handlers/services/detail/detail | web: —
 JobListAll — Todos os jobs, de todos os projetos (tela global da sidebar "Jobs"). | daemon: jobs/job_list_all | gui: — | web: —
 JobRunNow — Dispara o job imediatamente, fora do agendamento. | daemon: jobs/job_run_now | gui: domain/jobs_api | web: app
 JobRunCancel — Cancela um `job_run` em andamento: mata o processo `docker compose… | daemon: jobs/job_run_cancel | gui: domain/jobs_api | web: app
@@ -145,7 +145,7 @@ GetJobLogs | daemon: jobs/get_job_logs | gui: domain/jobs_api | web: app
 JobWarmStatus — Fonte única da verdade de "este job está quente?": confere se as… | daemon: jobs/job_warm_status | gui: — | web: —
 JobWarm — Aquece o job (baixa as imagens que faltam e popula o cache de build)… | daemon: jobs/job_warm | gui: domain/jobs_api | web: app
 ServiceWarmStatusList — O status de aquecimento (`ServiceWarmStatus`) de todos os serviços… | daemon: runtime/runtime_cleanup::service_warm_status_list | gui: — | web: —
-ServiceWarm — Aquece o serviço: constrói a imagem dele na vaga única da fila, para… | daemon: runtime/runtime_cleanup::service_warm | gui: handlers/services/detail/lifecycle | web: app
+ServiceWarm — Aquece o serviço: constrói a imagem dele na vaga única da fila, para… | daemon: runtime/runtime_cleanup::service_warm | gui: — | web: app
 
 ## Docker cleanup
 PruneContainers | daemon: runtime/runtime_prune::prune_containers | gui: domain/runtime_api | web: app
@@ -172,7 +172,7 @@ RemoveContainer | daemon: runtime/runtime_remove::remove_container | gui: domain
 RemoveImage | daemon: runtime/runtime_remove::remove_image | gui: domain/runtime_api | web: app
 RemoveVolume | daemon: runtime/runtime_remove::remove_volume | gui: domain/runtime_api, handlers/services/volumes | web: app, screens/volumes
 VolumeList — A tela **Volumes**: cada volume com o dono, o órfão, o backup e… | daemon: runtime/runtime_inventory::list_volume_info | gui: handlers/services/volumes | web: app, screens/service_detail, screens/volumes
-ComposeInsertExternalVolume — Insere no texto de um Compose a declaração `external: true` de um… | daemon: features/service_data/compose_volumes/insert_external_volume | gui: handlers/services/volumes | web: screens/service_detail
+ComposeInsertExternalVolume — Insere no texto de um Compose a declaração `external: true` de um… | daemon: features/service_data/compose_volumes/insert_external_volume | gui: — | web: screens/service_detail
 RemoveNetwork | daemon: runtime/runtime_remove::remove_network | gui: domain/runtime_api | web: app
 StopAllManaged — Stops every container labeled `rustploy.managed=true`, regardless of… | daemon: runtime/runtime_inventory::stop_all_managed | gui: — | web: app
 
@@ -198,12 +198,12 @@ UpdateRollback — Volta os binários para os do backup da última atualização
 ApplyAppUpdate — Atualiza o **app desktop** (`rustploy-gui`) desta máquina para o da… | daemon: observability/apply_update::handle_app | gui: — | web: —
 
 ## Git providers
-GitProviderList | daemon: git/git_provider_list | gui: handlers/jobs/job_config, handlers/services/bundle_import, handlers/services/detail/detail, handlers/settings/settings, handlers/shell/connection | web: app, screens/service_bundle, screens/service_detail
+GitProviderList | daemon: git/git_provider_list | gui: handlers/services/detail/detail, handlers/settings/settings, handlers/shell/connection | web: app, screens/service_bundle, screens/service_detail
 GitProviderCreate | daemon: git/git_provider_create | gui: domain/git_provider | web: app
 GitProviderDelete — Remove uma conta git. | daemon: git/git_provider_delete | gui: — | web: app
 GitOAuthStart — Returns the Gitea authorization URL for the client to open in a… | daemon: git/git_oauth_start | gui: domain/git_provider | web: app
-GitRepoList | daemon: git/git_repo_list | gui: handlers/jobs/job_config, handlers/services/detail/detail, handlers/services/detail/gitea_picker | web: app, screens/service_detail
-GitBranchList | daemon: git/git_branch_list | gui: handlers/jobs/job_config, handlers/services/detail/detail, handlers/services/detail/gitea_picker | web: app, screens/service_detail
+GitRepoList | daemon: git/git_repo_list | gui: handlers/services/detail/detail | web: app, screens/service_detail
+GitBranchList | daemon: git/git_branch_list | gui: handlers/services/detail/detail | web: app, screens/service_detail
 
 ## Wizard "Novo serviço"
 WizardCatalog | daemon: services/wizard::catalog | gui: handlers/services/wizard | web: app
@@ -228,5 +228,5 @@ DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon:
 ## Paridade
 
 - Só GUI (2): ServiceList, JobList
-- Só webui (22): EnvironmentCreate, EnvironmentDestroy, ServiceCreate, ServiceDelete, SetDaemonSettings, InfraDownload, StateGitConfigure, StateGitSyncNow, StateGitResume, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServiceExport, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, RecoveryKeyGenerate, StopAllManaged, ApplyUpdate, UpdateRollback, GitProviderDelete
+- Só webui (37): EnvironmentCreate, EnvironmentDestroy, ServiceCreate, ServiceDelete, ProjectDeploy, ProjectDeployPlan, ServiceReload, GetBuildLogs, MigrationRollback, MigrationDiscard, RegenerateWebhookToken, SetDaemonSettings, InfraDownload, StateGitConfigure, StateGitSyncNow, StateGitResume, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServiceExport, ServicePortSuggestions, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, ServerRecoverRun, ServerRecoverCancel, RecoveryKeyGenerate, ServiceImport, JobCreate, ServiceWarm, ComposeInsertExternalVolume, StopAllManaged, ApplyUpdate, UpdateRollback, GitProviderDelete
 - Nem GUI nem webui (29): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, InfraAudit, StateGitStatus, JobListAll, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, IngressRoutes, IngressReconcile, EnvBackupList, EnvBackupRestore, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList

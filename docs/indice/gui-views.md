@@ -20,6 +20,7 @@ props: owner, server, caption
 handlers: flip
 
 ### accept_links_toggle.vm.luau
+function H.accept_links(accept) — A trava do banco compartilhado: aceita vínculos novos de outros projetos?
 comandos: flip
 
 ## rustploy-gui/views/components/add_env_form/
@@ -56,6 +57,9 @@ props: scope, owner, server, revision
 handlers: cancel, save
 
 ### dotenv_editor.vm.luau
+function H.owner_of(scope)
+function H.import(scope, text)
+function H.cancel(scope)
 comandos: save, cancel
 
 ## rustploy-gui/views/components/env_row/
@@ -134,6 +138,7 @@ props: owner, server, revision
 handlers: change
 
 ### job_description.vm.luau
+function H.description_change(value)
 comandos: change
 
 ## rustploy-gui/views/components/job_env_panel/
@@ -158,6 +163,14 @@ usa: JobConfig, NewJobEnvRow
 handlers: create, delete_env, save
 
 ### job_form.vm.luau
+function H.create(form)
+function H.save(config) — "Salvar" da aba Geral.
+function H.as_list(value)
+function H.load(form, job) — Preenche o formulário com um job existente.
+function H.source_picked(form, kind)
+function H.provider_picked(form, provider_id)
+function H.repo_picked(form, full_name)
+function H.collect(form) — O que o formulário diz, validado; `nil` deixa o motivo em `form.failure`.
 comandos: pick_source, pick_provider, pick_repo, pick_kind, delete_env, create, save
 
 ## rustploy-gui/views/components/job_title/
@@ -168,6 +181,7 @@ props: owner, server, revision
 handlers: change
 
 ### job_title.vm.luau
+function H.name_change(value)
 comandos: change
 
 ## rustploy-gui/views/components/loading_row/
@@ -302,9 +316,9 @@ handlers: copy_webhook, open_service, running_deploy, running_toggle_reveal, ser
 ### running_card.vm.luau — os botões da tela; a lógica está nos handlers.
 local projects()
 local detail()
-local lifecycle()
 function H.copy_webhook(url) — Painel "Em execução": copia a URL COMPLETA do webhook (o card mostra o token mascarado até o…
 function H.running_toggle_reveal(service_id) — Alterna entre token mascarado e visível no card; reconstrói a lista na hora (sem rede) a partir do…
+function H.running_deploy(service_id) — Atalho "Deploy" do painel "Em execução": dispara o deploy sem abrir o serviço.
 comandos: open_service, running_deploy, copy_webhook, running_toggle_reveal, service_stop_id
 
 ## rustploy-gui/views/components/secret_name/
@@ -316,6 +330,7 @@ handlers: change
 
 ### secret_name.vm.luau
 function H.secret_name_change(name, value)
+function H.service_secret_name_change(name, value) — O nome de um secret do SERVIÇO aberto, editado no lugar (handlers/projects/secret_rows.luau)…
 comandos: change
 
 ## rustploy-gui/views/components/service_card/
@@ -329,10 +344,11 @@ handlers: copy_container_id, copy_container_name, open_export_window, open_servi
 ### service_card.vm.luau — os botões da tela; a lógica está nos handlers.
 local projects()
 local bundle()
-local copy()
 local detail()
-local lifecycle()
 function H.stop_delete_service(service_id)
+function H.copy_container_name(name)
+function H.copy_container_id(container_id)
+function H.service_card_deploy(service_id) — Botão ▶ do cartão do serviço na lista do projeto: o mesmo deploy da tela do serviço, sem abri-la.
 comandos: open_export_window, copy_container_name, copy_container_id, open_service, service_card_deploy, service_stop_id, stop_delete_service
 
 ## rustploy-gui/views/components/service_description/
@@ -354,6 +370,8 @@ props: owner, server, revision
 handlers: change
 
 ### service_title.vm.luau
+function H.service_title_change(value) — on_change do título do cabeçalho (input disfarçado de título).
+function H.title_change(value)
 comandos: change
 
 ## rustploy-gui/views/components/stat_card/
@@ -399,6 +417,8 @@ props: name, description, logo, logo_kind, action
 handlers: type_term
 
 ### template_search.vm.luau
+function H.search_term() — Busca do catálogo de templates (filtra o cache no cliente).
+function H.search(search_text)
 comandos: type_term
 
 ## rustploy-gui/views/components/top_search/
@@ -446,7 +466,8 @@ props: session
 handlers: mount, volumes_adopt_cancel
 
 ### adopt_volume.vm.luau
-local volumes()
+function H.volumes_adopt_cancel()
+function H.adopt(service_id, typed_target)
 comandos: volumes_adopt_cancel, mount
 
 ## rustploy-gui/views/home/deploy_engine/
@@ -459,7 +480,7 @@ abas: fila, executando, historico
 handlers: deploy_engine_tab
 
 ### deploy_engine.vm.luau — os botões da tela; a lógica está nos handlers.
-local nav()
+function H.deploy_engine_tab(tab_name)
 comandos: deploy_engine_tab
 
 ## rustploy-gui/views/home/deploy_engine/executando/
@@ -504,7 +525,7 @@ handlers: infra_adopt, infra_plan_cancel, infra_refresh, open_infra_wizard_windo
 
 ### infra.vm.luau — a tela Infra: recarregar, abrir o assistente e o painel de "mover para a Infra" (plano → confirmar).
 local store()
-local wizard()
+function H.open_infra_wizard_window() — "+ Novo item" da tela Infra: o mesmo wizard, só com banco, broker e armazenamento, terminando em…
 comandos: open_infra_wizard_window, infra_refresh, infra_plan_cancel, infra_adopt
 
 ## rustploy-gui/views/home/ingress/
@@ -519,9 +540,9 @@ handlers: ingress_tab, route_delete, route_edit, route_new
 ### ingress.vm.luau — a tela Ingress: abas e a lista de rotas próprias (abrir o editor, apagar).
 local store()
 local state()
-local nav()
 local load_routes() — Recarrega a lista de rotas (depois de apagar).
 local open_editor(route)
+function H.ingress_tab(tab_name) — Abas da tela Ingress: domains, ports, custom.
 comandos: ingress_tab, route_new, route_edit, route_delete
 
 ## rustploy-gui/views/home/monitoring/
@@ -789,7 +810,8 @@ usa: RecoverForm
 handlers: recover_cancel, recover_run
 
 ### recover.vm.luau — os botões da tela; a lógica está nos handlers.
-local recover()
+function H.recover_run() — - Passo 2: restaura os dados e sobe os serviços na ordem das dependências (em - segundo plano).
+function H.recover_cancel()
 comandos: recover_run, recover_cancel
 
 ## rustploy-gui/views/home/settings/recover_form/
@@ -799,6 +821,8 @@ comandos: recover_run, recover_cancel
 handlers: load_kit, start
 
 ### recover_form.vm.luau
+function H.load_kit() — - "Carregar arquivo de recuperação": lê o `.rpkit` gerado junto com a chave - e preenche…
+function H.start(form) — - Passo 1: traz a infra do git, recifra os segredos e lista o que foi achado.
 comandos: load_kit, start
 
 ## rustploy-gui/views/home/settings/recovery_file_form/
@@ -874,6 +898,9 @@ handlers: volumes_adopt, volumes_refresh, volumes_remove
 
 ### volumes.vm.luau — os botões da tela; a lógica está nos handlers.
 local volumes()
+function H.application_service_options()
+function H.volumes_refresh()
+function H.volumes_adopt(volume_name)
 comandos: volumes_refresh, volumes_adopt, volumes_remove
 
 ## rustploy-gui/views/log_window/
@@ -927,7 +954,6 @@ handlers: back, pick_no_service, pick_project, pick_service
 motor: window.close
 
 ### new_job_wizard.vm.luau — os passos do "Novo job": projeto, serviço gatilho e formulário.
-local new_job()
 local connection(vm)
 local decode(list) — A lista (JSON) de uma prop, já decodificada.
 comandos: pick_project, pick_service, pick_no_service, back
@@ -957,7 +983,13 @@ usa: AppForm, DatabaseForm, PickerRow, TemplateForm, TemplateRow
 handlers: new_service_back, new_service_broker, new_service_cancel, new_service_database, new_service_kind, new_service_pick_template, new_service_storage
 
 ### new_service.vm.luau — os botões da tela; a lógica está nos handlers.
-local wizard()
+function H.new_service_cancel() — "Cancelar": fecha a janela do wizard.
+function H.new_service_back() — "‹ Voltar": num passo interno volta à escolha de tipo; no passo inicial (pick_type) fecha a janela.
+function H.new_service_kind(kind_choice)
+function H.new_service_database(database_kind) — Banco escolhido: pré-preenche o formulário (senhas geradas no cliente).
+function H.new_service_storage(storage_kind) — Storage escolhido (RustFS/MinIO): também compartilha o passo db_form.
+function H.new_service_broker(broker_kind) — Broker escolhido: compartilha o passo db_form (mesmas chaves ns_db_*).
+function H.new_service_pick_template(template_id) — Template escolhido: carrega nome/slug + variáveis editáveis (do catálogo).
 comandos: new_service_cancel, new_service_back, new_service_kind, new_service_database, new_service_storage, new_service_broker, new_service_pick_template
 
 ## rustploy-gui/views/new_service/app_form/
@@ -987,6 +1019,20 @@ comandos: create
 handlers: analyze, choose, clear, create, pick_file, use_provider
 
 ### import_form.vm.luau
+function H.choice_label(status_entry, choice)
+function H.options_for(status_entry)
+function H.nonempty(values)
+function H.build_import_request(form, dry_run)
+function H.load_providers(api)
+function H.render_providers()
+function H.show_report(form, report)
+function H.analyze_core(form) — Pré-visualização (nada é gravado).
+function H.analyze(form)
+function H.pick_file(form) — "Escolher arquivo…": lê o .yml e já analisa.
+function H.clear(form) — "Trocar pacote": volta ao início, sem lixo do pacote anterior.
+function H.choose(form, key) — Passa para a próxima escolha da variável do projeto (ciclo).
+function H.use_provider(form, provider_id)
+function H.create(form) — Analisa de novo com o que foi digitado e só cria se estiver limpo.
 comandos: analyze, pick_file, clear, create, choose, use_provider
 
 ## rustploy-gui/views/new_service/template_form/
@@ -1032,8 +1078,13 @@ handlers: nav_infra, open_export_window, open_logs_window, open_project, service
 local projects()
 local bundle()
 local execution_logs()
-local lifecycle()
 local nav()
+function H.service_lifecycle(command, message)
+function H.service_deploy()
+function H.service_rebuild()
+function H.service_reload()
+function H.service_stop()
+function H.service_warm() — Aquece o serviço (constrói a imagem para popular o cache de build) sem fazer deploy: o container no…
 comandos: nav_infra, open_export_window, open_logs_window, service_deploy, service_rebuild, service_reload, service_stop, service_warm, open_project
 
 ## rustploy-gui/views/service/access/
@@ -1060,7 +1111,8 @@ usa: AcceptLinksToggle, AdvancedRuntimeForm, LinkPanel, PickAndAdd
 handlers: consumer_delete, dependency_delete
 
 ### advanced.vm.luau — os botões da tela; a lógica está nos handlers.
-local links()
+function H.consumer_delete(consumer_id)
+function H.dependency_delete(dependency_id)
 comandos: consumer_delete, dependency_delete
 
 ## rustploy-gui/views/service/backup_policy/
@@ -1083,7 +1135,8 @@ handlers: copy_ctx, shared_disable, shared_enable
 
 ### connection.vm.luau — os botões da tela; a lógica está nos handlers.
 local copy()
-local shared_database()
+function H.shared_enable()
+function H.shared_disable()
 comandos: copy_ctx, shared_enable, shared_disable
 
 ## rustploy-gui/views/service/dados/
@@ -1095,12 +1148,14 @@ usa: BackupPolicyForm, ExportData, VolumeAttachForm
 handlers: data_confirm, data_pick_file, data_preview, service_backup_delete, service_backup_now, service_backup_refresh, service_backup_restore, service_volume_detach
 
 ### dados.vm.luau — os botões da tela; a lógica está nos handlers.
-local data()
 local mounted_volumes()
 function H.service_backup_refresh()
 function H.service_backup_now()
 function H.service_backup_restore(key)
 function H.service_backup_delete(key)
+function H.data_pick_file()
+function H.data_preview() — - 1º passo: o daemon confere o pacote e diz o que seria substituído (nada - muda).
+function H.data_confirm() — - 2º passo: confirmado, envia de novo e aplica.
 comandos: data_pick_file, data_preview, data_confirm, service_volume_detach, service_backup_refresh, service_backup_now, service_backup_restore, service_backup_delete
 
 ## rustploy-gui/views/service/databases/
@@ -1113,7 +1168,10 @@ handlers: copy_ctx, shared_database_delete, shared_database_edit, shared_databas
 
 ### databases.vm.luau — os botões da tela; a lógica está nos handlers.
 local copy()
-local shared_database()
+function H.shared_database_row(shared_database_id) — A linha (servidor ou consumidor) com esse id, das duas listas da aba.
+function H.shared_database_edit(shared_database_id) — Abre o formulário de edição com os valores atuais (nas duas pontas).
+function H.shared_database_show(shared_database_id)
+function H.shared_database_delete(shared_database_id)
 comandos: copy_ctx, shared_database_edit, shared_database_show, shared_database_delete
 
 ## rustploy-gui/views/service/deployments/
@@ -1125,9 +1183,10 @@ usa: StateCell, WebhookUrl
 handlers: delete_deployment, deployment_logs, regenerate_webhook, release_compare, release_diff_close, release_rollback
 
 ### deployments.vm.luau — os botões da tela; a lógica está nos handlers.
-local deployments()
 local releases()
-local webhook()
+function H.deployment_logs(deployment_id) — Abre os build logs de um deployment numa JANELA à parte (mesma janela genérica dos runtime logs…
+function H.delete_deployment(deployment_id)
+function H.regenerate_webhook() — Regenerar invalida o token antigo NA HORA: qualquer webhook já cadastrado no GitHub/Gitea/Docker…
 comandos: deployment_logs, delete_deployment, release_compare, release_diff_close, release_rollback, regenerate_webhook
 
 ## rustploy-gui/views/service/domains/
@@ -1140,6 +1199,7 @@ handlers: add_domain, add_tcp_port, pick_port, remove_domain, remove_tcp_port, s
 ### domains.vm.luau — aba Domains: o que está sendo digitado nos dois formulários (domínio e porta TCP) e os comandos da…
 local services() — Os handlers do serviço (salvar com toast e refazer o detalhe), pedidos só dentro dos comandos: o…
 local find_row(list, field, value) — A linha de uma lista que chegou por prop, achada por um campo.
+function H.suggest_ports() — Sugestões de porta do container, para a aba Domains.
 comandos: add_domain, remove_domain, add_tcp_port, toggle_tcp_tls, remove_tcp_port, suggest_ports, pick_port
 
 ## rustploy-gui/views/service/edit_shared_database/
@@ -1150,7 +1210,8 @@ props: session, saved_env, saved_limit, saved_timeout
 handlers: save, shared_database_edit_cancel
 
 ### edit_shared_database.vm.luau
-local shared_database()
+function H.shared_database_edit_cancel()
+function H.update_shared_database(form) — Grava: env var (renomeia sem perder o valor) e limites.
 comandos: shared_database_edit_cancel, save
 
 ## rustploy-gui/views/service/environment/
@@ -1163,6 +1224,18 @@ handlers: env_delete, env_export, env_reorder, env_text_toggle, env_to_project, 
 
 ### environment.vm.luau — os botões da tela; a lógica está nos handlers.
 local environment()
+function H.service_secret_delete(name)
+function H.env_to_secret(key) — "→ secret" numa variável em claro: o valor passa a ser guardado cifrado e a variável vira uma…
+function H.service_secret_reveal(name) — 👁 num secret do serviço: pede o valor ao daemon (SecretReveal, que grava auditoria: quem, qual…
+function H.service_secret_hide(name)
+function H.service_move(op, name, done_message) — Move genérico (SecretMove) de uma coisa do SERVIÇO aberto; `done_message` é o aviso de sucesso.
+function H.service_secret_to_env(name) — 🔓 num secret do serviço (ou numa variável que aponta para um): volta a ser uma variável em claro do…
+function H.service_secret_to_project(name) — ↑ secret do serviço → secret do projeto (todos os serviços do projeto passam a enxergá-lo).
+function H.env_to_project(key) — ↑ variável em claro do serviço → variável do projeto (todos os serviços herdam).
+function H.env_delete(key)
+function H.env_export()
+function H.env_text_toggle()
+function H.env_reorder(reorder_json) — Reordena env (arraste): `value` é um JSON array de keys na nova ordem.
 comandos: service_secret_delete, env_to_secret, service_secret_reveal, service_secret_hide, secret_copy, service_secret_to_env, service_secret_to_project, env_to_project, env_delete, env_export, env_text_toggle, env_reorder
 
 ## rustploy-gui/views/service/export_data/
@@ -1173,6 +1246,7 @@ props: session, encrypt_default
 handlers: export
 
 ### export_data.vm.luau
+function H.export_data(encrypt)
 comandos: export
 
 ## rustploy-gui/views/service/general/
@@ -1186,9 +1260,17 @@ abas: git, zip, registry, gitea
 handlers: save, select_provider_tab
 
 ### general.vm.luau
-local volumes()
-local registry_picker()
-local nav()
+function H.gitea_account_picked(provider_id)
+function H.registry_repo_picked(repo)
+function H.registry_tag_picked(repo, tag)
+function H.save_general(form)
+function H.archive_upload_cancel()
+function H.upload_zip(archive_path)
+function H.save_compose(loaded_id, content)
+function H.compose_volume_pick()
+function H.compose_volume_cancel()
+function H.insert_into_compose(content, choice) — Devolve o YAML com o volume declarado, ou nil se nada mudou.
+function H.select_provider_tab(tab_name)
 comandos: select_provider_tab, compose_volume_pick, compose_volume_cancel, archive_upload_cancel, save_compose, revert_compose, insert_volume, pick_account, pick_image_repo, pick_image_tag, pick_repo, save, upload_zip
 
 ## rustploy-gui/views/service/general_compose/
@@ -1252,7 +1334,8 @@ usa: JobCard, PickAndAdd
 handlers: new_job, open_job, pre_deploy_check_delete, pre_deploy_check_reorder
 
 ### jobs.vm.luau — a aba Jobs do serviço: "Novo job" já com o serviço e abrir um job.
-local links()
+function H.pre_deploy_check_delete(job_id)
+function H.pre_deploy_check_reorder(reorder_json) — Reordena a fila (arraste): `v` é um JSON array de job_ids na nova ordem (mesmo formato de…
 comandos: pre_deploy_check_delete, pre_deploy_check_reorder, new_job, open_job
 
 ## rustploy-gui/views/service/links/
@@ -1263,8 +1346,9 @@ props: session
 handlers: add, cancel, edit, link_delete, pick_target
 
 ### links.vm.luau
-local links()
 function H.build(form) — O vínculo que o formulário descreve; `nil` sem serviço escolhido.
+function H.add_link(link) — "Este serviço usa ...": acrescenta (ou substitui) o vínculo montado pelo formulário.
+function H.link_delete(target_id)
 comandos: link_delete, pick_target, edit, cancel, add
 
 ## rustploy-gui/views/service/logs/
@@ -1275,6 +1359,7 @@ handlers: log_exec_delete, log_exec_delete_selected, log_exec_open, log_exec_tog
 
 ### logs.vm.luau — os botões da tela; a lógica está nos handlers.
 local execution_logs()
+function H.log_exec_delete(key)
 comandos: log_exec_toggle, log_exec_toggle_all, log_exec_open, log_exec_delete, log_exec_delete_selected, open_logs_window
 
 ## rustploy-gui/views/service/migrar/
@@ -1285,7 +1370,9 @@ props: service_id, default_database
 handlers: migration_discard, migration_refresh, migration_rollback, start
 
 ### migrar.vm.luau
-local migration()
+function H.migration_refresh()
+function H.migration_rollback()
+function H.migration_discard()
 comandos: migration_refresh, migration_rollback, migration_discard, start
 
 ## rustploy-gui/views/service/new_shared_database/
@@ -1296,6 +1383,7 @@ props: service_id
 handlers: create
 
 ### new_shared_database.vm.luau
+function H.create_shared_database(form)
 comandos: create
 
 ## rustploy-gui/views/service/pick_and_add/
@@ -1306,6 +1394,10 @@ props: kind, service_id, count, label
 handlers: submit_consumer, submit_dependency, submit_pre_deploy
 
 ### pick_and_add.vm.luau
+function H.add_consumer(picked) — "Quem usa este serviço": a mesma edição, feita do lado de quem é usado (grava no serviço…
+function H.add_dependency(picked) — Adiciona o serviço escolhido às dependências.
+function H.add_pre_deploy_check(picked) — Adiciona o job escolhido ao FIM da fila — a ordem de adição É a ordem de execução; reordene…
+function H.add_picked(kind, picked) — - O botão "adicionar" de `service/pick_and_add.component.gv`.
 comandos: submit_dependency, submit_consumer, submit_pre_deploy
 
 ## rustploy-gui/views/service/runtime/
@@ -1362,6 +1454,17 @@ motor: app:drawer::toggle:menu
 ### shell.vm.luau — os botões da tela; a lógica está nos handlers.
 local nav()
 function H.stop_all()
+function H.nav_deployments()
+function H.nav_deploy_engine()
+function H.nav_running()
+function H.nav_monitoring()
+function H.nav_schedules()
+function H.nav_ingress()
+function H.nav_volumes()
+function H.nav_runtime()
+function H.nav_settings()
+function H.state_git_open() — Botão "Abrir" do aviso do topo da sincronização com o git.
+function H.nav_support()
 comandos: nav_deployments, nav_deploy_engine, nav_running, nav_monitoring, nav_schedules, nav_ingress, nav_volumes, nav_infra, nav_runtime, nav_projects, nav_settings, state_git_open, nav_support, stop_all
 
 ## rustploy-gui/views/shell/deployments/
@@ -1400,6 +1503,7 @@ handlers: back, cancel_run, delete, open_logs, rebuild, run_now, tab, toggle, wa
 ### job.vm.luau — a tela de um job: voltar, trocar de aba e as ações do cabeçalho.
 local jobs()
 local screen()
+function H.tab(tab_name)
 comandos: back, tab, run_now, cancel_run, toggle, warm, rebuild, delete, open_logs
 
 ## rustploy-gui/views/shell/new_environment/
@@ -1436,10 +1540,13 @@ usa: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker
 handlers: project_env_delete, project_env_export, project_env_reorder, project_env_text_toggle, project_env_to_secret, project_env_to_service, project_secret_to_env
 
 ### project_env.vm.luau — os botões da tela; a lógica está nos handlers.
-local projects()
 local secrets()
 function H.project_env_to_secret(key)
 function H.project_env_to_service(key)
+function H.project_env_delete(key)
+function H.project_env_reorder(reorder_json)
+function H.project_env_text_toggle()
+function H.project_env_export()
 comandos: project_env_delete, project_env_reorder, project_env_text_toggle, project_env_export, project_env_to_secret, project_secret_to_env, project_env_to_service
 
 ## rustploy-gui/views/shell/project_environments/
@@ -1500,10 +1607,11 @@ handlers: delete_project, nav_projects, open_new_service_window, open_services_r
 
 ### project_services.vm.luau — os botões da tela; a lógica está nos handlers.
 local projects()
-local lifecycle()
-local wizard()
 local nav()
 function H.open_services_reorder_window() — Abre a janela "Reordenar serviços" do projeto aberto, semeada com os serviços na ordem atual (a do…
+function H.project_deploy() — Botão "Deploy" do projeto: mostra a ordem de tudo e pede aceitar/rejeitar.
+function H.open_new_service_window(start) — Botão "+ Novo serviço" (cabeçalho do projeto): abre o wizard numa JANELA à parte (motor Glacier…
+function H.project_tab(tab_name) — Abas (TabButton dispara `project_tab:services`, `runtime_tab:images`, …).
 comandos: nav_projects, project_tab, project_deploy, open_new_service_window, open_services_reorder_window, delete_project
 
 ## rustploy-gui/views/shell/projects/
