@@ -81,43 +81,26 @@ function M.create(form)
 
 ## rustploy-gui/views/scripts/handlers/projects/
 
-### env_row_save.luau — grava uma variável editada no lugar na aba Variáveis do projeto ou na Environment do serviço (a…
-
 ### env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
-local is_secret_row(row)
+function M.is_secret_row(row)
 function M.saved_state(row) — O que está gravado, na forma do rascunho (o formulário da linha).
 local raw_rows(scope) — As linhas cruas do escopo (as de format.env_json_with_comments), decodificadas.
 function M.row(scope, key) — A linha crua da variável `key` (nil se ela não existe mais).
-function M.changes(row, state) — O que mudou em relação ao gravado: a chave nova (ou nil) e o EnvVarValue novo (ou nil).
 function M.publish(scope, rows_json) — Publica a lista do escopo no ctx: as linhas cruas e a lista de secrets do select.
 function M.set_secret_options(scope, options) — Os secrets que uma variável do escopo pode usar ({name, label}); republica a lista.
 types: Draft
 
 ### environments.luau — aba Ambientes do projeto (shell/project_environments.component.gv).
-local open_project_record()
+function M.open_project_record()
 local release_label(number)
 local note_label(note) — O que a tela diz quando um par não tem botão (ou o que o botão vai fazer).
 local change_rows(changes)
 function M.load()
-function M.create(typed_name)
-function M.environment_open(project_id)
-function M.environment_open_origin()
-function M.environment_refresh()
-local promote(index_text, direction)
-function M.environment_promote_to_origin(index_text)
-function M.environment_bring_from_origin(index_text)
-local open_destroy(project_id, name)
-function M.environment_destroy_here()
-function M.environment_destroy_ask(project_id)
-function M.environment_destroy_cancel()
-function M.destroy(typed_text, delete_volumes)
+function M.promote(index_text, direction)
 
 ### move_target.luau — O serviço de destino dos "↓ para o serviço" das abas do projeto.
 function M.get()
 function M.set(service_id)
-
-### new_project.luau — cria o projeto pedido na janela "Novo projeto" (motor próprio).
-function M.create(title, summary)
 
 ### project_databases.luau — aba "Bancos compartilhados" do projeto (shell/project_databases.component.gv): os databases…
 function M.seed() — Semeia as chaves que a aba lê (antes do primeiro load).
@@ -125,8 +108,6 @@ function M.load() — Recarrega a lista do projeto aberto e os servidores que el
 
 ### projects.luau — grade de projetos: criar/editar/remover projeto, variáveis de ambiente de projeto, ações de serviço…
 function M.open_project(project_id, tab_name) — Abrir a lista de serviços de um projeto (grade read-only via snapshot).
-function M.open_new_project_window() — Abre a janela de cadastro de projeto (motor Glacier próprio, isolado).
-function M.open_services_reorder_window() — Abre a janela "Reordenar serviços" do projeto aberto, semeada com os serviços na ordem atual (a do…
 function on_broadcast(event, payload) — Recebe mensagens de OUTRAS janelas (glacier broadcast).
 function M.create_project() — NOTA: create_project (formulário inline, removido da UI em favor da janela acima) é mantido por ser…
 function M.delete_project(project_id)
@@ -134,18 +115,10 @@ local project_edit_save()
 local project_edit_schedule()
 function project_title_change(value) — on_change do nome (título do cabeçalho).
 function M.project_description_change(value) — on_change da descrição (subtítulo do cabeçalho).
-local with_project_env(mutate)
-function M.project_env_delete(key)
-function M.project_env_reorder(reorder_json)
-function M.project_env_text_toggle()
-function M.project_env_export()
+function M.with_project_env(mutate)
 local cancel_env_text()
 local import_env_text(text)
-function M.copy_webhook(url) — Painel "Em execução": copia a URL COMPLETA do webhook (o card mostra o token mascarado até o…
-function M.running_toggle_reveal(service_id) — Alterna entre token mascarado e visível no card; reconstrói a lista na hora (sem rede) a partir do…
 function M.service_stop_id(service_id)
-function M.stop_delete_service(service_id)
-function M.stop_all()
 
 ### secret_rows.luau — o NOME do secret editável no lugar, nas listas de secrets do projeto…
 local draft_id(scope, name)
@@ -154,15 +127,8 @@ function M.draft(scope, name)
 ### secrets.luau — aba "Secrets" do projeto: criar/sobrescrever e apagar valores cifrados, e o atalho "usar secret" da…
 local known_names() — Nomes atualmente conhecidos (do snapshot já renderizado), para saber se um SecretSet cria ou…
 function M.add_secret(name, value)
-function M.secret_delete(name)
-local target_service() — Devolve o serviço de destino escolhido, ou avisa e devolve nil.
-function M.project_env_to_secret(key)
+function M.target_service() — Devolve o serviço de destino escolhido, ou avisa e devolve nil.
 function M.project_secret_to_env(name)
-function M.project_secret_to_service(name)
-function M.project_env_to_service(key)
-function M.secret_name_change(name, value)
-function M.secret_reveal(name)
-function M.secret_hide(name)
 
 ## rustploy-gui/views/scripts/handlers/services/
 
@@ -192,33 +158,21 @@ function M.hint(form, suffix) — O nome padrão da variável, a partir do prefi
 function M.warning(form, suffix)
 function M.pick(form, target_id) — Escolheu o serviço em "Vincular a": limpa o que estava digitado e guarda o tipo dele…
 function M.edit(form, target_id) — "Editar": carrega o vínculo no formulário; salvar substitui o vínculo inteiro.
-function M.build(form) — O vínculo que o formulário descreve; `nil` sem serviço escolhido.
 
 ### service_backup.luau — aba Dados → "Backup no S3": os backups dos dados do serviço no S3…
 function M.reset()
 function M.run_label(run) — - Uma linha para a última operação: "backup · concluído 11/11 10:00:05 (3 - MB)" / "· falhou: …".
 function M.form_from_policy(policy) — - O formulário (como mora no `ctx`: flags bool, campos em texto) a partir da - política do daemon.
-function M.policy_from_values(form) — - O `BackupPolicy` do protocolo (horário em UTC) a partir dos valores do - formulário.
 local fill_form(policy)
-local apply(list, fill)
+function M.apply(list, fill)
 function M.load(fill) — - Lê os backups e a última operação; enquanto roda (e a aba segue aberta) - repolla.
-function M.service_backup_refresh()
-function M.service_backup_now()
-function M.save_policy(values)
-function M.service_backup_restore(key)
-function M.service_backup_delete(key)
+function M.policy_from_values(form) — - O `BackupPolicy` do protocolo (horário em UTC) a partir dos valores do - formulário.
 
 ### service_description.luau — campo "Descrição" do cabeçalho do serviço (service.component.gv): grava só a descrição com…
 function M.load(service_id, description) — Chamado pelo fetch_service_detail.
 local service_description_write()
 function M.service_description_change(value) — on_change da descrição do cabeçalho.
-function M.change(value)
 function M.service_description_flush() — A gravação em si, para os testes (`glacier test` não dispara os `after`).
-
-### service_export.luau — pede o pacote do serviço ao daemon e o grava.
-local client()
-function M.generate(include_values) — Pede o pacote ao daemon com as escolhas da tela.
-function M.save(include_values)
 
 ### service_jobs.luau — o que a aba Jobs do serviço lista além da fila.
 function M.update() — Aba Jobs do serviço aberto: os que o têm como gatilho e não estão na fila de pré-deploy (a fila é a…
@@ -430,57 +384,29 @@ function M.recover_run() — - Passo 2: restaura os dados e sobe os serviços na
 function M.recover_cancel()
 
 ### recovery_key.luau — Settings → Chave de recuperação (docs/arquivo/plano-chave-de-recuperacao.md).
-local set_defaults()
-local refresh_flags() — - Deriva do estado (`configured`, `generated`) as flags e o rótulo que a tela - usa.
+function M.set_defaults()
+function M.refresh_flags() — - Deriva do estado (`configured`, `generated`) as flags e o rótulo que a tela - usa.
 function M.load() — - Lê se há chave configurada e qual é a pública.
-local save_file_now()
+function M.save_file_now()
 function M.recovery_key_open() — - Abre a aba (usada pelos avisos de "sem chave" em Backups e Sincronização).
-function M.missing_field(remote_text, provider_id) — - O que falta para gerar o arquivo, ou `nil` se está tudo lá.
-function M.generate(form) — - Gera a chave e já baixa o arquivo de recuperação em Downloads.
-function M.recovery_key_save_again() — - "Baixar de novo" (a pessoa moveu/apagou o arquivo antes de guardar).
-function M.recovery_key_copy()
-function M.recovery_key_dismiss() — - "Guardei em lugar seguro": esquece a privada.
 
 ### settings.luau — Settings (Web Server) e Settings → Git (provedores Gitea: conectar via OAuth/PAT, atualizar lista…
-local git_provider_refresh_list()
-local git_provider_users(provider_id) — Quem (serviço ou job) ainda clona com esta conta, como "projeto/nome" — do snapshot.
-function M.save(typed_email, typed_registry_domain) — Settings → Web Server → Salvar.
-function M.git_provider_delete(provider_id)
-function M.infra_download()
-local runtime_cleanup_apply_config(config) — A config gravada vira o formulário da aba (JSON, para a prop `saved` do ViewModel de Manutenção…
-local warm_targets_publish() — Republica no ctx tudo que lê `State.warm_targets`: a lista da Manutenção e o toggle da aba Advanced…
+function M.git_provider_refresh_list()
+function M.runtime_cleanup_apply_config(config) — A config gravada vira o formulário da aba (JSON, para a prop `saved` do ViewModel de Manutenção…
+function M.warm_targets_publish() — Republica no ctx tudo que lê `State.warm_targets`: a lista da Manutenção e o toggle da aba Advanced…
 local warm_targets_apply(response)
 function M.warm_targets_load()
-local warm_target_choice_set(id, warm) — Grava a escolha de um item.
-function M.warm_target_toggle(id, value) — Checkbox de um item na Manutenção: fica pendente até o "Salvar".
-function M.set_service_warm(value) — Toggle da aba Advanced do serviço: grava na hora (não é campo do spec).
+function M.warm_target_choice_set(id, warm) — Grava a escolha de um item.
 function M.runtime_cleanup_load() — Carregado uma vez na conexão (handlers/shell/connection.luau::load_settings) — não faz parte do…
-function M.runtime_cleanup_save(config) — Grava a config (já no formato do protocolo, vinda do ViewModel).
-function M.runtime_cleanup_run_now() — Botão "Executar agora" (a confirmação é do ViewModel): roda os recursos marcados fora do horário…
 function M.update_check(force) — Pergunta ao daemon se há release mais nova (Command::CheckUpdate: só leitura, com cache de horas no…
-function M.update_check_now()
 function M.update_app_check() — Pergunta ao GitHub se há versão nova do app.
 local update_app_poll(is_zip) — Acompanha a instalação que o Rust faz numa thread (`app_update.install_start`): atualiza a barra e…
 function M.update_app_cancel() — Cancela o download em andamento (depois dele, a senha e a instalação não se cancelam).
 function M.update_app_apply() — Baixa o pacote, pede a senha (pkexec) e instala; ao fim reabre o app.
 local update_progress_text(update_progress) — Texto do que o daemon sabe sobre a atualização em curso ou a última tentativa…
 function M.update_load_progress()
-function M.update_apply() — Atualiza o daemon pelo app (Command::ApplyUpdate).
-function M.update_rollback() — Volta os binários para os do backup da última atualização (Command::UpdateRollback).
-function M.settings_tab_pick(id) — Item do menu vertical de Settings (home/settings.component.gv): abre a seção.
 
 ### state_git.luau — Settings → Sync: a sincronização do estado de infra com um repositório git (Fases 6 e 7 de…
-function M.save(form) — Liga/desliga/configura.
-function M.state_git_clear() — Limpa a configuração do sync: modo `off` e sem repositório, branch nem conta.
-function M.state_git_sync_now() — "Sincronizar agora": commit pendente, fetch, aplicação do que veio de fora e push.
-function M.state_git_resume() — Depois de resolver à mão (por SSH): o daemon RELÊ a pasta e valida antes de voltar a andar.
-local resolve(choice, question)
-function M.state_git_resolve_remote()
-function M.state_git_resolve_local()
-function M.state_git_dismiss_removal(removal_id) — Esquece a marca "removido no git" (a pessoa decidiu manter o que ainda roda, ou já limpou).
-local set_allowed(index, allowed)
-function M.state_git_allow_finding(index) — Marca uma SUSPEITA da auditoria como "não é segredo" (certezas não podem).
-function M.state_git_block_again(index)
 
 ## rustploy-gui/views/scripts/handlers/shell/
 

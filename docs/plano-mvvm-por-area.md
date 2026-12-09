@@ -237,3 +237,15 @@ a init dele).
 
 Falta: settings (1565), projects (2055), services (5282, 29 arquivos), jobs (1800), shell (1834: `stream.luau`,
 `nav.luau`, `connection.luau`) e as janelas soltas em `scripts/`.
+
+**Etapa 2 — settings, projects e parte de services (2026-12-09):** feita com uma ferramenta que move para o VM dono
+as funções de módulo usadas por um só ViewModel (as compartilhadas ficam no módulo, exportadas). settings: `state_git`
+11/12, `recovery_key` 5/10, `settings` 12/26 absorvidas; projects: `new_project` e `env_row_save` apagados,
+`environments` 11/17, `env_rows` 2/8, `secrets` 7/12, `projects` 11/24; services: `service_export` apagado,
+`service_backup` 6/12, `link_form` 1/7, `service_description` 1/5. Testes reescritos para chamar os comandos dos VMs
+(`tela:vm("Alias")`). Medido: `views/scripts` 100 arquivos / 18,8 mil linhas (era 101 / 20,0 mil).
+
+**Falta:** `services/detail/` (19 módulos sobre a tabela única `detail/hub`, que os testes substituem — a ferramenta
+não cobre `function M.x` sobre hub; exige migração à mão), `bundle_import`, `volumes`, `wizard`, jobs (`job_env_core`
+etc.) e shell (`stream`, `nav`, `connection`, compartilhados por várias telas). O que ficou nos módulos de
+settings/projects é uso compartilhado (vários VMs ou `connection`/`nav`/`stream`).

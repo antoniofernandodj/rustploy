@@ -70,6 +70,7 @@ local decode(value)
 local form(vm)
 local changes(vm) — O que mudou em relação ao gravado: a chave nova (ou nil) e o valor novo.
 local load(vm)
+function H.changes(row, state) — O que mudou em relação ao gravado: a chave nova (ou nil) e o EnvVarValue novo (ou nil).
 comandos: undo, save
 
 ## rustploy-gui/views/components/export_actions/
@@ -79,6 +80,9 @@ comandos: undo, save
 handlers: copy_text, save, show
 
 ### export_actions.vm.luau
+function H.client()
+function H.generate(include_values) — Pede o pacote ao daemon com as escolhas da tela.
+function H.save(include_values)
 comandos: save, show, copy_text
 
 ## rustploy-gui/views/components/filter_flag/
@@ -225,6 +229,7 @@ comandos: type_key, type_value
 handlers: cancel, submit
 
 ### new_project_fields.vm.luau
+function H.create(title, summary)
 comandos: submit
 
 ## rustploy-gui/views/components/picker_row/
@@ -298,6 +303,8 @@ handlers: copy_webhook, open_service, running_deploy, running_toggle_reveal, ser
 local projects()
 local detail()
 local lifecycle()
+function H.copy_webhook(url) — Painel "Em execução": copia a URL COMPLETA do webhook (o card mostra o token mascarado até o…
+function H.running_toggle_reveal(service_id) — Alterna entre token mascarado e visível no card; reconstrói a lista na hora (sem rede) a partir do…
 comandos: open_service, running_deploy, copy_webhook, running_toggle_reveal, service_stop_id
 
 ## rustploy-gui/views/components/secret_name/
@@ -308,6 +315,7 @@ props: scope, secret, revision
 handlers: change
 
 ### secret_name.vm.luau
+function H.secret_name_change(name, value)
 comandos: change
 
 ## rustploy-gui/views/components/service_card/
@@ -324,6 +332,7 @@ local bundle()
 local copy()
 local detail()
 local lifecycle()
+function H.stop_delete_service(service_id)
 comandos: open_export_window, copy_container_name, copy_container_id, open_service, service_card_deploy, service_stop_id, stop_delete_service
 
 ## rustploy-gui/views/components/service_description/
@@ -334,6 +343,7 @@ props: owner, server, revision
 handlers: change
 
 ### service_description.vm.luau
+function H.change(value)
 comandos: change
 
 ## rustploy-gui/views/components/service_title/
@@ -408,6 +418,7 @@ props: owner, server, caption, locked
 handlers: flip
 
 ### warm_toggle.vm.luau
+function H.set_service_warm(value) — Toggle da aba Advanced do serviço: grava na hora (não é campo do spec).
 comandos: flip
 
 ## rustploy-gui/views/components/webhook_url/
@@ -678,7 +689,7 @@ abas: web, git, maintenance, gitsync, backups, recoverykey, recover, updates, la
 handlers: settings_tab_pick
 
 ### settings.vm.luau — os botões da tela; a lógica está nos handlers.
-local settings()
+function H.settings_tab_pick(id) — Item do menu vertical de Settings (home/settings.component.gv): abre a seção.
 comandos: settings_tab_pick
 
 ## rustploy-gui/views/home/settings/backups/
@@ -706,7 +717,8 @@ motor: open
 ### git.vm.luau — Settings → Git: o formulário de conexão de uma conta Gitea ou GitHub.
 local settings()
 local api()
-local settings_handlers()
+function H.git_provider_users(provider_id) — Quem (serviço ou job) ainda clona com esta conta, como "projeto/nome" — do snapshot.
+function H.git_provider_delete(provider_id)
 comandos: git_provider_delete, pick_kind, connect, refresh, copy_redirect
 
 ## rustploy-gui/views/home/settings/gitsync/
@@ -719,8 +731,15 @@ handlers: infra_download, recovery_key_open, state_git_allow_finding, state_git_
 
 ### gitsync.vm.luau — os botões da tela; a lógica está nos handlers.
 local recovery_key()
-local settings()
-local state_git()
+function H.state_git_resume() — Depois de resolver à mão (por SSH): o daemon RELÊ a pasta e valida antes de voltar a andar.
+function H.resolve(choice, question)
+function H.state_git_resolve_remote()
+function H.state_git_resolve_local()
+function H.state_git_dismiss_removal(removal_id) — Esquece a marca "removido no git" (a pessoa decidiu manter o que ainda roda, ou já limpou).
+function H.set_allowed(index, allowed)
+function H.state_git_allow_finding(index) — Marca uma SUSPEITA da auditoria como "não é segredo" (certezas não podem).
+function H.state_git_block_again(index)
+function H.infra_download()
 comandos: recovery_key_open, infra_download, state_git_resume, state_git_resolve_remote, state_git_resolve_local, state_git_dismiss_removal, state_git_allow_finding, state_git_block_again
 
 ## rustploy-gui/views/home/settings/gitsync_form/
@@ -731,7 +750,9 @@ props: saved_mode, saved_remote, saved_branch, saved_provider_id
 handlers: save, state_git_clear, state_git_sync_now
 
 ### gitsync_form.vm.luau
-local state_git()
+function H.save(form) — Liga/desliga/configura.
+function H.state_git_clear() — Limpa a configuração do sync: modo `off` e sem repositório, branch nem conta.
+function H.state_git_sync_now() — "Sincronizar agora": commit pendente, fetch, aplicação do que veio de fora e push.
 comandos: state_git_clear, state_git_sync_now, save
 
 ## rustploy-gui/views/home/settings/language/
@@ -752,10 +773,11 @@ props: saved
 handlers: run_now, save, warm_target_toggle
 
 ### maintenance.vm.luau — Settings → Manutenção: o formulário da limpeza automática do Docker.
-local settings()
 local saved(vm)
 local form(vm)
-local settings_handlers()
+function H.warm_target_toggle(id, value) — Checkbox de um item na Manutenção: fica pendente até o "Salvar".
+function H.runtime_cleanup_save(config) — Grava a config (já no formato do protocolo, vinda do ViewModel).
+function H.runtime_cleanup_run_now() — Botão "Executar agora" (a confirmação é do ViewModel): roda os recursos marcados fora do horário…
 comandos: warm_target_toggle, save, run_now
 
 ## rustploy-gui/views/home/settings/recover/
@@ -787,6 +809,8 @@ props: saved_remote, saved_branch, saved_provider_id
 handlers: generate
 
 ### recovery_file_form.vm.luau
+function H.missing_field(remote_text, provider_id) — - O que falta para gerar o arquivo, ou `nil` se está tudo lá.
+function H.generate(form) — - Gera a chave e já baixa o arquivo de recuperação em Downloads.
 comandos: generate
 
 ## rustploy-gui/views/home/settings/recoverykey/
@@ -798,7 +822,9 @@ usa: RecoveryFileForm
 handlers: recovery_key_copy, recovery_key_dismiss, recovery_key_save_again
 
 ### recoverykey.vm.luau — os botões da tela; a lógica está nos handlers.
-local recovery_key()
+function H.recovery_key_save_again() — - "Baixar de novo" (a pessoa moveu/apagou o arquivo antes de guardar).
+function H.recovery_key_copy()
+function H.recovery_key_dismiss() — - "Guardei em lugar seguro": esquece a privada.
 comandos: recovery_key_save_again, recovery_key_copy, recovery_key_dismiss
 
 ## rustploy-gui/views/home/settings/updates/
@@ -810,6 +836,9 @@ handlers: copy_ctx, update_app_apply, update_app_cancel, update_apply, update_ch
 ### updates.vm.luau — os botões da tela; a lógica está nos handlers.
 local settings()
 local copy()
+function H.update_check_now()
+function H.update_apply() — Atualiza o daemon pelo app (Command::ApplyUpdate).
+function H.update_rollback() — Volta os binários para os do backup da última atualização (Command::UpdateRollback).
 comandos: copy_ctx, update_check_now, update_app_cancel, update_app_apply, update_apply, update_rollback
 
 ## rustploy-gui/views/home/settings/web/
@@ -832,6 +861,7 @@ props: saved_email, saved_registry_domain
 handlers: save
 
 ### web_form.vm.luau
+function H.save(typed_email, typed_registry_domain) — Settings → Web Server → Salvar.
 comandos: save
 
 ## rustploy-gui/views/home/volumes/
@@ -1041,6 +1071,7 @@ props: session, saved_enabled, saved_kind, saved_hours, saved_time, saved_weekda
 handlers: save
 
 ### backup_policy.vm.luau
+function H.save_policy(values)
 comandos: save
 
 ## rustploy-gui/views/service/connection/
@@ -1066,7 +1097,10 @@ handlers: data_confirm, data_pick_file, data_preview, service_backup_delete, ser
 ### dados.vm.luau — os botões da tela; a lógica está nos handlers.
 local data()
 local mounted_volumes()
-local service_backup()
+function H.service_backup_refresh()
+function H.service_backup_now()
+function H.service_backup_restore(key)
+function H.service_backup_delete(key)
 comandos: data_pick_file, data_preview, data_confirm, service_volume_detach, service_backup_refresh, service_backup_now, service_backup_restore, service_backup_delete
 
 ## rustploy-gui/views/service/databases/
@@ -1230,6 +1264,7 @@ handlers: add, cancel, edit, link_delete, pick_target
 
 ### links.vm.luau
 local links()
+function H.build(form) — O vínculo que o formulário descreve; `nil` sem serviço escolhido.
 comandos: link_delete, pick_target, edit, cancel, add
 
 ## rustploy-gui/views/service/logs/
@@ -1325,8 +1360,8 @@ handlers: disconnect, nav_deploy_engine, nav_deployments, nav_infra, nav_ingress
 motor: app:drawer::toggle:menu
 
 ### shell.vm.luau — os botões da tela; a lógica está nos handlers.
-local projects()
 local nav()
+function H.stop_all()
 comandos: nav_deployments, nav_deploy_engine, nav_running, nav_monitoring, nav_schedules, nav_ingress, nav_volumes, nav_infra, nav_runtime, nav_projects, nav_settings, state_git_open, nav_support, stop_all
 
 ## rustploy-gui/views/shell/deployments/
@@ -1349,7 +1384,8 @@ props: session, name_hint
 handlers: confirm_destroy, environment_destroy_cancel
 
 ### destroy_environment.vm.luau
-local environments()
+function H.environment_destroy_cancel()
+function H.destroy(typed_text, delete_volumes)
 comandos: environment_destroy_cancel, confirm_destroy
 
 ## rustploy-gui/views/shell/job/
@@ -1373,6 +1409,7 @@ comandos: back, tab, run_now, cancel_run, toggle, warm, rebuild, delete, open_lo
 handlers: create
 
 ### new_environment.vm.luau
+function H.create(typed_name)
 comandos: create
 
 ## rustploy-gui/views/shell/project_databases/
@@ -1401,6 +1438,8 @@ handlers: project_env_delete, project_env_export, project_env_reorder, project_e
 ### project_env.vm.luau — os botões da tela; a lógica está nos handlers.
 local projects()
 local secrets()
+function H.project_env_to_secret(key)
+function H.project_env_to_service(key)
 comandos: project_env_delete, project_env_reorder, project_env_text_toggle, project_env_export, project_env_to_secret, project_secret_to_env, project_env_to_service
 
 ## rustploy-gui/views/shell/project_environments/
@@ -1412,7 +1451,14 @@ usa: DestroyEnvironmentForm, NewEnvironmentForm
 handlers: environment_bring_from_origin, environment_destroy_ask, environment_destroy_here, environment_open, environment_open_origin, environment_promote_to_origin, environment_refresh
 
 ### project_environments.vm.luau — os botões da tela; a lógica está nos handlers.
-local environments()
+function H.environment_open(project_id)
+function H.environment_open_origin()
+function H.environment_refresh()
+function H.environment_promote_to_origin(index_text)
+function H.environment_bring_from_origin(index_text)
+function H.open_destroy(project_id, name)
+function H.environment_destroy_here()
+function H.environment_destroy_ask(project_id)
 comandos: environment_open, environment_open_origin, environment_refresh, environment_promote_to_origin, environment_bring_from_origin, environment_destroy_here, environment_destroy_ask
 
 ## rustploy-gui/views/shell/project_jobs/
@@ -1437,6 +1483,10 @@ handlers: project_secret_to_env, project_secret_to_service, secret_copy, secret_
 ### project_secrets.vm.luau — os botões da tela; a lógica está nos handlers.
 local secrets()
 local environment()
+function H.secret_delete(name)
+function H.project_secret_to_service(name)
+function H.secret_reveal(name)
+function H.secret_hide(name)
 comandos: secret_copy, secret_delete, project_secret_to_env, project_secret_to_service, secret_reveal, secret_hide
 
 ## rustploy-gui/views/shell/project_services/
@@ -1453,6 +1503,7 @@ local projects()
 local lifecycle()
 local wizard()
 local nav()
+function H.open_services_reorder_window() — Abre a janela "Reordenar serviços" do projeto aberto, semeada com os serviços na ordem atual (a do…
 comandos: nav_projects, project_tab, project_deploy, open_new_service_window, open_services_reorder_window, delete_project
 
 ## rustploy-gui/views/shell/projects/
@@ -1464,7 +1515,7 @@ usa: ProjectCard, StatCard
 handlers: open_new_project_window
 
 ### projects.vm.luau — os botões da tela; a lógica está nos handlers.
-local projects()
+function H.open_new_project_window() — Abre a janela de cadastro de projeto (motor Glacier próprio, isolado).
 comandos: open_new_project_window
 
 ## rustploy-gui/views/styles/

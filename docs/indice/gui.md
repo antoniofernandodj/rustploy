@@ -472,6 +472,7 @@ function test_job_form__trocar_fonte_e_recorrencia() — - os botões do formul�
 
 ### misc.test.luau — Handlers que só mexem no ctx, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
 local fila()
+local vm_da_aba(tela, aba, alias) — Abre a aba `aba` das configurações e devolve o ViewModel `alias` dela.
 local nova(ctx_inicial)
 function test_deploy_queue_sem_conexao__cancelar_promover_reordenar_e_pausar() — - cancelar, promover, reordenar e pausar são inertes
 function test_deploy_queue_sem_conexao__id_vazio_tambem_nao_faz_nada() — - id vazio também não faz nada
@@ -505,6 +506,7 @@ function test_recover__linha_do_servico() — - a linha de um serviço: banco/vo
 function test_recover__etapa_desconhecida_aparece_como_veio() — - etapa desconhecida aparece como veio (nunca some)
 
 ### recovery_key.test.luau — Settings → Chave de recuperação: sem conexão os handlers são inertes, a tela nasce sem chave, e…
+local vm_da_aba(tela, aba, alias) — Abre a aba `aba` das configurações e devolve o ViewModel `alias` dela.
 local nova(ctx_inicial)
 function test_recovery_key__sem_conexao_e_inerte() — - sem sessão, gerar não faz nada (nem toast, nem privada na tela)
 function test_recovery_key__dismiss_esquece_a_privada() — - "Guardei em lugar seguro" apaga a privada e o conteúdo do arquivo do estado - da tela
@@ -554,6 +556,7 @@ function test_descricao__fetch_nao_atropela_rascunho() — - um fetch durante o 
 
 ### settings_save.test.luau — Settings → Web Server → Salvar (`handlers/settings/settings.save`).
 local nova()
+local salvar(tela, email) — O botão Salvar do formulário do servidor web: digita o e-mail e dispara o comando do ViewModel.
 local enviados(tela)
 function test_settings_save__envia_o_que_foi_digitado()
 function test_settings_save__apagar_pede_confirmacao()
