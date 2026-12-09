@@ -1,6 +1,6 @@
 # Plano: completar o MVVM da GUI, por área (começando por jobs)
 
-**Status (2026-12-09):** dono autorizou (commit e push, nunca release). **F0 e jobs (J1–J6) feitos** — ver "Andamento"
+**Status (2026-12-09):** dono autorizou (commit e push, nunca release). **F0, jobs, platform, settings, projects, services e shell feitos (forma módulo + VM fino)** — ver "Andamento"
 no fim. Depende do que já existe:
 `docs/plano-viewmodel.md` (o motor e os formulários), `docs/plano-tipagem-viewmodel-sintaxe.md` (tipos) e a
 reorganização em camadas de `views/scripts/` (passos 1–3, no `AGENTS.md`).
@@ -182,3 +182,28 @@ entrada); não foi escrita uma camada separada.
 Smoke de jobs (clicado): abrir o job pelo cartão, abas, botão `.env`, confirmação de apagar, o assistente inteiro
 (projeto → serviço → formulário → Voltar). **Não clicado:** arrastar para reordenar env (`on_reorder` com comando de VM),
 rodar/cancelar (precisa de container) e criar o job pelo assistente (precisa de teclado).
+
+**platform, settings, projects, services, shell (2026-12-09), feitos na forma "módulo + VM fino":** cada
+`handlers/<área>/*.luau` virou módulo (`local M`, `function M.x`, `return M`) sem globais de ação, e cada botão do
+`.gv` chama um comando de ViewModel que faz `require` do módulo. Gerado por um script (conversão de globais →
+funções de `M`, criação/extensão dos `.vm.luau`, reescrita dos testes para `require(...)`), depois ajustado à mão.
+
+- **platform**: 10 VMs (registry, infra, access, fila, executando, containers, networks, images, volumes, ingress).
+- **settings**: VMs novos (settings, updates, language, recoverykey, recover, gitsync) e estendidos (login, git,
+  backups, maintenance).
+- **projects**: VMs de cartões, abas (envs, secrets, serviços, ambientes). Ficam globais: `on_broadcast` e
+  `project_title_change` (gancho do motor / usado de fora).
+- **services**: ~60 comandos em VMs por aba (geral, conexão, variáveis, deployments, dados, logs, avançado, bancos),
+  cartões e o wizard de serviço.
+- **shell**: sidebar (`nav_*`), abas de Deploy Engine/Ingress/Runtime, limpar deployments. Ficam globais: `init`,
+  `on_broadcast`, `connect`, `disconnect`, `nav`, `tab` (ganchos e nomes ambíguos).
+
+**Não feito (honesto):** Model separado só existe para jobs (`jobs_api`); nas outras áreas o módulo ainda mistura
+chamada à API com `ctx`/`toast`. Não existe store de estado do aplicativo para o shell (`ctx` segue sendo o estado
+compartilhado; `selected_*`, `view`, abas). `job_env_core` não foi dividido. Telemetria `scope` para projects/services
+não foi feita. Smoke clicado: projetos (cartão, abas, ambientes, reordenar), detalhe do serviço (todas as abas,
+copiar), sidebar, Deploy Engine, Runtime, Settings. Não clicado: ações destrutivas e as que exigem teclado ou
+container rodando.
+
+**Armadilha nova:** componente filho que recebe `action` (NavItem, TemplateRow) precisa de `component(scope = parent)`;
+e um componente `scope = parent` não pode ter VM própria (GeneralCompose/GeneralZip foram para o VM do pai).

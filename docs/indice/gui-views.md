@@ -180,6 +180,8 @@ props: value
 handlers: copy_ctx
 
 ### manual_command.vm.luau
+local copy()
+comandos: copy_ctx
 
 ## rustploy-gui/views/components/move_target_picker/
 
@@ -238,6 +240,10 @@ props: title, subtitle, button_label, action
 props: id, name, service_count, running_count, description, description_short, description_truncated, description_popover_key, can_delete, filler, environment_label
 handlers: delete_project, open_project
 
+### project_card.vm.luau — os botões da tela; a lógica está nos handlers.
+local projects()
+comandos: open_project, delete_project
+
 ## rustploy-gui/views/components/project_description/
 
 ### project_description.component.gv — Descrição do projeto, no cabeçalho.
@@ -286,6 +292,12 @@ props: filler, id, name, port, status_label, status_color, kind_label, branch, d
 usa: rp-badge
 handlers: copy_webhook, open_service, running_deploy, running_toggle_reveal, service_stop_id
 
+### running_card.vm.luau — os botões da tela; a lógica está nos handlers.
+local projects()
+local detail()
+local lifecycle()
+comandos: open_service, running_deploy, copy_webhook, running_toggle_reveal, service_stop_id
+
 ## rustploy-gui/views/components/secret_name/
 
 ### secret_name.component.gv — O nome de um secret, editável no lugar (renomeia sozinho; ver handlers/projects/secret_rows.luau).
@@ -303,6 +315,14 @@ comandos: change
 props: id, name, description, description_whole, description_truncated, description_popover_key, port, status_color, status_label, has_warm, has_pending, warm_label, warm_color, warm_reason, cpu, mem, filler, can_delete, container_name, container_id, container_name_full, container_id_full, container_extra
 usa: rp-badge
 handlers: copy_container_id, copy_container_name, open_export_window, open_service, service_card_deploy, service_stop_id, stop_delete_service
+
+### service_card.vm.luau — os botões da tela; a lógica está nos handlers.
+local projects()
+local bundle()
+local copy()
+local detail()
+local lifecycle()
+comandos: open_export_window, copy_container_name, copy_container_id, open_service, service_card_deploy, service_stop_id, stop_delete_service
 
 ## rustploy-gui/views/components/service_description/
 
@@ -348,6 +368,11 @@ props: label, current, target, action
 <component>
 props: kind, id, label
 handlers: open_project, open_service
+
+### table_link.vm.luau — os botões da tela; a lógica está nos handlers.
+local projects()
+local detail()
+comandos: open_service, open_project
 
 ## rustploy-gui/views/components/template_row/
 
@@ -408,7 +433,8 @@ props: session
 handlers: mount, volumes_adopt_cancel
 
 ### adopt_volume.vm.luau
-comandos: mount
+local volumes()
+comandos: volumes_adopt_cancel, mount
 
 ## rustploy-gui/views/home/deploy_engine/
 
@@ -419,6 +445,10 @@ usa: EngineExecutandoTab, EngineFilaTab, EngineHistoricoTab, StatCard, TabButton
 abas: fila, executando, historico
 handlers: deploy_engine_tab
 
+### deploy_engine.vm.luau — os botões da tela; a lógica está nos handlers.
+local nav()
+comandos: deploy_engine_tab
+
 ## rustploy-gui/views/home/deploy_engine/executando/
 
 ### executando.component.gv — Aba "Executando" do Deploy Engine; importada por deploy_engine.component.gv.
@@ -427,6 +457,10 @@ imports: StateCell, TableLink
 usa: StateCell, TableLink
 handlers: deploy_engine_close_detail, deploy_engine_open_detail, queue_cancel
 
+### executando.vm.luau — os botões de deploys em execução; a lógica está nos handlers.
+local deploy_queue()
+comandos: queue_cancel, deploy_engine_open_detail, deploy_engine_close_detail
+
 ## rustploy-gui/views/home/deploy_engine/fila/
 
 ### fila.component.gv — Aba "Fila" do Deploy Engine; importada por deploy_engine.component.gv.
@@ -434,6 +468,10 @@ handlers: deploy_engine_close_detail, deploy_engine_open_detail, queue_cancel
 imports: TableLink
 usa: TableLink
 handlers: queue_cancel, queue_promote, queue_reorder, queue_toggle_pause
+
+### fila.vm.luau — os botões de fila de deploys; a lógica está nos handlers.
+local deploy_queue()
+comandos: queue_cancel, queue_promote, queue_reorder, queue_toggle_pause
 
 ## rustploy-gui/views/home/deploy_engine/historico/
 
@@ -450,6 +488,11 @@ imports: InfraMovePicker, ServiceCard
 usa: InfraMovePicker, ServiceCard
 handlers: infra_adopt, infra_plan_cancel, infra_refresh, open_infra_wizard_window
 
+### infra.vm.luau — os botões de Infra; a lógica está nos handlers.
+local infra()
+local wizard()
+comandos: open_infra_wizard_window, infra_refresh, infra_plan_cancel, infra_adopt
+
 ## rustploy-gui/views/home/ingress/
 
 ### ingress.component.gv — Seção `ingress` (view = ingress) das telas globais; importada por home.component.gv.
@@ -458,6 +501,11 @@ imports: RouteEditor, StatCard, TabButton, TableLink
 usa: RouteEditor, StatCard, TabButton, TableLink
 abas: custom, domains, ports
 handlers: ingress_tab, route_delete, route_edit, route_new
+
+### ingress.vm.luau — os botões de rotas do ingress; a lógica está nos handlers.
+local routes()
+local nav()
+comandos: ingress_tab, route_new, route_edit, route_delete
 
 ## rustploy-gui/views/home/monitoring/
 
@@ -496,6 +544,10 @@ imports: RunningCard, StatCard
 usa: RunningCard, StatCard
 handlers: open_project
 
+### running.vm.luau — os botões da tela; a lógica está nos handlers.
+local projects()
+comandos: open_project
+
 ## rustploy-gui/views/home/runtime/
 
 ### runtime.component.gv — Seção `runtime` (view = runtime) das telas globais; importada por home.component.gv.
@@ -505,6 +557,10 @@ usa: RuntimeContainersTab, RuntimeImagesTab, RuntimeNetworksTab, RuntimeRegistry
 abas: containers, images, volumes, networks, registry
 handlers: runtime_tab
 
+### runtime.vm.luau — os botões da tela; a lógica está nos handlers.
+local nav()
+comandos: runtime_tab
+
 ## rustploy-gui/views/home/runtime/containers/
 
 ### containers.component.gv — Containers — um por serviço gerido pelo Rustploy (ligação com projeto/serviço é direta, já que o…
@@ -512,6 +568,10 @@ handlers: runtime_tab
 imports: StateCell
 usa: StateCell
 handlers: runtime_prune_containers, runtime_remove_container, runtime_stop_container
+
+### containers.vm.luau — os botões de containers; a lógica está nos handlers.
+local runtime()
+comandos: runtime_prune_containers, runtime_remove_container, runtime_stop_container
 
 ## rustploy-gui/views/home/runtime/images/
 
@@ -521,6 +581,10 @@ imports: FilterFlag, PruneBar, StateCell
 usa: FilterFlag, PruneBar, StateCell
 handlers: runtime_remove_image
 
+### images.vm.luau — os botões de imagens; a lógica está nos handlers.
+local runtime()
+comandos: runtime_remove_image
+
 ## rustploy-gui/views/home/runtime/networks/
 
 ### networks.component.gv — Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
@@ -529,6 +593,10 @@ imports: FilterFlag, StateCell
 usa: FilterFlag, StateCell
 handlers: runtime_prune_networks, runtime_remove_network
 
+### networks.vm.luau — os botões de redes; a lógica está nos handlers.
+local runtime()
+comandos: runtime_prune_networks, runtime_remove_network
+
 ## rustploy-gui/views/home/runtime/registry/
 
 ### registry.component.gv — Registry — repositórios/tags do registry OCI embutido (Fase 1: só push/pull via docker CLI; sem…
@@ -536,6 +604,10 @@ handlers: runtime_prune_networks, runtime_remove_network
 imports: RetentionForm
 usa: RetentionForm
 handlers: registry_close_repo, registry_gc, registry_open_repo, registry_open_token_window, registry_remove_repo, registry_remove_tag, registry_remove_token
+
+### registry.vm.luau — os botões de registry; a lógica está nos handlers.
+local registry()
+comandos: registry_open_repo, registry_close_repo, registry_remove_tag, registry_remove_repo, registry_gc, registry_open_token_window, registry_remove_token
 
 ## rustploy-gui/views/home/runtime/retention_form/
 
@@ -554,6 +626,10 @@ comandos: save
 imports: FilterFlag, PruneBar, StateCell
 usa: FilterFlag, PruneBar, StateCell
 handlers: runtime_remove_volume
+
+### volumes.vm.luau — os botões de volumes; a lógica está nos handlers.
+local runtime()
+comandos: runtime_remove_volume
 
 ## rustploy-gui/views/home/schedules/
 
@@ -575,6 +651,10 @@ usa: SettingsGitTab, SettingsMaintenanceTab
 abas: web, git, maintenance, gitsync, backups, recoverykey, recover, updates, language
 handlers: settings_tab_pick
 
+### settings.vm.luau — os botões da tela; a lógica está nos handlers.
+local settings()
+comandos: settings_tab_pick
+
 ## rustploy-gui/views/home/settings/backups/
 
 ### backups.component.gv — Settings → Backups: o destino S3 dos backups de dados dos serviços (plano em…
@@ -586,7 +666,8 @@ local api()
 local form(vm)
 local apply_view(vm, view) — Espalha o que o daemon devolveu (sem a chave secreta) no formulário.
 local failed(vm, problem)
-comandos: save, test_connection, clear
+local recovery_key()
+comandos: recovery_key_open, save, test_connection, clear
 
 ## rustploy-gui/views/home/settings/git/
 
@@ -599,7 +680,8 @@ motor: open
 ### git.vm.luau — Settings → Git: o formulário de conexão de uma conta Gitea ou GitHub.
 local settings()
 local api()
-comandos: pick_kind, connect, refresh, copy_redirect
+local settings_handlers()
+comandos: git_provider_delete, pick_kind, connect, refresh, copy_redirect
 
 ## rustploy-gui/views/home/settings/gitsync/
 
@@ -609,6 +691,12 @@ imports: GitSyncForm
 usa: GitSyncForm
 handlers: infra_download, recovery_key_open, state_git_allow_finding, state_git_block_again, state_git_dismiss_removal, state_git_resolve_local, state_git_resolve_remote, state_git_resume
 
+### gitsync.vm.luau — os botões da tela; a lógica está nos handlers.
+local recovery_key()
+local settings()
+local state_git()
+comandos: recovery_key_open, infra_download, state_git_resume, state_git_resolve_remote, state_git_resolve_local, state_git_dismiss_removal, state_git_allow_finding, state_git_block_again
+
 ## rustploy-gui/views/home/settings/gitsync_form/
 
 ### gitsync_form.component.gv — Configuração do Git Sync: modo, repositório, conta e branch.
@@ -617,13 +705,18 @@ props: saved_mode, saved_remote, saved_branch, saved_provider_id
 handlers: save, state_git_clear, state_git_sync_now
 
 ### gitsync_form.vm.luau
-comandos: save
+local state_git()
+comandos: state_git_clear, state_git_sync_now, save
 
 ## rustploy-gui/views/home/settings/language/
 
 ### language.component.gv — Idioma: escolha do idioma da interface (antes ficava na barra do topo e no login).
 <component>
 handlers: language_select_english, language_select_portuguese
+
+### language.vm.luau — os botões da tela; a lógica está nos handlers.
+local language()
+comandos: language_select_english, language_select_portuguese
 
 ## rustploy-gui/views/home/settings/maintenance/
 
@@ -636,7 +729,8 @@ handlers: run_now, save, warm_target_toggle
 local settings()
 local saved(vm)
 local form(vm)
-comandos: save, run_now
+local settings_handlers()
+comandos: warm_target_toggle, save, run_now
 
 ## rustploy-gui/views/home/settings/recover/
 
@@ -645,6 +739,10 @@ comandos: save, run_now
 imports: RecoverForm
 usa: RecoverForm
 handlers: recover_cancel, recover_run
+
+### recover.vm.luau — os botões da tela; a lógica está nos handlers.
+local recover()
+comandos: recover_run, recover_cancel
 
 ## rustploy-gui/views/home/settings/recover_form/
 
@@ -673,11 +771,20 @@ imports: RecoveryFileForm
 usa: RecoveryFileForm
 handlers: recovery_key_copy, recovery_key_dismiss, recovery_key_save_again
 
+### recoverykey.vm.luau — os botões da tela; a lógica está nos handlers.
+local recovery_key()
+comandos: recovery_key_save_again, recovery_key_copy, recovery_key_dismiss
+
 ## rustploy-gui/views/home/settings/updates/
 
 ### updates.component.gv — Atualizações: pergunta ao daemon se há release mais nova (Command::CheckUpdate).
 <component>
 handlers: copy_ctx, update_app_apply, update_app_cancel, update_apply, update_check_now, update_rollback
+
+### updates.vm.luau — os botões da tela; a lógica está nos handlers.
+local settings()
+local copy()
+comandos: copy_ctx, update_check_now, update_app_cancel, update_app_apply, update_apply, update_rollback
 
 ## rustploy-gui/views/home/settings/web/
 
@@ -686,6 +793,10 @@ handlers: copy_ctx, update_app_apply, update_app_cancel, update_apply, update_ch
 imports: WebServerForm
 usa: WebServerForm
 handlers: copy_ctx
+
+### web.vm.luau — os botões da tela; a lógica está nos handlers.
+local copy()
+comandos: copy_ctx
 
 ## rustploy-gui/views/home/settings/web_form/
 
@@ -705,6 +816,10 @@ imports: AdoptVolumeForm, FilterFlag, StatCard
 usa: AdoptVolumeForm, FilterFlag, StatCard
 handlers: volumes_adopt, volumes_refresh, volumes_remove
 
+### volumes.vm.luau — os botões da tela; a lógica está nos handlers.
+local volumes()
+comandos: volumes_refresh, volumes_adopt, volumes_remove
+
 ## rustploy-gui/views/log_window/
 
 ### log_window.screen.gv — Janela de LOGS AO VIVO (runtime OU build): motor Glacier próprio e ISOLADO do app principal, aberta…
@@ -723,7 +838,9 @@ usa: ManualCommand
 handlers: forget, language_select_english, language_select_portuguese, submit, type_token, update_app_apply, update_app_cancel
 
 ### login.vm.luau
-comandos: type_token, forget, submit
+local language()
+local settings()
+comandos: language_select_english, language_select_portuguese, update_app_cancel, update_app_apply, type_token, forget, submit
 
 ## rustploy-gui/views/main_window/
 
@@ -782,6 +899,10 @@ motor: window.close, window.drag, window.minimize
 imports: AppForm, DatabaseForm, ImportForm, PickerRow, TemplateForm, TemplateRow, TemplateSearch
 usa: AppForm, DatabaseForm, PickerRow, TemplateForm, TemplateRow
 handlers: new_service_back, new_service_broker, new_service_cancel, new_service_database, new_service_kind, new_service_pick_template, new_service_storage
+
+### new_service.vm.luau — os botões da tela; a lógica está nos handlers.
+local wizard()
+comandos: new_service_cancel, new_service_back, new_service_kind, new_service_database, new_service_storage, new_service_broker, new_service_pick_template
 
 ## rustploy-gui/views/new_service/app_form/
 
@@ -851,6 +972,14 @@ usa: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab
 abas: general, connection, environment, domains, migrar, dados, databases, access, deployments, jobs, healthcheck, logs, advanced
 handlers: nav_infra, open_export_window, open_logs_window, open_project, service_deploy, service_rebuild, service_reload, service_stop, service_warm, tab
 
+### service.vm.luau — os botões da tela; a lógica está nos handlers.
+local projects()
+local bundle()
+local execution_logs()
+local lifecycle()
+local nav()
+comandos: nav_infra, open_export_window, open_logs_window, service_deploy, service_rebuild, service_reload, service_stop, service_warm, open_project
+
 ## rustploy-gui/views/service/access/
 
 ### access.component.gv — Aba "Acessos" de um item da Infra (handlers/platform/infra.luau): quais projetos o alcançam, o que…
@@ -859,6 +988,10 @@ imports: InfraGrantForm
 usa: InfraGrantForm
 handlers: infra_release, infra_remove, infra_revoke
 
+### access.vm.luau — os botões de acesso à infra; a lógica está nos handlers.
+local infra()
+comandos: infra_release, infra_remove, infra_revoke
+
 ## rustploy-gui/views/service/advanced/
 
 ### advanced.component.gv — Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências (ordem de subida) e…
@@ -866,6 +999,10 @@ handlers: infra_release, infra_remove, infra_revoke
 imports: AcceptLinksToggle, AdvancedRuntimeForm, LinkPanel, PickAndAdd
 usa: AcceptLinksToggle, AdvancedRuntimeForm, LinkPanel, PickAndAdd
 handlers: consumer_delete, dependency_delete
+
+### advanced.vm.luau — os botões da tela; a lógica está nos handlers.
+local links()
+comandos: consumer_delete, dependency_delete
 
 ## rustploy-gui/views/service/backup_policy/
 
@@ -884,6 +1021,11 @@ comandos: save
 usa: rp-badge
 handlers: copy_ctx, shared_disable, shared_enable
 
+### connection.vm.luau — os botões da tela; a lógica está nos handlers.
+local copy()
+local shared_database()
+comandos: copy_ctx, shared_enable, shared_disable
+
 ## rustploy-gui/views/service/dados/
 
 ### dados.component.gv — Dados do serviço: exportar/importar os volumes (ou o dump do banco)
@@ -891,6 +1033,12 @@ handlers: copy_ctx, shared_disable, shared_enable
 imports: BackupPolicyForm, ExportData, VolumeAttachForm
 usa: BackupPolicyForm, ExportData, VolumeAttachForm
 handlers: data_confirm, data_pick_file, data_preview, service_backup_delete, service_backup_now, service_backup_refresh, service_backup_restore, service_volume_detach
+
+### dados.vm.luau — os botões da tela; a lógica está nos handlers.
+local data()
+local mounted_volumes()
+local service_backup()
+comandos: data_pick_file, data_preview, data_confirm, service_volume_detach, service_backup_refresh, service_backup_now, service_backup_restore, service_backup_delete
 
 ## rustploy-gui/views/service/databases/
 
@@ -900,6 +1048,11 @@ imports: EditSharedDatabaseForm, NewSharedDatabaseForm
 usa: EditSharedDatabaseForm, NewSharedDatabaseForm
 handlers: copy_ctx, shared_database_delete, shared_database_edit, shared_database_show
 
+### databases.vm.luau — os botões da tela; a lógica está nos handlers.
+local copy()
+local shared_database()
+comandos: copy_ctx, shared_database_edit, shared_database_show, shared_database_delete
+
 ## rustploy-gui/views/service/deployments/
 
 ### deployments.component.gv — Deployments
@@ -907,6 +1060,12 @@ handlers: copy_ctx, shared_database_delete, shared_database_edit, shared_databas
 imports: StateCell, WebhookUrl
 usa: StateCell, WebhookUrl
 handlers: delete_deployment, deployment_logs, regenerate_webhook, release_compare, release_diff_close, release_rollback
+
+### deployments.vm.luau — os botões da tela; a lógica está nos handlers.
+local deployments()
+local releases()
+local webhook()
+comandos: deployment_logs, delete_deployment, release_compare, release_diff_close, release_rollback, regenerate_webhook
 
 ## rustploy-gui/views/service/domains/
 
@@ -928,7 +1087,8 @@ props: session, saved_env, saved_limit, saved_timeout
 handlers: save, shared_database_edit_cancel
 
 ### edit_shared_database.vm.luau
-comandos: save
+local shared_database()
+comandos: shared_database_edit_cancel, save
 
 ## rustploy-gui/views/service/environment/
 
@@ -937,6 +1097,10 @@ comandos: save
 imports: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
 usa: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
 handlers: env_delete, env_export, env_reorder, env_text_toggle, env_to_project, env_to_secret, secret_copy, service_secret_delete, service_secret_hide, service_secret_reveal, service_secret_to_env, service_secret_to_project
+
+### environment.vm.luau — os botões da tela; a lógica está nos handlers.
+local environment()
+comandos: service_secret_delete, env_to_secret, service_secret_reveal, service_secret_hide, secret_copy, service_secret_to_env, service_secret_to_project, env_to_project, env_delete, env_export, env_text_toggle, env_reorder
 
 ## rustploy-gui/views/service/export_data/
 
@@ -959,7 +1123,10 @@ abas: git, zip, registry, gitea
 handlers: save, select_provider_tab
 
 ### general.vm.luau
-comandos: save_compose, revert_compose, insert_volume, pick_account, pick_image_repo, pick_image_tag, pick_repo, save, upload_zip
+local volumes()
+local registry_picker()
+local nav()
+comandos: select_provider_tab, compose_volume_pick, compose_volume_cancel, archive_upload_cancel, save_compose, revert_compose, insert_volume, pick_account, pick_image_repo, pick_image_tag, pick_repo, save, upload_zip
 
 ## rustploy-gui/views/service/general_compose/
 
@@ -1022,7 +1189,8 @@ usa: JobCard, PickAndAdd
 handlers: new_job, open_job, pre_deploy_check_delete, pre_deploy_check_reorder
 
 ### jobs.vm.luau — a aba Jobs do serviço: "Novo job" já com o serviço e abrir um job.
-comandos: new_job, open_job
+local links()
+comandos: pre_deploy_check_delete, pre_deploy_check_reorder, new_job, open_job
 
 ## rustploy-gui/views/service/links/
 
@@ -1032,13 +1200,18 @@ props: session
 handlers: add, cancel, edit, link_delete, pick_target
 
 ### links.vm.luau
-comandos: pick_target, edit, cancel, add
+local links()
+comandos: link_delete, pick_target, edit, cancel, add
 
 ## rustploy-gui/views/service/logs/
 
 ### logs.component.gv — Aba Logs do detalhe do serviço (importada por service.component.gv).
 <component>
 handlers: log_exec_delete, log_exec_delete_selected, log_exec_open, log_exec_toggle, log_exec_toggle_all, open_logs_window
+
+### logs.vm.luau — os botões da tela; a lógica está nos handlers.
+local execution_logs()
+comandos: log_exec_toggle, log_exec_toggle_all, log_exec_open, log_exec_delete, log_exec_delete_selected, open_logs_window
 
 ## rustploy-gui/views/service/migrar/
 
@@ -1048,7 +1221,8 @@ props: service_id, default_database
 handlers: migration_discard, migration_refresh, migration_rollback, start
 
 ### migrar.vm.luau
-comandos: start
+local migration()
+comandos: migration_refresh, migration_rollback, migration_discard, start
 
 ## rustploy-gui/views/service/new_shared_database/
 
@@ -1121,6 +1295,11 @@ views: job
 handlers: disconnect, nav_deploy_engine, nav_deployments, nav_infra, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_runtime, nav_schedules, nav_settings, nav_support, nav_volumes, state_git_open, stop_all
 motor: app:drawer::toggle:menu
 
+### shell.vm.luau — os botões da tela; a lógica está nos handlers.
+local projects()
+local nav()
+comandos: nav_deployments, nav_deploy_engine, nav_running, nav_monitoring, nav_schedules, nav_ingress, nav_volumes, nav_infra, nav_runtime, nav_projects, nav_settings, state_git_open, nav_support, stop_all
+
 ## rustploy-gui/views/shell/deployments/
 
 ### deployments.component.gv — Lista de deployments (view = deployments); importada por shell.component.gv.
@@ -1128,6 +1307,10 @@ motor: app:drawer::toggle:menu
 imports: StatCard, StateCell, TableLink
 usa: StatCard, StateCell, TableLink
 handlers: deployments_clear_finished
+
+### deployments.vm.luau — os botões da tela; a lógica está nos handlers.
+local stream()
+comandos: deployments_clear_finished
 
 ## rustploy-gui/views/shell/destroy_environment/
 
@@ -1137,7 +1320,8 @@ props: session, name_hint
 handlers: confirm_destroy, environment_destroy_cancel
 
 ### destroy_environment.vm.luau
-comandos: confirm_destroy
+local environments()
+comandos: environment_destroy_cancel, confirm_destroy
 
 ## rustploy-gui/views/shell/job/
 
@@ -1185,6 +1369,11 @@ imports: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker
 usa: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker
 handlers: project_env_delete, project_env_export, project_env_reorder, project_env_text_toggle, project_env_to_secret, project_env_to_service, project_secret_to_env
 
+### project_env.vm.luau — os botões da tela; a lógica está nos handlers.
+local projects()
+local secrets()
+comandos: project_env_delete, project_env_reorder, project_env_text_toggle, project_env_export, project_env_to_secret, project_secret_to_env, project_env_to_service
+
 ## rustploy-gui/views/shell/project_environments/
 
 ### project_environments.component.gv — Aba Ambientes do projeto (handlers/projects/environments.luau).
@@ -1192,6 +1381,10 @@ handlers: project_env_delete, project_env_export, project_env_reorder, project_e
 imports: DestroyEnvironmentForm, NewEnvironmentForm
 usa: DestroyEnvironmentForm, NewEnvironmentForm
 handlers: environment_bring_from_origin, environment_destroy_ask, environment_destroy_here, environment_open, environment_open_origin, environment_promote_to_origin, environment_refresh
+
+### project_environments.vm.luau — os botões da tela; a lógica está nos handlers.
+local environments()
+comandos: environment_open, environment_open_origin, environment_refresh, environment_promote_to_origin, environment_bring_from_origin, environment_destroy_here, environment_destroy_ask
 
 ## rustploy-gui/views/shell/project_jobs/
 
@@ -1212,6 +1405,11 @@ imports: AddSecretForm, MoveTargetPicker, SecretName
 usa: AddSecretForm, MoveTargetPicker, SecretName
 handlers: project_secret_to_env, project_secret_to_service, secret_copy, secret_delete, secret_hide, secret_reveal
 
+### project_secrets.vm.luau — os botões da tela; a lógica está nos handlers.
+local secrets()
+local environment()
+comandos: secret_copy, secret_delete, project_secret_to_env, project_secret_to_service, secret_reveal, secret_hide
+
 ## rustploy-gui/views/shell/project_services/
 
 ### project_services.component.gv — Projeto aberto (view = project_services): cabeçalho/edição, sub-abas e grade de serviços; cada…
@@ -1221,6 +1419,13 @@ usa: ProjectDatabasesTab, ProjectDescription, ProjectEnvTab, ProjectSecretsTab, 
 abas: env, secrets, jobs, environments, databases, services
 handlers: delete_project, nav_projects, open_new_service_window, open_services_reorder_window, project_deploy, project_tab
 
+### project_services.vm.luau — os botões da tela; a lógica está nos handlers.
+local projects()
+local lifecycle()
+local wizard()
+local nav()
+comandos: nav_projects, project_tab, project_deploy, open_new_service_window, open_services_reorder_window, delete_project
+
 ## rustploy-gui/views/shell/projects/
 
 ### projects.component.gv — Lista de projetos (view = projects); importada por shell.component.gv.
@@ -1228,6 +1433,10 @@ handlers: delete_project, nav_projects, open_new_service_window, open_services_r
 imports: ProjectCard, StatCard
 usa: ProjectCard, StatCard
 handlers: open_new_project_window
+
+### projects.vm.luau — os botões da tela; a lógica está nos handlers.
+local projects()
+comandos: open_new_project_window
 
 ## rustploy-gui/views/styles/
 

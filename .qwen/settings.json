@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cargo test *)",
+      "Bash(p *)",
+      "Bash(s *)",
+      "Bash(p)",
+      "Bash(.read)",
+      "Bash(antigo *)",
+      "Bash(novo *)",
+      "Bash(assert *)",
+      "Bash(== *)",
+      "Bash(antigo, *)",
+      "Bash(open)",
+      "Bash(.write)",
+      "Bash(py)"
+    ]
+  },
+  "$version": 4
+}

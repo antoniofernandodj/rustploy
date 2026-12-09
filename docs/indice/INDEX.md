@@ -1223,6 +1223,7 @@
 
 ### rustploy-gui/views/components/project_card/ → gui-views.md
 - project_card.component.gv — Card de projeto da grade de Projetos: nome, contagem de serviços, a descrição (cortada, com popover…
+- project_card.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/components/project_description/ → gui-views.md
 - project_description.component.gv — Descrição do projeto, no cabeçalho.
@@ -1242,6 +1243,7 @@
 
 ### rustploy-gui/views/components/running_card/ → gui-views.md
 - running_card.component.gv — Card de serviço do painel "Em execução": o resumo especializado por tipo (branch para Git, motor…
+- running_card.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/components/secret_name/ → gui-views.md
 - secret_name.component.gv — O nome de um secret, editável no lugar (renomeia sozinho; ver handlers/projects/secret_rows.luau).
@@ -1249,6 +1251,7 @@
 
 ### rustploy-gui/views/components/service_card/ → gui-views.md
 - service_card.component.gv — Card de serviço da aba "Serviços" de um projeto — o análogo do ProjectCard.
+- service_card.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/components/service_description/ → gui-views.md
 - service_description.component.gv — Descrição no cabeçalho do serviço.
@@ -1269,6 +1272,7 @@
 
 ### rustploy-gui/views/components/table_link/ → gui-views.md
 - table_link.component.gv — Hiperlink de célula de tabela: o nome de um serviço ou de um projeto que abre a tela dele (os…
+- table_link.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/components/template_row/ → gui-views.md
 - template_row.component.gv — Linha do catálogo de templates de aplicação: logo à esquerda (vetor ou raster conforme logo_kind)…
@@ -1298,21 +1302,26 @@
 
 ### rustploy-gui/views/home/deploy_engine/ → gui-views.md
 - deploy_engine.component.gv — Seção `deploy_engine` (view = deploy_engine) das telas globais; importada por home.component.gv.
+- deploy_engine.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/deploy_engine/executando/ → gui-views.md
 - executando.component.gv — Aba "Executando" do Deploy Engine; importada por deploy_engine.component.gv.
+- executando.vm.luau — os botões de deploys em execução; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/deploy_engine/fila/ → gui-views.md
 - fila.component.gv — Aba "Fila" do Deploy Engine; importada por deploy_engine.component.gv.
+- fila.vm.luau — os botões de fila de deploys; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/deploy_engine/historico/ → gui-views.md
 - historico.component.gv — Aba "Histórico" do Deploy Engine; importada por deploy_engine.component.gv.
 
 ### rustploy-gui/views/home/infra/ → gui-views.md
 - infra.component.gv — Tela Infra (handlers/platform/infra.luau): bancos, brokers e armazenamentos que o servidor oferece…
+- infra.vm.luau — os botões de Infra; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/ingress/ → gui-views.md
 - ingress.component.gv — Seção `ingress` (view = ingress) das telas globais; importada por home.component.gv.
+- ingress.vm.luau — os botões de rotas do ingress; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/monitoring/ → gui-views.md
 - monitoring.component.gv — Seção `monitoring` (view = monitoring) das telas globais; importada por home.component.gv.
@@ -1327,21 +1336,27 @@
 
 ### rustploy-gui/views/home/running/ → gui-views.md
 - running.component.gv — Seção `running` (view = running) das telas globais; importada por home.component.gv.
+- running.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/runtime/ → gui-views.md
 - runtime.component.gv — Seção `runtime` (view = runtime) das telas globais; importada por home.component.gv.
+- runtime.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/runtime/containers/ → gui-views.md
 - containers.component.gv — Containers — um por serviço gerido pelo Rustploy (ligação com projeto/serviço é direta, já que o…
+- containers.vm.luau — os botões de containers; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/runtime/images/ → gui-views.md
 - images.component.gv — Images — projeto/serviço é melhor esforço (inferido pela tag; imagens manuais/de terceiros ficam…
+- images.vm.luau — os botões de imagens; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/runtime/networks/ → gui-views.md
 - networks.component.gv — Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
+- networks.vm.luau — os botões de redes; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/runtime/registry/ → gui-views.md
 - registry.component.gv — Registry — repositórios/tags do registry OCI embutido (Fase 1: só push/pull via docker CLI; sem…
+- registry.vm.luau — os botões de registry; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/runtime/retention_form/ → gui-views.md
 - retention_form.component.gv — Retenção de tags do registry: ligar e quantas tags manter.
@@ -1349,6 +1364,7 @@
 
 ### rustploy-gui/views/home/runtime/volumes/ → gui-views.md
 - volumes.component.gv — Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela stack Compose) ou, se o…
+- volumes.vm.luau — os botões de volumes; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/schedules/ → gui-views.md
 - schedules.component.gv — Seção `schedules` (view = schedules) das telas globais; importada por home.component.gv.
@@ -1356,6 +1372,7 @@
 
 ### rustploy-gui/views/home/settings/ → gui-views.md
 - settings.component.gv — Seção `settings` (view = settings) das telas globais; importada por home.component.gv.
+- settings.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/settings/backups/ → gui-views.md
 - backups.component.gv — Settings → Backups: o destino S3 dos backups de dados dos serviços (plano em…
@@ -1367,6 +1384,7 @@
 
 ### rustploy-gui/views/home/settings/gitsync/ → gui-views.md
 - gitsync.component.gv — Settings → Sincronização: o estado de infra (projetos, serviços, jobs, secrets cifrados) versionado…
+- gitsync.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/settings/gitsync_form/ → gui-views.md
 - gitsync_form.component.gv — Configuração do Git Sync: modo, repositório, conta e branch.
@@ -1374,6 +1392,7 @@
 
 ### rustploy-gui/views/home/settings/language/ → gui-views.md
 - language.component.gv — Idioma: escolha do idioma da interface (antes ficava na barra do topo e no login).
+- language.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/settings/maintenance/ → gui-views.md
 - maintenance.component.gv — Manutenção: limpeza automática de recursos do runtime sem uso (ver…
@@ -1381,6 +1400,7 @@
 
 ### rustploy-gui/views/home/settings/recover/ → gui-views.md
 - recover.component.gv — Settings → Recuperar: recuperar este servidor (git + chave de recuperação + backups no S3), Fase 4…
+- recover.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/settings/recover_form/ → gui-views.md
 - recover_form.component.gv — Dados para recuperar o servidor.
@@ -1392,12 +1412,15 @@
 
 ### rustploy-gui/views/home/settings/recoverykey/ → gui-views.md
 - recoverykey.component.gv — Settings → Chave de recuperação (plano em docs/arquivo/plano-chave-de-recuperacao.md).
+- recoverykey.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/settings/updates/ → gui-views.md
 - updates.component.gv — Atualizações: pergunta ao daemon se há release mais nova (Command::CheckUpdate).
+- updates.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/settings/web/ → gui-views.md
 - web.component.gv — Web Server (default)
+- web.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/home/settings/web_form/ → gui-views.md
 - web_form.component.gv — E-mail do Let's Encrypt e domínio público do registry.
@@ -1405,6 +1428,7 @@
 
 ### rustploy-gui/views/home/volumes/ → gui-views.md
 - volumes.component.gv — Tela Volumes (handlers/services/volumes.luau): os volumes que guardam dados, com quem monta cada um…
+- volumes.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/log_window/ → gui-views.md
 - log_window.screen.gv — Janela de LOGS AO VIVO (runtime OU build): motor Glacier próprio e ISOLADO do app principal, aberta…
@@ -1431,6 +1455,7 @@
 
 ### rustploy-gui/views/new_service/ → gui-views.md
 - new_service.component.gv — Wizard "Novo serviço" (view=new_service): tipo → formulário por tipo, espelhando o fluxo do antigo…
+- new_service.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/new_service/app_form/ → gui-views.md
 - app_form.component.gv — Nova aplicação ou stack Compose: só o nome; a origem se configura depois.
@@ -1586,12 +1611,15 @@
 
 ### rustploy-gui/views/service/ → gui-views.md
 - service.component.gv — Detalhe de um serviço: cabeçalho com ações (deploy, stop, reload) e as abas General (fonte)…
+- service.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/service/access/ → gui-views.md
 - access.component.gv — Aba "Acessos" de um item da Infra (handlers/platform/infra.luau): quais projetos o alcançam, o que…
+- access.vm.luau — os botões de acesso à infra; a lógica está nos handlers.
 
 ### rustploy-gui/views/service/advanced/ → gui-views.md
 - advanced.component.gv — Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências (ordem de subida) e…
+- advanced.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/service/backup_policy/ → gui-views.md
 - backup_policy.component.gv — Política de backup no S3: liga, frequência, horário (UTC), cópias e parar o serviço.
@@ -1599,15 +1627,19 @@
 
 ### rustploy-gui/views/service/connection/ → gui-views.md
 - connection.component.gv — Connection (valores copiáveis)
+- connection.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/service/dados/ → gui-views.md
 - dados.component.gv — Dados do serviço: exportar/importar os volumes (ou o dump do banco)
+- dados.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/service/databases/ → gui-views.md
 - databases.component.gv — Databases (só no servidor compartilhado): os databases dele, para quais projetos, com Editar.
+- databases.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/service/deployments/ → gui-views.md
 - deployments.component.gv — Deployments
+- deployments.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/service/domains/ → gui-views.md
 - domains.component.gv — Domains (editável): lista de rotas HTTP (domínio → porta de container, TLS por rota), mais o form…
@@ -1619,6 +1651,7 @@
 
 ### rustploy-gui/views/service/environment/ → gui-views.md
 - environment.component.gv — Environment
+- environment.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/service/export_data/ → gui-views.md
 - export_data.component.gv — Exportar os dados do serviço, cifrados ou não.
@@ -1661,6 +1694,7 @@
 
 ### rustploy-gui/views/service/logs/ → gui-views.md
 - logs.component.gv — Aba Logs do detalhe do serviço (importada por service.component.gv).
+- logs.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/service/migrar/ → gui-views.md
 - migrar.component.gv — Migrar este banco para um servidor compartilhado
@@ -1690,9 +1724,11 @@
 
 ### rustploy-gui/views/shell/ → gui-views.md
 - shell.component.gv — Casca do app conectado: sidebar, topbar e as views de projeto (Deployments, Projects, serviços de…
+- shell.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/shell/deployments/ → gui-views.md
 - deployments.component.gv — Lista de deployments (view = deployments); importada por shell.component.gv.
+- deployments.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/shell/destroy_environment/ → gui-views.md
 - destroy_environment.component.gv — Destruir ambiente: o nome digitado é a confirmação, com a escolha de apagar os dados.
@@ -1712,9 +1748,11 @@
 
 ### rustploy-gui/views/shell/project_env/ → gui-views.md
 - project_env.component.gv — Aba Variáveis do projeto.
+- project_env.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/shell/project_environments/ → gui-views.md
 - project_environments.component.gv — Aba Ambientes do projeto (handlers/projects/environments.luau).
+- project_environments.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/shell/project_jobs/ → gui-views.md
 - project_jobs.component.gv — Aba Jobs do projeto.
@@ -1722,12 +1760,15 @@
 
 ### rustploy-gui/views/shell/project_secrets/ → gui-views.md
 - project_secrets.component.gv — Aba Secrets do projeto; a condição de carregamento vai na chamada.
+- project_secrets.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/shell/project_services/ → gui-views.md
 - project_services.component.gv — Projeto aberto (view = project_services): cabeçalho/edição, sub-abas e grade de serviços; cada…
+- project_services.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/shell/projects/ → gui-views.md
 - projects.component.gv — Lista de projetos (view = projects); importada por shell.component.gv.
+- projects.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/styles/ → gui-views.md
 - app.gss — Rustploy — glacier-ui stylesheet.
