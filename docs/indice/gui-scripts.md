@@ -91,50 +91,14 @@ function M.form(healthcheck) — Os campos do formulário a partir do `spec.heal
 function M.apply(spec, form) — Grava os campos no `spec.healthcheck`; um número ilegível mantém o gravado.
 types: Form
 
-### job_config.luau — o formulário de configuração de um job (fonte, main service, recorrência).
-local client()
-function M.setup(provider)
-local as_list(value)
-function M.load(form, job) — Preenche o formulário com um job existente.
-function M.source_picked(form, kind)
-function M.provider_picked(form, provider_id)
-function M.repo_picked(form, full_name)
-function M.collect(form) — O que o formulário diz, validado; `nil` deixa o motivo em `form.failure`.
-
 ### job_draft_env.luau — As variáveis do job NOVO: o job ainda não existe, então ficam nesta lista e vão no próprio…
 local publish()
 function M.reset()
-function M.add(typed_key, typed_value, from_secret) — - Devolve se a variável entrou (o formulário só se esvazia nesse caso).
 function M.delete(position)
 function M.at(position)
 function M.set_key(position, key) — - Muda a linha sem republicar a lista (o campo é de quem está digitando).
 function M.set_value(position, value)
 function M.vars() — - Como o JobCreate quer; chave vazia sai.
-
-### job_env_core.luau — a lógica das envs e secrets de UM job, sem depender da janela principal (sem State/Stream/History)…
-function Core.job() — O Job cru mais recente (envs atuais), para quem precisa reenviar o JobUpdate.
-local changed()
-function Core.reset_forms()
-local secret_names(service_id) — Os nomes dos secrets de um escopo (do projeto, ou do serviço com `service_id`).
-local secret_options(job, job_names) — Os secrets que uma variável do job pode usar, na ordem em que o daemon procura (env_resolve): os do…
-function Core.load() — Relê o job (e os nomes dos secrets dele) e espalha no ctx.
-function Core.delete(key)
-function Core.text_toggle()
-function Core.cancel_text()
-function Core.import_text(text)
-function Core.reorder(reorder_json) — Reordena (arraste): `reorder_json` é um JSON array de keys na nova ordem (linhas `__c<idx>` são…
-function Core.row_apply(key, rename_to, new_value) — Grava a variável do job editada no lugar (a linha é o ViewModel components/env_row.vm.luau, que já…
-function Core.secret_name_change(name, value)
-local job_move(op, name, done_message)
-function Core.env_to_secret(key) — 🔒 numa variável em claro: o valor passa a ser guardado cifrado.
-function Core.secret_to_env(name) — 🔓: volta a ser variável em claro (o valor deixa de ser cifrado).
-function Core.env_to_project(key) — ↑ variável em claro do job → variável do projeto.
-function Core.secret_to_project(name) — ↑ secret do job → secret do projeto.
-function Core.add_secret(name, value)
-function Core.secret_delete(name)
-function Core.secret_reveal(name) — 👁: pede o valor ao daemon (SecretReveal grava auditoria: quem, qual, quando; nunca o valor).
-function Core.secret_hide(name)
-function Core.secret_copy(ref) — Copia o valor já revelado (a chave é "job:<id>:<nome>", a mesma da linha).
 
 ### managed_database.luau — os databases gerenciados que um projeto usa: monta os comandos de criar e atualizar e fala com a…
 local options(form)
@@ -175,7 +139,6 @@ function M.parse_port(text) — Porta válida (1..65535) ou nil.
 function M.host_port_problem(text) — O que há de errado com o texto de uma porta do formulário (vazio vale).
 function M.container_port_problem(text)
 function M.put_tcp_port(spec, route) — Acrescenta a porta; a mesma porta do host (manual) edita a que existe.
-function M.set_tcp_port_tls(spec, host_port, enabled)
 function M.remove_tcp_port(spec, host_port)
 
 ### service_volume.luau — montar um volume num serviço: valida o que se digitou e fala com a API.
@@ -310,8 +273,6 @@ function M.format_uptime(seconds)
 function M.format_bytes(bytes_value) — Tamanho de bytes legível ("—" para 0), igual a view::format_bytes.
 function M.format_duration(deployment) — Duração de um deployment (finished_at ou agora) − started_at, em format_seconds.
 function M.weekdays() — Os dias da semana para o combo (rótulo traduzido na hora de chamar, para acompanhar a troca de…
-function M.hour_minute_join(hour, minute) — (hour, minute) -> "HH:MM".
-function M.hour_minute_split(hour_minute_text) — "HH:MM" -> hour, minute (números).
 
 ### types.luau — tipos compartilhados entre os submódulos fmt_*.luau (as formas dos modelos que chegam via…
 types: EnvValue, EnvVar, EnvComment, DomainRoute, TcpPortRoute, ServiceSpec, ManagedContainer, Service, MetricEntry, ServicePair, GridCard, MetricsMap
@@ -359,6 +320,10 @@ function M.decode_list(value) — Uma chave JSON do `ctx` pode ser a TABELA (gra
 function M.is_true(value) — Um booleano do `ctx` chega como o `boolean` (um checkbox/toggle que o motor grava direto, ou `ctx.x…
 function M.is_false(value) — O par de `is_true`.
 function M.list_is_empty(value) — `true` se a chave JSON do `ctx` é uma lista vazia (ou não é uma lista legível).
+
+### hour_minute.luau — "HH:MM" ↔ hora e minuto, saturando na faixa válida.
+function M.hour_minute_join(hour, minute) — (hour, minute) -> "HH:MM".
+function M.hour_minute_split(hour_minute_text) — "HH:MM" -> hour, minute (números).
 
 ### revision.luau — Manda os campos do cabeçalho voltarem ao valor do servidor.
 function M.bump()

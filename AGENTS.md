@@ -321,8 +321,11 @@ Onde cada coisa vive hoje:
   `handlers/services/services.luau` é só a fachada: o detalhe do serviço vive em `handlers/services/detail/` (um
   módulo por aba/assunto), todos preenchendo a mesma tabela `M` de `detail/hub.luau` — os consumidores e os
   testes que trocam uma função (`fetch_service_detail`) enxergam uma tabela só; o que vários módulos dividem
-  (timers do título, mapa de releases, helpers puros) está em `detail/common.luau`. Ainda há
-  dependências para cima a desfazer (`state` → `handlers`, `job_env_core` → `handlers`).
+  (timers do título, mapa de releases, helpers puros) está em `detail/common.luau`.
+  **Ordem das camadas: `support` < `infra` < `domain` < `presentation` < `handlers` < entrada** — só se requer
+  para baixo, e `tests/layers.rs` falha se alguém subir (também confere os caminhos de módulo guardados em texto
+  nos ViewModels, que o motor só resolve na hora do `require`). `domain/` é o que não depende de tela nem de
+  `handlers`; formulário que fala com a API e com o `ctx` (`job_config`, `job_env_core`) fica em `handlers/jobs/`.
 - **As telas são filhas do `app`**, cada uma no seu `*.screen.gv`:
   `screen(name = app, initial = true, src = "main_window/main_window.screen.gv")` é a
   principal (a titlebar, as bordas de resize e o script `app.luau`) e as janelas

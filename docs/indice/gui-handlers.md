@@ -11,6 +11,17 @@ local owner_of(scope)
 function M.import(scope, text)
 function M.cancel(scope)
 
+### job_config.luau — o formulário de configuração de um job (fonte, main service, recorrência).
+local no_api()
+local client()
+function M.setup(provider)
+local as_list(value)
+function M.load(form, job) — Preenche o formulário com um job existente.
+function M.source_picked(form, kind)
+function M.provider_picked(form, provider_id)
+function M.repo_picked(form, full_name)
+function M.collect(form) — O que o formulário diz, validado; `nil` deixa o motivo em `form.failure`.
+
 ### job_env_actions.luau — as funções globais que os botões do painel das envs do job chamam…
 function job_env_delete(key)
 function job_env_text_toggle()
@@ -23,6 +34,31 @@ function job_secret_delete(name)
 function job_secret_reveal(name)
 function job_secret_hide(name)
 function job_secret_copy(ref)
+
+### job_env_core.luau — a lógica das envs e secrets de UM job, sem depender da janela principal (sem State/Stream/History)…
+function Core.job() — O Job cru mais recente (envs atuais), para quem precisa reenviar o JobUpdate.
+local changed()
+function Core.reset_forms()
+local secret_names(service_id) — Os nomes dos secrets de um escopo (do projeto, ou do serviço com `service_id`).
+local secret_options(job, job_names) — Os secrets que uma variável do job pode usar, na ordem em que o daemon procura (env_resolve): os do…
+function Core.load() — Relê o job (e os nomes dos secrets dele) e espalha no ctx.
+function Core.delete(key)
+function Core.text_toggle()
+function Core.cancel_text()
+function Core.import_text(text)
+function Core.reorder(reorder_json) — Reordena (arraste): `reorder_json` é um JSON array de keys na nova ordem (linhas `__c<idx>` são…
+function Core.row_apply(key, rename_to, new_value) — Grava a variável do job editada no lugar (a linha é o ViewModel components/env_row.vm.luau, que já…
+function Core.secret_name_change(name, value)
+local job_move(op, name, done_message)
+function Core.env_to_secret(key) — 🔒 numa variável em claro: o valor passa a ser guardado cifrado.
+function Core.secret_to_env(name) — 🔓: volta a ser variável em claro (o valor deixa de ser cifrado).
+function Core.env_to_project(key) — ↑ variável em claro do job → variável do projeto.
+function Core.secret_to_project(name) — ↑ secret do job → secret do projeto.
+function Core.add_secret(name, value)
+function Core.secret_delete(name)
+function Core.secret_reveal(name) — 👁: pede o valor ao daemon (SecretReveal grava auditoria: quem, qual, quando; nunca o valor).
+function Core.secret_hide(name)
+function Core.secret_copy(ref) — Copia o valor já revelado (a chave é "job:<id>:<nome>", a mesma da linha).
 
 ### job_screen.luau — a tela de um job (shell/job.component.gv): nome e descrição editados no lugar, abas Geral…
 local load_runs(job_id)

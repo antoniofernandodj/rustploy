@@ -103,6 +103,17 @@ fn cd_ws_root() — Cd's to the workspace root (idempotent — safe alongside `b
 fn comments_outside(src) -> String — Remove os comentários (`//` e `/* … */`) para que "a primeira tag" seja a primeira tag de verdade…
 testes: new_project_form_window_renders, sidebar_drawer_reveal_follows_the_menu_key, every_screen_builds_iced_elements, only_the_active_screen_is_evaluated, windows_declare_title_and_size, app_declares_fonts_and_daemon_settings, every_template_starts_with_a_header
 
+### layers.rs — A arquitetura em camadas de `views/scripts/`: cada camada só requer as de baixo.
+fn cd_gui_root()
+fn luau_files(dir, out)
+fn normalize(path) -> PathBuf — `a/b/../c` → `a/c`, sem tocar no disco.
+fn module_file(base, request) -> Option<PathBuf>
+fn resolve(from, request) -> Option<PathBuf> — Como o motor acha o arquivo de um `require`.
+fn rank(path) -> usize — 0 = a mais baixa; a entrada (os arquivos soltos da raiz) fica acima de todas.
+fn requires(source) -> Vec<(usize, String)> — Os `require("…")` literais de um arquivo, com a linha.
+const SCRIPTS, LAYERS
+testes: layers_only_depend_downwards, module_paths_kept_as_text_resolve
+
 ### locales.rs — Os catálogos de idioma (`locales/en.json` e `locales/pt-BR.json`) e as views que os usam.
 fn read_catalog(name) -> BTreeMap<String, String>
 fn gv_files(directory, out)

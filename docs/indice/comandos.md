@@ -88,11 +88,11 @@ GetDaemonSettings | daemon: settings/get_daemon_settings | gui: handlers/shell/c
 SetDaemonSettings | daemon: settings/set_daemon_settings | gui: handlers/settings/settings | web: app
 
 ## Secrets
-SecretSet | daemon: secrets/secret_set | gui: domain/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: app, screens/job_env, screens/service_detail
+SecretSet | daemon: secrets/secret_set | gui: handlers/jobs/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: app, screens/job_env, screens/service_detail
 SecretGenerate — Sorteia um valor **dentro do daemon** e o grava como secret cifrado… | daemon: secrets/secret_generate | gui: — | web: —
-SecretDelete | daemon: secrets/secret_delete | gui: domain/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: app, screens/job_env, screens/service_detail
-SecretList | daemon: secrets/secret_list | gui: domain/job_env_core, handlers/jobs/jobs, handlers/services/detail/detail, new_job_window | web: screens/job_env, screens/service_detail
-SecretReveal — Devolve o **valor** de um secret (botão "ver valor"). | daemon: secrets/secret_reveal | gui: domain/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: screens/job_env, screens/project_detail, screens/service_detail
+SecretDelete | daemon: secrets/secret_delete | gui: handlers/jobs/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: app, screens/job_env, screens/service_detail
+SecretList | daemon: secrets/secret_list | gui: handlers/jobs/job_env_core, handlers/jobs/jobs, handlers/services/detail/detail, new_job_window | web: screens/job_env, screens/service_detail
+SecretReveal — Devolve o **valor** de um secret (botão "ver valor"). | daemon: secrets/secret_reveal | gui: handlers/jobs/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: screens/job_env, screens/project_detail, screens/service_detail
 InfraAudit — Lista o que está em claro (ou parece estar) no estado de infra — a… | daemon: secrets/infra_audit | gui: — | web: —
 InfraDownload — Baixa a infra: os mesmos arquivos que o `state_git` grava no… | daemon: secrets/infra_download | gui: handlers/settings/settings | web: app
 StateGitStatus — Situação da sincronização do estado de infra com o git. | daemon: (inline em dispatch.rs) | gui: — | web: —
@@ -103,10 +103,10 @@ StateGitResolve — Resolve a divergência **sem usar o terminal**: descarta um 
 StateGitDismissRemoval — Esquece uma marca de "removido no git" (`id` vem em… | daemon: (inline em dispatch.rs) | gui: handlers/settings/state_git | web: app
 InfraAuditAllow — Marca (ou desmarca) uma **suspeita** da auditoria como "não é… | daemon: (inline em dispatch.rs) | gui: handlers/settings/state_git | web: app
 StopContainer — Para um container (`id` completo, vindo de `RuntimeContainers`). | daemon: runtime/runtime_remove::stop_container | gui: handlers/platform/runtime | web: app
-SecretMove — Move um item entre env e secret, ou entre escopos. | daemon: secrets/secret_move | gui: domain/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: screens/job_env, screens/project_detail, screens/service_detail
-EnvKeyRename — Renomeia a **chave** de uma env (do projeto, ou do serviço se… | daemon: secrets/env_key_rename | gui: domain/job_env_core, handlers/projects/env_row_save | web: env_rows, screens/job_env, screens/project_detail, screens/service_detail
-EnvValueSet — Troca só o **valor** de uma env existente (do projeto, ou do serviço… | daemon: secrets/env_value_set | gui: domain/job_env_core, handlers/projects/env_row_save | web: env_rows
-SecretRename — Renomeia um **secret** (do projeto, ou do serviço se `service_id`… | daemon: secrets/secret_rename | gui: domain/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: screens/job_env, screens/project_detail, screens/service_detail
+SecretMove — Move um item entre env e secret, ou entre escopos. | daemon: secrets/secret_move | gui: handlers/jobs/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: screens/job_env, screens/project_detail, screens/service_detail
+EnvKeyRename — Renomeia a **chave** de uma env (do projeto, ou do serviço se… | daemon: secrets/env_key_rename | gui: handlers/jobs/job_env_core, handlers/projects/env_row_save | web: env_rows, screens/job_env, screens/project_detail, screens/service_detail
+EnvValueSet — Troca só o **valor** de uma env existente (do projeto, ou do serviço… | daemon: secrets/env_value_set | gui: handlers/jobs/job_env_core, handlers/projects/env_row_save | web: env_rows
+SecretRename — Renomeia um **secret** (do projeto, ou do serviço se `service_id`… | daemon: secrets/secret_rename | gui: handlers/jobs/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: screens/job_env, screens/project_detail, screens/service_detail
 
 ## Pacote de serviço
 ServiceExportPlan — O que dá para levar do serviço: suas variáveis e as do projeto (com a… | daemon: features/iac/service_export/plan | gui: handlers/services/bundle | web: screens/service_bundle
@@ -132,11 +132,11 @@ ServiceImport — Cria UM serviço novo a partir de um pacote, sem sobrescrever 
 
 ## Jobs
 JobCreate | daemon: jobs/job_create | gui: handlers/jobs/new_job | web: app
-JobUpdate | daemon: jobs/job_update | gui: domain/job_env_core, handlers/jobs/job_screen, handlers/jobs/jobs | web: app, screens/job_env
+JobUpdate | daemon: jobs/job_update | gui: handlers/jobs/job_env_core, handlers/jobs/job_screen, handlers/jobs/jobs | web: app, screens/job_env
 JobDelete | daemon: jobs/job_delete | gui: handlers/jobs/jobs | web: app
 JobDescriptionSet — Troca só a descrição do job (`""` apaga), sem reenviar o resto. | daemon: jobs/job_description_set | gui: handlers/jobs/job_screen | web: app
 JobRename — Troca só o nome do job, sem reenviar o resto nem mexer no agendamento. | daemon: jobs/job_rename | gui: handlers/jobs/job_screen | web: app
-JobList — Jobs de um único projeto (aba "Jobs" do projeto). | daemon: jobs/job_list | gui: domain/job_env_core, handlers/jobs/job_screen, handlers/services/detail/detail | web: —
+JobList — Jobs de um único projeto (aba "Jobs" do projeto). | daemon: jobs/job_list | gui: handlers/jobs/job_env_core, handlers/jobs/job_screen, handlers/services/detail/detail | web: —
 JobListAll — Todos os jobs, de todos os projetos (tela global da sidebar "Jobs"). | daemon: jobs/job_list_all | gui: — | web: —
 JobRunNow — Dispara o job imediatamente, fora do agendamento. | daemon: jobs/job_run_now | gui: handlers/jobs/jobs | web: app
 JobRunCancel — Cancela um `job_run` em andamento: mata o processo `docker compose… | daemon: jobs/job_run_cancel | gui: handlers/jobs/jobs | web: app
@@ -198,12 +198,12 @@ UpdateRollback — Volta os binários para os do backup da última atualização
 ApplyAppUpdate — Atualiza o **app desktop** (`rustploy-gui`) desta máquina para o da… | daemon: observability/apply_update::handle_app | gui: — | web: —
 
 ## Git providers
-GitProviderList | daemon: git/git_provider_list | gui: domain/job_config, handlers/services/bundle_import, handlers/services/detail/detail, handlers/settings/settings, handlers/shell/connection | web: app, screens/service_bundle, screens/service_detail
+GitProviderList | daemon: git/git_provider_list | gui: handlers/jobs/job_config, handlers/services/bundle_import, handlers/services/detail/detail, handlers/settings/settings, handlers/shell/connection | web: app, screens/service_bundle, screens/service_detail
 GitProviderCreate | daemon: git/git_provider_create | gui: domain/git_provider | web: app
 GitProviderDelete — Remove uma conta git. | daemon: git/git_provider_delete | gui: handlers/settings/settings | web: app
 GitOAuthStart — Returns the Gitea authorization URL for the client to open in a… | daemon: git/git_oauth_start | gui: domain/git_provider | web: app
-GitRepoList | daemon: git/git_repo_list | gui: domain/job_config, handlers/services/detail/detail, handlers/services/detail/gitea_picker | web: app, screens/service_detail
-GitBranchList | daemon: git/git_branch_list | gui: domain/job_config, handlers/services/detail/detail, handlers/services/detail/gitea_picker | web: app, screens/service_detail
+GitRepoList | daemon: git/git_repo_list | gui: handlers/jobs/job_config, handlers/services/detail/detail, handlers/services/detail/gitea_picker | web: app, screens/service_detail
+GitBranchList | daemon: git/git_branch_list | gui: handlers/jobs/job_config, handlers/services/detail/detail, handlers/services/detail/gitea_picker | web: app, screens/service_detail
 
 ## Wizard "Novo serviço"
 WizardCatalog | daemon: services/wizard::catalog | gui: handlers/services/wizard | web: app
