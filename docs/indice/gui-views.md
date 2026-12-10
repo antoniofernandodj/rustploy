@@ -713,7 +713,7 @@ comandos: new_job
 ### settings.component.gv — Seção `settings` (view = settings) das telas globais; importada por home.component.gv.
 <component>
 imports: SettingsBackupsTab, SettingsGitSyncTab, SettingsGitTab, SettingsLanguageTab, SettingsMaintenanceTab, SettingsRecoverTab, SettingsRecoveryKeyTab, SettingsUpdatesTab, SettingsWebTab
-usa: SettingsGitTab, SettingsMaintenanceTab
+usa: SettingsGitTab, SettingsMaintenanceTab, SettingsRecoverTab
 abas: web, git, maintenance, gitsync, backups, recoverykey, recover, updates, language
 handlers: settings_tab_pick
 
@@ -739,7 +739,7 @@ comandos: recovery_key_open, save, test_connection, clear
 
 ### git.component.gv — Git: contas conectadas + formulário de conexão
 <component>
-props: providers, providers_count, public_base, modes
+props: providers, providers_count, public_base
 handlers: connect, copy_redirect, git_provider_delete, pick_kind, refresh
 motor: open
 
@@ -813,6 +813,7 @@ comandos: warm_target_toggle, save, run_now
 
 ### recover.component.gv — Settings → Recuperar: recuperar este servidor (git + chave de recuperação + backups no S3), Fase 4…
 <component>
+props: rev
 imports: RecoverForm
 usa: RecoverForm
 handlers: recover_cancel, recover_run
@@ -826,10 +827,11 @@ comandos: recover_run, recover_cancel
 
 ### recover_form.component.gv — Dados para recuperar o servidor.
 <component>
+props: server_message
 handlers: load_kit, start
 
 ### recover_form.vm.luau
-function H.load_kit() — - "Carregar arquivo de recuperação": lê o `.rpkit` gerado junto com a chave - e preenche…
+function H.load_kit(vm) — - "Carregar arquivo de recuperação": lê o `.rpkit` gerado junto com a chave - e preenche…
 function H.start(form) — - Passo 1: traz a infra do git, recifra os segredos e lista o que foi achado.
 comandos: load_kit, start
 
@@ -1330,7 +1332,7 @@ handlers: archive_upload_cancel, save, upload_zip
 
 ### healthcheck.component.gv — Healthcheck (editável)
 <component>
-props: service_id, saved, kinds
+props: service_id, saved
 handlers: save
 
 ### healthcheck.vm.luau — aba Healthcheck: os campos em edição.

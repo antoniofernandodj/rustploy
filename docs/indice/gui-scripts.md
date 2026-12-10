@@ -224,7 +224,8 @@ function M.remove_tcp_port(spec, host_port)
 ### download.luau — salvar um arquivo "para baixar" (chave de recuperação, token do registry): vai direto para a pasta…
 
 ### state.luau — estado mutável compartilhado entre todos os handlers/*.luau (mesmo interpretador, mesma tabela…
-types: DeployTrack, State
+local new_session()
+types: DeployTrack, Session, State
 
 ## rustploy-gui/views/scripts/infra/net/
 

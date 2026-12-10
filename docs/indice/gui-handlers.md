@@ -252,7 +252,7 @@ function M.service_row(service) — - A linha de um serviço na tela, a partir d
 function M.apply(info)
 function M.load() — - Lê em que ponto a recuperação está e, enquanto roda, repolla.
 function M.recover_refresh()
-function M.announce_kit(kit) — - Anuncia o kit lido.
+function M.kit_message(kit) — - O anúncio do kit lido.
 
 ### recovery_key.luau — Settings → Chave de recuperação (docs/arquivo/plano-chave-de-recuperacao.md).
 function M.set_defaults()

@@ -390,13 +390,14 @@ function test_orcamento_de_colunas__segue_os_breakpoints_560_900_da_largura() �
 ## rustploy-gui/tests/handlers/
 
 ### connection.test.luau — Sessão e login (handlers/shell/connection.luau).
+local sessao(tela, campo) — campos que a sessão guarda fora do `ctx` (`State.session`)
 local nova(ctx_inicial)
 function test_init__a_janela_nasce_no_login_na_visao_de_deployments() — - a janela nasce no login, na visão de deployments, desconectada
 function test_init__o_init_nao_pisa_no_que_ja_estava_no_contexto() — - o init não pisa no que já estava no contexto
 function test_init__as_listas_nascem_como_e_nao_nil_o_for_each_nao_pode_ler() — - as listas nascem como [] e não nil (o for-each não pode ler literal)
 function test_init__os_contadores_nascem_e_nao_0_0_afirmaria_vazio_antes_do() — - os contadores nascem … e não 0: 0 afirmaria vazio antes do primeiro - snapshot
 function test_init__o_contador_ja_publicado_nao_e_trocado_por() — - o contador já publicado não é trocado por …
-function test_init__as_colecoes_fixas_dos_widgets_sao_json_de_id_label() — - as coleções fixas dos widgets são JSON de {id,label}
+function test_init__os_dias_da_semana_sao_json_de_id_label() — - a coleção fixa que ainda é global (dias da semana) é JSON de {id,label}; as - demais são `state`…
 function test_init__o_init_aponta_o_servidor_da_chave_semeada() — - o init aponta o servidor da chave semeada
 function test_campo_do_token__digitar_uma_chave_valida_mostra_o_servidor_e() — - digitar uma chave válida mostra o servidor e limpa o erro
 function test_campo_do_token__uma_chave_invalida_nao_mostra_servidor_nenhum() — - uma chave inválida não mostra servidor nenhum
@@ -471,6 +472,7 @@ function test_job_open__destaque_de_quem_abriu() — - o destaque da barra later
 function test_job_form__trocar_fonte_e_recorrencia() — - os botões do formulário (fonte e recorrência) funcionam na tela do job
 
 ### misc.test.luau — Handlers que só mexem no ctx, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
+local sessao(tela, campo) — campos que a sessão guarda fora do `ctx` (`State.session`)
 local fila()
 local vm_da_aba(tela, aba, alias) — Abre a aba `aba` das configurações e devolve o ViewModel `alias` dela.
 local nova(ctx_inicial)
@@ -508,7 +510,8 @@ function test_recover__linha_do_servico() — - a linha de um serviço: banco/vo
 function test_recover__etapa_desconhecida_aparece_como_veio() — - etapa desconhecida aparece como veio (nunca some)
 
 ### recovery_key.test.luau — Settings → Chave de recuperação: sem conexão os handlers são inertes, a tela nasce sem chave, e…
-local vm_da_aba(tela, aba, alias) — Abre a aba `aba` das configurações e devolve o ViewModel `alias` dela.
+local sessao(tela, campo) — Abre a aba `aba` das configurações e devolve o ViewModel `alias` dela.
+local vm_da_aba(tela, aba, alias)
 local nova(ctx_inicial)
 function test_recovery_key__sem_conexao_e_inerte() — - sem sessão, gerar não faz nada (nem toast, nem privada na tela)
 function test_recovery_key__dismiss_esquece_a_privada() — - "Guardei em lugar seguro" apaga a privada e o conteúdo do arquivo do estado - da tela
@@ -547,6 +550,7 @@ local formulario()
 function test_service_backup__formulario_parte_do_salvo() — - o formulário parte da política gravada
 
 ### service_description.test.luau — Descrição do serviço no cabeçalho (handlers/services/service_description.luau): grava sozinha…
+local sessao(tela, campo) — campos que a sessão guarda fora do `ctx` (`State.session`)
 local nova()
 local com_api(tela)
 local carrega(tela, texto, service_id)
@@ -566,6 +570,7 @@ function test_settings_save__apagar_pede_confirmacao()
 function test_settings_save__sem_leitura_inicial_nao_envia()
 
 ### state_git_clear.test.luau — Settings → Sincronização → "Limpar configuração" (`state_git_clear`) e o projeto editado no lugar…
+local sessao(tela, campo) — campos que a sessão guarda fora do `ctx` (`State.session`)
 local nova()
 local com_api(tela)
 local enviados(tela)
@@ -922,6 +927,7 @@ function test_novo_job_envs_na_criacao__adicionar_e_remover() — - adicionar, e
 function test_novo_job_envs_na_criacao__chave_vazia_e_secret_sem_nome_fora() — - secret sem escolher e chave vazia não entram
 
 ### windows.test.luau — Scripts das janelas auxiliares (cada uma é um motor isolado, aberto por open_window com `data`).
+local sessao(tela, campo) — campos que a sessão guarda fora do `ctx` (`State.session`)
 local janela(caminho, ctx_inicial)
 local exportar(plano)
 local linhas(tela)
