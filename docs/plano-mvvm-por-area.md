@@ -306,12 +306,24 @@ pendentes do desenho combinado: prefixo `@app.` nos `.gv` + regra do `glacier ch
 pontos de entrada sem `vm` (janelas, callbacks do SSE). **Não verificado em GUI real:** `init` assíncrono (Logs, Conexão,
 Git do general) — a GUI de desenvolvimento cede ao app instalado por `single_instance`.
 
-### O limite: o que uma tela lê precisa ficar no `ctx` (ou no `state` do VM dela)
+### Estado do app em `app_store` (glacier-ui 0.182.8/9, 2026-12-10)
 
-Tentado e descartado em 2026-12-09: um store Luau por tela + `computed` relendo o store quando um contador (prop) muda.
-O `computed` do glacier é função pura de `state` e `props`: ler um módulo de fora funciona só por acidente no app, e o
-runner (`glacier test`) avalia a tela num segundo estado Luau, onde o store está vazio — os testes das telas convertidas
-deixariam de verificar qualquer coisa. A tentativa está no stash `ctx: stores por tela` do `rustploy-gui`.
-Para tirar do `ctx` o que handlers alimentam e uma tela lê, ou o handler passa a receber o `vm` dessa tela, ou o
-glacier-ui ganha um store observável. O que nenhuma tela lê já saiu para `State.session`.
-Os padrões 1 e 2 acima (computed lendo `State`) só se refazem quando a prop muda.
+A primeira tentativa (store em módulo Luau + contador) foi descartada porque o runner avalia a tela num segundo
+estado Luau. A solução entrou no motor: `app_store(nome, padrões)` guarda os valores no próprio contexto, sob
+`store.<nome>.<campo>`, e `viewmodel { store = ... }` expõe cada campo à view como computed, aceitando também
+`::value = @campo`.
+
+- Os stores moram em `views/scripts/infra/screen_stores.luau`, agrupados por quem lê. Quem grava usa
+  `Screens.<store>.<campo>`; campo não declarado é erro.
+- Sessão e seleção: `Screens.api`, `Screens.credential`, `Screens.selection_*`. O `open_window` semeia a chave crua
+  (lida pelo `.gv` da janela) **e** a do store (lida pelo Luau).
+- Ação nativa e `copy_ctx` levam a chave completa (`drawer::toggle:store.shell.menu`).
+- Campo ligado a widget com padrão não vazio precisa ser semeado no `init` do app (o widget lê a chave crua).
+- Testes semeiam pelo nome curto: `tests/fixtures/stores_de_tela.luau` traduz.
+
+`ctx.` nas views: de 1.160 para 142 usos. O que resta, de propósito:
+
+- navegação (`screen`, `view`, `tab`, abas), lida pela raiz e pelas janelas, que não têm ViewModel;
+- parâmetros das janelas auxiliares (o que o `open_window` entrega), sobretudo a janela de logs, que escreve de um
+  callback de SSE;
+- `service_spec`, os contadores `snap_rev`/`recover_rev` e alguns nomes que o ViewModel já usa para outra coisa.

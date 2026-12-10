@@ -26,7 +26,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.182.7 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.182.7/`:
+`glacier-ui` 0.182.9 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.182.9/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -1027,6 +1027,7 @@
 - access_key_fixture.luau — Fixture do teste `access_key.rs` (nome diferente do módulo, senão o `require` resolve para ela…
 - compose_host.gv — Fixture do teste format_service_detail.rs: tela mínima que roda o format/service_detail.luau e…
 - compose_host.luau — Fixture do teste `format_service_detail.rs`: exercita `compose_host` e `internal_url` de…
+- stores_de_tela.luau — Os testes semeiam e leem estado de tela por nome.
 - time.gv — Fixture do teste format_time.rs: tela mínima que roda o format/time.luau e exibe o resultado.
 - time.luau — Fixture do teste `format_time.rs`: exercita o `presentation/time.luau` de verdade, através do…
 
@@ -1314,6 +1315,7 @@
 
 ### rustploy-gui/views/home/deploy_engine/historico/ → gui-views.md
 - historico.component.gv — Aba "Histórico" do Deploy Engine; importada por deploy_engine.component.gv.
+- historico.vm.luau — a tela só lê o que o app publica no(s) store(s).
 
 ### rustploy-gui/views/home/infra/ → gui-views.md
 - infra.component.gv — Tela Infra (handlers/platform/infra.luau): bancos, brokers e armazenamentos que o servidor oferece…
@@ -1325,6 +1327,7 @@
 
 ### rustploy-gui/views/home/monitoring/ → gui-views.md
 - monitoring.component.gv — Seção `monitoring` (view = monitoring) das telas globais; importada por home.component.gv.
+- monitoring.vm.luau — a tela só lê o que o app publica no(s) store(s).
 
 ### rustploy-gui/views/home/route_editor/ → gui-views.md
 - route_editor.component.gv — Editor de uma rota própria.
@@ -1489,8 +1492,6 @@
 - new_project_window.luau — script da JANELA de "Novo projeto", um motor Glacier próprio e ISOLADO do app principal (aberto via…
 - new_registry_token_window.luau — script da JANELA "Novo token do registry", um motor Glacier próprio e ISOLADO do app principal…
 - new_service_window.luau — script da JANELA do wizard "Novo serviço", um motor Glacier próprio e ISOLADO do app principal…
-- service_export_window.luau — script da JANELA "Exportar serviço", um motor Glacier próprio e ISOLADO do app principal (aberto…
-- services_reorder_window.luau — script da JANELA "Reordenar serviços", um motor Glacier próprio e ISOLADO do app principal (aberto…
 - stylua.toml
 
 ### rustploy-gui/views/scripts/domain/ → gui-scripts.md
@@ -1573,6 +1574,8 @@
 
 ### rustploy-gui/views/scripts/infra/ → gui-scripts.md
 - download.luau — salvar um arquivo "para baixar" (chave de recuperação, token do registry): vai direto para a pasta…
+- revision.luau — Manda os campos do cabeçalho voltarem ao valor do servidor.
+- screen_stores.luau — o estado que stream e handlers gravam e as telas leem, agrupado por quem lê (`app_store` do…
 - state.luau — estado mutável compartilhado entre todos os handlers/*.luau (mesmo interpretador, mesma tabela…
 
 ### rustploy-gui/views/scripts/infra/net/ → gui-scripts.md
@@ -1599,7 +1602,6 @@
 - filters.luau — Filtros das listas (Runtime e Volumes).
 - helpers.luau — utilitários puros compartilhados pelos handlers_*.luau (sem estado, sem I/O).
 - hour_minute.luau — "HH:MM" ↔ hora e minuto, saturando na faixa válida.
-- revision.luau — Manda os campos do cabeçalho voltarem ao valor do servidor.
 
 ### rustploy-gui/views/service/ → gui-views.md
 - service.component.gv — Detalhe de um serviço: cabeçalho com ações (deploy, stop, reload) e as abas General (fonte)…
@@ -1711,8 +1713,16 @@
 ### rustploy-gui/views/service_export_window/ → gui-views.md
 - service_export_window.screen.gv — Janela "Exportar serviço": motor Glacier próprio, aberto por open_window a partir do app principal…
 
+### rustploy-gui/views/service_export_window/export_body/ → gui-views.md
+- export_body.component.gv
+- export_body.vm.luau — a janela "Exportar serviço": o usuário marca quais variáveis do PROJETO levar (o rustploy não sabe…
+
 ### rustploy-gui/views/services_reorder_window/ → gui-views.md
 - services_reorder_window.screen.gv — Janela "Reordenar serviços": motor Glacier próprio, aberto por open_window a partir do app…
+
+### rustploy-gui/views/services_reorder_window/reorder_body/ → gui-views.md
+- reorder_body.component.gv
+- reorder_body.vm.luau — a janela "Reordenar serviços": o usuário arrasta as linhas e "Reordenar" grava a ordem no daemon…
 
 ### rustploy-gui/views/shell/ → gui-views.md
 - shell.component.gv — Casca do app conectado: sidebar, topbar e as views de projeto (Deployments, Projects, serviços de…
@@ -1747,6 +1757,7 @@
 - project_environments.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/shell/project_jobs/ → gui-views.md
+- .project_jobs.vm.luau.swp
 - project_jobs.component.gv — Aba Jobs do projeto.
 - project_jobs.vm.luau — a aba Jobs do projeto: abre a janela "Novo job".
 

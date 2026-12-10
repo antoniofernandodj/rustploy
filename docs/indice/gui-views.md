@@ -81,12 +81,13 @@ comandos: undo, save
 
 ### export_actions.component.gv — Opção de valores, botões e a pré-visualização da janela "Exportar serviço".
 <component>
+props: rows, service_id
 handlers: copy_text, save, show
 
 ### export_actions.vm.luau
 function H.client()
-function H.generate(include_values) — Pede o pacote ao daemon com as escolhas da tela.
-function H.save(include_values)
+function H.generate(include_values, props) — Pede o pacote ao daemon com as escolhas da tela.
+function H.save(include_values, props)
 comandos: save, show, copy_text
 
 ## rustploy-gui/views/components/filter_flag/
@@ -515,6 +516,8 @@ comandos: queue_cancel, queue_promote, queue_reorder, queue_toggle_pause
 imports: StateCell, TableLink
 usa: StateCell, TableLink
 
+### historico.vm.luau — a tela só lê o que o app publica no(s) store(s).
+
 ## rustploy-gui/views/home/infra/
 
 ### infra.component.gv — Tela Infra (handlers/platform/infra.luau): bancos, brokers e armazenamentos que o servidor oferece…
@@ -551,6 +554,8 @@ comandos: ingress_tab, route_new, route_edit, route_delete
 <component>
 imports: StatCard, TableLink
 usa: StatCard, TableLink
+
+### monitoring.vm.luau — a tela só lê o que o app publica no(s) store(s).
 
 ## rustploy-gui/views/home/route_editor/
 
@@ -1458,18 +1463,47 @@ comandos: attach
 
 ### service_export_window.screen.gv — Janela "Exportar serviço": motor Glacier próprio, aberto por open_window a partir do app principal…
 <screen "t(">
-imports: ExportActions
-script: ../scripts/service_export_window.luau
-handlers: export_all, export_none, export_suggested, export_toggle
+imports: ExportBody
+usa: ExportBody
 motor: window.close, window.drag, window.minimize
+
+## rustploy-gui/views/service_export_window/export_body/
+
+### export_body.component.gv
+<component>
+props: plan, service_id
+imports: ExportActions
+usa: ExportActions
+handlers: export_all, export_none, export_suggested, export_toggle
+
+### export_body.vm.luau — a janela "Exportar serviço": o usuário marca quais variáveis do PROJETO levar (o rustploy não sabe…
+local decoded(raw)
+local project_env(vm)
+local service_names(vm)
+local pick(vm, rule)
+local suggested(env_var)
+comandos: export_toggle, export_suggested, export_all, export_none
 
 ## rustploy-gui/views/services_reorder_window/
 
 ### services_reorder_window.screen.gv — Janela "Reordenar serviços": motor Glacier próprio, aberto por open_window a partir do app…
 <screen "t(">
-script: ../scripts/services_reorder_window.luau
-handlers: cancel, services_reorder_apply, services_reorder_drag
+imports: ReorderBody
+usa: ReorderBody
 motor: window.close, window.drag, window.minimize
+
+## rustploy-gui/views/services_reorder_window/reorder_body/
+
+### reorder_body.component.gv
+<component>
+props: items, project_id
+handlers: cancel, services_reorder_apply, services_reorder_drag
+
+### reorder_body.vm.luau — a janela "Reordenar serviços": o usuário arrasta as linhas e "Reordenar" grava a ordem no daemon…
+local client()
+local numbered(items) — A lista exibida, numerada pela posição.
+local current(vm)
+comandos: services_reorder_drag, services_reorder_apply, cancel
 
 ## rustploy-gui/views/shell/
 
@@ -1479,7 +1513,7 @@ imports: DeploymentsView, HomeViews, JobView, LoadingRow, NavItem, PickerRow, Pr
 usa: NavItem, ServiceDetail
 views: job
 handlers: disconnect, nav_deploy_engine, nav_deployments, nav_infra, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_runtime, nav_schedules, nav_settings, nav_support, nav_volumes, state_git_open, stop_all
-motor: app:drawer::toggle:menu
+motor: app:drawer::toggle:store.shell.menu
 
 ### shell.vm.luau — os botões da tela; a lógica está nos handlers.
 local nav()

@@ -137,6 +137,11 @@ script: compose_host.luau
 ### compose_host.luau — Fixture do teste `format_service_detail.rs`: exercita `compose_host` e `internal_url` de…
 function init()
 
+### stores_de_tela.luau — Os testes semeiam e leem estado de tela por nome.
+local adapta(tela)
+function M.e_campo(nome) — - o nome é um campo de store?
+function M.wrap(component) — - envolve o `component` do runner
+
 ### time.gv — Fixture do teste format_time.rs: tela mínima que roda o format/time.luau e exibe o resultado.
 <screen "fixture">
 script: time.luau
@@ -472,7 +477,7 @@ function test_job_open__destaque_de_quem_abriu() — - o destaque da barra later
 function test_job_form__trocar_fonte_e_recorrencia() — - os botões do formulário (fonte e recorrência) funcionam na tela do job
 
 ### misc.test.luau — Handlers que só mexem no ctx, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
-local sessao(tela, campo) — campos que a sessão guarda fora do `ctx` (`State.session`)
+local sessao(tela, campo)
 local fila()
 local vm_da_aba(tela, aba, alias) — Abre a aba `aba` das configurações e devolve o ViewModel `alias` dela.
 local nova(ctx_inicial)
@@ -510,7 +515,7 @@ function test_recover__linha_do_servico() — - a linha de um serviço: banco/vo
 function test_recover__etapa_desconhecida_aparece_como_veio() — - etapa desconhecida aparece como veio (nunca some)
 
 ### recovery_key.test.luau — Settings → Chave de recuperação: sem conexão os handlers são inertes, a tela nasce sem chave, e…
-local sessao(tela, campo) — Abre a aba `aba` das configurações e devolve o ViewModel `alias` dela.
+local sessao(tela, campo)
 local vm_da_aba(tela, aba, alias)
 local nova(ctx_inicial)
 function test_recovery_key__sem_conexao_e_inerte() — - sem sessão, gerar não faz nada (nem toast, nem privada na tela)
@@ -550,7 +555,7 @@ local formulario()
 function test_service_backup__formulario_parte_do_salvo() — - o formulário parte da política gravada
 
 ### service_description.test.luau — Descrição do serviço no cabeçalho (handlers/services/service_description.luau): grava sozinha…
-local sessao(tela, campo) — campos que a sessão guarda fora do `ctx` (`State.session`)
+local sessao(tela, campo)
 local nova()
 local com_api(tela)
 local carrega(tela, texto, service_id)
@@ -570,7 +575,7 @@ function test_settings_save__apagar_pede_confirmacao()
 function test_settings_save__sem_leitura_inicial_nao_envia()
 
 ### state_git_clear.test.luau — Settings → Sincronização → "Limpar configuração" (`state_git_clear`) e o projeto editado no lugar…
-local sessao(tela, campo) — campos que a sessão guarda fora do `ctx` (`State.session`)
+local sessao(tela, campo)
 local nova()
 local com_api(tela)
 local enviados(tela)
@@ -692,7 +697,7 @@ function test_janelas_auxiliares__novo_token_do_registry() — - novo token do r
 function test_janelas_auxiliares__exportar_servico() — - exportar serviço
 
 ### render.test.luau — O que a tela MOSTRA, não só o estado que os handlers escrevem.
-local app(visao, extra) — O init do app pré-preencheria `access_key` com o servidor salvo da máquina.
+local app(visao, extra)
 local rende(tela) — Avalia a tela com o ctx de agora; lança se o markup estiver quebrado.
 local seta(tela, dados)
 local tem_trecho(lista, trecho)
@@ -927,7 +932,7 @@ function test_novo_job_envs_na_criacao__adicionar_e_remover() — - adicionar, e
 function test_novo_job_envs_na_criacao__chave_vazia_e_secret_sem_nome_fora() — - secret sem escolher e chave vazia não entram
 
 ### windows.test.luau — Scripts das janelas auxiliares (cada uma é um motor isolado, aberto por open_window com `data`).
-local sessao(tela, campo) — campos que a sessão guarda fora do `ctx` (`State.session`)
+local sessao(tela, campo)
 local janela(caminho, ctx_inicial)
 local exportar(plano)
 local linhas(tela)

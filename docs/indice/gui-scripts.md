@@ -36,23 +36,6 @@ function init()
 ### new_service_window.luau — script da JANELA do wizard "Novo serviço", um motor Glacier próprio e ISOLADO do app principal…
 function init()
 
-### service_export_window.luau — script da JANELA "Exportar serviço", um motor Glacier próprio e ISOLADO do app principal (aberto…
-local render() — Reconstrói a lista exibida (☑/☐ por variável do projeto) a partir de `picked`.
-local pick(rule)
-function init()
-function export_toggle(key)
-function export_suggested()
-function export_all()
-function export_none()
-
-### services_reorder_window.luau — script da JANELA "Reordenar serviços", um motor Glacier próprio e ISOLADO do app principal (aberto…
-local client()
-local render()
-function init()
-function services_reorder_drag(reorder_json) — Arraste: `reorder_json` é um JSON array de ids na nova ordem (o `reorder_key` do foreach é `id`).
-function services_reorder_apply() — Botão "Reordenar": grava no daemon, avisa a janela principal e fecha.
-function cancel() — Botão "Cancelar": fecha ESTA janela sem gravar.
-
 ## rustploy-gui/views/scripts/domain/
 
 ### access_key.luau — o token de conexão: endereço do daemon + token da API numa string só, para o login ter um campo.
@@ -222,6 +205,12 @@ function M.remove_tcp_port(spec, host_port)
 ## rustploy-gui/views/scripts/infra/
 
 ### download.luau — salvar um arquivo "para baixar" (chave de recuperação, token do registry): vai direto para a pasta…
+
+### revision.luau — Manda os campos do cabeçalho voltarem ao valor do servidor.
+function M.bump()
+
+### screen_stores.luau — o estado que stream e handlers gravam e as telas leem, agrupado por quem lê (`app_store` do…
+function M.publish_state_git(values) — O que `presentation/state_git.context` devolve, espalhado pelos dois stores.
 
 ### state.luau — estado mutável compartilhado entre todos os handlers/*.luau (mesmo interpretador, mesma tabela…
 local new_session()
@@ -411,6 +400,3 @@ function M.list_is_empty(value) — `true` se a chave JSON do `ctx` é uma lista
 ### hour_minute.luau — "HH:MM" ↔ hora e minuto, saturando na faixa válida.
 function M.hour_minute_join(hour, minute) — (hour, minute) -> "HH:MM".
 function M.hour_minute_split(hour_minute_text) — "HH:MM" -> hour, minute (números).
-
-### revision.luau — Manda os campos do cabeçalho voltarem ao valor do servidor.
-function M.bump()
