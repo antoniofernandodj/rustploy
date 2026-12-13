@@ -8,12 +8,14 @@
 ## 1. O snapshot do daemon não entra nos testes
 
 O snapshot chega por SSE e é aplicado por `apply_snapshot`, uma função **local** de
-`handlers/stream.luau` — só roda dentro do callback do stream. Um teste não consegue alimentá-la.
+`handlers/shell/stream.luau` — só roda dentro do callback do stream. Um teste não consegue alimentá-la.
 
-Consequência em `tests/screens_missing.test.luau`: as chaves que cada visão do shell espera do
+Consequência em `tests/tela/missing.test.luau`: as chaves que cada visão do shell espera do
 snapshot (`running_count`, `host_cpu`, `docker_containers_count`…) ficam **congeladas** por visão.
 O teste prova que o *markup depende* delas; **não** prova que o stream as escreve com o mesmo
-nome. Se o `stream.luau` passar a escrever `ctx.runing_count`, nada aqui acusa — a tela fica vazia.
+nome. Desde que o estado mora em `app_store` (v0.1.136), um erro de digitação na escrita
+(`Screens.running.runing_count`) é erro na hora, porque o campo não foi declarado; o que este
+teste não pega é o stream gravar o dado certo no campo **errado** (outro campo declarado).
 
 O que o teste ainda pega: uma chave **nova** lida pelo markup que ninguém publica, e uma esperada
 que sumiu (passou a ser publicada no `init`, ou deixou de ser lida).

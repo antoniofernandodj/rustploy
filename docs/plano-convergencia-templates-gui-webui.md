@@ -1,5 +1,9 @@
 # Plano: convergência dos templates (GUI iced ↔ web UI)
 
+> **Nota (2026-12-13):** desde a v0.1.136 o app não usa mais o `ctx` global — o estado mora em `app_store` e
+> nos ViewModels (ver `docs/plano-mvvm-por-area.md`, "Entrega v0.1.136", e a seção Luau do `AGENTS.md`). As
+> menções ao `ctx` abaixo descrevem o código da época deste plano.
+
 Estado: **proposta** (nada implementado ainda).
 Escopo: `crates/rustploy-gui/views/**` (glacier-ui, `.gv` + `.gss` + Luau) e
 `crates/daemon/webui/**` (HTML + Alpine + CSS + JS), mais as mudanças

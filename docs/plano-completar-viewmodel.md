@@ -2,6 +2,10 @@
 
 **Status:** implementado (2026-12-08, app 0.1.125). O que continua no `ctx` está listado abaixo, por decisão.
 
+> **Nota (2026-12-13):** desde a v0.1.136 o app não usa mais o `ctx` global — o estado mora em `app_store` e
+> nos ViewModels (ver `docs/plano-mvvm-por-area.md`, "Entrega v0.1.136", e a seção Luau do `AGENTS.md`). As
+> menções ao `ctx` abaixo descrevem o código da época deste plano.
+
 Migrado e conferido na tela (digitado, enviado e lido no que o daemon recebeu): Migrar, ambientes (criar e
 destruir), retenção do registry, bancos compartilhados (criar e editar), adotar volume, política de backup,
 Settings → Web Server, Sync, Recuperar e Chave de recuperação, adicionar consumidor.

@@ -7,6 +7,10 @@ ficaram na lista em vez de zerados. 64 ações na forma nova e `type = action` n
 **Base:** `glacier-ui` 0.181.0, CLI `glacier` 0.36.0, `luau-lsp` 1.68.1.
 **Continua** o R4 de [`plano-viewmodel.md`](plano-viewmodel.md); a semântica do ViewModel segue valendo a de lá.
 
+> **Nota (2026-12-13):** desde a v0.1.136 o app não usa mais o `ctx` global — o estado mora em `app_store` e
+> nos ViewModels (ver `docs/plano-mvvm-por-area.md`, "Entrega v0.1.136", e a seção Luau do `AGENTS.md`). As
+> menções ao `ctx` abaixo descrevem o código da época deste plano.
+
 Valem as regras da seção 0 daquele plano (não rodar `cargo test` no glacier-ui nesta máquina, consumir o motor só
 pelo crates.io, não publicar sem o dono pedir, uma fase por commit).
 

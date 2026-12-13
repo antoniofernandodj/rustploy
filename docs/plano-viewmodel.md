@@ -5,6 +5,10 @@ app 0.1.107 com o piloto na aba Domains). R3 medido (seção abaixo): custo reso
 (migrar as demais telas); seis telas migradas, as de linhas dinâmicas e as entrelaçadas ficaram de fora (seção R4). Plano escrito para um
 agente (Qwen), que fez G0–G2; o restante foi concluído depois.
 
+> **Nota (2026-12-13):** desde a v0.1.136 o app não usa mais o `ctx` global — o estado mora em `app_store` e
+> nos ViewModels (ver `docs/plano-mvvm-por-area.md`, "Entrega v0.1.136", e a seção Luau do `AGENTS.md`). As
+> menções ao `ctx` abaixo descrevem o código da época deste plano.
+
 ## Medição no app real e a correção do motor (2026-12-06)
 
 O R3 pedia medir antes de seguir. Medido em **build de release**, app real num Xvfb, daemon de teste, roteiro de cliques

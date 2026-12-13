@@ -23,5 +23,5 @@ exato: não use `pkill -f` aqui, ele casa o próprio shell.
 
 O que um smoke achou que o `glacier test` não acha (2026-12-09, migração de jobs): comando de ViewModel chamado
 `open` não despacha (use outro nome); um componente de filha que recebe `action = comando()` precisa de
-`component(scope = parent)`; e o motor de testes só monta ViewModels que o `ctx` mostra, não os de dentro de um
+`component(scope = parent)`; e o motor de testes só monta ViewModels que a tela mostra, não os de dentro de um
 `if` guiado por estado de ViewModel.

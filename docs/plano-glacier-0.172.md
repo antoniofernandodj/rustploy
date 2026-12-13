@@ -3,6 +3,10 @@
 **Status:** concluído; publicado na v0.1.112 em 2026-12-05 (notas em `docs/release.md`). Sobe o `rustploy-gui` para o **glacier-ui 0.172.0** do crates.io
 (app 0.1.103). O daemon não muda.
 
+> **Nota (2026-12-13):** desde a v0.1.136 o app não usa mais o `ctx` global — o estado mora em `app_store` e
+> nos ViewModels (ver `docs/plano-mvvm-por-area.md`, "Entrega v0.1.136", e a seção Luau do `AGENTS.md`). As
+> menções ao `ctx` abaixo descrevem o código da época deste plano.
+
 ## O problema
 
 No glacier-ui 0.172 **a verdade vem do tipo**: falso é o bool `false`, o número `0`,

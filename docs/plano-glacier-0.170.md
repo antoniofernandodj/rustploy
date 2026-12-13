@@ -5,6 +5,10 @@ crates.io (app ainda em 0.1.99 — ver *O que fica para a próxima entrega*). Pu
 `glacier-ui 0.170.1` / `glacier-cli 0.30.1` na esteira da própria 0.170, porque o smoke dos
 presets achou regras que o migrador não sabia aplicar e as corrigiu no motor.
 
+> **Nota (2026-12-13):** desde a v0.1.136 o app não usa mais o `ctx` global — o estado mora em `app_store` e
+> nos ViewModels (ver `docs/plano-mvvm-por-area.md`, "Entrega v0.1.136", e a seção Luau do `AGENTS.md`). As
+> menções ao `ctx` abaixo descrevem o código da época deste plano.
+
 ## O problema
 
 O glacier-ui 0.170 trouxe para o motor o que o `rustploy-gui` fazia à mão: o botão que
