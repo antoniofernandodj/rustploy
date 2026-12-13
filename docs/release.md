@@ -2435,3 +2435,25 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   escolher e salvar nos dois casos; servidor salvo, digitar sobre ele e "esquecer".
 - **Não verificado:** conta Git e registry reais; Gitea instalado num subcaminho da URL; envio de zip; Windows.
 - **Atualizar com dados:** seguro. Daemon, protocolo e dados não mudam.
+
+## v0.1.136 (2026-12-13): app sem `ctx` (MVVM), login preenchido após desconectar (app 0.1.126, daemon 0.1.103)
+
+- **Entrou:** o app deixou de usar o `ctx` global (todo o estado em `app_store`/ViewModel; `ctx.d.luau` fechado e
+  `glacier check --sem-ctx` no `tools/check-gui.sh`); "Disconnect" usa `app_reset()` e o login volta com servidor
+  e chave preenchidos; código das views em até 79 colunas. glacier-ui 0.183.1 / glacier-cli 0.37.1. O daemon leva
+  o `Docker*` → `Runtime*` que estava na `main` desde a v0.1.135 (comandos antigos aceitos, SSE com nomes antigos
+  salvo `names=runtime`). Detalhes em `docs/plano-mvvm-por-area.md` ("Entrega v0.1.136").
+- **Verificado:** `make lint`, `make test` (todos os repos), `glacier test` 588/0, `make check-gui`; smoke no Xvfb
+  contra daemon isolado (conectar, abrir Projects, Disconnect → login preenchido, reconectar abre em Deployments);
+  `workflow_dispatch` verde antes da tag; release assinada (9 arquivos), `sha256sum -c` e `minisign -V` (máquina 1)
+  nos 4 pacotes; `install.sh` e `install.sh -- gui` pela URL pública num `debian:12` limpo (podman) instalaram
+  `rustployd 0.1.103-1` e `rustploy-gui 0.1.126-1` com assinatura conferida; `install.ps1` no Linux até o SHA-256
+  (para no `minisign.exe`, como sempre; precisa `LOCALAPPDATA` definido); docs com a referência regenerada no ar.
+- **Não verificado:** a GUI instalada nesta máquina e o daemon local na versão nova — o `ApplyUpdate` e o
+  `ApplyAppUpdate` pelo agente foram recusados (`allow_agent_apply` desligado, trava do dono; não foi ligada);
+  Windows de verdade; as telas além do login/desconectar numa GUI real.
+- **Atualizar com dados:** seguro. Nenhum nome de stack, rede, volume ou id muda, nenhuma migração; as chaves
+  gravadas `docker_cleanup_*` são as mesmas. App antigo × daemon novo e app novo × daemon antigo funcionam
+  (`protocol/legacy.rs` e `views/scripts/infra/net/legacy.luau`). Os quatro servidores (Chiquitos, Itemize,
+  rustploy-dev, local) estavam no daemon 0.1.102. Teste de atualização com dados não se aplica (nada de proxy,
+  volume, rede ou formato). Voltar de versão: o estado não muda de formato.
