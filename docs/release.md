@@ -2457,3 +2457,20 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   (`protocol/legacy.rs` e `views/scripts/infra/net/legacy.luau`). Os quatro servidores (Chiquitos, Itemize,
   rustploy-dev, local) estavam no daemon 0.1.102. Teste de atualização com dados não se aplica (nada de proxy,
   volume, rede ou formato). Voltar de versão: o estado não muda de formato.
+
+## v0.1.137 (2026-12-13): app sem funções globais além dos ganchos do motor (app 0.1.127)
+
+- **Entrou:** `disconnect`, `tab` (abas do serviço) e `cancel` (janela de novo projeto) viraram comandos de
+  ViewModel; `project_title_change` ficou local no módulo; `nav` saiu (ninguém a chamava). Em `views/scripts/` só
+  restam `init`, `on_back` e `on_broadcast`. Documentação (`AGENTS.md`, README do app, TODO, planos) sem `ctx`.
+  Só o app muda; o daemon continua 0.1.103.
+- **Verificado:** `make lint`, `make test`, `glacier test` 589/0 (teste novo do Cancelar, que falha sem o
+  comando), `make check-gui` (24 achados antigos, lista-base enxugada); smoke no Xvfb contra daemon isolado:
+  Disconnect volta ao login preenchido e Cancel fecha a janela de novo projeto; CI sem tag verde; release
+  assinada (9 arquivos), `sha256sum -c` e `minisign -V` nos 4 pacotes; `install.sh` e `-- gui` num `debian:12`
+  limpo instalaram `rustployd 0.1.103-1` e `rustploy-gui 0.1.127-1` com assinatura conferida; `install.ps1` no
+  Linux até o SHA-256.
+- **Não verificado:** a troca de aba do serviço na tela (a bancada não tem serviço; coberta por teste); o app
+  instalado nesta máquina (`ApplyAppUpdate` pelo agente recusado: `allow_agent_apply` desligado); Windows.
+- **Atualizar com dados:** seguro. Daemon, protocolo e dados não mudam; os servidores não precisam ser atualizados
+  por causa desta versão.
