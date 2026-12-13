@@ -494,6 +494,7 @@ function test_atualizacoes__o_init_nao_pisa_no_resultado_anterior() — - o init
 function test_atualizacoes__atualizar_e_reverter_sem_conexao_nao_fazem_nada() — - atualizar e reverter sem conexão não fazem nada (nem pedem confirmação)
 function test_atualizacoes__atualizar_o_app_sem_ponte_nativa_nao_faz_nada() — - atualizar o app sem a ponte nativa (como nos testes) não faz nada
 function test_project_env__acoes_da_aba_existem_no_vm() — - as ações da aba Variáveis do projeto existem no VM (editor .env abre e fecha; apagar/reordenar…
+function test_service_jobs__fila_no_padrao_do_store_nao_aborta() — - a aba Jobs do serviço se refaz com a fila de pré-deploy ainda no padrão do - store (uma tabela…
 
 ### nav.test.luau — Navegação da sidebar, abas e busca (handlers/shell/nav.luau), sem conexão.
 local nova()
@@ -505,6 +506,10 @@ function test_visoes__o_ingress_abre_na_aba_de_dominios() — - o Ingress abre n
 function test_visoes__as_configuracoes_abrem_na_aba_web() — - as configurações abrem na aba web
 function test_visoes__nav_generico_vai_para_a_visao_pedida_e_ignora_valor() — - nav genérico vai para a visão pedida e ignora valor vazio
 function test_abas_e_campos__cada_aba_grava_a_sua_chave() — - cada aba grava a sua chave
+local abre(tela, codigo) — Abre pelo caminho do clique, sem conexão (os fetch voltam cedo sem `State.api`).
+local volta(tela) — Pelo gancho global, como o motor chama (Backspace, Alt+←, botão do mouse).
+function test_voltar__reabre_o_projeto_na_mesma_aba() — - voltar reabre o projeto de onde se saiu, na mesma aba
+function test_voltar__reabre_o_servico_na_mesma_aba() — - voltar reabre o serviço de onde se saiu, na mesma aba
 
 ### recover.test.luau — Settings → Recuperar: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão…
 local nova(ctx_inicial)

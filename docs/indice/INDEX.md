@@ -1443,6 +1443,9 @@
 ### rustploy-gui/views/main_window/ → gui-views.md
 - main_window.screen.gv — Janela principal: titlebar própria, bordas de resize e o login ou o shell, com o script…
 
+### rustploy-gui/views/main_window/body/ → gui-views.md
+- body.component.gv — O corpo da janela principal: o login ou o shell, pela tela atual do store `navigation`.
+
 ### rustploy-gui/views/new_job_window/ → gui-views.md
 - new_job_window.screen.gv — Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do app principal…
 

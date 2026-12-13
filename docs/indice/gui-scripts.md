@@ -7,6 +7,7 @@
 ## rustploy-gui/views/scripts/
 
 ### app.luau — ponto de entrada do `<script>` de app.gv.
+function on_back() — Ganchos que o motor chama pelo nome global (não por comando de ViewModel).
 
 ### ctx.d.luau — GERADO POR `glacier check --tipos` — não edite à mão: a próxima geração apaga.
 

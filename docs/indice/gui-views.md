@@ -930,7 +930,6 @@ motor: textarea_end, textarea_top, window.close, window.drag, window.maximize, w
 
 ### login.component.gv — Tela de login: um campo, o token de conexão (base64 de host:porta::token), com um select dos…
 <component>
-props: token_hint
 imports: ManualCommand
 usa: ManualCommand
 handlers: forget, language_select_english, language_select_portuguese, submit, type_token, update_app_apply, update_app_cancel
@@ -946,10 +945,15 @@ comandos: language_select_english, language_select_portuguese, update_app_cancel
 
 ### main_window.screen.gv — Janela principal: titlebar própria, bordas de resize e o login ou o shell, com o script…
 <screen "Rustploy">
-imports: Login, Shell
-usa: Login
+imports: MainBody
 script: ../scripts/app.luau
 motor: window.close, window.drag, window.maximize, window.minimize, window.resize
+
+## rustploy-gui/views/main_window/body/
+
+### body.component.gv — O corpo da janela principal: o login ou o shell, pela tela atual do store `navigation`.
+<component>
+imports: Login, Shell
 
 ## rustploy-gui/views/new_job_window/
 
