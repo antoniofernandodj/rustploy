@@ -53,7 +53,7 @@ GetBuildLogs | daemon: deploys/get_build_logs | gui: — | web: screens/service_
 
 ## Observability
 LogsGet | daemon: observability/logs_get | gui: handlers/services/detail/execution_logs | web: app
-LogsHistory — Log de runtime **persistido** do serviço (sobrevive à troca de… | daemon: observability/logs_history | gui: handlers/services/detail/execution_logs, log_window | web: app
+LogsHistory — Log de runtime **persistido** do serviço (sobrevive à troca de… | daemon: observability/logs_history | gui: handlers/services/detail/execution_logs, handlers/windows/log_window | web: app
 LogsExecutions — As execuções (um container = uma execução) com log guardado, da mais… | daemon: observability/logs_executions::list | gui: handlers/services/detail/execution_logs | web: app
 LogsExecutionDelete — Apaga o log guardado de execuções (irreversível; vários de uma vez). | daemon: observability/logs_executions::delete | gui: handlers/services/detail/execution_logs | web: app
 LogsSubscribe | daemon: (inline em dispatch.rs) | gui: — | web: —

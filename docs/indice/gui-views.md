@@ -922,9 +922,19 @@ comandos: volumes_refresh, volumes_adopt, volumes_remove
 
 ### log_window.screen.gv — Janela de LOGS AO VIVO (runtime OU build): motor Glacier próprio e ISOLADO do app principal, aberta…
 <screen>
+imports: LogBody
 script: ../scripts/log_window.luau
-handlers: copy_ctx, log_window_load_older
+
+## rustploy-gui/views/log_window/log_body/
+
+### log_body.component.gv — Corpo da janela de logs (tudo dentro da `screen`): a `screen` não leva ViewModel, e o título, a…
+<component>
+handlers: copy_all, load_older
 motor: textarea_end, textarea_top, window.close, window.drag, window.maximize, window.minimize, window.resize
+
+### log_body.vm.luau — o corpo da janela de logs: título, contagem, "Carregar anteriores", ir ao topo/fim, copiar e o…
+local log_window()
+comandos: load_older, copy_all
 
 ## rustploy-gui/views/login/
 
@@ -960,7 +970,6 @@ imports: Login, Shell
 ### new_job_window.screen.gv — Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do app principal…
 <screen "t(">
 imports: NewJobWizard
-usa: NewJobWizard
 script: ../scripts/new_job_window.luau
 motor: window.close, window.drag, window.minimize
 
@@ -968,15 +977,14 @@ motor: window.close, window.drag, window.minimize
 
 ### new_job_wizard.component.gv — O assistente do "Novo job": escolher o projeto, o serviço gatilho e preencher o formulário.
 <component>
-props: projects, services_all, preset_project_id, preset_project_name, preset_service_id, preset_service_name, api_url, api_token
 imports: JobForm, PickerRow
 usa: JobForm, PickerRow
 handlers: back, pick_no_service, pick_project, pick_service
 motor: window.close
 
 ### new_job_wizard.vm.luau — os passos do "Novo job": projeto, serviço gatilho e formulário.
-local connection(vm)
-local decode(list) — A lista (JSON) de uma prop, já decodificada.
+local connection(_vm)
+local decode(list) — Uma lista do store (o JSON semeado, ou a tabela do padrão), já decodificada.
 comandos: pick_project, pick_service, pick_no_service, back
 
 ## rustploy-gui/views/new_project_form/
@@ -1469,14 +1477,12 @@ comandos: attach
 ### service_export_window.screen.gv — Janela "Exportar serviço": motor Glacier próprio, aberto por open_window a partir do app principal…
 <screen "t(">
 imports: ExportBody
-usa: ExportBody
 motor: window.close, window.drag, window.minimize
 
 ## rustploy-gui/views/service_export_window/export_body/
 
 ### export_body.component.gv
 <component>
-props: plan, service_id
 imports: ExportActions
 usa: ExportActions
 handlers: export_all, export_none, export_suggested, export_toggle
@@ -1494,14 +1500,12 @@ comandos: export_toggle, export_suggested, export_all, export_none
 ### services_reorder_window.screen.gv — Janela "Reordenar serviços": motor Glacier próprio, aberto por open_window a partir do app…
 <screen "t(">
 imports: ReorderBody
-usa: ReorderBody
 motor: window.close, window.drag, window.minimize
 
 ## rustploy-gui/views/services_reorder_window/reorder_body/
 
 ### reorder_body.component.gv
 <component>
-props: items, project_id
 handlers: cancel, services_reorder_apply, services_reorder_drag
 
 ### reorder_body.vm.luau — a janela "Reordenar serviços": o usuário arrasta as linhas e "Reordenar" grava a ordem no daemon…

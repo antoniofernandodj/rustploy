@@ -940,6 +940,7 @@ function test_novo_job_envs_na_criacao__o_formulario_tem_o_form_de_variaveis() �
 function test_novo_job_envs_na_criacao__escolher_o_servico_zera_a_lista() — - ir ao formulário de um job novo zera a lista de variáveis
 function test_novo_job_envs_na_criacao__adicionar_e_remover() — - adicionar, editar e remover mexem só na lista local (domain/job_draft_env.luau)
 function test_novo_job_envs_na_criacao__chave_vazia_e_secret_sem_nome_fora() — - secret sem escolher e chave vazia não entram
+function test_novo_job_preset__aberta_pelo_servico_vai_direto_ao_formulario() — - aberta pela aba Jobs de um serviço: o preset do pai pula direto ao formulário
 
 ### windows.test.luau — Scripts das janelas auxiliares (cada uma é um motor isolado, aberto por open_window com `data`).
 local sessao(tela, campo)
@@ -971,6 +972,7 @@ local wizard(ctx_inicial)
 function test_janela_novo_servico__abre_escolhendo_o_tipo_com_o_formulario() — - abre escolhendo o tipo, com o formulário zerado
 function test_janela_novo_servico__pedida_para_importar_abre_direto_no_passo() — - pedida para importar, abre direto no passo de importação
 function test_janela_novo_servico__o_passo_de_importacao_nasce_zerado() — - o passo de importação nasce zerado
+function test_janela_novo_servico__a_busca_refiltra_os_templates() — - a busca de templates refiltra a lista visível (store da janela) a partir do catálogo semeado
 function test_janela_novo_servico__catalogo_ilegivel_nao_derruba_a_janela() — - catálogo ilegível não derruba a janela
 local reordenar()
 local ordem(tela)
