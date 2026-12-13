@@ -64,6 +64,7 @@ function M.warm(job_id) — Aquece o job (baixa as imagens que faltam e popula o
 ## rustploy-gui/views/scripts/handlers/projects/
 
 ### env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
+local publish_lists(scope, rows, options) — A lista que o ForEach de cada escopo lê, e a de secrets do select.
 function M.is_secret_row(row)
 function M.saved_state(row) — O que está gravado, na forma do rascunho (o formulário da linha).
 local raw_rows(scope) — As linhas cruas do escopo (as de format.env_json_with_comments), decodificadas.
@@ -91,7 +92,7 @@ function M.load() — Recarrega a lista do projeto aberto e os servidores que el
 ### projects.luau — grade de projetos: criar/editar/remover projeto, variáveis de ambiente de projeto, ações de serviço…
 function M.open_project(project_id, tab_name) — Abrir a lista de serviços de um projeto (grade read-only via snapshot).
 function on_broadcast(event, payload) — Recebe mensagens de OUTRAS janelas (glacier broadcast).
-function M.create_project() — NOTA: create_project (formulário inline, removido da UI em favor da janela acima) é mantido por ser…
+function M.create_project(raw_name, raw_description) — NOTA: create_project (formulário inline, removido da UI em favor da janela acima) é mantido por ser…
 function M.delete_project(project_id)
 local project_edit_save()
 local project_edit_schedule()
@@ -168,8 +169,8 @@ local split_registry_image(image) — Separa `host/repo:tag` em (repo, tag).
 local repo_full_name(clone_url) — "dono/nome" a partir da URL de clone (GitHub e Gitea).
 local pre_deploy_checks_ids(spec) — Fila efetiva de pré-deploy check: `pre_deploy_job_ids` quando não vazia, senão cai no…
 
-### copy.luau — copiar nome/id do container e valores de ctx.
-function M.copy_ctx(key) — Botões "Copiar" da markup: copia o valor da chave de contexto e avisa por toast (o `clipboard:`…
+### copy.luau — o "Copiar" dos botões: copia e avisa.
+function M.copy_value(value) — Botões "Copiar" da markup: o valor chega pronto (`copy_value(@campo)`), e o toast avisa (o…
 
 ### data.luau — dados do serviço (aba Dados).
 function M.data_reset()
@@ -264,7 +265,7 @@ function M.recovery_key_open() — - Abre a aba (usada pelos avisos de "sem chav
 ### settings.luau — Settings (Web Server) e Settings → Git (provedores Gitea: conectar via OAuth/PAT, atualizar lista…
 function M.git_provider_refresh_list()
 function M.runtime_cleanup_apply_config(config) — A config gravada vira o formulário da aba (JSON, para a prop `saved` do ViewModel de Manutenção…
-function M.warm_targets_publish() — Republica no ctx tudo que lê `State.warm_targets`: a lista da Manutenção e o toggle da aba Advanced…
+function M.warm_targets_publish() — Republica nos stores tudo que lê `State.warm_targets`: a lista da Manutenção e o toggle da aba…
 local warm_targets_apply(response)
 function M.warm_targets_load()
 function M.warm_target_choice_set(id, warm) — Grava a escolha de um item.
@@ -295,7 +296,7 @@ local same(a, b)
 function History.push() — - Empilha o estado atual.
 function History.register(view, restore) — - Reabre a visão `view` pelo caminho do clique (ver o cabeçalho).
 function History.back() — - Volta uma visão.
-function History.drop(key, id) — - Esquece os retratos que apontam para `id` em `key` (o item foi removido).
+function History.drop(name, id) — - Esquece os retratos que apontam para `id` em `name` (o item foi removido; - `name` é o nome curto…
 function History.clear()
 function History.size()
 

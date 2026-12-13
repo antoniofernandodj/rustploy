@@ -196,11 +196,11 @@ props: note
 ### manual_command.component.gv — O comando de atualização manual: campo só de leitura com o Copiar colado.
 <component>
 props: value
-handlers: copy_ctx
+handlers: copy_value
 
 ### manual_command.vm.luau
 local copy()
-comandos: copy_ctx
+comandos: copy_value
 
 ## rustploy-gui/views/components/move_target_picker/
 
@@ -870,7 +870,7 @@ comandos: recovery_key_save_again, recovery_key_copy, recovery_key_dismiss
 
 ### updates.component.gv — Atualizações: pergunta ao daemon se há release mais nova (Command::CheckUpdate).
 <component>
-handlers: copy_ctx, update_app_apply, update_app_cancel, update_apply, update_check_now, update_rollback
+handlers: copy_value, update_app_apply, update_app_cancel, update_apply, update_check_now, update_rollback
 
 ### updates.vm.luau — os botões da tela; a lógica está nos handlers.
 local settings()
@@ -878,7 +878,7 @@ local copy()
 function H.update_check_now()
 function H.update_apply() — Atualiza o daemon pelo app (Command::ApplyUpdate).
 function H.update_rollback() — Volta os binários para os do backup da última atualização (Command::UpdateRollback).
-comandos: copy_ctx, update_check_now, update_app_cancel, update_app_apply, update_apply, update_rollback
+comandos: copy_value, update_check_now, update_app_cancel, update_app_apply, update_apply, update_rollback
 
 ## rustploy-gui/views/home/settings/web/
 
@@ -886,11 +886,11 @@ comandos: copy_ctx, update_check_now, update_app_cancel, update_app_apply, updat
 <component>
 imports: WebServerForm
 usa: WebServerForm
-handlers: copy_ctx
+handlers: copy_access_key, copy_value
 
 ### web.vm.luau — os botões da tela; a lógica está nos handlers.
 local copy()
-comandos: copy_ctx
+comandos: copy_value, copy_access_key
 
 ## rustploy-gui/views/home/settings/web_form/
 
@@ -900,7 +900,7 @@ props: saved_email, saved_registry_domain
 handlers: save
 
 ### web_form.vm.luau
-function H.save(ctx, vm, typed_email, typed_registry_domain) — Settings → Web Server → Salvar.
+function H.save(vm, typed_email, typed_registry_domain) — Settings → Web Server → Salvar.
 comandos: save
 
 ## rustploy-gui/views/home/volumes/
@@ -1072,6 +1072,7 @@ props: var_number, var_label, var_hint, stamp
 handlers: type_value
 
 ### template_var.vm.luau
+local typed_values() — O que se digitou em cada variável do template (o `create` do assistente lê na ordem declarada): um…
 comandos: type_value
 
 ## rustploy-gui/views/new_service_window/
@@ -1095,7 +1096,7 @@ handlers: nav_infra, open_export_window, open_logs_window, open_project, service
 ### service.vm.luau — os botões da tela; a lógica está nos handlers.
 local projects()
 local bundle()
-local spec_of(vm) — O spec chega como prop (JSON no `ctx`).
+local spec_of(vm) — O spec chega como prop (JSON, do store `shell`).
 local nav()
 function H.service_lifecycle(command, message)
 function H.service_deploy()
@@ -1156,7 +1157,7 @@ usa: rp-badge
 handlers: copy_value, shared_disable, shared_enable
 
 ### connection.vm.luau — os botões da tela; a lógica está nos handlers.
-local spec_of(vm) — O spec chega como prop (JSON no `ctx`).
+local spec_of(vm) — O spec chega como prop (JSON, do store `shell`).
 local primary_route(spec) — Rota primária: a primeira de `domains`, senão o `domain` legado.
 local merged_env(spec) — Env do projeto + do serviço (o serviço primeiro: o primeiro match por chave vale).
 local external_url(vm)
@@ -1191,7 +1192,7 @@ comandos: data_pick_file, data_preview, data_confirm, service_volume_detach, ser
 <component>
 imports: EditSharedDatabaseForm, NewSharedDatabaseForm
 usa: EditSharedDatabaseForm, NewSharedDatabaseForm
-handlers: copy_ctx, shared_database_delete, shared_database_edit, shared_database_show
+handlers: copy_value, shared_database_delete, shared_database_edit, shared_database_show
 
 ### databases.vm.luau — os botões da tela; a lógica está nos handlers.
 local copy()
@@ -1199,7 +1200,7 @@ function H.shared_database_row(shared_database_id) — A linha (servidor ou cons
 function H.shared_database_edit(vm, shared_database_id) — Abre o formulário de edição com os valores atuais (nas duas pontas).
 function H.shared_database_show(shared_database_id)
 function H.shared_database_delete(shared_database_id)
-comandos: copy_ctx, shared_database_edit, shared_database_show, shared_database_delete
+comandos: copy_value, shared_database_edit, shared_database_show, shared_database_delete
 
 ## rustploy-gui/views/service/deployments/
 
@@ -1376,7 +1377,7 @@ props: session, spec, service_id
 handlers: add, cancel, edit, link_delete, pick_target
 
 ### links.vm.luau
-local spec_of(vm) — O spec chega como prop (JSON no `ctx`): decodifica uma vez por cálculo.
+local spec_of(vm) — O spec chega como prop (JSON, do store `shell`): decodifica uma vez por cálculo.
 local origins_of(spec)
 function H.build(form) — O vínculo que o formulário descreve; `nil` sem serviço escolhido.
 function H.add_link(link) — "Este serviço usa ...": acrescenta (ou substitui) o vínculo montado pelo formulário.
@@ -1675,7 +1676,7 @@ local nav()
 function H.open_services_reorder_window() — Abre a janela "Reordenar serviços" do projeto aberto, semeada com os serviços na ordem atual (a do…
 function H.project_deploy() — Botão "Deploy" do projeto: mostra a ordem de tudo e pede aceitar/rejeitar.
 function H.open_new_service_window(start) — Botão "+ Novo serviço" (cabeçalho do projeto): abre o wizard numa JANELA à parte (motor Glacier…
-function H.project_tab(tab_name) — Abas (TabButton dispara `project_tab:services`, `runtime_tab:images`, …).
+function H.project_tab(tab_name) — Abas (TabButton dispara `project_tab("services")`).
 comandos: nav_projects, project_tab, project_deploy, open_new_service_window, open_services_reorder_window, delete_project
 
 ## rustploy-gui/views/shell/projects/

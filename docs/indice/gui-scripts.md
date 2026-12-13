@@ -140,9 +140,9 @@ function M.project_options(snap)
 function M.service_options(snap, project_id)
 local target_label(snap, route)
 function M.load(api, snap) — Busca as rotas, guarda por id e devolve as linhas da tabela.
-function M.publish_list(target, api, snap) — Busca as rotas e publica a lista (e a contagem) no ctx que lhe passam.
+function M.publish_list(target, api, snap) — Busca as rotas e publica a lista (e a contagem) no store que lhe passam.
 function M.route(route_id)
-function M.publish_rules(target) — Publica as linhas de caminho no ctx.
+function M.publish_rules(target) — Publica as linhas de caminho no store que lhe passam.
 function M.open_form(snap, route) — O formulário do editor (nova rota ou a partir de `route`) e as linhas de caminho correspondentes.
 function M.reset_rule_services() — Trocar de projeto zera o serviço de cada linha (os serviços são do projeto).
 function M.rule_add()

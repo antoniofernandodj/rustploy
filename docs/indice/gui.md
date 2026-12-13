@@ -712,6 +712,7 @@ function test_janela_novo_job_passos_e_recorrencias() — - janela Novo job, em 
 function test_janela_de_logs_renderiza() — - janela de logs ao vivo
 local wizard(dados)
 function test_janela_novo_servico_passos() — - wizard Novo serviço, em cada passo
+function test_janela_novo_servico_valor_da_variavel_chega_ao_create() — - o que se digita numa variável do template chega ao WizardCreate, na ordem - declarada (o valor…
 function test_janela_novo_servico_relatorio_de_importacao() — - passo Importar, na tela do relatório (todas as listas e ramos preenchidos)
 function test_janela_exportar_servico_renderiza() — - janela Exportar serviço: renderiza com o plano semeado
 function test_deploy_engine_abas() — - as três abas do Deploy Engine, com fila, execução (stepper + popup) e - histórico
@@ -860,6 +861,9 @@ function test_executar_agora_sem_recurso_marcado_nao_pergunta_nem_envia()
 function test_executar_agora_confirma_antes()
 local campo(tela, kind, name)
 function test_marcar_pelos_widgets()
+local lista_de_aquecer(tela) — Publica a lista "aquecer depois da limpeza" (o que warm_targets_load faz) e devolve os checkboxes…
+function test_aquecer_cada_caixa_le_a_propria_linha() — - cada checkbox lê o `checked` da própria linha na lista do store, sem chave - solta no contexto…
+function test_aquecer_marcar_guarda_a_escolha() — - marcar um item guarda a escolha pendente como verdadeira (o motor chama o - comando com o id do…
 
 ### migration.test.luau — O formulário da aba Migrar (views/service/migrar/migrar.component.gv).
 local tela_migrar()

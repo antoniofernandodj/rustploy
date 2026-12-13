@@ -1542,7 +1542,7 @@
 
 ### rustploy-gui/views/scripts/handlers/services/detail/ → gui-handlers.md
 - common.luau — o que mais de um módulo do detalhe usa.
-- copy.luau — copiar nome/id do container e valores de ctx.
+- copy.luau — o "Copiar" dos botões: copia e avisa.
 - data.luau — dados do serviço (aba Dados).
 - detail.luau — o fetch completo do painel de detalhe do serviço.
 - environment.luau — variáveis de ambiente e segredos.
@@ -1757,7 +1757,6 @@
 - project_environments.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/shell/project_jobs/ → gui-views.md
-- .project_jobs.vm.luau.swp
 - project_jobs.component.gv — Aba Jobs do projeto.
 - project_jobs.vm.luau — a aba Jobs do projeto: abre a janela "Novo job".
 
