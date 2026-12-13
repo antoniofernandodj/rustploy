@@ -1,6 +1,7 @@
 # Plano: completar o MVVM da GUI, por área (começando por jobs)
 
-**Status (2026-12-09):** dono autorizou (commit e push, nunca release). **ATENÇÃO: só a 1ª etapa (o `.gv` chama só comandos de VM) está feita; os scripts NÃO foram absorvidos — ver "Etapa 2" no fim.** Feitos na 1ª etapa: F0, jobs, platform, settings, projects, services e shell — ver "Andamento"
+**Status (2026-12-13):** Etapa 3 concluída — `ctx` zerado nas views (código, comentários e testes), entregue na
+v0.1.136 (ver "Entrega v0.1.136" no fim). **Histórico (2026-12-09):** dono autorizou (commit e push, nunca release). **ATENÇÃO: só a 1ª etapa (o `.gv` chama só comandos de VM) está feita; os scripts NÃO foram absorvidos — ver "Etapa 2" no fim.** Feitos na 1ª etapa: F0, jobs, platform, settings, projects, services e shell — ver "Andamento"
 no fim. Depende do que já existe:
 `docs/plano-viewmodel.md` (o motor e os formulários), `docs/plano-tipagem-viewmodel-sintaxe.md` (tipos) e a
 reorganização em camadas de `views/scripts/` (passos 1–3, no `AGENTS.md`).
@@ -327,3 +328,36 @@ estado Luau. A solução entrou no motor: `app_store(nome, padrões)` guarda os 
 - parâmetros das janelas auxiliares (o que o `open_window` entrega), sobretudo a janela de logs, que escreve de um
   callback de SSE;
 - `service_spec`, os contadores `snap_rev`/`recover_rev` e alguns nomes que o ViewModel já usa para outra coisa.
+
+## Entrega v0.1.136 (2026-12-13, entrega autônoma)
+
+**O que entra.** O `ctx` global saiu de vez das views: navegação, janelas e o resto foram para `app_store`
+(`views/scripts/infra/screen_stores.luau`), e nenhum `.luau` das views, comentário ou teste lê ou cita `ctx.`. O
+`ctx.d.luau` ficou fechado (sem `[string]: any`): campo desconhecido é erro do luau-lsp, e o
+`tools/check-gui.sh` roda `glacier check --sem-ctx`, que acusa qualquer volta do `ctx` (o `tools/ctx-na-view.py`
+saiu, a regra virou do motor). Junto:
+
+- **Desconectar** usa `app_reset()` (glacier-ui 0.183): os ViewModels montam de novo e o login volta com a chave e
+  o servidor preenchidos. Antes voltava vazio (o estado era apagado, mas os ViewModels não rodavam o `init` de
+  novo). Corrigido também o menu da tela inicial, que lia uma chave que não existia mais.
+- **79 colunas** em todo `.luau`, `.gv` e `.gss` (stylua com `column_width = 79`; `.gv` com um atributo por linha),
+  menos 9 `href` de import, que são um caminho só.
+- glacier-ui 0.183.1 / glacier-cli 0.37.1 publicados para isso (`app_reset`, `--sem-ctx`, `tela:eval` com
+  retorno, cabeçalho do `ctx.d.luau`).
+- O daemon entra com o commit que já estava na `main` desde a v0.1.135 (`Docker*` → `Runtime*`).
+
+**Atualizar um servidor em produção.** Nada muda para quem já tem dados:
+
+- A GUI não grava nada no servidor que não gravasse antes; as mudanças são de organização interna da tela.
+- O daemon muda nomes **do protocolo**, não de dados: os comandos `Docker*` seguem aceitos e a resposta volta no
+  nome usado (`protocol/legacy.rs`, com teste), o SSE só manda `runtime_*` a quem pede `names=runtime`, e as chaves
+  gravadas `docker_cleanup_*` não mudaram. App antigo contra daemon novo: funciona (nomes antigos). App novo contra
+  daemon antigo: funciona (`views/scripts/infra/net/legacy.luau` traduz comandos e quadros).
+- Conferido pelo MCP (só leitura, `status`, 2026-12-13): Chiquitos, Itemize (rustploy-ms), rustploy-dev e o daemon
+  local estão todos no daemon 0.1.102 — a versão publicada anterior, de onde a atualização parte.
+- Nenhum nome de stack, rede, volume, container ou id muda; nenhuma migração de banco ou de YAML.
+- Teste de atualização com dados: **não se aplica** — a entrega não mexe em proxy, volumes, rede, nomes nem
+  formato gravado. Voltar de versão: o estado não muda de formato, então a versão anterior lê tudo.
+
+**Decisão tomada no lugar do dono:** nenhuma de desenho; o daemon foi junto porque o commit já estava na `main`
+e tem a compatibilidade dos dois lados.
