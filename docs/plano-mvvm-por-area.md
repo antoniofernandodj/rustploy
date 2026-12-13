@@ -361,3 +361,17 @@ saiu, a regra virou do motor). Junto:
 
 **Decisão tomada no lugar do dono:** nenhuma de desenho; o daemon foi junto porque o commit já estava na `main`
 e tem a compatibilidade dos dois lados.
+
+## Entrega v0.1.137 (2026-12-13, entrega autônoma)
+
+**O que entra.** Só o app (0.1.127). As últimas funções globais de `views/scripts/` que não eram ganchos do motor
+viraram comandos de ViewModel ou funções de módulo: `disconnect` (shell), `tab` (serviço), `cancel` (janela de
+novo projeto), `project_title_change` (local no módulo) e `nav` (removida: nenhum `.gv` a chamava). Sobram só
+`init`, `on_back` e `on_broadcast`, que o motor chama pelo nome. Documentação (`AGENTS.md`, README do app, TODO e
+planos) sem `ctx`.
+
+**Atualizar um servidor em produção.** Nada muda: daemon, protocolo e dados são os da v0.1.136 (daemon 0.1.103),
+e o app não grava nada diferente no servidor. Teste de atualização com dados não se aplica. Voltar de versão: sem
+mudança de estado.
+
+**Decisão tomada no lugar do dono:** nenhuma.
