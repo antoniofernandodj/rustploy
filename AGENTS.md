@@ -325,7 +325,8 @@ Onde cada coisa vive hoje:
   **Ordem das camadas: `support` < `infra` < `domain` < `presentation` < `handlers` < entrada** — só se requer
   para baixo, e `tests/layers.rs` falha se alguém subir (também confere os caminhos de módulo guardados em texto
   nos ViewModels, que o motor só resolve na hora do `require`). `domain/` é o que não depende de tela nem de
-  `handlers`; formulário que fala com a API e com o `ctx` (`job_config`, `job_env_core`) fica em `handlers/jobs/`.
+  `handlers`; formulário que fala com a API e com os stores de tela (`job_config`, `job_env_core`) fica em
+  `handlers/jobs/`.
 - **MVVM por área** (`docs/plano-mvvm-por-area.md`): a área **jobs** está completa — o `.gv` chama só comandos de
   ViewModel, a API fica em `domain/jobs_api.luau` e `handlers/jobs/` não registra função global. Falta platform,
   settings, projects, services e shell. Armadilhas achadas no smoke: comando chamado `open` não despacha;
@@ -435,17 +436,19 @@ um texto sem entrada não quebra nada (aparece como foi escrito), mas é diverg�
 
 Vale para a GUI (Luau, `.gv`) e para a webui (JS, `index.html`), e a regra é a
 mesma nos dois lados: **o nome se explica sozinho, sem glossário**. Quem lê
-`ctx.runtime_cleanup_kinds` não precisa abrir outro arquivo para saber o que é;
-com `ctx.dc_kinds` precisaria. Antes de criar um nome, confira se ele passa nas
+`Screens.maintenance.runtime_cleanup_kinds` não precisa abrir outro arquivo para
+saber o que é; com `dc_kinds` precisaria. Antes de criar um nome, confira se ele passa nas
 regras abaixo.
 
 1. **Sem sigla.** Palavra inteira ou composta: `service_form_healthcheck_retries`,
    não `f_hc_retries`; `message`, não `msg`; `delete`, não `del`.
 2. **Inglês nos identificadores.** Só o texto mostrado ao usuário fica em
    português (`erro_`, `apontar`, `hora`, `limpa` não existem mais).
-3. **O prefixo da tela fica sempre** nas chaves de `ctx` e nos handlers, mesmo
-   dentro do arquivo da própria tela: o `ctx` é um espaço de nomes **plano** por
-   janela, então `new_job_name` não encurta para `name`.
+3. **O prefixo da tela fica sempre** nos campos de store e nos handlers, mesmo
+   dentro do arquivo da própria tela: um ViewModel junta vários stores e expõe os
+   campos de todos à view num espaço de nomes **plano**, e as janelas os semeiam
+   pelo nome (`store.new_job_window.new_job_name`), então `new_job_name` não
+   encurta para `name`.
 4. **Webui = o mesmo nome em camelCase** (`runtime_cleanup_kind` →
    `runtimeCleanupKind`). Se mudar um lado, mude o outro.
 5. **Sufixos com significado fixo:** `*_count` (contagem), `*_label` (texto pronto
@@ -503,14 +506,23 @@ cd rustploy-gui && luau-lsp analyze --base-luaurc=.luaurc \
   --definitions=views/scripts/ctx.d.luau <arquivo(s)>
 ```
 
-**O `ctx` é tipado e fechado.** `views/scripts/ctx.d.luau` é gerado por `glacier check
---tipos` (glacier-ui 0.170) com o tipo de cada chave que os scripts escrevem e os `.gv`
-leem, **sem** a reserva `[string]: any`: escrever numa chave que nenhum arquivo declara
-é erro no editor, e `ctx.x = "texto"` numa chave `number` também. Chave nova → rode
-`glacier check --tipos` (o arquivo regerado continua fechado) e faça o commit dele;
-`glacier check --tipos-check` falha se ele estiver desatualizado. O `ctx` **não** está em
-`globals` do `.luaurc` (estar lá o torna `any` e anula o tipo) nem tem `declare` no
-`glacier.d.luau` (dois `declare ctx` são erro).
+**O app não usa o `ctx` global** (desde a v0.1.136). O estado da tela mora no `state`
+do ViewModel; o que várias telas dividem (sessão, navegação, seleção, snapshot) mora
+em `app_store`, declarado em `views/scripts/infra/screen_stores.luau`: quem grava usa
+`Screens.<store>.<campo>` (campo não declarado é erro) e o ViewModel que lê declara
+`store = { ... }`. O `tools/check-gui.sh` roda `glacier check --sem-ctx` (glacier-cli
+≥ 0.37), que acusa qualquer uso de `ctx` em Luau das views e toda leitura de `.gv`
+sem dono. Desconectar usa `app_reset()` (zera tudo e faz os ViewModels rodarem o
+`init` de novo). Nos testes, leia pelo retorno do `tela:eval` e grave em
+`infra/state`, nunca em `ctx`.
+
+O `views/scripts/ctx.d.luau` continua existindo, gerado por `glacier check --tipos`
+(glacier-ui 0.170+), mas só com as `props` e o `state` dos `.gv`, e **fechado** (sem a
+reserva `[string]: any`): chave desconhecida é erro do luau-lsp. Mudou uma prop ou um
+`state` → rode `glacier check --tipos` e faça o commit dele; `glacier check
+--tipos-check` falha se ele estiver desatualizado. Ele **não** entra em `globals` do
+`.luaurc` (anularia o tipo) nem ganha `declare` no `glacier.d.luau` (dois `declare`
+são erro).
 
 Não substitui `glacier test` e `cargo test --test app_manifest` (no rustploy-gui) (o runtime
 `mlua` de verdade), mas pega erro de caminho de módulo e de tipo em segundos.
@@ -530,15 +542,17 @@ chama, como Node.js):
 
 **ViewModel e Model** (glacier-ui 0.175; piloto: aba Domains, `views/service/domains/domains.vm.luau`):
 
-- **Model** (`views/scripts/domain/<assunto>.luau`): fala com a API e transforma o dado. Não escreve no
-  `ctx`, não abre toast nem diálogo; devolve o resultado. Testado em `tests/models/`.
+- **Model** (`views/scripts/domain/<assunto>.luau`): fala com a API e transforma o dado. Não escreve em
+  store, não abre toast nem diálogo; devolve o resultado. Testado em `tests/models/`.
 - **ViewModel** (sempre num `<nome>.vm.luau` na pasta do componente, ligado por `viewmodel(src = "<nome>.vm.luau")`
   no nível do `component`, qualquer que seja o tamanho; o motor também aceita `viewmodel { … }` embutido, mas aqui
   não se usa): o que é da tela — o que se digita, a validação e os comandos. `glacier check` confere. Testado em
   `tests/viewmodel/` montando a tela (`tela:vm("Nome", n)`) ou `viewmodel_test("views/x/x.vm.luau")`. O topo é puro: `require` de Model e helpers;
   os handlers são pedidos **dentro** do comando.
-- Ficam no `ctx` global: sessão e conexão, navegação (`screen`, `view`, `tab`), seleção
-  (`selected_service`) e o dado de snapshot que várias telas leem (chega ao componente por `props`).
+- Ficam em `app_store` (`Screens.*`): sessão e conexão, navegação (`Screens.navigation`: `screen`, `view`,
+  `tab`), seleção (`Screens.selection_service` etc.) e o dado de snapshot que várias telas leem. Campo de store
+  nunca é `nil`: o padrão vai na declaração (`x or padrão` não funciona, porque `""` é verdadeiro em Luau); um
+  padrão `json.array({})` chega como **tabela** até alguém gravá-lo, então leia listas com `Helpers.decode_list`.
 - Depois de enviar um formulário, `vm:reset("campo", …)`: atribuir `""` deixaria o erro de vazio na tela.
 - Migrar outras telas depende do aval do dono (R3 do plano no `TODO.md`).
 
@@ -629,11 +643,11 @@ aninhamento e `@theme`); o porquê de cada decisão, em
 - **A verdade vem do tipo** (glacier-ui 0.172; o `app(truthy = …)` deixou de existir):
   falso é `false`, `0`, `null`/ausente, lista ou objeto vazio e o texto `""`.
   **Todo outro texto é verdadeiro, inclusive `"false"` e `"0"`** — flag no Luau vai
-  como bool (`ctx.x = true`, `tostring(bool)` nunca), no `open_window{ data }` e nas
-  linhas de lista também; contador como número (`ctx.x_count = #rows`, comparado com
+  como bool (`Screens.s.x = true`, `tostring(bool)` nunca), no `open_window{ data }` e nas
+  linhas de lista também; contador como número (`Screens.s.x_count = #rows`, comparado com
   `== 0`; os que nascem `"…"` não se testam com `!@x_count`, que seria verdadeiro
-  durante a carga). Semente de flag é `if ctx.x == nil then ctx.x = true end`, nunca
-  `ctx.x or true` (um `false` gravado voltaria a ligar). No Luau, quem pode receber
+  durante a carga). O padrão de uma flag vai na declaração do store, nunca
+  `x or true` (um `false` gravado voltaria a ligar). No Luau, quem pode receber
   texto de fora usa `Helpers.is_true`/`is_false`. Nos testes, `tela:set("x", false)`
   (o `tela:get` continua devolvendo texto: `"false"`). O `glacier check` acusa o teste
   nu numa chave em que um script grava `"false"`/`"0"`. `is empty` cobre ausente,
@@ -842,7 +856,7 @@ desce em subpastas): `format/` (um arquivo por módulo de `views/scripts/present
 `handlers/` e `windows/` chamam handlers por `component("views/app.gv")` (ou pelo `.gv` da
 janela) sem conexão; `tela/running` idem para a visão de rodando, e `tela/missing` usa
 `tela:missing()` (glacier-ui ≥ 0.127) para cruzar as chaves que cada visão do shell e cada
-janela **lê** com as que o `ctx` tem. Nele, as chaves "do snapshot" estão **congeladas** por
+janela **lê** com as que alguém publica (store, `state`, `props`). Nele, as chaves "do snapshot" estão **congeladas** por
 visão (o snapshot chega por SSE e `apply_snapshot` é local ao `stream.luau`): o teste falha
 se uma chave nova aparecer — leu-se algo que ninguém publica — ou se uma esperada sumir
 (atualize a lista, com o motivo). Um `.gv` que leia `{totall}` enquanto o handler escreve
