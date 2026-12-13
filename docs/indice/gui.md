@@ -721,6 +721,7 @@ local mostra_aba(tela, aba) — - abre a aba do Runtime e, nas que têm lista do
 local runtime()
 function test_runtime_cada_aba() — - cada aba do Runtime avalia
 function test_runtime_a_celula_da_linha_e_avaliada() — - a célula da tabela sai avaliada com a linha (`@c.name`), não só o cabeçalho
+function test_runtime_a_ordenacao_da_tabela_vem_do_store() — - a ordenação da tabela mora no store (`::sort = @runtime_volumes_sort`): o - que está gravado lá…
 function test_runtime_registry_com_repositorio_selecionado() — - o registry com um repositório selecionado lista as tags
 local grade(job) — Uma fileira da grade com os campos que o card de job recebe.
 local grade_um(job)
