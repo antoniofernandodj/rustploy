@@ -245,7 +245,7 @@ handlers: cancel, submit
 
 ### new_project_fields.vm.luau
 function H.create(title, summary)
-comandos: submit
+comandos: cancel, submit
 
 ## rustploy-gui/views/components/picker_row/
 
@@ -1110,7 +1110,7 @@ function H.service_rebuild()
 function H.service_reload()
 function H.service_stop()
 function H.service_warm() — Aquece o serviço (constrói a imagem para popular o cache de build) sem fazer deploy: o container no…
-comandos: nav_infra, open_export_window, open_logs_window, service_deploy, service_rebuild, service_reload, service_stop, service_warm, open_project
+comandos: tab, nav_infra, open_export_window, open_logs_window, service_deploy, service_rebuild, service_reload, service_stop, service_warm, open_project
 
 ## rustploy-gui/views/service/access/
 
@@ -1531,7 +1531,7 @@ function H.nav_runtime()
 function H.nav_settings()
 function H.state_git_open() — Botão "Abrir" do aviso do topo da sincronização com o git.
 function H.nav_support()
-comandos: nav_deployments, nav_deploy_engine, nav_running, nav_monitoring, nav_schedules, nav_ingress, nav_volumes, nav_infra, nav_runtime, nav_projects, nav_settings, state_git_open, nav_support, stop_all
+comandos: nav_deployments, nav_deploy_engine, nav_running, nav_monitoring, nav_schedules, nav_ingress, nav_volumes, nav_infra, nav_runtime, nav_projects, nav_settings, state_git_open, nav_support, stop_all, disconnect
 
 ## rustploy-gui/views/shell/deployments/
 

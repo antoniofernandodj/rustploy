@@ -15,11 +15,6 @@ Em `docs/` ficaram só os guias de referência e os planos que ainda não termin
 - [ ] **GUI: tipos de ponta a ponta e ViewModel nas demais telas** (começando pelos serviços). Plano em
   `docs/plano-tipagem-viewmodel-sintaxe.md`: F0, F1.1 e F1.2 saíram na v0.1.127. Próximo: F1.3–F1.5 (motor; a F1.5
   pede o seu aval) ou F2 (tipar props e stores).
-- [ ] **GUI: o resto do MVVM.** O `ctx` saiu das views na v0.1.136 (estado em `app_store`/ViewModel, 113 ViewModels).
-  Sobram 5 funções globais que não são ganchos do motor: `cancel` (`new_project_window.luau`),
-  `project_title_change` (`projects.luau`), `nav` e `tab` (`nav.luau`) e `disconnect` (`connection.luau`); o
-  `glacier check` já diz que `project_title_change` e `nav` não são chamadas por nenhum `.gv`. Histórico em
-  `docs/plano-mvvm-por-area.md`.
 - [ ] **Podman e Docker no mesmo servidor: nenhum contêiner sai para a internet.** Visto no itemize-ms em 2026-12-01:
   o Docker (sobra de antes da migração para o Podman) seguia ativo e punha `-P FORWARD DROP` no iptables; o tráfego de
   saída das redes `rp_net_*` do Podman era descartado (o TDO não alcançava o Flow; SMTP e SEFAZ também não sairiam).

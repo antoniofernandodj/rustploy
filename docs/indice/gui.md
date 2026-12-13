@@ -483,7 +483,7 @@ function test_visoes__projetos_tambem_limpa_o_projeto_selecionado() — - projet
 function test_visoes__o_deploy_engine_abre_na_aba_da_fila_sem_pisar_numa_aba() — - o Deploy Engine abre na aba da fila, sem pisar numa aba já escolhida
 function test_visoes__o_ingress_abre_na_aba_de_dominios() — - o Ingress abre na aba de domínios, sem pisar numa aba já escolhida
 function test_visoes__as_configuracoes_abrem_na_aba_web() — - as configurações abrem na aba web
-function test_visoes__nav_generico_vai_para_a_visao_pedida_e_ignora_valor() — - nav genérico vai para a visão pedida e ignora valor vazio
+function test_visoes__goto_view_vai_para_a_visao_pedida() — - ir para uma visão pelo módulo de navegação
 function test_abas_e_campos__cada_aba_grava_a_sua_chave() — - cada aba grava a sua chave
 local abre(tela, codigo) — Abre pelo caminho do clique, sem conexão (os fetch voltam cedo sem `State.api`).
 local volta(tela) — Pelo gancho global, como o motor chama (Backspace, Alt+←, botão do mouse).
@@ -942,6 +942,7 @@ function test_janela_logs__sem_semente_a_janela_abre_vazia() — - sem semente a
 function test_janela_logs__semente_ilegivel_e_tratada_como_vazia() — - semente ilegível é tratada como vazia
 function test_janela_logs__o_titulo_padrao_e_logs_e_o_que_o_pai_mandou_vale() — - o título padrão é Logs, e o que o pai mandou vale
 function test_janela_novo_projeto__o_init_zera_as_mensagens() — - o init zera as mensagens
+function test_janela_novo_projeto__cancelar_fecha_a_janela() — - "Cancelar" é comando do ViewModel do formulário e fecha a janela
 function test_janela_novo_projeto__sem_nome_o_erro_fica_no_campo() — - sem nome, o erro fica no campo e nada é enviado
 function test_janela_novo_projeto__criar_sem_a_conexao_semeada_manda_reabrir() — - criar sem a conexão semeada manda reabrir a janela
 function test_janela_novo_token_do_registry__o_init_abre_no_formulario_com() — - o init abre no formulário com escopo de leitura

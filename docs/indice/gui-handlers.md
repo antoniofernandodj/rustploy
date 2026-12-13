@@ -95,7 +95,7 @@ function M.create_project(raw_name, raw_description) — NOTA: create_project (f
 function M.delete_project(project_id)
 local project_edit_save()
 local project_edit_schedule()
-function project_title_change(value) — on_change do nome (título do cabeçalho).
+local project_title_change(value) — on_change do nome (título do cabeçalho).
 function M.project_description_change(value) — on_change da descrição (subtítulo do cabeçalho).
 function M.with_project_env(mutate)
 local cancel_env_text()
@@ -286,7 +286,7 @@ function init() — ── init: semeia o contexto para a UI pintar antes de qua
 local load_settings() — Configurações do daemon + provedores Git, buscados uma vez na conexão (não entram no snapshot para…
 local resolve_base(address) — O esquema de um `host:porta`: o token de conexão não o carrega.
 local connect(access_key) — on_submit/on_click do formulário de login: decodifica o token de conexão (base64 de…
-function disconnect() — Logout: nada da sessão anterior pode sobreviver em RAM — nem nos stores e no estado dos ViewModels…
+function M.disconnect() — Logout: nada da sessão anterior pode sobreviver em RAM — nem nos stores e no estado dos ViewModels…
 function M.connect_with(token)
 
 ### history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão "voltar" do mouse; o motor chama `on_back()`, em…
@@ -305,9 +305,8 @@ function M.goto_view(view)
 function M.nav_infra()
 function M.nav_projects()
 function M.on_back() — Voltar uma visão: Backspace, Alt+← e o botão "voltar" do mouse (o motor chama `on_back` quando a…
-function nav(view) — Genérico p/ NavItem que usa action="nav" com value=target (se algum usar).
 function M.deploy_tab(tab_name)
-function tab(tab_name) — Abas do service detail e do healthcheck kind.
+function M.tab(tab_name) — Abas do detalhe do serviço (comando `tab` do service.vm).
 
 ### stream.luau — consumidor do SSE de /api/events: aplica o snapshot periódico (2s) e os eventos vivos do bus…
 local rebuild_lists() — Reconstrói as listas filtradas pela busca a partir do último snapshot — sem rede, para a busca…
