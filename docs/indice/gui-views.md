@@ -617,7 +617,6 @@ handlers: runtime_prune_containers, runtime_remove_container, runtime_stop_conta
 ### containers.vm.luau — Runtime > Containers: limpar os parados, parar e remover um container.
 local api()
 local runtime_api()
-local confirmed(title, message, label)
 local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
 local pruned(ok, response)
 local rows() — A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
@@ -635,7 +634,6 @@ handlers: runtime_remove_image
 ### images.vm.luau — Runtime > Imagens: remover uma imagem (a limpeza em lote é do prune_bar).
 local api()
 local runtime_api()
-local confirmed(title, message, label)
 local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
 local rows() — A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
 comandos: runtime_remove_image
@@ -652,7 +650,6 @@ handlers: runtime_prune_networks, runtime_remove_network
 ### networks.vm.luau — Runtime > Networks: limpar as redes sem uso e remover uma rede.
 local api()
 local runtime_api()
-local confirmed(title, message, label)
 local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
 local rows() — A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
 comandos: runtime_prune_networks, runtime_remove_network
@@ -670,7 +667,6 @@ local api()
 local registry_api()
 local stream()
 local format()
-local confirm_removal(title, message, label)
 local open_repo(vm, name)
 local close_repo(vm)
 comandos: registry_open_repo, registry_close_repo, registry_remove_tag, registry_remove_repo, registry_gc, registry_open_token_window, registry_remove_token
@@ -697,7 +693,6 @@ handlers: runtime_remove_volume
 ### volumes.vm.luau — Runtime > Volumes: remover um volume (a limpeza em lote é do prune_bar).
 local api()
 local runtime_api()
-local confirmed(title, message, label)
 local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
 local rows() — A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
 comandos: runtime_remove_volume
@@ -900,7 +895,6 @@ props: saved_email, saved_registry_domain
 handlers: save
 
 ### web_form.vm.luau
-function H.save(vm, typed_email, typed_registry_domain) — Settings → Web Server → Salvar.
 comandos: save
 
 ## rustploy-gui/views/home/volumes/
@@ -1129,7 +1123,6 @@ handlers: infra_release, infra_remove, infra_revoke
 ### access.vm.luau — acessos do item da Infra aberto: tirá-lo da Infra, apagar um banco/bucket e revogar o acesso de um…
 local store()
 local api()
-local confirmed(title, message, label)
 local report(ok, response, success_message)
 comandos: infra_release, infra_remove, infra_revoke
 

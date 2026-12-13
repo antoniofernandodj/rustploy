@@ -2,7 +2,6 @@
 
 > Gerado por `make index`; não editar à mão. Sem números de linha:
 > `grep -n "nome" <dir><arquivo>` dá a linha. Cada item: `nome(params) — doc`.
-> `.gv`: `<app>`/`<screen>`/`<component>`, `props`, `imports` (`link(rel = import)`), `usa` (componentes instanciados), `script`, `telas` (as `screen(name = …)` do app), `views` (valores de `@view ==`), `abas` (valores de `@tab`/`@*_tab`), `handlers` (`on_*` e `action`, funções Luau) e `motor` (ações do glacier: `window.close`…).
 > Luau: `function x(a)` = global (handler que o `.gv` chama pelo nome), `local x(a)` = privada, `function M.x(a)` = exportada pelo módulo.
 > Rust: métodos indentados sob `impl Tipo`; `struct`/`enum` listam campos/variantes;
 > `impl A, B for T` = impls de traits comuns (métodos omitidos).
@@ -123,36 +122,15 @@ testes: every_key_used_in_the_views_exists_in_both_languages, no_semantic_key_is
 
 ## rustploy-gui/tests/fixtures/
 
-### access_key_fixture.gv — Fixture do teste access_key.rs: tela mínima que roda o access_key.luau e deixa os resultados no…
-<screen "fixture">
-script: access_key_fixture.luau
-
-### access_key_fixture.luau — Fixture do teste `access_key.rs` (nome diferente do módulo, senão o `require` resolve para ela…
-function init()
-
-### compose_host.gv — Fixture do teste format_service_detail.rs: tela mínima que roda o format/service_detail.luau e…
-<screen "fixture">
-script: compose_host.luau
-
-### compose_host.luau — Fixture do teste `format_service_detail.rs`: exercita `compose_host` e `internal_url` de…
-function init()
-
 ### stores_de_tela.luau — Os testes semeiam e leem estado de tela por nome.
 local adapta(tela)
 function M.e_campo(nome) — - o nome é um campo de store?
 function M.wrap(component) — - envolve o `component` do runner
 
-### time.gv — Fixture do teste format_time.rs: tela mínima que roda o format/time.luau e exibe o resultado.
-<screen "fixture">
-script: time.luau
-
-### time.luau — Fixture do teste `format_time.rs`: exercita o `presentation/time.luau` de verdade, através do…
-function init()
-
 ## rustploy-gui/tests/format/
 
 ### dashboard.test.luau
-local com_menu(aberto) — grid_cols lê o global `ctx` (a gaveta lateral come largura da grade).
+local com_menu(aberto) — grid_cols lê `Screens.shell.menu` (a gaveta lateral come largura da grade).
 local com_largura(largura) — O orçamento da descrição sai da largura da janela; o teste fixa a sua para o corte ser…
 local par(nome, projeto, extras)
 function test_deployments__filtra_por_servico_ou_projeto_e_formata_o_estado() — - filtra por serviço ou projeto e formata o estado
@@ -174,7 +152,7 @@ function test_projetos__descricao_longa_vem_cortada_com_popover() — - descriç
 function test_projetos__orcamento_da_descricao_segue_a_largura_do_card() — - o corte são 2 linhas na largura do card: coluna mais larga cabe mais texto
 function test_projetos__a_busca_olha_nome_e_descricao() — - a busca olha nome e descrição
 function test_runtime__runtime_rows_ordena_por_nome_e_resume_a_imagem() — - runtime_rows ordena por nome e resume a imagem
-function test_runtime__imagens_ordenadas_por_tag_sem_sha256_e_com_none_para_as() — - imagens: ordenadas por tag, sem sha256: e com <none> para as sem tag
+function test_runtime__imagens_ordenadas_por_tag_sem_sha256_com_none() — - imagens: ordenadas por tag, sem sha256: e com <none> para as sem tag
 function test_runtime__imagens_em_uso_dono_e_tamanhos_crus_para_ordenar() — - imagens: em uso, dono e tamanhos crus para ordenar
 function test_runtime__imagens_somente_em_uso_esconde_as_orfas_e_a_busca_olha() — - imagens: 'somente em uso' esconde as órfãs, e a busca olha tags e dono
 function test_runtime__volumes_filtro_de_uso_tamanho_desconhecido_e_dono() — - volumes: filtro de uso, tamanho desconhecido e dono
@@ -262,7 +240,7 @@ function test_vinculos__opcoes_do_mesmo_projeto_e_banco_compartilhado_aberto() �
 function test_vinculos__quem_usa_e_quem_pode_passar_a_usar() — - quem usa: lista e opções, com outros projetos só para banco compartilhado
 function test_vinculos__linha_mostra_o_recurso() — - Fase 2: a linha mostra o recurso e a variável a mais; o tipo vem do product
 function test_vinculos__campo_de_recurso_segue_o_servico_escolhido() — - o campo de recurso segue o tipo do serviço escolhido em "Vincular a"
-function test_vinculos__nome_da_variavel_trocado_ou_omitido() — - nomes das variáveis: trocado, não entregar e o padrão (igual a ServiceLink::env_name)
+function test_vinculos__nome_da_variavel_trocado_ou_omitido() — - nomes das variáveis: trocado, não entregar e o padrão (igual a - ServiceLink::env_name)
 function test_vinculos__linha_mostra_nomes_efetivos_e_aviso() — - a linha do vínculo mostra os nomes efetivos e avisa a variável já digitada
 
 ### runtime_cleanup.test.luau
@@ -331,7 +309,7 @@ function test_logs__fachada_format_exporta_execution_rows_e_date_time_full() —
 ### shared_databases.test.luau — Banco compartilhado do lado de quem usa (aba Databases num serviço comum)…
 local par(id, nome, projeto, proj_nome, extras)
 function test_banco_compartilhado__opcoes_sao_os_servidores() — - só servidores compartilhados entram no <select>, com o projeto de onde vêm
-function test_banco_compartilhado__linhas_do_projeto() — - só os databases do projeto do serviço, com o servidor de origem e os limites em texto
+function test_banco_compartilhado__linhas_do_projeto() — - só os databases do projeto do serviço, com o servidor de origem e os - limites em texto
 function test_banco_compartilhado__servidor_desconhecido_pelo_id() — - servidor que não está no snapshot aparece pelo id (não some)
 
 ### state_git.test.luau
@@ -395,7 +373,7 @@ function test_orcamento_de_colunas__segue_os_breakpoints_560_900_da_largura() �
 ## rustploy-gui/tests/handlers/
 
 ### connection.test.luau — Sessão e login (handlers/shell/connection.luau).
-local sessao(tela, campo) — campos que a sessão guarda fora do `ctx` (`State.session`)
+local sessao(tela, campo) — campos que a sessão guarda fora dos stores (`State.session`)
 local nova(ctx_inicial)
 function test_init__a_janela_nasce_no_login_na_visao_de_deployments() — - a janela nasce no login, na visão de deployments, desconectada
 function test_init__o_init_nao_pisa_no_que_ja_estava_no_contexto() — - o init não pisa no que já estava no contexto
@@ -413,7 +391,8 @@ function test_connect_so_o_que_falha_antes_da_rede__o_token_da_api_no_lugar() �
 function test_connect_so_o_que_falha_antes_da_rede__chave_corrompida_avisa_e() — - chave corrompida avisa e não muda de tela
 function test_disconnect__apaga_o_contexto_da_sessao_e_volta_ao_login() — - apaga o contexto da sessão e volta ao login
 function test_disconnect__nao_enumera_chaves_o_init_semeia_os_defaults_de() — - não enumera chaves: o init semeia os defaults de novo, como no boot
-function test_forget_server__recusar_a_confirmacao_nao_apaga() — - "Esquecer este servidor" pede confirmação: recusar não apaga nada (o caminho - que confirma não é…
+function test_forget_server__recusar_a_confirmacao_nao_apaga() — - "Esquecer este servidor" pede confirmação: recusar não apaga nada (o - caminho que confirma não é…
+function test_disconnect__o_login_volta_preenchido() — - depois de desconectar, o login volta com o token lembrado e o servidor - dele (o `init` do…
 
 ### dados.test.luau — Aba Dados: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão cai).
 local nova(ctx_inicial)
@@ -476,7 +455,7 @@ function test_job_config_save__sem_main_service_nao_grava()
 function test_job_open__destaque_de_quem_abriu() — - o destaque da barra lateral é de quem abriu o job
 function test_job_form__trocar_fonte_e_recorrencia() — - os botões do formulário (fonte e recorrência) funcionam na tela do job
 
-### misc.test.luau — Handlers que só mexem no ctx, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
+### misc.test.luau — Handlers que só mexem nos stores, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
 local sessao(tela, campo)
 local fila()
 local vm_da_aba(tela, aba, alias) — Abre a aba `aba` das configurações e devolve o ViewModel `alias` dela.
@@ -493,7 +472,7 @@ function test_atualizacoes__verificar_sem_conexao_nao_faz_nada() — - verificar
 function test_atualizacoes__o_init_nao_pisa_no_resultado_anterior() — - o init não pisa numa consulta que já estava no contexto
 function test_atualizacoes__atualizar_e_reverter_sem_conexao_nao_fazem_nada() — - atualizar e reverter sem conexão não fazem nada (nem pedem confirmação)
 function test_atualizacoes__atualizar_o_app_sem_ponte_nativa_nao_faz_nada() — - atualizar o app sem a ponte nativa (como nos testes) não faz nada
-function test_project_env__acoes_da_aba_existem_no_vm() — - as ações da aba Variáveis do projeto existem no VM (editor .env abre e fecha; apagar/reordenar…
+function test_project_env__acoes_da_aba_existem_no_vm() — - as ações da aba Variáveis do projeto existem no VM (editor .env abre e - fecha; apagar/reordenar…
 function test_service_jobs__fila_no_padrao_do_store_nao_aborta() — - a aba Jobs do serviço se refaz com a fila de pré-deploy ainda no padrão do - store (uma tabela…
 
 ### nav.test.luau — Navegação da sidebar, abas e busca (handlers/shell/nav.luau), sem conexão.
@@ -548,7 +527,7 @@ function test_registry_picker__carrega_a_imagem_atual() — - a imagem existente
 ### registry_retention.test.luau — Retenção de tags do registry (views/home/runtime/retention_form/retention_form.component.gv).
 local form(props)
 function test_o_formulario_parte_do_salvo()
-function test_salvar_sem_conexao_e_inerte() — - sem conexão, salvar não faz nada (a conexão pode cair no instante do clique)
+function test_salvar_sem_conexao_e_inerte() — - sem conexão, salvar não faz nada (a conexão pode cair no instante do - clique)
 
 ### service_backup.test.luau — Aba Dados → Backup no S3: sem conexão os handlers são inertes (o botão pode ser clicado quando a…
 local nova(ctx_inicial)
@@ -563,6 +542,7 @@ function test_service_backup__formulario_parte_do_salvo() — - o formulário pa
 local sessao(tela, campo)
 local nova()
 local com_api(tela)
+local descricao(tela, codigo)
 local carrega(tela, texto, service_id)
 local enviados(tela)
 function test_descricao__carrega_o_texto_gravado() — - carregar põe o texto gravado no editor
@@ -654,7 +634,7 @@ function test_env_value_from_draft__plain_secret_e_variavel_que_ja_era_secret() 
 
 ## rustploy-gui/tests/models/
 
-### jobs_api.test.luau — O Model de jobs (views/scripts/domain/jobs_api.luau): o comando certo na API, sem ctx.
+### jobs_api.test.luau — O Model de jobs (views/scripts/domain/jobs_api.luau): o comando certo na API, sem store.
 local fake(responses)
 function test_run_now_e_cancel_mandam_o_id()
 function test_set_enabled_reenvia_o_job_com_enabled_trocado()
@@ -703,7 +683,7 @@ function test_janelas_auxiliares__exportar_servico() — - exportar serviço
 
 ### render.test.luau — O que a tela MOSTRA, não só o estado que os handlers escrevem.
 local app(visao, extra)
-local rende(tela) — Avalia a tela com o ctx de agora; lança se o markup estiver quebrado.
+local rende(tela) — Avalia a tela com o estado de agora; lança se o markup estiver quebrado.
 local seta(tela, dados)
 local tem_trecho(lista, trecho)
 local contagem(lista, esperados)
@@ -722,7 +702,7 @@ function test_janela_novo_servico_relatorio_de_importacao() — - passo Importar
 function test_janela_exportar_servico_renderiza() — - janela Exportar serviço: renderiza com o plano semeado
 function test_deploy_engine_abas() — - as três abas do Deploy Engine, com fila, execução (stepper + popup) e - histórico
 function test_ingress_portas_do_host() — - portas do host na tela de ingress
-local mostra_aba(tela, aba) — - abre a aba do Runtime e, nas que têm lista do snapshot, grava as linhas no ViewModel dela
+local mostra_aba(tela, aba) — - abre a aba do Runtime e, nas que têm lista do snapshot, grava as linhas no - ViewModel dela
 local runtime()
 function test_runtime_cada_aba() — - cada aba do Runtime avalia
 function test_runtime_a_celula_da_linha_e_avaliada() — - a célula da tabela sai avaliada com a linha (`@c.name`), não só o cabeçalho
@@ -910,7 +890,7 @@ function test_trocar_de_servico_limpa()
 
 ### new_job.test.luau — Janela "Novo job" (scripts/new_job_window.luau): passos do assistente e a validação do formulário.
 local assistente(tela) — O ViewModel do formulário, montado na janela já no passo "form".
-local formulario(conexao) — O formulário (job_form.vm.luau) sem a janela: o motor de testes só monta ViewModels que o ctx…
+local formulario(conexao) — O formulário (job_form.vm.luau) sem a janela: o motor de testes só monta ViewModels que a tela…
 local nova(ctx_inicial)
 function test_novo_job_init__abre_escolhendo_o_projeto_com_o_formulario() — - abre escolhendo o projeto, com o formulário zerado
 function test_novo_job_init__os_catalogos_semeados_pelo_pai_ficam_a() — - os catálogos semeados pelo pai ficam à disposição
@@ -938,9 +918,9 @@ function test_novo_job_criar_so_ate_a_validacao_recusar__git_com_repositorio() �
 function test_novo_job_criar_so_ate_a_validacao_recusar__o_formulario() — - o formulário recusado não deixa o botão travado
 function test_novo_job_envs_na_criacao__o_formulario_tem_o_form_de_variaveis() — - ir ao formulário de um job novo zera a lista de variáveis e mostra o form - de adicionar
 function test_novo_job_envs_na_criacao__escolher_o_servico_zera_a_lista() — - ir ao formulário de um job novo zera a lista de variáveis
-function test_novo_job_envs_na_criacao__adicionar_e_remover() — - adicionar, editar e remover mexem só na lista local (domain/job_draft_env.luau)
+function test_novo_job_envs_na_criacao__adicionar_e_remover() — - adicionar, editar e remover mexem só na lista local - (domain/job_draft_env.luau)
 function test_novo_job_envs_na_criacao__chave_vazia_e_secret_sem_nome_fora() — - secret sem escolher e chave vazia não entram
-function test_novo_job_preset__aberta_pelo_servico_vai_direto_ao_formulario() — - aberta pela aba Jobs de um serviço: o preset do pai pula direto ao formulário
+function test_novo_job_preset__aberta_pelo_servico_vai_direto_ao_formulario() — - aberta pela aba Jobs de um serviço: o preset do pai pula direto ao - formulário
 
 ### windows.test.luau — Scripts das janelas auxiliares (cada uma é um motor isolado, aberto por open_window com `data`).
 local sessao(tela, campo)
@@ -972,7 +952,7 @@ local wizard(ctx_inicial)
 function test_janela_novo_servico__abre_escolhendo_o_tipo_com_o_formulario() — - abre escolhendo o tipo, com o formulário zerado
 function test_janela_novo_servico__pedida_para_importar_abre_direto_no_passo() — - pedida para importar, abre direto no passo de importação
 function test_janela_novo_servico__o_passo_de_importacao_nasce_zerado() — - o passo de importação nasce zerado
-function test_janela_novo_servico__a_busca_refiltra_os_templates() — - a busca de templates refiltra a lista visível (store da janela) a partir do catálogo semeado
+function test_janela_novo_servico__a_busca_refiltra_os_templates() — - a busca de templates refiltra a lista visível (store da janela) a partir do - catálogo semeado
 function test_janela_novo_servico__catalogo_ilegivel_nao_derruba_a_janela() — - catálogo ilegível não derruba a janela
 local reordenar()
 local ordem(tela)

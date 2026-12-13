@@ -49,7 +49,7 @@ function M.test(api, form) — Grava, lê e apaga um objeto pequeno no S3, com o
 function M.clear(api)
 types: Form
 
-### deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (ok, resposta), sem ctx, toast nem diálogo.
+### deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (ok, resposta), sem store, toast nem diálogo.
 function M.cancel(api, deployment_id) — O daemon remove da fila (ou interrompe, se já começou) e devolve o serviço ao repouso.
 function M.promote(api, deployment_id)
 function M.reorder(api, order) — `order` é a lista de deployment_ids na nova ordem.
@@ -78,9 +78,7 @@ function M.is_infra(service_id) — Se o serviço é da infra, pelo que já est�
 function M.plan(api, service_id) — Ações: devolvem (ok, resposta); quem chama avisa o usuário.
 function M.adopt(api, service_id)
 function M.release(api, service_id)
-function M.grant(api, item, project_id, typed_name) — `item` é o item da Infra aberto; `typed_name` só vale para bucket/banco (a instância inteira não…
 function M.remove(api, resource_id)
-function M.revoke(api, service_id, project_id)
 function M.find_resource(resource_id) — O item que tem este recurso (banco/bucket), com o recurso.
 
 ### job_draft_env.luau — As variáveis do job NOVO: o job ainda não existe, então ficam nesta lista e vão no próprio…
@@ -92,7 +90,7 @@ function M.set_key(position, key) — - Muda a linha sem republicar a lista (o c
 function M.set_value(position, value)
 function M.vars() — - Como o JobCreate quer; chave vazia sai.
 
-### jobs_api.luau — a conversa com a API dos jobs: devolve (ok, resposta), sem ctx, toast nem diálogo.
+### jobs_api.luau — a conversa com a API dos jobs: devolve (ok, resposta), sem store, toast nem diálogo.
 function M.run_now(api, job_id)
 function M.cancel_run(api, job_run_id)
 function M.set_enabled(api, job, enabled) — `JobUpdate` substitui o registro inteiro: reenvia o job como está, só com `enabled` trocado.
@@ -117,12 +115,11 @@ local u32_at(bytes, at) — - `u32` little-endian que começa no byte `at` (1-ba
 function M.decode(bytes) — - Lê e confere o arquivo.
 types: Kit
 
-### registry_api.luau — a conversa com a API do registry embutido: devolve (ok, resposta), sem ctx, toast nem diálogo.
+### registry_api.luau — a conversa com a API do registry embutido: devolve (ok, resposta), sem store, toast nem diálogo.
 function M.tag_list(api, repo)
 function M.tag_delete(api, repo, tag)
 function M.repo_delete(api, repo)
 function M.gc(api)
-function M.retention_set(api, enabled, keep_last)
 function M.token_list(api)
 function M.token_revoke(api, name)
 function M.token_create(api, name, scope)
@@ -223,7 +220,7 @@ function M.probe(base_url) — - Sonda `GET /api/version` (leitura pura: o clien
 function M.new(base_url, token)
 types: Client
 
-### legacy.luau — um daemon de antes do nome "Runtime" fala `Docker*` /`docker_*`.
+### legacy.luau — um daemon de antes do nome "Runtime" fala `Docker*` / `docker_*`.
 function M.old_command(command) — - O mesmo comando com o nome antigo; nil quando ele não mudou de nome.
 function M.response(response) — - A resposta de um daemon antigo com o nome atual.
 function M.frame(frame) — - Um quadro do SSE (snapshot, patch ou evento) com os nomes atuais.
@@ -257,7 +254,7 @@ function M.git_providers(providers)
 function M.git_repos(repositories)
 function M.git_branches(branches)
 
-### infra_view.luau — o que a tela Infra lê no ctx, derivado do Model (domain/infra_store): cartões por categoria, linhas…
+### infra_view.luau — o que a tela Infra lê dos stores, derivado do Model (domain/infra_store): cartões por categoria…
 local projects()
 local cards(category) — Uma grade de cards por categoria, com o MESMO card de serviço do projeto.
 local publish_access() — Aba "Acessos" do item aberto na tela de serviço.
@@ -281,7 +278,7 @@ function M.repos(repositories, term) — Lista de repositórios (filtrada pela b
 function M.tags(tags) — Tags de UM repositório (sem filtro de busca — lista pequena, buscada sob demanda ao abrir o…
 function M.tokens(tokens) — Tokens de acesso (Basic auth) — sem filtro de busca (lista tipicamente pequena, buscada uma vez ao…
 
-### registry_view.luau — a lista de tokens do registry no ctx (`registry_tokens`, `registry_tokens_count`).
+### registry_view.luau — a lista de tokens do registry no store `registry` (`registry_tokens`, `registry_tokens_count`).
 function M.refresh_tokens()
 
 ### running.luau — painel "Em execução".
@@ -332,7 +329,7 @@ function M.pending_ids(status) — Conjunto de ids de serviço com "mudança pen
 function M.removed_rows(status) — Linhas da lista "Removidos no git" (JSON): quem sumiu e quando.
 function M.audit_rows(findings) — Linhas da auditoria de valores em claro (JSON).
 function M.container_owner(container) — Dono de um container na lista Runtime: o órfão ("removido no git") é dito como tal; senão…
-function M.context(status, findings) — Todos os valores de ctx que a tela precisa, calculados do status.
+function M.context(status, findings) — Todos os campos do store `state_git` que a tela precisa, calculados do status.
 
 ### time.luau — timestamps e durações.
 function M.time_hms(iso_timestamp) — HH:MM:SS local de um timestamp do daemon.
@@ -387,10 +384,11 @@ function M.dotenv_errors_message(errors) — Resumo de `errors` para um toast: a
 function M.oauth_redirect_uri(base, provider_segment) — URI de callback OAuth que o usuário registra no app do provedor.
 function M.looks_like_git_url(url) — Heurística: a URL denota um repo Git (clonar+buildar) e não uma imagem.
 function M.normalize_url(raw) — Normaliza a entrada de URL do login para uma base HTTP(S) sem barra final.
-function M.decode_list(value) — Uma chave JSON do `ctx` pode ser a TABELA (gravada como tabela ou semeada com `json.array({})`) ou…
-function M.is_true(value) — Um booleano do `ctx` chega como o `boolean` (um checkbox/toggle que o motor grava direto, ou `ctx.x…
+function M.decode_list(value) — Um campo JSON de store pode ser a TABELA (gravada como tabela ou semeada com `json.array({})`) ou o…
+function M.is_true(value) — Um booleano de store chega como o `boolean` (um checkbox/toggle que o motor grava direto, ou…
 function M.is_false(value) — O par de `is_true`.
-function M.list_is_empty(value) — `true` se a chave JSON do `ctx` é uma lista vazia (ou não é uma lista legível).
+function M.list_is_empty(value) — `true` se o campo JSON de store é uma lista vazia (ou não é uma lista legível).
+function M.seed(store, fields) — Grava o padrão de cada campo do store na chave crua: um widget ligado por nome (`::value`…
 
 ### hour_minute.luau — "HH:MM" ↔ hora e minuto, saturando na faixa válida.
 function M.hour_minute_join(hour, minute) — (hour, minute) -> "HH:MM".

@@ -30,11 +30,13 @@ luau-lsp analyze --base-luaurc=.luaurc \
 echo "==> glacier check --tipos-check"
 glacier check --tipos-check >/dev/null
 
-echo "==> glacier check (só achado novo falha)"
+echo "==> glacier check --sem-ctx (só achado novo falha)"
 found=$(mktemp)
 trap 'rm -f "$found"' EXIT
 # Sem a pasta e sem o número da linha, para a lista não mudar a cada edição.
-glacier check 2>&1 \
+# `--sem-ctx`: o app fechou o `ctx` global — todo `ctx` em Luau das views e
+# toda leitura de `.gv` sem dono é achado (glacier-cli >= 0.37).
+glacier check --sem-ctx 2>&1 \
     | sed -n "s#^.*/rustploy-gui/\(views/[^:]*\):[0-9]*: #\1: #p" \
     | LC_ALL=C sort >"$found"
 if [ "${1:-}" = "--update" ]; then

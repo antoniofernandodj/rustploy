@@ -26,7 +26,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.182.9 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.182.9/`:
+`glacier-ui` 0.183.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.183.0/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -1023,13 +1023,7 @@
 - run.sh
 
 ### rustploy-gui/tests/fixtures/ → gui.md
-- access_key_fixture.gv — Fixture do teste access_key.rs: tela mínima que roda o access_key.luau e deixa os resultados no…
-- access_key_fixture.luau — Fixture do teste `access_key.rs` (nome diferente do módulo, senão o `require` resolve para ela…
-- compose_host.gv — Fixture do teste format_service_detail.rs: tela mínima que roda o format/service_detail.luau e…
-- compose_host.luau — Fixture do teste `format_service_detail.rs`: exercita `compose_host` e `internal_url` de…
 - stores_de_tela.luau — Os testes semeiam e leem estado de tela por nome.
-- time.gv — Fixture do teste format_time.rs: tela mínima que roda o format/time.luau e exibe o resultado.
-- time.luau — Fixture do teste `format_time.rs`: exercita o `presentation/time.luau` de verdade, através do…
 
 ### rustploy-gui/tests/fixtures/windows-update/
 - arm.zip.minisig
@@ -1063,7 +1057,7 @@
 - deploy_plan.test.luau — "Deploy com dependências": start_deploy pede o plano ao daemon, mostra a ordem num `dialog`…
 - env_rows.test.luau — Linha de variável editável no lugar (handlers/projects/env_rows.luau + o ViewModel…
 - jobs.test.luau — Ações dos jobs: Remover e Reconstruir pedem confirmação antes de mandar.
-- misc.test.luau — Handlers que só mexem no ctx, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
+- misc.test.luau — Handlers que só mexem nos stores, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
 - nav.test.luau — Navegação da sidebar, abas e busca (handlers/shell/nav.luau), sem conexão.
 - recover.test.luau — Settings → Recuperar: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão…
 - recovery_key.test.luau — Settings → Chave de recuperação: sem conexão os handlers são inertes, a tela nasce sem chave, e…
@@ -1085,7 +1079,7 @@
 - helpers.test.luau
 
 ### rustploy-gui/tests/models/ → gui.md
-- jobs_api.test.luau — O Model de jobs (views/scripts/domain/jobs_api.luau): o comando certo na API, sem ctx.
+- jobs_api.test.luau — O Model de jobs (views/scripts/domain/jobs_api.luau): o comando certo na API, sem store.
 - service_spec.test.luau — domain/service_spec.luau: o que muda no spec ao mexer em domínios e portas.
 
 ### rustploy-gui/tests/tela/ → gui.md
@@ -1504,16 +1498,16 @@
 ### rustploy-gui/views/scripts/domain/ → gui-scripts.md
 - access_key.luau — o token de conexão: endereço do daemon + token da API numa string só, para o login ter um campo.
 - backup_destination.luau — o destino S3 dos backups de dados: o que se digita vira o `BackupDestination` do protocolo e as…
-- deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (ok, resposta), sem ctx, toast nem diálogo.
+- deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (ok, resposta), sem store, toast nem diálogo.
 - git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
 - healthcheck.luau — o healthcheck de um serviço: do spec para os campos do formulário (texto) e dos campos de volta…
 - infra_store.luau — o Model da tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o servidor…
 - job_draft_env.luau — As variáveis do job NOVO: o job ainda não existe, então ficam nesta lista e vão no próprio…
-- jobs_api.luau — a conversa com a API dos jobs: devolve (ok, resposta), sem ctx, toast nem diálogo.
+- jobs_api.luau — a conversa com a API dos jobs: devolve (ok, resposta), sem store, toast nem diálogo.
 - managed_database.luau — os databases gerenciados que um projeto usa: monta os comandos de criar e atualizar e fala com a…
 - migration.luau — iniciar a migração de um banco para um servidor compartilhado.
 - recovery_kit.luau — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
-- registry_api.luau — a conversa com a API do registry embutido: devolve (ok, resposta), sem ctx, toast nem diálogo.
+- registry_api.luau — a conversa com a API do registry embutido: devolve (ok, resposta), sem store, toast nem diálogo.
 - routes_store.luau — o Model das rotas próprias (tela Ingress): as rotas do último RouteList, as linhas de caminho do…
 - runtime_api.luau — a conversa com a API do runtime (containers, imagens, volumes e redes do host): limpeza em lote e…
 - runtime_cleanup.luau — a configuração da limpeza automática do Docker: da `RuntimeCleanupConfig` do daemon para os campos…
@@ -1590,16 +1584,16 @@
 
 ### rustploy-gui/views/scripts/infra/net/ → gui-scripts.md
 - api.luau — cliente HTTP/JSON da API do daemon.
-- legacy.luau — um daemon de antes do nome "Runtime" fala `Docker*` /`docker_*`.
+- legacy.luau — um daemon de antes do nome "Runtime" fala `Docker*` / `docker_*`.
 
 ### rustploy-gui/views/scripts/presentation/ → gui-scripts.md
 - dashboard.luau — builders de lista do dashboard (deployments/projects/ services/docker/ingress/monitoring/deploy…
 - format.luau — fachada: reexporta os builders de views/scripts/fmt_*.luau sob um único módulo, para os handlers…
 - git.luau — builders dos provedores/repositórios/branches Git conectados (Gitea/GitHub) — Settings → Git e o…
-- infra_view.luau — o que a tela Infra lê no ctx, derivado do Model (domain/infra_store): cartões por categoria, linhas…
+- infra_view.luau — o que a tela Infra lê dos stores, derivado do Model (domain/infra_store): cartões por categoria…
 - jobs.luau — formata Job/JobSummary/JobRun (tarefas one-shot via docker-compose) pra exibição: tela global…
 - registry.luau — formata repositórios/tags do registry OCI embutido pra exibição na sub-aba Runtime > Registry.
-- registry_view.luau — a lista de tokens do registry no ctx (`registry_tokens`, `registry_tokens_count`).
+- registry_view.luau — a lista de tokens do registry no store `registry` (`registry_tokens`, `registry_tokens_count`).
 - running.luau — painel "Em execução".
 - runtime_cleanup.luau — resumo textual da limpeza automática de Docker (Settings → Manutenção).
 - service_detail.luau — builders da tela de detalhe de serviço (source, healthcheck, env vars, logs, deployments, domains…
@@ -1868,7 +1862,6 @@
 
 ### tools/
 - check-gui.sh
-- ctx-na-view.py
 - glacier-check.baseline
 - sign-release.sh
 

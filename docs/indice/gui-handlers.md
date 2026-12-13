@@ -17,13 +17,12 @@ local changed()
 function Core.reset_forms()
 local secret_names(service_id) — Os nomes dos secrets de um escopo (do projeto, ou do serviço com `service_id`).
 local secret_options(job, job_names) — Os secrets que uma variável do job pode usar, na ordem em que o daemon procura (env_resolve): os do…
-function Core.load() — Relê o job (e os nomes dos secrets dele) e espalha no ctx.
+function Core.load() — Relê o job (e os nomes dos secrets dele) e espalha nos stores.
 function Core.delete(key)
 function Core.text_toggle()
 function Core.cancel_text()
 function Core.import_text(text)
 function Core.reorder(reorder_json) — Reordena (arraste): `reorder_json` é um JSON array de keys na nova ordem (linhas `__c<idx>` são…
-function Core.row_apply(key, rename_to, new_value) — Grava a variável do job editada no lugar (a linha é o ViewModel components/env_row.vm.luau, que já…
 function Core.secret_name_change(name, value)
 local job_move(op, name, done_message)
 function Core.env_to_secret(key) — 🔒 numa variável em claro: o valor passa a ser guardado cifrado.
@@ -69,7 +68,7 @@ function M.is_secret_row(row)
 function M.saved_state(row) — O que está gravado, na forma do rascunho (o formulário da linha).
 local raw_rows(scope) — As linhas cruas do escopo (as de format.env_json_with_comments), decodificadas.
 function M.row(scope, key) — A linha crua da variável `key` (nil se ela não existe mais).
-function M.publish(scope, rows_json) — Publica a lista do escopo no ctx: as linhas cruas e a lista de secrets do select.
+function M.publish(scope, rows_json) — Publica a lista do escopo no store: as linhas cruas e a lista de secrets do select.
 function M.set_secret_options(scope, options) — Os secrets que uma variável do escopo pode usar ({name, label}); republica a lista.
 types: Draft
 
@@ -129,7 +128,7 @@ function M.edit(form, target_id) — "Editar": carrega o vínculo no formulário
 ### service_backup.luau — aba Dados → "Backup no S3": os backups dos dados do serviço no S3…
 function M.reset()
 function M.run_label(run) — - Uma linha para a última operação: "backup · concluído 11/11 10:00:05 (3 - MB)" / "· falhou: …".
-function M.form_from_policy(policy) — - O formulário (como mora no `ctx`: flags bool, campos em texto) a partir da - política do daemon.
+function M.form_from_policy(policy) — - O formulário (como mora no store: flags bool, campos em texto) a partir da - política do daemon.
 local fill_form(policy)
 function M.apply(list, fill)
 function M.load(fill) — - Lê os backups e a última operação; enquanto roda (e a aba segue aberta) - repolla.
@@ -191,7 +190,6 @@ function M.cancel_text()
 function M.key_of(execution) — A chave de uma execução na lista (o primeiro id curto de container).
 function M.list(service_id) — Lê `LogsExecutions` e separa a execução "atual" (a que a janela ao vivo mostra) das passadas.
 function M.open_past(target_server, target) — Janela só de uma execução passada: histórico daquela execução (com data e hora), sem ao vivo.
-function M.delete(service_id, keys, message) — Devolve true quando excluiu (o ViewModel recarrega a lista).
 function M.open_live(target_server) — Abre os "Logs de execução" — só a execução ATUAL (ou a mais recente, com o serviço parado) — numa…
 types: Target
 
@@ -205,7 +203,7 @@ function M.run_batch(command) — Executa um comando em lote (DeployWithDependen
 function M.start_deploy(requested_service_id)
 
 ### links.luau — vínculos (dependências, consumidores, pré-deploy).
-function M.refresh_links(spec, _service_id) — O spec do serviço aberto vai para o `ctx` UMA vez; as abas Avançado e Vínculos derivam as suas…
+function M.refresh_links(spec, _service_id) — O spec do serviço aberto vai para o store UMA vez; as abas Avançado e Vínculos derivam as suas…
 function M.with_other_spec(other_id, mutate) — Grava o spec de OUTRO serviço (o consumidor), do mesmo jeito que o with_spec grava o deste: lê…
 function M.materialize_pre_deploy(spec) — Move o `pre_deploy_job_id` legado pra `pre_deploy_job_ids` — mesmo idioma de `materialize_domains`.
 
@@ -279,6 +277,7 @@ local update_progress_text(update_progress) — Texto do que o daemon sabe sobre
 function M.update_load_progress()
 
 ### state_git.luau — Settings → Sync: a sincronização do estado de infra com um repositório git (Fases 6 e 7 de…
+function M.finish(ok, response, success_message)
 
 ## rustploy-gui/views/scripts/handlers/shell/
 
@@ -287,10 +286,11 @@ function init() — ── init: semeia o contexto para a UI pintar antes de qua
 local load_settings() — Configurações do daemon + provedores Git, buscados uma vez na conexão (não entram no snapshot para…
 local resolve_base(address) — O esquema de um `host:porta`: o token de conexão não o carrega.
 local connect(access_key) — on_submit/on_click do formulário de login: decodifica o token de conexão (base64 de…
-function disconnect() — Logout: nada da sessão anterior pode sobreviver em RAM — nem no `ctx` (o espelho do contexto do…
+function disconnect() — Logout: nada da sessão anterior pode sobreviver em RAM — nem nos stores e no estado dos ViewModels…
 function M.connect_with(token)
 
 ### history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão "voltar" do mouse; o motor chama `on_back()`, em…
+local entry(name, store, field)
 local snapshot()
 local same(a, b)
 function History.push() — - Empilha o estado atual.
@@ -312,7 +312,7 @@ function tab(tab_name) — Abas do service detail e do healthcheck kind.
 ### stream.luau — consumidor do SSE de /api/events: aplica o snapshot periódico (2s) e os eventos vivos do bus…
 local rebuild_lists() — Reconstrói as listas filtradas pela busca a partir do último snapshot — sem rede, para a busca…
 local update_open_project() — Cabeçalho + grade de serviços do projeto aberto (view=project_services).
-local refresh_jobs_summary_local() — Recomputa SÓ `ctx.jobs_summary`/`ctx.jobs_count` (tela global "Jobs") a partir do último snapshot…
+local refresh_jobs_summary_local() — Recomputa SÓ o resumo e a contagem dos jobs (tela global "Jobs") a partir do último snapshot em…
 local refresh_deploy_engine_detail(active)
 function M.apply_update_info(update_info) — Preenche a aba Atualizações e o selo do Settings com um UpdateInfo.
 local apply_status_section(daemon_status) — Status do daemon (versão, uptime, contagem de serviços).
