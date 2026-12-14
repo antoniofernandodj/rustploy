@@ -2531,3 +2531,31 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Atualizar com dados:** seguro. Daemon, protocolo e dados não mudam (Chiquitos, Itemize, rustploy-dev e esta
   máquina conferidos pelo MCP na 0.1.103); os servidores não precisam ser atualizados por causa desta versão. Voltar
   o app para a 0.1.128 também é seguro.
+
+## v0.1.140 (2026-12-14): tipos de ponta a ponta no Luau (app 0.1.130, glacier-ui 0.185.0)
+
+- **Entrou:** o daemon gera os tipos Luau do protocolo (`views/scripts/types/protocol.luau`, feature `schema`,
+  `make luau-types`; o teste `luau_types` roda na CI do agregador e falha se o arquivo estiver velho). O app passou
+  a usá-los: `api:fetch(command)` devolve a resposta tipada; `domain/` e os ViewModels ficaram sem nenhum `any`; o
+  snapshot tem tipo (`types/snapshot.luau`). A contagem de `any` por pasta só pode descer (`make check-gui`,
+  `tools/luau-any.baseline`). O app foi para o glacier-ui 0.185.0 do crates.io (glacier-cli 0.39.0). O daemon
+  continua 0.1.103: o que mudou nele é só a feature `schema`, desligada no binário. Plano:
+  `docs/plano-tipagem-viewmodel-sintaxe.md` ("Entrega de 2026-12-14"); o que falta (`any` de `handlers/` e
+  `presentation/`, dividir `stream.luau` e `job_env_core.luau`) está no `TODO.md`.
+- **Achado pela tipagem:** `infra_store.is_infra` comparava `item.service`, campo que o `InfraItem` não tem;
+  corrigido para `service_id`.
+- **Verificado:**
+  - `luau-lsp analyze` sem erro; `glacier test` 597/0; `make check-gui`; `cargo test`/clippy/fmt no daemon (com e
+    sem a feature) e no app; CI do agregador verde nos dois commits.
+  - Smoke no Xvfb contra daemon isolado, conferindo no daemon o que foi gravado: Ingress → rota própria (lista,
+    editor preenchido, desmarcar 301 grava `permanent: false` na mesma rota); Settings → Manutenção (semanal +
+    contêineres parados gravados e relidos ao reabrir); job (recorrência diária salva sem perder a variável `A`);
+    variáveis do projeto (remover `B` pede confirmação e grava só `C`); Infra abre.
+  - CI sem tag verde; release assinada (4 assinaturas); `sha256sum -c` e `minisign -V` nos 4 pacotes.
+  - `install.sh` e `-- gui` num `debian:12` limpo (via Podman) instalaram `rustployd 0.1.103-1` e
+    `rustploy-gui 0.1.130-1`; `install.ps1` no Linux até o SHA-256.
+- **Não verificado:** o app instalado nesta máquina (`ApplyAppUpdate` pelo agente recusado: `allow_agent_apply`
+  desligado); Windows. Docs sem mudança: sem deploy.
+- **Atualizar com dados:** seguro. Daemon, protocolo e dados não mudam (Chiquitos, Itemize, rustploy-dev e esta
+  máquina conferidos pelo MCP: todos na 0.1.103); os servidores não precisam ser atualizados por causa desta
+  versão. Voltar o app para a 0.1.129 também é seguro.
