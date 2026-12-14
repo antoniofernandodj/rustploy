@@ -22,6 +22,12 @@ Em `docs/` ficaram só os guias de referência e os planos que ainda não termin
   separar por seção (serviços, runtime, jobs, estado do git).
 - [ ] **GUI: medir uma tela grande com ViewModel no renderizador de software** (F4.3 do plano de tipagem): abrir o
   serviço com muitas variáveis no Xvfb contra um daemon de teste e comparar o tempo de quadro com o de antes.
+- [ ] **Deploy que não confere a porta: serviço quebrado vai para Live em silêncio.** Visto no chiquitos em
+  2026-12-14 (`docs/plano-ingress-tcp-nodelay.md`, "Fica para depois"): o uvicorn escutava na 8000, a porta TCP do
+  serviço apontava para a 8080, e com healthcheck `None` o deploy foi para Live; cada conexão era fechada sem resposta
+  e o erro só aparecia como `warn` no log do daemon. No `HealthcheckPolling`, mesmo com `None`, tentar um connect TCP
+  na porta do container e falhar o deploy com "o container não escuta na porta N". Junto: as duas telas avisarem
+  quando a `port` do serviço e o `container_port` de uma porta TCP divergirem (trocar a `port` não muda o `tcp_ports`).
 - [ ] **Podman e Docker no mesmo servidor: nenhum contêiner sai para a internet.** Visto no itemize-ms em 2026-12-01:
   o Docker (sobra de antes da migração para o Podman) seguia ativo e punha `-P FORWARD DROP` no iptables; o tráfego de
   saída das redes `rp_net_*` do Podman era descartado (o TDO não alcançava o Flow; SMTP e SEFAZ também não sairiam).

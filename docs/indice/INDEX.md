@@ -101,6 +101,7 @@
 - plano-glacier-0.174.md — App no glacier-ui 0.174: `key` nas listas, `match` nas telas, `computed` no Git
 - plano-infra-gerenciada.md — Plano: infra gerenciada pelo próprio Rustploy (bancos, brokers e armazenamento)
 - plano-infra-novo-item-project-id.md — Correção: criar item de Infra falhava na web UI
+- plano-ingress-tcp-nodelay.md — Plano: respostas sem o atraso de ~50 ms no ingress (`TCP_NODELAY`)
 - plano-jobs-como-servicos.md — Plano: jobs com a mesma interface dos serviços
 - plano-mvvm-por-area.md — Plano: completar o MVVM da GUI, por área (começando por jobs)
 - plano-porta-tcp-com-https.md — Plano: HTTPS numa porta TCP do host (sem domínio próprio)
