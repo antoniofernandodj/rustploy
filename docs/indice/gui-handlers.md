@@ -7,9 +7,7 @@
 ## rustploy-gui/views/scripts/handlers/jobs/
 
 ### job_config.luau — o formulário de configuração de um job (fonte, main service, recorrência).
-local no_api()
-function M.client()
-function M.setup(provider)
+function M.client() — O cliente da API: o do app principal (`State.api`, montado ao conectar) ou, numa janela isolada (o…
 
 ### job_env_core.luau — a lógica das envs e secrets de UM job, sem depender da janela principal (sem State/Stream/History)…
 function Core.job() — O Job cru mais recente (envs atuais), para quem precisa reenviar o JobUpdate.

@@ -6,29 +6,13 @@
 
 ## rustploy-gui/views/scripts/
 
-### app.luau — ponto de entrada do `<script>` de app.gv.
+### app.luau — o script da janela principal (main_window.screen.gv), o único script de tela do app: as janelas…
 function on_back() — Ganchos que o motor chama pelo nome global (não por comando de ViewModel).
 
 ### ctx.d.luau — GERADO POR `glacier check --tipos` — não edite à mão: a próxima geração apaga.
 
 ### glacier.d.luau — Definições dos globais que o motor glacier-ui injeta no interpretador Luau em runtime (não existem…
 types: FetchResult, StreamHandle, Viewport, FetchProgress, AbortController, HttpResponse, HttpRequest, HttpError, HttpOptions, HttpRequestSpec, HttpClient, Timer, ZipEntry, StreamOptions, DateDelta, AppUpdateInfo, AppUpdatePlan
-
-### log_window.luau — Script da tela da janela de logs: só o gancho `init`, que o motor chama pelo nome.
-function init()
-
-### new_job_window.luau — script da JANELA "Novo job", um motor Glacier próprio e ISOLADO do app principal (aberto via…
-local client()
-function init()
-
-### new_project_window.luau — script da JANELA de "Novo projeto", um motor Glacier próprio e ISOLADO do app principal (aberto via…
-function init()
-
-### new_registry_token_window.luau — script da JANELA "Novo token do registry", um motor Glacier próprio e ISOLADO do app principal…
-function init()
-
-### new_service_window.luau — script da JANELA do wizard "Novo serviço", um motor Glacier próprio e ISOLADO do app principal…
-function init()
 
 ## rustploy-gui/views/scripts/domain/
 

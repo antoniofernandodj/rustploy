@@ -1103,8 +1103,8 @@
 - volume_attach.test.luau — O formulário "montar volume" da aba Data (views/service/volume_attach.vm.luau).
 
 ### rustploy-gui/tests/windows/ → gui.md
-- new_job.test.luau — Janela "Novo job" (scripts/new_job_window.luau): passos do assistente e a validação do formulário.
-- windows.test.luau — Scripts das janelas auxiliares (cada uma é um motor isolado, aberto por open_window com `data`).
+- new_job.test.luau — Janela "Novo job" (new_job_window.screen.gv): passos do assistente e a validação do formulário.
+- windows.test.luau — Janelas auxiliares (cada uma é um motor isolado, aberto por open_window com `data`).
 
 ### rustploy-gui/vendor/
 - README.md — vendor/
@@ -1486,14 +1486,9 @@
 - new_service_window.screen.gv — Janela do wizard "Novo serviço": motor Glacier próprio, aberto por open_window…
 
 ### rustploy-gui/views/scripts/ → gui-scripts.md
-- app.luau — ponto de entrada do `<script>` de app.gv.
+- app.luau — o script da janela principal (main_window.screen.gv), o único script de tela do app: as janelas…
 - ctx.d.luau — GERADO POR `glacier check --tipos` — não edite à mão: a próxima geração apaga.
 - glacier.d.luau — Definições dos globais que o motor glacier-ui injeta no interpretador Luau em runtime (não existem…
-- log_window.luau — Script da tela da janela de logs: só o gancho `init`, que o motor chama pelo nome.
-- new_job_window.luau — script da JANELA "Novo job", um motor Glacier próprio e ISOLADO do app principal (aberto via…
-- new_project_window.luau — script da JANELA de "Novo projeto", um motor Glacier próprio e ISOLADO do app principal (aberto via…
-- new_registry_token_window.luau — script da JANELA "Novo token do registry", um motor Glacier próprio e ISOLADO do app principal…
-- new_service_window.luau — script da JANELA do wizard "Novo serviço", um motor Glacier próprio e ISOLADO do app principal…
 - stylua.toml
 
 ### rustploy-gui/views/scripts/domain/ → gui-scripts.md

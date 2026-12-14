@@ -292,9 +292,8 @@ próprio template — não procure isso no `main.rs`/`app/mod.rs`:
 ```gv
 screen(title = t("new_job_window.new_job_rustploy")) {
   resources {
-    link(rel = import, href = "components/picker_row.component.gv", as = PickerRow)
+    link(rel = import, href = "new_job_wizard/new_job_wizard.component.gv", as = NewJobWizard)
     style { … }
-    script(src = "scripts/new_job_window.luau")
   }
 
   column(class = dialog__screen) { … }
@@ -310,14 +309,14 @@ Onde cada coisa vive hoje:
   builder não chama `.title()`/`.main_size()`.
 - **Uma pasta por tela e por componente** (estilo Angular): `<nome>/<nome>.component.gv` (ou `.screen.gv`), com o
   `<nome>.vm.luau` ao lado quando o ViewModel é separado; filhos ficam em subpastas do pai
-  (`views/home/runtime/volumes/`). Só o `app.gv` fica na raiz de `views/`. Os scripts de janela continuam em
-  `views/scripts/`: o script de topo só acha módulos por nome simples a partir da própria pasta.
+  (`views/home/runtime/volumes/`). Só o `app.gv` fica na raiz de `views/`. As janelas auxiliares (`*_window`)
+  **não têm script**: a `screen` importa o corpo, e o que a janela prepara ao abrir é o `init` do ViewModel dele.
 - **`views/scripts/` em camadas** (cada uma só requer as de baixo; `require` relativo, exceto nos scripts de topo):
   `handlers/<área>/` (as ações que os `.gv` disparam: `services`, `projects`, `jobs`, `platform`, `settings`,
   `shell` — o nome `handlers` importa: é por ele que o `glacier check` avisa handler sem uso), `domain/` (models
   e regras puras), `presentation/` (a antiga `format/`: dado → texto/linhas), `infra/` (`net/`, `state`,
-  `download`) e `support/` (`helpers`, `revision`, `filters`). Na raiz ficam só os pontos de entrada: `app.luau` e
-  os `*_window.luau`, porque o `require` de um script de topo só acha módulos pela pasta dele.
+  `download`) e `support/` (`helpers`, `revision`, `filters`). Na raiz fica só o ponto de entrada da janela
+  principal, `app.luau`, porque o `require` de um script de topo só acha módulos pela pasta dele.
   `handlers/services/services.luau` é só a fachada: o detalhe do serviço vive em `handlers/services/detail/` (um
   módulo por aba/assunto), todos preenchendo a mesma tabela `M` de `detail/hub.luau` — os consumidores e os
   testes que trocam uma função (`fetch_service_detail`) enxergam uma tabela só; o que vários módulos dividem

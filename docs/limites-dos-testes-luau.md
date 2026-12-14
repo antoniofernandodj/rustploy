@@ -60,6 +60,19 @@ Os 16 arquivos novos começam com `--!nonstrict` e passam limpos no `luau-lsp`; 
 não garantia — nada a impõe. Um arquivo novo sem o cabeçalho enche o editor de avisos sem quebrar
 o CI.
 
+## 5. Campo de store gravado pelo `init` do próprio ViewModel não remonta a tela
+
+Achado em 2026-12-14, ao levar o `init` das janelas para os ViewModels. Se o `init` de um
+ViewModel grava um campo do store que **ele mesmo expõe** (`store = …`), e o markup dele usa esse
+campo num `if` (o passo de um wizard), o motor de testes deixa de reavaliar a tela quando o campo
+muda depois: o filho do ramo novo nunca monta, e `tela:vm("Filho")` responde "a tela não montou a
+instância". No app real a tela troca normalmente (conferido no Xvfb). É a mesma limitação que o
+`tools/smoke/README.md` descreve para `if` guiado por estado de ViewModel.
+
+Como evitar: o valor inicial desse campo vem do padrão do store ou de quem abre a janela
+(`open_window({ data })`), não do `init`. Foi o que o wizard "Novo serviço" passou a fazer com
+`new_service_step`. Gravar no `init` campos de **outros** stores não tem esse problema.
+
 ## O que nenhum teste Luau daqui cobre
 
 Não é um limite desta rodada, mas vale ter junto:

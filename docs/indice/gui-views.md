@@ -917,7 +917,6 @@ comandos: volumes_refresh, volumes_adopt, volumes_remove
 ### log_window.screen.gv — Janela de LOGS AO VIVO (runtime OU build): motor Glacier próprio e ISOLADO do app principal, aberta…
 <screen>
 imports: LogBody
-script: ../scripts/log_window.luau
 
 ## rustploy-gui/views/log_window/log_body/
 
@@ -964,7 +963,6 @@ imports: Login, Shell
 ### new_job_window.screen.gv — Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do app principal…
 <screen "t(">
 imports: NewJobWizard
-script: ../scripts/new_job_window.luau
 motor: window.close, window.drag, window.minimize
 
 ## rustploy-gui/views/new_job_window/new_job_wizard/
@@ -986,7 +984,6 @@ comandos: pick_project, pick_service, pick_no_service, back
 ### new_project_form.screen.gv — Janela "Novo projeto": motor Glacier próprio, aberto por open_window a partir do app principal…
 <screen "t(">
 imports: NewProjectFields
-script: ../scripts/new_project_window.luau
 motor: window.close, window.drag, window.minimize
 
 ## rustploy-gui/views/new_registry_token_window/
@@ -994,7 +991,6 @@ motor: window.close, window.drag, window.minimize
 ### new_registry_token_window.screen.gv — Janela "Novo token do registry": motor Glacier próprio, aberto por open_window a partir do app…
 <screen "t(">
 imports: RegistryTokenSteps
-script: ../scripts/new_registry_token_window.luau
 motor: window.close, window.drag, window.minimize
 
 ## rustploy-gui/views/new_service/
@@ -1013,6 +1009,7 @@ function H.new_service_database(database_kind) — Banco escolhido: pré-preench
 function H.new_service_storage(storage_kind) — Storage escolhido (RustFS/MinIO): também compartilha o passo db_form.
 function H.new_service_broker(broker_kind) — Broker escolhido: compartilha o passo db_form (mesmas chaves ns_db_*).
 function H.new_service_pick_template(template_id) — Template escolhido: carrega nome/slug + variáveis editáveis (do catálogo).
+local start() — A janela abre com a conexão (store `api`/`credential`), o projeto-alvo e o catálogo (store…
 comandos: new_service_cancel, new_service_back, new_service_kind, new_service_database, new_service_storage, new_service_broker, new_service_pick_template
 
 ## rustploy-gui/views/new_service/app_form/
@@ -1086,7 +1083,6 @@ comandos: type_value
 ### new_service_window.screen.gv — Janela do wizard "Novo serviço": motor Glacier próprio, aberto por open_window…
 <screen "t(">
 imports: NewServiceWizard, PickerRow, TemplateRow
-script: ../scripts/new_service_window.luau
 motor: window.close, window.drag, window.minimize
 
 ## rustploy-gui/views/service/

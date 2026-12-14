@@ -675,7 +675,7 @@ function test_shell_cada_visao__runtime() — - runtime
 function test_shell_cada_visao__settings() — - settings
 function test_shell_cada_visao__schedules() — - schedules
 function test_shell_cada_visao__support() — - support
-local janela(caminho, ctx_inicial)
+local janela(caminho, ctx_inicial) — A janela não tem script: o que ela prepara ao abrir é o `init` do ViewModel do corpo, que roda…
 function test_janelas_auxiliares__logs_ao_vivo() — - logs ao vivo
 function test_janelas_auxiliares__novo_job() — - novo job
 function test_janelas_auxiliares__novo_servico_com_o_projeto_alvo_semeado() — - novo serviço (com o projeto-alvo semeado pelo open_window)
@@ -890,13 +890,14 @@ function test_trocar_de_servico_limpa()
 
 ## rustploy-gui/tests/windows/
 
-### new_job.test.luau — Janela "Novo job" (scripts/new_job_window.luau): passos do assistente e a validação do formulário.
+### new_job.test.luau — Janela "Novo job" (new_job_window.screen.gv): passos do assistente e a validação do formulário.
 local assistente(tela) — O ViewModel do formulário, montado na janela já no passo "form".
 local formulario(conexao) — O formulário (job_form.vm.luau) sem a janela: o motor de testes só monta ViewModels que a tela…
 local nova(ctx_inicial)
 function test_novo_job_init__abre_escolhendo_o_projeto_com_o_formulario() — - abre escolhendo o projeto, com o formulário zerado
 function test_novo_job_init__os_catalogos_semeados_pelo_pai_ficam_a() — - os catálogos semeados pelo pai ficam à disposição
 function test_novo_job_init__sem_catalogo_os_projetos_nascem() — - sem catálogo os projetos nascem []
+function test_novo_job_init__o_cliente_da_api_vem_da_conexao_semeada() — - o formulário acha o cliente da API pela conexão que o pai semeou (a - janela é um motor à parte…
 function test_novo_job_init__os_dias_da_semana_vem_do_formatador() — - os dias da semana vêm do formatador
 local com_catalogo()
 function test_novo_job_passos__escolher_o_projeto_filtra_os_servicos_dele_e() — - escolher o projeto filtra os serviços dele e avança
@@ -924,9 +925,9 @@ function test_novo_job_envs_na_criacao__adicionar_e_remover() — - adicionar, e
 function test_novo_job_envs_na_criacao__chave_vazia_e_secret_sem_nome_fora() — - secret sem escolher e chave vazia não entram
 function test_novo_job_preset__aberta_pelo_servico_vai_direto_ao_formulario() — - aberta pela aba Jobs de um serviço: o preset do pai pula direto ao - formulário
 
-### windows.test.luau — Scripts das janelas auxiliares (cada uma é um motor isolado, aberto por open_window com `data`).
+### windows.test.luau — Janelas auxiliares (cada uma é um motor isolado, aberto por open_window com `data`).
 local sessao(tela, campo)
-local janela(caminho, ctx_inicial)
+local janela(caminho, ctx_inicial) — A janela não tem script: o que ela prepara ao abrir é o `init` do ViewModel do corpo, que roda…
 local exportar(plano)
 local linhas(tela)
 function test_janela_exportar_servico__o_init_resume_o_plano() — - o init resume o plano
@@ -953,7 +954,7 @@ function test_janela_novo_token_do_registry__o_host_do_registry_vem_do_pai() —
 function test_janela_novo_token_do_registry__criar_sem_conexao_e_a_falha_de() — - criar sem conexão e a falha de validação
 local wizard(ctx_inicial)
 function test_janela_novo_servico__abre_escolhendo_o_tipo_com_o_formulario() — - abre escolhendo o tipo, com o formulário zerado
-function test_janela_novo_servico__pedida_para_importar_abre_direto_no_passo() — - pedida para importar, abre direto no passo de importação
+function test_janela_novo_servico__pedida_para_importar_abre_direto_no_passo() — - pedida para importar, abre direto no passo de importação: quem decide o - passo é quem abre a…
 function test_janela_novo_servico__o_passo_de_importacao_nasce_zerado() — - o passo de importação nasce zerado
 function test_janela_novo_servico__a_busca_refiltra_os_templates() — - a busca de templates refiltra a lista visível (store da janela) a partir do - catálogo semeado
 function test_janela_novo_servico__catalogo_ilegivel_nao_derruba_a_janela() — - catálogo ilegível não derruba a janela
