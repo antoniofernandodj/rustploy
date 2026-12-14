@@ -26,7 +26,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.185.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.185.0/`:
+`glacier-ui` 0.185.1 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.185.1/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -81,6 +81,7 @@
 - licoes-aprendidas.md — Lições aprendidas — erros, causas e soluções
 - limites-dos-testes-luau.md — Limites dos testes Luau do rustploy-gui
 - plano-abas-variaveis-secrets-vazias.md — Abas Variáveis e Secrets do projeto vazias na GUI
+- plano-acao-de-widget-em-componente.md — Botão principal do Deploy sem efeito (ação de widget dentro de componente)
 - plano-ajustes-da-recuperacao.md — Plano: ajustes da recuperação de servidor (achados no teste de 2026-11-13)
 - plano-ajustes-da-tela-do-job.md — Plano: ajustes da tela do job
 - plano-app-store-gravacao-explicita.md — Plano: gravação explícita nos `app_store` (`Stores.x.set { … }`)

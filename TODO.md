@@ -22,6 +22,10 @@ Em `docs/` ficaram só os guias de referência e os planos que ainda não termin
   separar por seção (serviços, runtime, jobs, estado do git).
 - [ ] **GUI: medir uma tela grande com ViewModel no renderizador de software** (F4.3 do plano de tipagem): abrir o
   serviço com muitas variáveis no Xvfb contra um daemon de teste e comparar o tempo de quadro com o de antes.
+- [ ] **Rebuild do serviço igual ao Deploy.** Em `rustploy-gui/views/service/service.vm.luau`,
+  `service_rebuild` e `service_deploy` chamam o mesmo `Mod.start_deploy`: o item Rebuild do menu não força a
+  reconstrução sem cache. Visto em 2026-12-14 ao consertar o botão principal do Deploy
+  (`docs/plano-acao-de-widget-em-componente.md`).
 - [ ] **Deploy que não confere a porta: serviço quebrado vai para Live em silêncio.** Visto no chiquitos em
   2026-12-14 (`docs/plano-ingress-tcp-nodelay.md`, "Fica para depois"): o uvicorn escutava na 8000, a porta TCP do
   serviço apontava para a 8080, e com healthcheck `None` o deploy foi para Live; cada conexão era fechada sem resposta
