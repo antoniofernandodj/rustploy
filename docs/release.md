@@ -2593,3 +2593,35 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   `~/.local/share/rustploy` (um banco antigo de desenvolvimento, migrado por ele com backup
   `rustploy.db.pre-yaml.bak`) e começou a subir os serviços dela. Para saber a versão, use `dpkg -s rustployd` ou o
   `DaemonStatus` da API.
+
+## v0.1.142 (2026-12-14): botão principal do Deploy volta a funcionar (app 0.1.131, glacier-ui 0.185.1)
+
+- **Entrou:** na tela de um serviço, a parte grande do botão **Deploy** não fazia nada (só Reload/Rebuild/Warm do
+  menu funcionavam); o mesmo com o **Run now** da tela de um job e os **Copiar** de caixa com botão (URL do webhook,
+  login do registry, redirecionamento do Git). A causa era do motor: o `dropdownbutton`/`inputgroup` usado dentro de
+  um componente com ViewModel mandava a ação para a tela de fora. Corrigido no glacier-ui 0.185.1 (publicado no
+  crates.io e no GitHub); o app só subiu a versão do motor. Daemon sem mudança (0.1.104). Plano:
+  `docs/plano-acao-de-widget-em-componente.md`. Achado à parte, no `TODO.md`: o Rebuild do menu faz o mesmo que o
+  Deploy (não força a reconstrução sem cache).
+- **Verificado:**
+  - glacier-ui: teste novo `test_acao_de_widget_dentro_de_componente_chega_no_componente` falhava antes e passa
+    depois; a suíte inteira passa. App: `cargo fmt --check`, clippy `-D warnings`, `cargo test`, `glacier test -vvv`
+    (597/0) e `glacier test --layout --strict` (8/0). Daemon e shared não mudaram: não recompilados (o `make test`
+    inteiro passou na v0.1.141).
+  - App de verdade contra daemon isolado (Docker), cliques com `xdotool`: com o motor novo, Deploy principal criou o
+    deploy no daemon (0 → 1) e Run now rodou o job ("never ran" → "ok"); com o app 0.1.130 publicado, na mesma tela,
+    Deploy principal **não** criou (1 → 1) e Rebuild criou (1 → 2). A bancada `tools/smoke` foi rodada à mão: ela liga
+    `RUSTPLOY_CONTAINER_ENGINE=podman` (aqui só há Docker) e não há Xvfb instalado (a janela abriu no display `:0`).
+  - `cargo publish` do `glacier-ui` 0.185.1 e do `rustploy-gui` 0.1.131; CI sem tag verde (`rustploy-gui 0.1.131-1`,
+    `rustployd 0.1.104-1` amd64/arm64); release assinada com a chave da máquina 2 (shim só para `-S`, `--dry-run`
+    antes, shim apagado); `sha256sum -c` e `minisign -V` nos 4 pacotes pela URL pública; `releases/latest` →
+    v0.1.142; `install.sh` e `-- gui` num `debian:12` limpo (Docker) instalaram `rustployd 0.1.104-1` e
+    `rustploy-gui 0.1.131-1` com a assinatura conferida; `install.ps1` no Linux até o SHA-256.
+- **Não verificado:** o app e o daemon desta máquina (não há MCP `rustploy-localhost` registrado: não atualizados por
+  comando); Windows. Docs sem mudança de página: sem deploy.
+- **Atualizar com dados:** seguro. Daemon, protocolo e dados não mudam; teste de atualização não se aplica. Chiquitos
+  na 0.1.104, rustploy-ms e rustploy-dev na 0.1.103 (conferidos pelo MCP); os servidores não precisam ser
+  atualizados por causa desta versão. Voltar o app para a 0.1.130 é seguro (volta só o defeito do botão).
+- **Armadilha:** para testar o `install.ps1` no container do PowerShell, passe `LOCALAPPDATA`, `APPDATA` e
+  `USERPROFILE` (`-e LOCALAPPDATA=/tmp/la …` e crie as pastas); sem elas o script para em "Cannot bind argument to
+  parameter 'Path' because it is null", antes do download.
