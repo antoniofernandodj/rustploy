@@ -500,10 +500,32 @@ o mapa completo estão em `docs/arquivo/plano-nomes-descritivos.md`.
 **Ferramental.** Type-check toda mudança antes de considerá-la pronta:
 
 ```bash
-cd rustploy-gui && luau-lsp analyze --base-luaurc=.luaurc \
+cd rustploy-gui && luau-lsp analyze --platform=standard --base-luaurc=.luaurc \
   --definitions=views/scripts/glacier.d.luau \
   --definitions=views/scripts/ctx.d.luau <arquivo(s)>
 ```
+
+O `--platform=standard` é o que faz o `luau-lsp` seguir os `require` relativos (com o padrão "roblox" todo
+`require` virava `any` e o `--!strict` só conferia cada arquivo por dentro). Por isso o `.luaurc` não declara
+`require` em `globals`. `make check-gui` (`tools/check-gui.sh`) roda tudo: o luau-lsp em todos os `.luau`, os
+ViewModels escritos dentro do `.gv` (`glacier check --tipos-check --vm-inline`), o `glacier check` (lista-base
+vazia) e a **contagem de `any` por pasta, que só pode descer** (`tools/luau-any.baseline`; `--update` regrava
+depois de baixar).
+
+**Tipos (2026-12-14, `docs/plano-tipagem-viewmodel-sintaxe.md`).**
+
+- Os tipos da API são gerados do Rust: `views/scripts/types/protocol.luau` (`make luau-types`; a CI do agregador
+  falha se estiver velho). Não edite à mão. Enum do lado da leitura é tabela de campos opcionais
+  (`spec.source.Git`); o `Command` é união estrita. `types/snapshot.luau` é o snapshot do painel (à mão, montado com
+  os gerados). `types/` é a camada mais baixa: só tipo, sem código.
+- Fale com o daemon por `api:fetch(command)`, que devolve `(Protocol.ResponseFields?, problema?)`. `rpc`/
+  `rpc_checked` devolvem a resposta crua (`any`) e ficam só para o código ainda não migrado.
+- Todo ViewModel anota `vm: <Caminho>Vm` (gerado no `ctx.d.luau` por `glacier check --tipos`). Lista de stores de
+  tipos diferentes é `Stores.of(A, B)`, não tabela literal. `app_store` devolve `Store<T>`.
+- Toda prop tem `type =`. Com `object`/`list` o ViewModel recebe tabela, mas na primeira passada (antes de o store
+  chegar) recebe "": trate num lugar só (`ServiceSpec.from_prop`, ou um `saved(vm)` que devolve o `Form` do domínio
+  ou `nil`).
+- Dado cru (prop, `json.decode`) entra como `unknown` e é estreitado; `any` novo faz o `check-gui` falhar.
 
 **O app não usa o `ctx` global** (desde a v0.1.136). O estado da tela mora no `state`
 do ViewModel; o que várias telas dividem (sessão, navegação, seleção, snapshot) mora

@@ -643,6 +643,14 @@ function test_set_enabled_reenvia_o_job_com_enabled_trocado()
 function test_warm_devolve_se_ja_estava_quente_e_force_so_quando_pedido()
 function test_run_logs_sem_resposta_e_lista_vazia()
 
+### routes_store.test.luau — O Model das rotas próprias (views/scripts/domain/routes_store.luau): do `Route` do protocolo ao…
+local fake(responses)
+function test_load_guarda_por_id_e_descreve_o_alvo()
+function test_nova_rota_comeca_no_primeiro_projeto_com_uma_linha()
+function test_editar_e_gravar_devolve_a_mesma_rota()
+function test_redirecionamento()
+function test_save_e_delete_devolvem_o_erro()
+
 ### service_spec.test.luau — domain/service_spec.luau: o que muda no spec ao mexer em domínios e portas.
 local api_falsa(spec, aceita) — API falsa: guarda o que o ServiceUpdate recebeu.
 function test_dominio_novo_e_repetido()

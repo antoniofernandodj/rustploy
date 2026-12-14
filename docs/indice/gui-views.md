@@ -57,9 +57,6 @@ props: scope, owner, server, revision
 handlers: cancel, save
 
 ### dotenv_editor.vm.luau
-function H.owner_of(scope)
-function H.import(scope, text)
-function H.cancel(scope)
 comandos: save, cancel
 
 ## rustploy-gui/views/components/env_row/
@@ -72,9 +69,7 @@ handlers: save, undo
 ### env_row.vm.luau — uma variável de ambiente editável no lugar (projeto, serviço ou job).
 local decode(value)
 local form(vm)
-local changes(vm) — O que mudou em relação ao gravado: a chave nova (ou nil) e o valor novo.
 local load(vm)
-function H.changes(row, state) — O que mudou em relação ao gravado: a chave nova (ou nil) e o EnvVarValue novo (ou nil).
 comandos: undo, save
 
 ## rustploy-gui/views/components/export_actions/
@@ -86,7 +81,7 @@ handlers: copy_text, save, show
 
 ### export_actions.vm.luau
 function H.client()
-function H.generate(include_values, props) — Pede o pacote ao daemon com as escolhas da tela.
+function H.generate(include_values, props)
 function H.save(include_values, props)
 comandos: save, show, copy_text
 
@@ -165,13 +160,14 @@ handlers: create, delete_env, save
 
 ### job_form.vm.luau
 function H.create(form)
-function H.save(config) — "Salvar" da aba Geral.
+function H.save(config)
 function H.as_list(value)
 function H.load(form, job) — Preenche o formulário com um job existente.
 function H.source_picked(form, kind)
 function H.provider_picked(form, provider_id)
 function H.repo_picked(form, full_name)
 function H.collect(form) — O que o formulário diz, validado; `nil` deixa o motivo em `form.failure`.
+types: JobConfig
 comandos: pick_source, pick_provider, pick_repo, pick_kind, delete_env, create, save
 
 ## rustploy-gui/views/components/job_title/
@@ -303,7 +299,6 @@ motor: window.close
 
 ### registry_token_steps.vm.luau — a janela "Novo token do registry": cria o token, mostra o comando de login e grava o arquivo com o…
 local trim(text)
-local create(vm, title, access_scope)
 comandos: submit, copy_login
 
 ## rustploy-gui/views/components/running_card/
@@ -506,7 +501,6 @@ handlers: queue_cancel, queue_promote, queue_reorder, queue_toggle_pause
 
 ### fila.vm.luau — a fila global de deploys (um por vez): cancelar, furar fila, reordenar por arraste e pausar/retomar.
 local api_and_refresh()
-local report(ok, response, success_message)
 comandos: queue_cancel, queue_promote, queue_reorder, queue_toggle_pause
 
 ## rustploy-gui/views/home/deploy_engine/historico/
@@ -617,8 +611,8 @@ handlers: runtime_prune_containers, runtime_remove_container, runtime_stop_conta
 ### containers.vm.luau — Runtime > Containers: limpar os parados, parar e remover um container.
 local api()
 local runtime_api()
-local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
-local pruned(ok, response)
+local removed(response, problem) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
+local pruned(response, problem)
 local rows() — A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
 comandos: runtime_prune_containers, runtime_remove_container, runtime_stop_container
 
@@ -634,7 +628,7 @@ handlers: runtime_remove_image
 ### images.vm.luau — Runtime > Imagens: remover uma imagem (a limpeza em lote é do prune_bar).
 local api()
 local runtime_api()
-local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
+local removed(response, problem) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
 local rows() — A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
 comandos: runtime_remove_image
 
@@ -650,7 +644,7 @@ handlers: runtime_prune_networks, runtime_remove_network
 ### networks.vm.luau — Runtime > Networks: limpar as redes sem uso e remover uma rede.
 local api()
 local runtime_api()
-local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
+local removed(response, problem) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
 local rows() — A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
 comandos: runtime_prune_networks, runtime_remove_network
 
@@ -693,7 +687,7 @@ handlers: runtime_remove_volume
 ### volumes.vm.luau — Runtime > Volumes: remover um volume (a limpeza em lote é do prune_bar).
 local api()
 local runtime_api()
-local removed(ok, response) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
+local removed(response, problem) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
 local rows() — A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
 comandos: runtime_remove_volume
 
@@ -730,7 +724,6 @@ handlers: clear, recovery_key_open, save, test_connection
 ### backups.vm.luau — Settings → Backups: o formulário do destino S3.
 local api()
 local form(vm)
-local apply_view(vm, view) — Espalha o que o daemon devolveu (sem a chave secreta) no formulário.
 local failed(vm, problem)
 local recovery_key()
 comandos: recovery_key_open, save, test_connection, clear
@@ -761,7 +754,6 @@ handlers: infra_download, recovery_key_open, state_git_allow_finding, state_git_
 ### gitsync.vm.luau — os botões da tela; a lógica está nos handlers.
 local recovery_key()
 function H.state_git_resume() — Depois de resolver à mão (por SSH): o daemon RELÊ a pasta e valida antes de voltar a andar.
-function H.resolve(choice, question)
 function H.state_git_resolve_remote()
 function H.state_git_resolve_local()
 function H.state_git_dismiss_removal(removal_id) — Esquece a marca "removido no git" (a pessoa decidiu manter o que ainda roda, ou já limpou).
@@ -779,7 +771,7 @@ props: saved_mode, saved_remote, saved_branch, saved_provider_id
 handlers: save, state_git_clear, state_git_sync_now
 
 ### gitsync_form.vm.luau
-function H.save(form) — Liga/desliga/configura.
+function H.save(form)
 function H.state_git_clear() — Limpa a configuração do sync: modo `off` e sem repositório, branch nem conta.
 function H.state_git_sync_now() — "Sincronizar agora": commit pendente, fetch, aplicação do que veio de fora e push.
 comandos: state_git_clear, state_git_sync_now, save
@@ -802,7 +794,7 @@ props: saved
 handlers: run_now, save, warm_target_toggle
 
 ### maintenance.vm.luau — Settings → Manutenção: o formulário da limpeza automática do Docker.
-local saved(vm)
+local saved(vm) — `type = object`: chega o `RuntimeCleanup.form(config)` gravado, ou "" antes de o store ter o valor.
 local form(vm)
 function H.warm_target_toggle(id, value) — Checkbox de um item na Manutenção: fica pendente até o "Salvar".
 function H.runtime_cleanup_save(config) — Grava a config (já no formato do protocolo, vinda do ViewModel).
@@ -832,7 +824,7 @@ handlers: load_kit, start
 
 ### recover_form.vm.luau
 function H.load_kit(vm) — - "Carregar arquivo de recuperação": lê o `.rpkit` gerado junto com a chave - e preenche…
-function H.start(form) — - Passo 1: traz a infra do git, recifra os segredos e lista o que foi achado.
+function H.start(form)
 comandos: load_kit, start
 
 ## rustploy-gui/views/home/settings/recovery_file_form/
@@ -844,7 +836,7 @@ handlers: generate
 
 ### recovery_file_form.vm.luau
 function H.missing_field(remote_text, provider_id) — - O que falta para gerar o arquivo, ou `nil` se está tudo lá.
-function H.generate(form) — - Gera a chave e já baixa o arquivo de recuperação em Downloads.
+function H.generate(form)
 comandos: generate
 
 ## rustploy-gui/views/home/settings/recoverykey/
@@ -975,7 +967,6 @@ handlers: back, pick_no_service, pick_project, pick_service
 motor: window.close
 
 ### new_job_wizard.vm.luau — os passos do "Novo job": projeto, serviço gatilho e formulário.
-local connection(_vm)
 local decode(list) — Uma lista do store (o JSON semeado, ou a tabela do padrão), já decodificada.
 comandos: pick_project, pick_service, pick_no_service, back
 
@@ -1039,13 +1030,9 @@ comandos: create
 handlers: analyze, choose, clear, create, pick_file, use_provider
 
 ### import_form.vm.luau
-function H.choice_label(status_entry, choice)
-function H.options_for(status_entry)
 function H.nonempty(values)
-function H.build_import_request(form, dry_run)
 function H.load_providers(api)
 function H.render_providers(form)
-function H.show_report(form, report)
 function H.analyze_core(form) — Pré-visualização (nada é gravado).
 function H.analyze(form)
 function H.pick_file(form) — "Escolher arquivo…": lê o .yml e já analisa.
@@ -1119,7 +1106,7 @@ handlers: infra_release, infra_remove, infra_revoke
 ### access.vm.luau — acessos do item da Infra aberto: tirá-lo da Infra, apagar um banco/bucket e revogar o acesso de um…
 local store()
 local api()
-local report(ok, response, success_message)
+local report(problem, success_message) — `problem` é o erro da ação (nil = deu certo).
 comandos: infra_release, infra_remove, infra_revoke
 
 ## rustploy-gui/views/service/advanced/
@@ -1135,7 +1122,6 @@ handlers: consumer_delete, dependency_delete
 function H.consumer_delete(consumer_id)
 function H.dependency_delete(dependency_id)
 local spec_of(vm)
-local project_services(vm) — Os outros serviços do projeto, do snapshot (os candidatos a dependência).
 comandos: consumer_delete, dependency_delete
 
 ## rustploy-gui/views/service/backup_policy/
@@ -1162,7 +1148,6 @@ local spec_of(vm) — O spec chega como prop (JSON, do store `shell`).
 local primary_route(spec) — Rota primária: a primeira de `domains`, senão o `domain` legado.
 local merged_env(spec) — Env do projeto + do serviço (o serviço primeiro: o primeiro match por chave vale).
 local external_url(vm)
-local running_containers(vm) — Containers reais em execução: o snapshot anexa a lista a cada serviço.
 local load_internal_url(vm) — A URL interna vem pronta do daemon (host real, usuário/senha/database); sem resposta, o fallback…
 function H.shared_enable()
 function H.shared_disable()
@@ -1197,8 +1182,7 @@ handlers: copy_value, shared_database_delete, shared_database_edit, shared_datab
 
 ### databases.vm.luau — os botões da tela; a lógica está nos handlers.
 local copy()
-function H.shared_database_row(shared_database_id) — A linha (servidor ou consumidor) com esse id, das duas listas da aba.
-function H.shared_database_edit(vm, shared_database_id) — Abre o formulário de edição com os valores atuais (nas duas pontas).
+function H.shared_database_row(shared_database_id)
 function H.shared_database_show(shared_database_id)
 function H.shared_database_delete(shared_database_id)
 comandos: copy_value, shared_database_edit, shared_database_show, shared_database_delete
@@ -1227,7 +1211,6 @@ handlers: add_domain, add_tcp_port, pick_port, remove_domain, remove_tcp_port, s
 
 ### domains.vm.luau — aba Domains: o que está sendo digitado nos dois formulários (domínio e porta TCP) e os comandos da…
 local services() — Os handlers do serviço (salvar com toast e refazer o detalhe), pedidos só dentro dos comandos: o…
-local find_row(list, field, value) — A linha de uma lista que chegou por prop, achada por um campo.
 function H.suggest_ports() — Sugestões de porta do container, para a aba Domains.
 comandos: add_domain, remove_domain, add_tcp_port, toggle_tcp_tls, remove_tcp_port, suggest_ports, pick_port
 
@@ -1240,7 +1223,7 @@ handlers: save, shared_database_edit_cancel
 
 ### edit_shared_database.vm.luau
 function H.shared_database_edit_cancel()
-function H.update_shared_database(form) — Grava: env var (renomeia sem perder o valor) e limites.
+function H.update_shared_database(form)
 comandos: shared_database_edit_cancel, save
 
 ## rustploy-gui/views/service/environment/
@@ -1258,7 +1241,6 @@ function H.service_secret_delete(name)
 function H.env_to_secret(key) — "→ secret" numa variável em claro: o valor passa a ser guardado cifrado e a variável vira uma…
 function H.service_secret_reveal(name) — 👁 num secret do serviço: pede o valor ao daemon (SecretReveal, que grava auditoria: quem, qual…
 function H.service_secret_hide(name)
-function H.service_move(op, name, done_message) — Move genérico (SecretMove) de uma coisa do SERVIÇO aberto; `done_message` é o aviso de sucesso.
 function H.service_secret_to_env(name) — 🔓 num secret do serviço (ou numa variável que aponta para um): volta a ser uma variável em claro do…
 function H.service_secret_to_project(name) — ↑ secret do serviço → secret do projeto (todos os serviços do projeto passam a enxergá-lo).
 function H.env_to_project(key) — ↑ variável em claro do serviço → variável do projeto (todos os serviços herdam).
@@ -1292,7 +1274,6 @@ handlers: save, select_provider_tab
 
 ### general.vm.luau
 function H.gitea_account_picked(vm, provider_id)
-function H.gitea_preload(vm, seed) — Serviço já ligado a um provedor Git: pré-carrega os repositórios e as branches do repositório…
 function H.registry_repo_picked(repo)
 function H.registry_tag_picked(repo, tag)
 function H.save_general(form)
@@ -1344,7 +1325,7 @@ handlers: save
 
 ### healthcheck.vm.luau — aba Healthcheck: os campos em edição.
 local services()
-local saved(vm)
+local saved(vm) — `type = object`: chega o `Healthcheck.form(…)` que a tela do serviço grava, ou "" antes de o store…
 comandos: save
 
 ## rustploy-gui/views/service/infra_grant/
@@ -1448,7 +1429,7 @@ handlers: save
 
 ### runtime.vm.luau — o formulário de execução da aba Avançado (réplicas, comando, autostart, auto-deploy).
 local services()
-local saved(vm)
+local saved(vm) — `type = object`: chega o `ServiceRuntime.form(spec)` que a tela do serviço grava, ou "" antes de o…
 comandos: save
 
 ## rustploy-gui/views/service/volume_attach/
@@ -1478,9 +1459,7 @@ handlers: export_all, export_none, export_suggested, export_toggle
 
 ### export_body.vm.luau — a janela "Exportar serviço": o usuário marca quais variáveis do PROJETO levar (o rustploy não sabe…
 local decoded(raw)
-local project_env(vm)
 local service_names(vm)
-local pick(vm, rule)
 local suggested(env_var)
 comandos: export_toggle, export_suggested, export_all, export_none
 
@@ -1499,7 +1478,7 @@ handlers: cancel, services_reorder_apply, services_reorder_drag
 
 ### reorder_body.vm.luau — a janela "Reordenar serviços": o usuário arrasta as linhas e "Reordenar" grava a ordem no daemon…
 local client()
-local numbered(items) — A lista exibida, numerada pela posição.
+local numbered(items)
 local current(vm)
 comandos: services_reorder_drag, services_reorder_apply, cancel
 
@@ -1590,7 +1569,6 @@ local api()
 local reload()
 local rows(vm)
 local row_by_id(vm, id)
-local form(vm, prefix)
 comandos: show, copy_url, edit, cancel_edit, save_edit, use, delete
 
 ## rustploy-gui/views/shell/project_env/

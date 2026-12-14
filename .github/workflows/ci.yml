@@ -29,6 +29,9 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
+      # Os tipos Luau da API (rustploy-gui/views/scripts/types/protocol.luau) em dia com o
+      # Rust: falha se alguém mudou `domain`/`protocol` sem `make luau-types`.
+      - run: cargo test -p rustploy --features schema --bin rustployd luau_types
 
   shared:
     name: shared (fmt, clippy, test)
@@ -79,14 +82,14 @@ jobs:
       # --bins + os testes de integração (app_manifest roda o mlua real e constrói os widgets do iced).
       - run: cargo test --workspace
       # Testes Luau (tests/**/*.test.luau). O CLI acompanha a versão do motor (glacier-ui) e o binário é
-      # cacheado; ao subir a versão, mude as três ocorrências abaixo.
+      # cacheado; ao subir a versão, mude as duas ocorrências abaixo.
       - uses: actions/cache@v4
         id: glacier-cli
         with:
           path: ~/.cargo/bin/glacier
-          key: glacier-cli-0.36.0-${{ runner.os }}
+          key: glacier-cli-0.39.0-${{ runner.os }}
       - if: steps.glacier-cli.outputs.cache-hit != 'true'
-        run: cargo install glacier-cli --locked --version 0.36.0
+        run: cargo install glacier-cli --locked --version 0.39.0
       - run: glacier test
       # luau-lsp, ctx.d.luau em dia e nenhum achado novo do `glacier check` (tools/check-gui.sh).
       - name: Install luau-lsp

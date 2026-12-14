@@ -326,6 +326,18 @@ struct LogHistoryEntry { timestamp, container_id, stream, line } — Uma linha d
 struct LogExecution { container_ids, deployment_id, image, started_at, ended_at, lines, bytes, current, partial, outcome } — Uma execução (um container) com log guardado: resposta de `LogsExecutions`.
 struct BuildLogLine { stream, line, timestamp }
 
+### luau_types.rs — Os tipos Luau da API (`rustploy-gui/views/scripts/types/protocol.luau`), gerados do esquema JSON…
+fn generate() -> String — O arquivo Luau inteiro, determinístico (definições em ordem alfabética).
+fn tagged_fields(list, level) -> Option<String> — Um enum do serde na forma externa (`{ Git = … }`, `"Unidade"`) como o lado da leitura o usa: as…
+fn response_fields(response) -> String — `ResponseFields`: a `Response` como UMA tabela, cada variante um campo opcional (`Projects: {…
+fn type_name(name) -> String — O nome do `$ref` (`#/definitions/ServiceSpec`) como nome de tipo Luau.
+fn indent(level) -> String
+fn luau_of(schema, level) -> String
+fn union(parts) -> String — Uma união, sem repetir e com `T?` quando um dos lados é `nil`.
+fn luau_of_object(object, level) -> String
+fn luau_table(object, level) -> String — Uma tabela: os campos declarados, ou `{ [string]: T }` para um mapa.
+(2 testes)
+
 ### mod.rs — Protocolo da API: `Command` (o que o cliente pede), `Response` e `Event` (o que o SSE entrega).
 
 ### response.rs — `Response`: a resposta a cada `Command`.

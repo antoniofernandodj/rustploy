@@ -416,5 +416,9 @@ help: ## Lista todos os targets disponíveis
 	@echo ""
 
 .PHONY: check-gui
-check-gui: ## luau-lsp, ctx.d.luau em dia e nenhum achado novo do glacier check
+check-gui: ## luau-lsp, ctx.d.luau em dia, nenhum achado novo do glacier check e any que só desce
 	tools/check-gui.sh
+
+.PHONY: luau-types
+luau-types: ## Regrava rustploy-gui/views/scripts/types/protocol.luau a partir dos tipos do daemon
+	cd rustploy-daemon && RUSTPLOY_WRITE_LUAU_TYPES=1 cargo test -p rustploy --features schema --bin rustployd luau_types

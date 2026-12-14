@@ -10,9 +10,10 @@
 function on_back() — Ganchos que o motor chama pelo nome global (não por comando de ViewModel).
 
 ### ctx.d.luau — GERADO POR `glacier check --tipos` — não edite à mão: a próxima geração apaga.
+types: ComponentsAcceptLinksToggleVm, ComponentsAddEnvFormVm, ComponentsAddSecretFormVm, ComponentsDotenvEditorVm, ComponentsEnvRowVm, ComponentsExportActionsVm, ComponentsFilterFlagVm, ComponentsInfraMovePickerVm, ComponentsJobCardVm, ComponentsJobDescriptionVm, ComponentsJobEnvPanelVm, ComponentsJobFormVm, ComponentsJobTitleVm, ComponentsManualCommandVm, ComponentsMoveTargetPickerVm, ComponentsNewJobEnvAddVm, ComponentsNewJobEnvRowVm, ComponentsNewProjectFieldsVm, ComponentsProjectCardVm, ComponentsProjectDescriptionVm, ComponentsProjectTitleVm, ComponentsPruneBarVm, ComponentsRegistryTokenStepsVm, ComponentsRunningCardVm, ComponentsSecretNameVm, ComponentsServiceCardVm, ComponentsServiceDescriptionVm, ComponentsServiceTitleVm, ComponentsTableLinkVm, ComponentsTemplateSearchVm, ComponentsTopSearchVm, ComponentsWarmToggleVm, ComponentsWebhookUrlVm, HomeAdoptVolumeVm, HomeDeployEngineExecutandoVm, HomeDeployEngineFilaVm, HomeDeployEngineHistoricoVm, HomeDeployEngineVm, HomeInfraVm, HomeIngressVm, HomeMonitoringVm, HomeRouteEditorVm, HomeRouteRuleVm, HomeRunningVm, HomeRuntimeContainersVm, HomeRuntimeImagesVm, HomeRuntimeNetworksVm, HomeRuntimeRegistryVm, HomeRuntimeRetentionFormVm, HomeRuntimeVm, HomeRuntimeVolumesVm, HomeSchedulesVm, HomeSettingsBackupsVm, HomeSettingsGitVm, HomeSettingsGitsyncFormVm, HomeSettingsGitsyncVm, HomeSettingsLanguageVm, HomeSettingsMaintenanceVm, HomeSettingsRecoverFormVm, HomeSettingsRecoverVm, HomeSettingsRecoveryFileFormVm, HomeSettingsRecoverykeyVm, HomeSettingsUpdatesVm, HomeSettingsVm, HomeSettingsWebFormVm, HomeSettingsWebVm, HomeVm, HomeVolumesVm, LogWindowLogBodyVm, LoginVm, MainWindowBodyVm, NewJobWindowNewJobWizardVm, NewServiceAppFormVm, NewServiceDatabaseFormVm, NewServiceImportFormVm, NewServiceTemplateFormVm, NewServiceTemplateVarVm, NewServiceVm, ServiceAccessVm, ServiceAdvancedVm, ServiceBackupPolicyVm, ServiceConnectionVm, ServiceDadosVm, ServiceDatabasesVm, ServiceDeploymentsVm, ServiceDomainsVm, ServiceEditSharedDatabaseVm, ServiceEnvironmentVm, ServiceExportDataVm, ServiceExportWindowExportBodyVm, ServiceGeneralVm, ServiceHealthcheckVm, ServiceInfraGrantVm, ServiceJobsVm, ServiceLinksVm, ServiceLogsVm, ServiceMigrarVm, ServiceNewSharedDatabaseVm, ServicePickAndAddVm, ServiceRuntimeVm, ServiceVm, ServiceVolumeAttachVm, ServicesReorderWindowReorderBodyVm, ShellDeploymentsVm, ShellDestroyEnvironmentVm, ShellJobVm, ShellNewEnvironmentVm, ShellProjectDatabasesVm, ShellProjectEnvVm, ShellProjectEnvironmentsVm, ShellProjectJobsVm, ShellProjectSecretsVm, ShellProjectServicesVm, ShellProjectsVm, ShellVm
 
 ### glacier.d.luau — Definições dos globais que o motor glacier-ui injeta no interpretador Luau em runtime (não existem…
-types: FetchResult, StreamHandle, Viewport, FetchProgress, AbortController, HttpResponse, HttpRequest, HttpError, HttpOptions, HttpRequestSpec, HttpClient, Timer, ZipEntry, StreamOptions, DateDelta, AppUpdateInfo, AppUpdatePlan
+types: FetchResult, StreamHandle, Viewport, FetchProgress, AbortController, HttpResponse, HttpRequest, HttpError, HttpOptions, HttpRequestSpec, HttpClient, Timer, ZipEntry, StreamOptions, DateDelta, AppUpdateInfo, AppUpdatePlan, Store
 
 ## rustploy-gui/views/scripts/domain/
 
@@ -27,20 +28,15 @@ function M.hint(url, key) — - Dica `host:porta · cnVzdH…TjQ=` de a qual ser
 ### backup_destination.luau — o destino S3 dos backups de dados: o que se digita vira o `BackupDestination` do protocolo e as…
 function M.draft(form) — O formato do `BackupDestination` do protocolo.
 function M.get(api) — O destino gravado (sem a chave secreta) ou o erro.
-function M.set(api, form)
 function M.test(api, form) — Grava, lê e apaga um objeto pequeno no S3, com o que está na tela.
 function M.clear(api)
 types: Form
 
-### deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (ok, resposta), sem store, toast nem diálogo.
-function M.cancel(api, deployment_id) — O daemon remove da fila (ou interrompe, se já começou) e devolve o serviço ao repouso.
-function M.promote(api, deployment_id)
-function M.reorder(api, order) — `order` é a lista de deployment_ids na nova ordem.
-function M.set_paused(api, paused)
+### deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (resposta, nil) ou (nil, erro), sem store, toast…
 
 ### git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
 function M.label(kind) — O nome do provedor para o usuário.
-function M.create_command(form) — O comando de criação ou, no lugar dele, o motivo de o formulário não servir.
+function M.create_command(form)
 function M.connect(api, form) — Cria a conta e, no OAuth, pede a URL de autorização (o Luau não abre o navegador: a tela abre a…
 types: Form, Result
 
@@ -54,11 +50,11 @@ function M.set_items(list) — A lista achatada do último InfraList (quem a bus
 function M.items()
 function M.products()
 local projects()
+local services()
 function M.project_name(project_id)
 function M.item_by_id(service_id)
 function M.in_use(item) — Os serviços no ar que usam o item, em qualquer projeto.
 function M.is_infra(service_id) — Se o serviço é da infra, pelo que já está na memória (sem esperar o daemon).
-function M.plan(api, service_id) — Ações: devolvem (ok, resposta); quem chama avisa o usuário.
 function M.adopt(api, service_id)
 function M.release(api, service_id)
 function M.remove(api, resource_id)
@@ -73,13 +69,7 @@ function M.set_key(position, key) — - Muda a linha sem republicar a lista (o c
 function M.set_value(position, value)
 function M.vars() — - Como o JobCreate quer; chave vazia sai.
 
-### jobs_api.luau — a conversa com a API dos jobs: devolve (ok, resposta), sem store, toast nem diálogo.
-function M.run_now(api, job_id)
-function M.cancel_run(api, job_run_id)
-function M.set_enabled(api, job, enabled) — `JobUpdate` substitui o registro inteiro: reenvia o job como está, só com `enabled` trocado.
-function M.delete(api, job_id)
-function M.warm(api, job_id, force) — Devolve (ok, já_quente_ou_erro): `force` refaz o build sem cache.
-function M.run_logs(api, job_run_id) — As linhas de log já gravadas de uma execução (vazio se a API recusar).
+### jobs_api.luau — a conversa com a API dos jobs: devolve (resposta, nil) ou (nil, erro), sem store, toast nem diálogo.
 
 ### managed_database.luau — os databases gerenciados que um projeto usa: monta os comandos de criar e atualizar e fala com a…
 local options(form)
@@ -98,18 +88,14 @@ local u32_at(bytes, at) — - `u32` little-endian que começa no byte `at` (1-ba
 function M.decode(bytes) — - Lê e confere o arquivo.
 types: Kit
 
-### registry_api.luau — a conversa com a API do registry embutido: devolve (ok, resposta), sem store, toast nem diálogo.
-function M.tag_list(api, repo)
-function M.tag_delete(api, repo, tag)
-function M.repo_delete(api, repo)
+### registry_api.luau — a conversa com a API do registry embutido: devolve (resposta, nil) ou (nil, erro), sem store, toast…
 function M.gc(api)
 function M.token_list(api)
-function M.token_revoke(api, name)
-function M.token_create(api, name, scope)
 
 ### routes_store.luau — o Model das rotas próprias (tela Ingress): as rotas do último RouteList, as linhas de caminho do…
 local trim(text)
 local blank_rule(path_prefix)
+local services_of(snap)
 local service_name(snap, service_id)
 function M.project_options(snap)
 function M.service_options(snap, project_id)
@@ -123,28 +109,18 @@ function M.reset_rule_services() — Trocar de projeto zera o serviço de cada l
 function M.rule_add()
 function M.rule_remove(index_text) — Remove a linha `index_text` (sempre sobra ao menos uma); devolve se removeu.
 function M.rule_at(index_text)
-function M.set_rule(index_text, field_name, value)
-local is_true(value)
 function M.build_route(form) — Monta a rota a gravar a partir do formulário (o estado do VM do editor).
-function M.save(api, route)
-function M.delete(api, route_id)
+function M.save(api, route) — Devolve o erro (ou nil se gravou).
+function M.delete(api, route_id) — Devolve o erro (ou nil se apagou).
+types: RuleRow, Option, Form
 
 ### runtime_api.luau — a conversa com a API do runtime (containers, imagens, volumes e redes do host): limpeza em lote e…
-function M.prune_containers(api)
-function M.prune_images(api, all)
-function M.prune_volumes(api, all)
 function M.prune_networks(api)
-function M.remove_container(api, id)
-function M.stop_container(api, id) — Para um container ÓRFÃO ("removido no git"): o daemon recusa o que ainda pertence a um serviço do…
-function M.remove_image(api, id)
-function M.remove_volume(api, name)
-function M.remove_network(api, id)
 
 ### runtime_cleanup.luau — a configuração da limpeza automática do Docker: da `RuntimeCleanupConfig` do daemon para os campos…
 function M.form(config)
 local recurrence(form)
 local retention_hours(value) — Horas de retenção do formulário → inteiro >= 0; vazio ou inválido volta ao padrão (168 = uma…
-function M.config(form, last_run_at) — A `RuntimeCleanupConfig` do protocolo.
 function M.any_selected(form) — Algum recurso marcado para limpar (o "Executar agora" exige).
 types: Form
 
@@ -165,14 +141,11 @@ function M.apply(spec, form)
 types: Form
 
 ### service_spec.luau — o spec de um serviço: o que fala com a API (ServiceGet → muta → ServiceUpdate) e o que transforma…
-function M.materialize_domains(spec) — Move o domínio legado (domain/tls_enabled) para a lista `domains`.
-function M.put_domain(spec, route) — Acrescenta a rota; o mesmo domínio edita a que existe.
+function M.from_prop(raw) — O `spec` que chega numa prop `type = object` de ViewModel.
 function M.remove_domain(spec, domain)
-function M.materialize_tcp_ports(spec) — Mesmo idioma de `materialize_domains`: move o `host_port` legado para a lista.
 function M.parse_port(text) — Porta válida (1..65535) ou nil.
 function M.host_port_problem(text) — O que há de errado com o texto de uma porta do formulário (vazio vale).
 function M.container_port_problem(text)
-function M.put_tcp_port(spec, route) — Acrescenta a porta; a mesma porta do host (manual) edita a que existe.
 function M.remove_tcp_port(spec, host_port)
 
 ### service_volume.luau — montar um volume num serviço: valida o que se digitou e fala com a API.
@@ -186,6 +159,7 @@ function M.bump()
 
 ### screen_stores.luau — o estado que stream e handlers gravam e as telas leem, agrupado por quem lê (`app_store` do…
 function M.publish_state_git(values) — O que `presentation/state_git.context` devolve, espalhado pelos dois stores.
+function M.of(...) — A lista de stores de um ViewModel: `store = Stores.of(Stores.a, Stores.b)`.
 
 ### state.luau — estado mutável compartilhado entre todos os handlers/*.luau (mesmo interpretador, mesma tabela…
 local new_session()
@@ -236,6 +210,7 @@ local kind_label(kind) — Rótulo amigável do tipo de provedor a partir do enu
 function M.git_providers(providers)
 function M.git_repos(repositories)
 function M.git_branches(branches)
+types: GitRepoRow, GitBranchRow
 
 ### infra_view.luau — o que a tela Infra lê dos stores, derivado do Model (domain/infra_store): cartões por categoria…
 local projects()
@@ -258,8 +233,9 @@ function M.runs(runs) — Histórico de execuções (`Command::JobRunHistory`) �
 
 ### registry.luau — formata repositórios/tags do registry OCI embutido pra exibição na sub-aba Runtime > Registry.
 function M.repos(repositories, term) — Lista de repositórios (filtrada pela busca global, como runtime_images etc.).
-function M.tags(tags) — Tags de UM repositório (sem filtro de busca — lista pequena, buscada sob demanda ao abrir o…
+function M.tags(tags)
 function M.tokens(tokens) — Tokens de acesso (Basic auth) — sem filtro de busca (lista tipicamente pequena, buscada uma vez ao…
+types: RegistryTagRow
 
 ### registry_view.luau — a lista de tokens do registry no store `registry` (`registry_tokens`, `registry_tokens_count`).
 function M.refresh_tokens()
@@ -376,3 +352,11 @@ function M.seed(store, fields) — Grava o padrão de cada campo do store na cha
 ### hour_minute.luau — "HH:MM" ↔ hora e minuto, saturando na faixa válida.
 function M.hour_minute_join(hour, minute) — (hour, minute) -> "HH:MM".
 function M.hour_minute_split(hour_minute_text) — "HH:MM" -> hour, minute (números).
+
+## rustploy-gui/views/scripts/types/
+
+### protocol.luau — GERADO pelo daemon (src/protocol/luau_types.rs) a partir do esquema de `Command`, `Response` e…
+types: ActiveDeployInfo, ArchiveSource, BackupDestination, BackupDestinationView, BackupEntry, BackupPolicy, BackupRun, BuildLogLine, Command, ComposeSource, ContainerMetricsPoint, DaemonStatus, DashboardCheck, DashboardProject, DashboardService, DataPart, DeployBatchItem, DeployBatchStatus, DeployEngineSummary, DeployState, Deployment, DeploymentSummary, DomainRoute, EnvComment, EnvVar, EnvVarValue, EnvironmentComparison, EnvironmentOf, EnvironmentServicePair, EnvironmentSummary, Event, GitAccount, GitAuthMode, GitBranch, GitProvider, GitProviderKind, GitRepo, GitSource, Healthcheck, HealthcheckKind, ImportWarning, InfraAdoptPlan, InfraCategory, InfraDeliveredEnv, InfraFile, InfraItem, InfraResource, InfraResourceKind, IngressDomainRoute, IngressPortRoute, IngressSnapshot, Job, JobGitSource, JobRun, JobSummary, JobWarmStatus, LinkResource, LogEntry, LogExecution, LogHistoryEntry, LogStream, ManagedContainer, ManagedDatabase, ManagedDatabaseCreateReq, ManagedDatabaseUpdateReq, Migration, MigrationStartReq, MigrationStep, PathRule, PlaintextFinding, PlanVar, PortSuggestion, Project, ProjectEnvChoice, ProjectEnvState, ProjectEnvStatus, QueueItemKind, RecoverService, Recurrence, RegistryRepoInfo, RegistryRetentionConfig, RegistryStatusInfo, RegistryTagInfo, RegistryTokenInfo, Release, ReleaseChange, ReleaseDiff, ReleaseImageStatus, ResourceLimits, Response, Route, RouteAction, RouteBasicAuth, RuntimeCleanupConfig, RuntimeCleanupLastRun, RuntimeCleanupResourceResult, RuntimeContainerInfo, RuntimeImageInfo, RuntimeNetworkInfo, RuntimeVolumeInfo, SecretKind, SecretMoveOp, SecretOnExists, ServerRecoverInfo, Service, ServiceBackups, ServiceDataPlan, ServiceExportPlan, ServiceImportReport, ServiceImportReq, ServiceLink, ServiceSource, ServiceSpec, ServiceStatus, ServiceWarmStatus, SharedAccess, SharedServerConfig, StateGitCommit, StateGitRejected, StateGitRemoved, StateGitResolveChoice, StateGitStatus, StateTransition, SystemMetricsPoint, TcpPortRoute, UpdateInfo, UpdateProgress, UpdateStage, VolumeInfo, VolumeMount, VolumeMountUse, WarmAfterCleanupTarget, WarmAfterCleanupTargets, WarmTargetKind, WizardCreateReq, ResponseFields
+
+### snapshot.luau — o snapshot do painel (`Command::Snapshot` e o SSE), com os tipos gerados do daemon…
+types: SnapshotProject, SnapshotServiceRecord, SnapshotService, Snapshot

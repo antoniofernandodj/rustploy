@@ -12,20 +12,16 @@ servidores provaram na prática desde então (Chiquitos, Itemize e Itemize dev r
 Os planos concluídos foram para `docs/arquivo/`; o que eles ainda tinham por fazer e fazia sentido entrou aqui.
 Em `docs/` ficaram só os guias de referência e os planos que ainda não terminaram.
 
-- [ ] **GUI: tipos de ponta a ponta e ViewModel nas demais telas** (começando pelos serviços). Plano em
-  `docs/plano-tipagem-viewmodel-sintaxe.md`: F0, F1.1 e F1.2 saíram na v0.1.127. Próximo: F1.3–F1.5 (motor; a F1.5
-  pede o seu aval) ou F2 (tipar props e stores).
-- [ ] **GUI: tirar o `any` do Luau, a começar pelo `require`.** Visto em 2026-12-14: todo `require` entre módulos do
-  app vira `any` no `luau-lsp analyze` do `make check-gui` (nem `local n: number = require("./q")`, com `q` devolvendo
-  `{ x = 1 }`, dá erro), então o `--!strict` só confere o que acontece dentro de cada arquivo. Por ordem:
-  (1) fazer o `luau-lsp` resolver os `require` relativos (suspeitos: modo de require/plataforma "roblox" padrão na
-  configuração, ou a forma `"../../scripts/..."`), conferindo com essa mesma sonda; esperar uma leva de erros que
-  estavam escondidos e tratá-la como plano em fases; (2) no glacier, `app_store<T>` devolver `Store<T>` (os campos
-  dos padrões, só leitura, mais `set`/`reset`) em vez de `any`, e dar tipo de lista aos padrões `json.array({})`;
-  (3) gerar o tipo do `vm` de cada ViewModel a partir do `state`/`store` (como o `ctx.d.luau` já é gerado);
-  (4) tipar as respostas do daemon a partir do protocolo, com o JSON decodificado entrando como `unknown`. Hoje são
-  796 `any` escritos em 146 arquivos `.luau`, mais 41 no `glacier.d.luau`. É o F2 do item acima, com o `require` na
-  frente.
+- [ ] **GUI: o resto do `any` (handlers e apresentação) e o `rpc` cru.** `domain/` e ViewModels estão sem `any` desde
+  2026-12-14 (`docs/plano-tipagem-viewmodel-sintaxe.md`, "Entrega de 2026-12-14"); a contagem por pasta só desce
+  (`tools/luau-any.baseline`). Faltam `handlers` (103), `presentation` (125), `infra` (23) e `support` (13). Caminho:
+  trocar `api:rpc`/`rpc_checked` por `api:fetch` (tipado pelo `types/protocol.luau`) em cada chamador e, em
+  `presentation/types.luau`, os tipos escritos à mão pelos gerados; no fim, `rpc` devolver `unknown`.
+- [ ] **GUI: dividir `handlers/shell/stream.luau` (1.001 linhas) e `handlers/jobs/job_env_core.luau` (687).** Meta do
+  plano de tipagem: nenhum handler acima de 600 linhas. O `stream` aplica cada seção do snapshot num store; dá para
+  separar por seção (serviços, runtime, jobs, estado do git).
+- [ ] **GUI: medir uma tela grande com ViewModel no renderizador de software** (F4.3 do plano de tipagem): abrir o
+  serviço com muitas variáveis no Xvfb contra um daemon de teste e comparar o tempo de quadro com o de antes.
 - [ ] **Podman e Docker no mesmo servidor: nenhum contêiner sai para a internet.** Visto no itemize-ms em 2026-12-01:
   o Docker (sobra de antes da migração para o Podman) seguia ativo e punha `-P FORWARD DROP` no iptables; o tráfego de
   saída das redes `rp_net_*` do Podman era descartado (o TDO não alcançava o Flow; SMTP e SEFAZ também não sairiam).

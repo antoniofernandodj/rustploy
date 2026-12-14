@@ -22,13 +22,46 @@ done
 
 echo "==> luau-lsp analyze"
 # shellcheck disable=SC2046
-luau-lsp analyze --base-luaurc=.luaurc \
+luau-lsp analyze --platform=standard --base-luaurc=.luaurc \
     --definitions=views/scripts/glacier.d.luau \
     --definitions=views/scripts/ctx.d.luau \
     $(find views -name '*.luau' ! -name '*.d.luau' | sort)
 
-echo "==> glacier check --tipos-check"
-glacier check --tipos-check >/dev/null
+echo "==> glacier check --tipos-check + ViewModels escritos no .gv"
+# `--vm-inline`: o `viewmodel { … }` de dentro do `.gv` vira `.luau` (mesmas
+# linhas, `require` relativo reapontado) para o luau-lsp conferir também.
+inline=$(mktemp -d)
+glacier check --tipos-check --vm-inline "$inline" >/dev/null
+# shellcheck disable=SC2046
+luau-lsp analyze --platform=standard --base-luaurc=.luaurc \
+    --definitions=views/scripts/glacier.d.luau \
+    --definitions=views/scripts/ctx.d.luau \
+    $(find "$inline" -name '*.luau' | sort)
+rm -rf "$inline"
+
+echo "==> any no Luau (só pode descer; docs/plano-tipagem-viewmodel-sintaxe.md, F3.3)"
+# Por pasta, para a regressão apontar onde. `types/` é gerado e não entra.
+any_count() {
+    find "$@" -name '*.luau' ! -name '*.d.luau' ! -path '*/scripts/types/*' \
+        -exec grep -ow any {} + 2>/dev/null | wc -l
+}
+any_now=$(printf 'domain %s\ninfra %s\nhandlers %s\npresentation %s\nsupport %s\nviewmodels %s\n' \
+    "$(any_count views/scripts/domain)" "$(any_count views/scripts/infra)" \
+    "$(any_count views/scripts/handlers)" "$(any_count views/scripts/presentation)" \
+    "$(any_count views/scripts/support)" \
+    "$(find views -name '*.vm.luau' -exec grep -ow any {} + | wc -l)")
+any_baseline="$root/tools/luau-any.baseline"
+if [ "${1:-}" = "--update" ]; then
+    printf '%s\n' "$any_now" >"$any_baseline"
+else
+    echo "$any_now" | while read -r area count; do
+        limit=$(awk -v a="$area" '$1 == a { print $2 }' "$any_baseline")
+        if [ "$count" -gt "${limit:-0}" ]; then
+            echo "any em $area subiu: $count (limite ${limit:-0}); tipe em vez de any"
+            exit 1
+        fi
+    done
+fi
 
 echo "==> glacier check --sem-ctx (só achado novo falha)"
 found=$(mktemp)

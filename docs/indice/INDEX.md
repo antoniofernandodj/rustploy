@@ -26,7 +26,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.184.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.184.0/`:
+`glacier-ui` 0.185.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.185.0/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -596,6 +596,7 @@
 - event.rs — `Event`: o que o SSE entrega ao cliente.
 - legacy.rs — Os nomes `Docker*` de antes de a seção virar **Runtime**: clientes já instalados e agentes…
 - logs.rs — Linhas de log: stream de origem e entradas de container/build.
+- luau_types.rs — Os tipos Luau da API (`rustploy-gui/views/scripts/types/protocol.luau`), gerados do esquema JSON…
 - mod.rs — Protocolo da API: `Command` (o que o cliente pede), `Response` e `Event` (o que o SSE entrega).
 - response.rs — `Response`: a resposta a cada `Command`.
 
@@ -977,6 +978,7 @@
 ### rustploy-gui/ → gui.md
 - .gitignore
 - .luaurc
+- .styluaignore
 - Cargo.lock
 - Cargo.toml — Rustploy — desktop client (glacier-ui) for the Rustploy PaaS daemon
 - README.md — rustploy-gui por dentro
@@ -1081,6 +1083,7 @@
 
 ### rustploy-gui/tests/models/ → gui.md
 - jobs_api.test.luau — O Model de jobs (views/scripts/domain/jobs_api.luau): o comando certo na API, sem store.
+- routes_store.test.luau — O Model das rotas próprias (views/scripts/domain/routes_store.luau): do `Route` do protocolo ao…
 - service_spec.test.luau — domain/service_spec.luau: o que muda no spec ao mexer em domínios e portas.
 
 ### rustploy-gui/tests/tela/ → gui.md
@@ -1494,16 +1497,16 @@
 ### rustploy-gui/views/scripts/domain/ → gui-scripts.md
 - access_key.luau — o token de conexão: endereço do daemon + token da API numa string só, para o login ter um campo.
 - backup_destination.luau — o destino S3 dos backups de dados: o que se digita vira o `BackupDestination` do protocolo e as…
-- deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (ok, resposta), sem store, toast nem diálogo.
+- deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (resposta, nil) ou (nil, erro), sem store, toast…
 - git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
 - healthcheck.luau — o healthcheck de um serviço: do spec para os campos do formulário (texto) e dos campos de volta…
 - infra_store.luau — o Model da tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o servidor…
 - job_draft_env.luau — As variáveis do job NOVO: o job ainda não existe, então ficam nesta lista e vão no próprio…
-- jobs_api.luau — a conversa com a API dos jobs: devolve (ok, resposta), sem store, toast nem diálogo.
+- jobs_api.luau — a conversa com a API dos jobs: devolve (resposta, nil) ou (nil, erro), sem store, toast nem diálogo.
 - managed_database.luau — os databases gerenciados que um projeto usa: monta os comandos de criar e atualizar e fala com a…
 - migration.luau — iniciar a migração de um banco para um servidor compartilhado.
 - recovery_kit.luau — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
-- registry_api.luau — a conversa com a API do registry embutido: devolve (ok, resposta), sem store, toast nem diálogo.
+- registry_api.luau — a conversa com a API do registry embutido: devolve (resposta, nil) ou (nil, erro), sem store, toast…
 - routes_store.luau — o Model das rotas próprias (tela Ingress): as rotas do último RouteList, as linhas de caminho do…
 - runtime_api.luau — a conversa com a API do runtime (containers, imagens, volumes e redes do host): limpeza em lote e…
 - runtime_cleanup.luau — a configuração da limpeza automática do Docker: da `RuntimeCleanupConfig` do daemon para os campos…
@@ -1511,6 +1514,9 @@
 - service_runtime.luau — o que a aba Avançado edita no serviço: réplicas, comando de execução, autostart e auto-deploy pelo…
 - service_spec.luau — o spec de um serviço: o que fala com a API (ServiceGet → muta → ServiceUpdate) e o que transforma…
 - service_volume.luau — montar um volume num serviço: valida o que se digitou e fala com a API.
+
+### rustploy-gui/views/scripts/handlers/ → gui-handlers.md
+- env_owner.luau — Quem guarda as variáveis e os secrets de cada escopo (projeto, serviço, job).
 
 ### rustploy-gui/views/scripts/handlers/jobs/ → gui-handlers.md
 - job_config.luau — o formulário de configuração de um job (fonte, main service, recorrência).
@@ -1602,6 +1608,10 @@
 - filters.luau — Filtros das listas (Runtime e Volumes).
 - helpers.luau — utilitários puros compartilhados pelos handlers_*.luau (sem estado, sem I/O).
 - hour_minute.luau — "HH:MM" ↔ hora e minuto, saturando na faixa válida.
+
+### rustploy-gui/views/scripts/types/ → gui-scripts.md
+- protocol.luau — GERADO pelo daemon (src/protocol/luau_types.rs) a partir do esquema de `Command`, `Response` e…
+- snapshot.luau — o snapshot do painel (`Command::Snapshot` e o SSE), com os tipos gerados do daemon…
 
 ### rustploy-gui/views/service/ → gui-views.md
 - service.component.gv — Detalhe de um serviço: cabeçalho com ações (deploy, stop, reload) e as abas General (fonte)…
@@ -1859,6 +1869,7 @@
 ### tools/
 - check-gui.sh
 - glacier-check.baseline
+- luau-any.baseline
 - sign-release.sh
 
 ### tools/indexer/

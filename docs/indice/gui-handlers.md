@@ -4,6 +4,13 @@
 > `grep -n "nome" <dir><arquivo>` dá a linha. Cada item: `nome(params) — doc`.
 > Luau: `function x(a)` = global (handler que o `.gv` chama pelo nome), `local x(a)` = privada, `function M.x(a)` = exportada pelo módulo.
 
+## rustploy-gui/views/scripts/handlers/
+
+### env_owner.luau — Quem guarda as variáveis e os secrets de cada escopo (projeto, serviço, job).
+function M.add_secret(scope, name, value)
+function M.import_text(scope, text)
+function M.cancel_text(scope)
+
 ## rustploy-gui/views/scripts/handlers/jobs/
 
 ### job_config.luau — o formulário de configuração de um job (fonte, main service, recorrência).
@@ -22,7 +29,6 @@ function Core.cancel_text()
 function Core.import_text(text)
 function Core.reorder(reorder_json) — Reordena (arraste): `reorder_json` é um JSON array de keys na nova ordem (linhas `__c<idx>` são…
 function Core.secret_name_change(name, value)
-local job_move(op, name, done_message)
 function Core.env_to_secret(key) — 🔒 numa variável em claro: o valor passa a ser guardado cifrado.
 function Core.secret_to_env(name) — 🔓: volta a ser variável em claro (o valor deixa de ser cifrado).
 function Core.env_to_project(key) — ↑ variável em claro do job → variável do projeto.
@@ -68,7 +74,7 @@ local raw_rows(scope) — As linhas cruas do escopo (as de format.env_json_with_
 function M.row(scope, key) — A linha crua da variável `key` (nil se ela não existe mais).
 function M.publish(scope, rows_json) — Publica a lista do escopo no store: as linhas cruas e a lista de secrets do select.
 function M.set_secret_options(scope, options) — Os secrets que uma variável do escopo pode usar ({name, label}); republica a lista.
-types: Draft
+types: Row, Draft
 
 ### environments.luau — aba Ambientes do projeto (shell/project_environments.component.gv).
 function M.open_project_record()
@@ -95,10 +101,10 @@ local project_edit_save()
 local project_edit_schedule()
 local project_title_change(value) — on_change do nome (título do cabeçalho).
 function M.project_description_change(value) — on_change da descrição (subtítulo do cabeçalho).
-function M.with_project_env(mutate)
 local cancel_env_text()
 local import_env_text(text)
 function M.service_stop_id(service_id)
+types: ProjectEnvRecord
 
 ### secret_rows.luau — o NOME do secret editável no lugar, nas listas de secrets do projeto…
 local draft_id(scope, name)
