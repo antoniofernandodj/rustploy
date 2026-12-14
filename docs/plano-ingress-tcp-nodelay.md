@@ -1,6 +1,6 @@
 # Plano: respostas sem o atraso de ~50 ms no ingress (`TCP_NODELAY`)
 
-> Estado: **implementado** (2026-12-14), daemon 0.1.104. Só o daemon muda: protocolo, dados, GUI e webui
+> Estado: **implementado, publicado e medido em produção** (2026-12-14), daemon 0.1.104 (release v0.1.141). Só o daemon muda: protocolo, dados, GUI e webui
 > ficam como estavam.
 
 ## O problema, visto de fora
@@ -94,5 +94,19 @@ vai para o log em `debug`.
 
 ## Resultado no chiquitos
 
-Pendente: o chiquitos é produção e só o dono o atualiza. Depois da atualização, repetir as 3000
-requisições sequenciais com keep-alive e anotar aqui a distribuição nova.
+Medido em 2026-12-14, logo depois de o dono atualizar o chiquitos para o daemon 0.1.104, com o mesmo
+roteiro e da mesma máquina da medição de antes (`https://rustploy.chiquitos.tech:20004/`, serviço `teste`):
+
+| 3000 sequenciais, mesma conexão | 0.1.103 | 0.1.104 |
+|---|---|---|
+| média | 28,0 ms | **14,2 ms** |
+| p50 | 14,4 ms | 13,7 ms |
+| p90 | 67,2 ms | **16,1 ms** |
+| p95 | 69,0 ms | **16,9 ms** |
+| p99 | 73,1 ms | **19,2 ms** |
+| faixa 60–79 ms | 774 (26%) | **0** |
+
+O atraso fixo de ~50 ms sumiu. Também melhorou a conexão nova a cada requisição (TCP + TLS a cada vez, 1000
+sequenciais): p50 de 144 ms para **94 ms**, p95 de 164 ms para 112 ms, porque o aperto de mão TLS também manda
+pedaços pequenos seguidos. O teste paralelo (500 requisições, 50 simultâneas) continua perdendo ~30 conexões
+de fora, como esperado: isso acontece antes do servidor (ver "O que a investigação descartou").
