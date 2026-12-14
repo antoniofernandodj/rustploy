@@ -2474,3 +2474,34 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   instalado nesta máquina (`ApplyAppUpdate` pelo agente recusado: `allow_agent_apply` desligado); Windows.
 - **Atualizar com dados:** seguro. Daemon, protocolo e dados não mudam; os servidores não precisam ser atualizados
   por causa desta versão.
+
+## v0.1.138 (2026-12-14): stores gravam só por `Stores.x.set` (app 0.1.128, glacier-ui 0.184)
+
+- **Entrou:** no app, o módulo de stores passou a se chamar `Stores` (era `Screens`). Toda gravação
+  agora é explícita: `Stores.x.set { … }`, ou `Stores.x.set("campo", v)` quando `v` pode ser `nil`, e
+  `.reset()`. No glacier-ui 0.184.0 (glacier-cli 0.38.0), `Stores.x.campo = v` e `Store:set(…)` passam
+  a ser erro, e o módulo é devolvido congelado. O plano está em
+  `docs/plano-app-store-gravacao-explicita.md`. Só o app muda; o daemon continua 0.1.103.
+- **Achado no smoke:** o script de conversão não reconhecia o `+=`. Em `stream.luau`, isso
+  abortava todo snapshot e o painel ficava em "Loading data…" para sempre. O mesmo acontecia em
+  `recover.luau`. Os 589 testes Luau passavam, porque nenhum passa por esses caminhos. Os dois
+  foram corrigidos e ganharam testes que falham no código antigo. Depois de uma conversão mecânica,
+  o passeio pelas telas é obrigatório.
+- **Verificado:**
+  - glacier-ui: `cargo test --workspace` verde, com 5 testes novos de `app_store`.
+  - Rustploy: `make lint` e `make test`; `glacier test` 591/0; `make check-gui` (24 achados antigos).
+  - Smoke no Xvfb contra daemon isolado: login, as 12 telas da barra, projeto com as 6 abas, job com as
+    4 abas, as 9 abas de Settings, as 5 do Runtime (listas preenchidas, que dependem do `snap_rev`
+    corrigido) e Disconnect, sem nenhum erro no log.
+  - CI sem tag verde; release assinada (9 arquivos); `sha256sum -c` e `minisign -V` nos 4 pacotes.
+  - `install.sh` e `-- gui` num `debian:12` limpo instalaram `rustployd 0.1.103-1` e
+    `rustploy-gui 0.1.128-1`.
+  - `install.ps1` no Linux até o SHA-256 (precisa de `-e LOCALAPPDATA=… -e TEMP=…`, que o
+    contêiner não define).
+  - Docs: build com 941 páginas e 0 links quebrados; deploy feito.
+- **Não verificado:** telas que exigem serviço de verdade (a bancada não tem serviço; o `+=` nelas teria
+  sido achado pela busca, que hoje volta vazia); o app instalado nesta máquina (`ApplyAppUpdate` pelo
+  agente recusado: `allow_agent_apply` desligado); Windows.
+- **Atualizar com dados:** seguro. Daemon, protocolo e dados não mudam; os servidores não precisam ser
+  atualizados por causa desta versão. Voltar o app para a 0.1.127 também é seguro: os stores vivem só
+  na memória da janela.
