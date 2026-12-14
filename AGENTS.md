@@ -508,9 +508,12 @@ cd rustploy-gui && luau-lsp analyze --base-luaurc=.luaurc \
 
 **O app não usa o `ctx` global** (desde a v0.1.136). O estado da tela mora no `state`
 do ViewModel; o que várias telas dividem (sessão, navegação, seleção, snapshot) mora
-em `app_store`, declarado em `views/scripts/infra/screen_stores.luau`: quem grava usa
-`Screens.<store>.<campo>` (campo não declarado é erro) e o ViewModel que lê declara
-`store = { ... }`. O `tools/check-gui.sh` roda `glacier check --sem-ctx` (glacier-cli
+em `app_store`, declarado em `views/scripts/infra/screen_stores.luau`. Quem grava importa o
+módulo como `Stores` e usa **só o método**: `Stores.<store>.set { campo = v, … }`, ou
+`Stores.<store>.set("campo", v)` quando `v` pode ser `nil` (na tabela um `nil` some e não
+grava nada), e `.reset()` para voltar ao padrão. `Stores.x.campo = v` é erro (glacier-ui
+0.184), e campo não declarado também; ver `docs/plano-app-store-gravacao-explicita.md`. O
+ViewModel que lê declara `store = { ... }`. O `tools/check-gui.sh` roda `glacier check --sem-ctx` (glacier-cli
 ≥ 0.37), que acusa qualquer uso de `ctx` em Luau das views e toda leitura de `.gv`
 sem dono. Desconectar usa `app_reset()` (zera tudo e faz os ViewModels rodarem o
 `init` de novo). Nos testes, leia pelo retorno do `tela:eval` e grave em
@@ -549,8 +552,8 @@ chama, como Node.js):
   não se usa): o que é da tela — o que se digita, a validação e os comandos. `glacier check` confere. Testado em
   `tests/viewmodel/` montando a tela (`tela:vm("Nome", n)`) ou `viewmodel_test("views/x/x.vm.luau")`. O topo é puro: `require` de Model e helpers;
   os handlers são pedidos **dentro** do comando.
-- Ficam em `app_store` (`Screens.*`): sessão e conexão, navegação (`Screens.navigation`: `screen`, `view`,
-  `tab`), seleção (`Screens.selection_service` etc.) e o dado de snapshot que várias telas leem. Campo de store
+- Ficam em `app_store` (`Stores.*`): sessão e conexão, navegação (`Stores.navigation`: `screen`, `view`,
+  `tab`), seleção (`Stores.selection_service` etc.) e o dado de snapshot que várias telas leem. Campo de store
   nunca é `nil`: o padrão vai na declaração (`x or padrão` não funciona, porque `""` é verdadeiro em Luau); um
   padrão `json.array({})` chega como **tabela** até alguém gravá-lo, então leia listas com `Helpers.decode_list`.
 - Depois de enviar um formulário, `vm:reset("campo", …)`: atribuir `""` deixaria o erro de vazio na tela.
@@ -643,8 +646,8 @@ aninhamento e `@theme`); o porquê de cada decisão, em
 - **A verdade vem do tipo** (glacier-ui 0.172; o `app(truthy = …)` deixou de existir):
   falso é `false`, `0`, `null`/ausente, lista ou objeto vazio e o texto `""`.
   **Todo outro texto é verdadeiro, inclusive `"false"` e `"0"`** — flag no Luau vai
-  como bool (`Screens.s.x = true`, `tostring(bool)` nunca), no `open_window{ data }` e nas
-  linhas de lista também; contador como número (`Screens.s.x_count = #rows`, comparado com
+  como bool (`Stores.s.set { x = true }`, `tostring(bool)` nunca), no `open_window{ data }` e nas
+  linhas de lista também; contador como número (`Stores.s.set { x_count = #rows }`, comparado com
   `== 0`; os que nascem `"…"` não se testam com `!@x_count`, que seria verdadeiro
   durante a carga). O padrão de uma flag vai na declaração do store, nunca
   `x or true` (um `false` gravado voltaria a ligar). No Luau, quem pode receber

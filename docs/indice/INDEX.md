@@ -26,7 +26,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.183.1 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.183.1/`:
+`glacier-ui` 0.184.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.184.0/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -83,6 +83,7 @@
 - plano-abas-variaveis-secrets-vazias.md — Abas Variáveis e Secrets do projeto vazias na GUI
 - plano-ajustes-da-recuperacao.md — Plano: ajustes da recuperação de servidor (achados no teste de 2026-11-13)
 - plano-ajustes-da-tela-do-job.md — Plano: ajustes da tela do job
+- plano-app-store-gravacao-explicita.md — Plano: gravação explícita nos `app_store` (`Stores.x.set { … }`)
 - plano-banco-compartilhado-na-tela-do-projeto.md — Banco compartilhado: o lado de quem usa vai para a tela do **projeto**
 - plano-banco-compartilhado-nas-duas-pontas.md — Banco compartilhado nas duas pontas: configurar pelo servidor **e** pelo serviço que usa
 - plano-campos-de-entrada.md — Campos de entrada do app: colar, copiar, `Tab` e o que a revisão achou

@@ -14,7 +14,7 @@ Consequência em `tests/tela/missing.test.luau`: as chaves que cada visão do sh
 snapshot (`running_count`, `host_cpu`, `docker_containers_count`…) ficam **congeladas** por visão.
 O teste prova que o *markup depende* delas; **não** prova que o stream as escreve com o mesmo
 nome. Desde que o estado mora em `app_store` (v0.1.136), um erro de digitação na escrita
-(`Screens.running.runing_count`) é erro na hora, porque o campo não foi declarado; o que este
+(`Stores.running.runing_count`) é erro na hora, porque o campo não foi declarado; o que este
 teste não pega é o stream gravar o dado certo no campo **errado** (outro campo declarado).
 
 O que o teste ainda pega: uma chave **nova** lida pelo markup que ninguém publica, e uma esperada

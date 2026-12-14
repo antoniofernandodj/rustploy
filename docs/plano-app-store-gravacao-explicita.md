@@ -1,0 +1,94 @@
+# Plano: gravação explícita nos `app_store` (`Stores.x.set { … }`)
+
+> Estado: **implementado** (2026-12-14). glacier-ui 0.184.0 / glacier-cli 0.38.0
+> publicados; rustploy-gui `629b379`. Sem release do rustploy.
+>
+> Achado na implementação: o script não enxergava store recebido por parâmetro
+> (`Helpers.seed`, `history.luau`, `routes_store.publish_*` gravavam por
+> `target[campo] = v`). Três testes pegaram o `seed`; os outros foram achados
+> procurando todo store passado como argumento. Para um caso novo desses, a
+> atribuição agora quebra na hora com a mensagem do `set`.
+
+## O problema
+
+Depois da saída do `ctx`, o estado que o stream e os handlers gravam e as telas
+leem mora em `app_store`, declarados em `rustploy-gui/views/scripts/infra/screen_stores.luau`.
+Os 143 arquivos que importam o módulo o chamam de `Screens`, e gravam assim:
+
+```lua
+Screens.new_project_fields.new_project_message = i18n.tr("criando…")
+Screens.new_project_fields.new_project_busy = true
+```
+
+Lendo a função, isso parece uma atribuição numa tabela Lua qualquer. Nada diz
+que a linha muda estado do app que outras telas estão mostrando e que faz os
+derivados recalcularem. São ~620 gravações em 88 arquivos. Além disso:
+
+- **O nome `Screens` engana**: o módulo não tem telas, tem stores, e vários
+  deles nem são de uma tela (`credential`, `api`, `navigation`).
+- **Mudança de estado em grupo** (ocupado + mensagem + erro) aparece como 3–4
+  linhas soltas no meio da lógica.
+- **Há dois tipos de atribuição e só um deles grava**:
+  1. `Screens.x.campo = v`: grava o campo (passa pelo `__newindex` do proxy).
+  2. `Screens.x = v`: troca o store inteiro dentro do módulo e **não grava
+     nada**. As telas continuam presas ao store antigo. Hoje não há nenhum
+     caso desses, mas nada impede que apareça.
+
+## A solução
+
+### No glacier-ui (0.184.0)
+
+O proxy devolvido por `app_store(nome, padrões)` ganha dois métodos, chamados
+com ponto (não precisa de `:`):
+
+```lua
+Store.set { campo = valor, outro = valor }  -- vários campos de uma vez
+Store.set("campo", valor)                   -- um campo; aceita nil (= volta ao padrão)
+Store.reset()                               -- todos os campos de volta ao padrão
+Store.reset("campo")                        -- só um campo
+```
+
+- O `set` confere cada campo contra os padrões declarados, como a atribuição
+  já conferia.
+- **A atribuição direta `Store.campo = v` passa a ser erro**, com uma mensagem
+  que manda usar `set`. É isso que impede o estilo implícito de voltar.
+  Mudança incompatível: por isso a versão é 0.184 (o rustploy-gui é o único
+  usuário de `app_store`).
+- `set` e `reset` viram **nomes reservados**: declarar um campo com um desses
+  nomes dá erro.
+- A leitura não muda: `Store.campo` continua rastreando a dependência nos
+  computed.
+
+**Cuidado com `nil` na forma de tabela.** Em Lua, `{ campo = nil }` não tem a
+chave, então `set { campo = talvez_nil }` **não grava nada** quando o valor é
+`nil`, enquanto `Store.campo = nil` voltava o campo ao padrão. Quando o valor
+pode ser `nil`, use `set("campo", valor)`.
+
+### No rustploy-gui
+
+1. **`local Screens = require(...)` vira `local Stores = require(...)`** nos
+   143 arquivos (views e testes). O arquivo `screen_stores.luau` mantém o
+   nome.
+2. **Toda gravação vira `set`**, convertida por script:
+   - gravações seguidas no mesmo store viram um único `set { … }`, desde que
+     nenhum valor leia o próprio store (a ordem de avaliação muda dentro de uma
+     tabela) e o valor nunca seja `nil` (literal, `i18n.tr(…)`,
+     `tostring(…)`, concatenação, comparação, `… or <literal>` etc.);
+   - o resto vira `set("campo", valor)`, que se comporta exatamente como a
+     atribuição antiga.
+3. **Os apelidos de store** (`local Log = Screens.log_window` etc.) continuam,
+   só passam a gravar com `Log.set { … }`.
+4. **O módulo volta congelado** (`table.freeze(M)`): `Stores.x = v` dá erro na
+   hora, em vez de quebrar uma tela em silêncio.
+5. `publish_state_git` passa a usar `target.set(key, value)`.
+6. O `AGENTS.md` (Convenções → estado em `app_store`) descreve a forma nova.
+
+## Como verificar
+
+- glacier-ui: teste novo `tests/linguagem_app_store.rs` (`set` nas duas formas,
+  `reset`, erro na atribuição direta, nome reservado, derivado recalculando
+  depois do `set`) + `cargo test` completo.
+- rustploy-gui: `glacier test` inteiro, `tools/check-gui.sh` e
+  `cargo test --test app_manifest`. Uma busca final confirma que não restou
+  nenhuma gravação por atribuição: as que escapassem do script quebrariam em
+  tempo de execução, e os testes só cobrem parte do caminho.

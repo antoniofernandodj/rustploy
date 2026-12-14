@@ -130,7 +130,7 @@ function M.wrap(component) — - envolve o `component` do runner
 ## rustploy-gui/tests/format/
 
 ### dashboard.test.luau
-local com_menu(aberto) — grid_cols lê `Screens.shell.menu` (a gaveta lateral come largura da grade).
+local com_menu(aberto) — grid_cols lê `Stores.shell.menu` (a gaveta lateral come largura da grade).
 local com_largura(largura) — O orçamento da descrição sai da largura da janela; o teste fixa a sua para o corte ser…
 local par(nome, projeto, extras)
 function test_deployments__filtra_por_servico_ou_projeto_e_formata_o_estado() — - filtra por serviço ou projeto e formata o estado
