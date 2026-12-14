@@ -2559,3 +2559,37 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Atualizar com dados:** seguro. Daemon, protocolo e dados não mudam (Chiquitos, Itemize, rustploy-dev e esta
   máquina conferidos pelo MCP: todos na 0.1.103); os servidores não precisam ser atualizados por causa desta
   versão. Voltar o app para a 0.1.129 também é seguro.
+
+## v0.1.141 (2026-12-14): ingress sem o atraso de ~50 ms (`TCP_NODELAY`, daemon 0.1.104)
+
+- **Entrou:** o ingress desliga o algoritmo de Nagle em todo socket que aceita ou abre: proxy HTTP (cliente e
+  backend), HTTPS (cliente) e portas TCP com e sem TLS (cliente e backend). Sem isso, um app que responde em dois
+  pedaços (cabeçalhos e corpo, como o uvicorn) tinha o segundo pedaço retido até o cliente confirmar o primeiro, o
+  que leva até 40 ms: no chiquitos, 26% das respostas keep-alive chegavam ~50 ms mais tarde (3000 requisições
+  sequenciais: p50 14 ms, p95 69 ms). Plano e investigação: `docs/plano-ingress-tcp-nodelay.md`. App sem mudança
+  (0.1.130).
+- **Verificado:**
+  - Teste novo `small_write_latency_tests`: 39/40 respostas lentas no código antigo, nos dois proxies; nenhuma com a
+    correção. `concurrency_tests`: 30 requisições simultâneas contra backend de 300 ms em ~0,35 s (o ingress atende
+    em paralelo). `make lint` e `make test` verdes (daemon 788 testes).
+  - **Teste de atualização com dados** (daemon isolado, Docker): o 0.1.103 publicado (do `.deb` da v0.1.140) com
+    Application com domínio, porta TCP e secret, Compose com volume e arquivo gravado, e job; o binário novo no mesmo
+    banco: containers (id e hora de início), rotas, respostas, secret e arquivo **idênticos**; redeploy dos dois
+    serviços Live, rota seguiu o IP novo, arquivo intacto. Voltar para o 0.1.103 no mesmo estado: tudo igual.
+  - `cargo publish` do `rustploy` 0.1.104; CI sem tag verde (`rustployd 0.1.104-1` amd64/arm64, `libc6 >= 2.34`);
+    release assinada com a chave da máquina 2 (shim só para `-S`, `--dry-run` antes, shim apagado); `sha256sum -c` e
+    `minisign -V` nos 4 pacotes pela URL pública; `releases/latest` → v0.1.141; `install.sh` e `-- gui` num
+    `debian:12` limpo (Docker) instalaram `rustployd 0.1.104-1` e `rustploy-gui 0.1.130-1` com a assinatura
+    conferida; `install.ps1` no Linux até o SHA-256.
+- **Não verificado:** a medição no chiquitos com a versão nova (produção: o dono atualiza; o plano tem a seção
+  "Resultado no chiquitos" para anotar); o daemon desta máquina (não há MCP `rustploy-localhost` registrado e o token
+  em `/etc/rustploy` não é legível pelo usuário: não atualizado por comando); Windows. Docs sem mudança de página:
+  sem deploy.
+- **Atualizar com dados:** seguro. Nada no estado muda (só a opção dos sockets do ingress); teste de atualização
+  acima. Chiquitos, rustploy-ms e rustploy-dev conferidos pelo MCP: todos na 0.1.103. Voltar para a 0.1.103 também
+  é seguro.
+- **Armadilha:** `rustployd --version` **não** mostra a versão: sem subcomando conhecido o binário sobe o daemon. Um
+  `/usr/bin/rustployd` velho (0.1.67) rodou assim por engano nesta entrega, como usuário comum, caiu na pasta reserva
+  `~/.local/share/rustploy` (um banco antigo de desenvolvimento, migrado por ele com backup
+  `rustploy.db.pre-yaml.bak`) e começou a subir os serviços dela. Para saber a versão, use `dpkg -s rustployd` ou o
+  `DaemonStatus` da API.
