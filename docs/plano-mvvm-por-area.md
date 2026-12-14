@@ -1,7 +1,7 @@
 # Plano: completar o MVVM da GUI, por área (começando por jobs)
 
-**Status (2026-12-13):** Etapa 3 concluída — `ctx` zerado nas views (código, comentários e testes), entregue na
-v0.1.136 (ver "Entrega v0.1.136" no fim). **Histórico (2026-12-09):** dono autorizou (commit e push, nunca release). **ATENÇÃO: só a 1ª etapa (o `.gv` chama só comandos de VM) está feita; os scripts NÃO foram absorvidos — ver "Etapa 2" no fim.** Feitos na 1ª etapa: F0, jobs, platform, settings, projects, services e shell — ver "Andamento"
+**Status (2026-12-14):** Etapa 3 concluída — `ctx` zerado nas views (código, comentários e testes), entregue na
+v0.1.136 (ver "Entrega v0.1.136" no fim); janelas auxiliares sem script na v0.1.139. **Histórico (2026-12-09):** dono autorizou (commit e push, nunca release). **ATENÇÃO: só a 1ª etapa (o `.gv` chama só comandos de VM) está feita; os scripts NÃO foram absorvidos — ver "Etapa 2" no fim.** Feitos na 1ª etapa: F0, jobs, platform, settings, projects, services e shell — ver "Andamento"
 no fim. Depende do que já existe:
 `docs/plano-viewmodel.md` (o motor e os formulários), `docs/plano-tipagem-viewmodel-sintaxe.md` (tipos) e a
 reorganização em camadas de `views/scripts/` (passos 1–3, no `AGENTS.md`).
@@ -373,5 +373,30 @@ planos) sem `ctx`.
 **Atualizar um servidor em produção.** Nada muda: daemon, protocolo e dados são os da v0.1.136 (daemon 0.1.103),
 e o app não grava nada diferente no servidor. Teste de atualização com dados não se aplica. Voltar de versão: sem
 mudança de estado.
+
+**Decisão tomada no lugar do dono:** nenhuma.
+
+## Entrega v0.1.139 (2026-12-14, entrega autônoma)
+
+**O que entra.** Só o app (0.1.129). As 5 janelas auxiliares (logs, novo projeto, novo token do registry, novo
+serviço e novo job) tinham um script de tela só para o `init`. O que cada uma prepara ao abrir passou para o `init`
+do ViewModel do corpo, e os scripts saíram: o único script de tela que sobra é o da janela principal
+(`app.luau`), que carrega os handlers e define os ganchos que o motor chama pelo nome. Junto:
+
+- o `job_config` acha o cliente da API sozinho (a conexão do app principal, ou a que a janela recebeu ao abrir); o
+  `JobConfig.setup` acabou;
+- o passo inicial dos wizards não é decidido no `init`: o "Novo serviço" começa em "escolher o tipo" (padrão do
+  store) e quem abre a janela para importar já manda o passo de importação (o campo `new_service_start` saiu); o
+  token do registry começa em "form".
+
+**Achado:** quando o `init` de um ViewModel grava um campo do próprio store que o markup usa num `if`, o motor de
+testes do glacier não remonta a tela quando o campo muda depois (no app real remonta). Registrado em
+`docs/limites-dos-testes-luau.md` §5; foi o motivo de o passo inicial ir para o padrão do store.
+
+**Atualizar um servidor em produção.** Nada muda no servidor: daemon, protocolo e dados são os da v0.1.138 (daemon
+0.1.103; conferido pelo MCP em 2026-12-14: Chiquitos, Itemize, rustploy-dev e esta máquina estão todos na 0.1.103).
+As janelas recebem os mesmos dados de antes por `open_window`; a única chave nova semeada
+(`store.new_service.new_service_step`) é da própria janela, que nasce e morre com ela. Teste de atualização com
+dados não se aplica. Voltar o app para a 0.1.128: seguro, nada é gravado fora da memória da janela.
 
 **Decisão tomada no lugar do dono:** nenhuma.
