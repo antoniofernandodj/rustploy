@@ -2505,3 +2505,29 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Atualizar com dados:** seguro. Daemon, protocolo e dados não mudam; os servidores não precisam ser
   atualizados por causa desta versão. Voltar o app para a 0.1.127 também é seguro: os stores vivem só
   na memória da janela.
+
+## v0.1.139 (2026-12-14): janelas auxiliares sem script; o `init` é do ViewModel (app 0.1.129)
+
+- **Entrou:** as 5 janelas auxiliares (logs, novo projeto, novo token do registry, novo serviço e novo job) não têm
+  mais script de tela. O que cada uma prepara ao abrir é o `init` do ViewModel do corpo, e o único script de tela que
+  sobra é o da janela principal (`app.luau`). O `job_config` acha o cliente da API sozinho (o `JobConfig.setup`
+  acabou). O passo inicial dos wizards vem do padrão do store ou de quem abre a janela (`new_service_start` saiu).
+  Só o app muda; o daemon continua 0.1.103. Plano: `docs/plano-mvvm-por-area.md` ("Entrega v0.1.139").
+- **Achado:** quando o `init` de um ViewModel grava um campo do próprio store que o markup usa num `if`, o
+  `glacier test` não remonta a tela quando o campo muda depois (no app real remonta). Registrado em
+  `docs/limites-dos-testes-luau.md` §5. Também: todo `require` entre módulos vira `any` no `luau-lsp analyze`
+  (item novo no `TODO.md`).
+- **Verificado:**
+  - `make lint` e `make test`; `glacier test` 592/0 (com o `init` dos 4 ViewModels desligado, 8 testes falham);
+    `make check-gui` (24 achados antigos).
+  - Smoke no Xvfb contra daemon isolado: as 5 janelas (novo serviço: tipo → Template → busca → escolher, e Import;
+    novo job: projeto → autônomo → formulário → Git; logs com histórico, "live"; novo projeto; novo token).
+  - CI sem tag verde; release assinada (9 arquivos); `sha256sum -c` e `minisign -V` nos 4 pacotes.
+  - `install.sh` e `-- gui` num `debian:12` limpo instalaram `rustployd 0.1.103-1` e `rustploy-gui 0.1.129-1`, com
+    as assinaturas conferidas; `install.ps1` no Linux até o SHA-256.
+- **Não verificado:** a janela de novo job listando contas Git de verdade (a bancada não tem conta; coberto por
+  teste); o app instalado nesta máquina (`ApplyAppUpdate` pelo agente recusado: `allow_agent_apply` desligado);
+  Windows. Docs sem mudança: sem deploy.
+- **Atualizar com dados:** seguro. Daemon, protocolo e dados não mudam (Chiquitos, Itemize, rustploy-dev e esta
+  máquina conferidos pelo MCP na 0.1.103); os servidores não precisam ser atualizados por causa desta versão. Voltar
+  o app para a 0.1.128 também é seguro.
