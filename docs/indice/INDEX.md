@@ -993,7 +993,41 @@
 - rustploy.rc
 - (+2 imagens/fontes)
 
+### rustploy-gui/design/
+- topics.txt
+
+### rustploy-gui/design/rustploy_design/
+- rustploy_explorer_design_system.md
+
+### rustploy-gui/design/rustploy_design/rustploy_configura_es/ → gui.md
+- code.html
+
+### rustploy-gui/design/rustploy_design/rustploy_gerenciador_de_tarefas/ → gui.md
+- code.html
+
+### rustploy-gui/design/rustploy_design/rustploy_gerenciador_de_volumes/ → gui.md
+- code.html
+
+### rustploy-gui/design/rustploy_design/rustploy_ingress/ → gui.md
+- code.html
+
+### rustploy-gui/design/rustploy_design/rustploy_login/ → gui.md
+- code.html
+
+### rustploy-gui/design/rustploy_design/rustploy_o_explorador/ → gui.md
+- code.html
+
+### rustploy-gui/design/rustploy_design/rustploy_rea_de_trabalho/ → gui.md
+- code.html
+
+### rustploy-gui/design/rustploy_design/rustploy_runtime/ → gui.md
+- code.html
+
+### rustploy-gui/design/rustploy_design/rustploy_servi_o_worker/ → gui.md
+- code.html
+
 ### rustploy-gui/docs/
+- plano-explorador.md — Plano: o Explorador (Rustploy como sistema de arquivos)
 - plano-layout-mobile.md — Plano: layout para celular (< 560px)
 
 ### rustploy-gui/locales/
@@ -1045,6 +1079,7 @@
 
 ### rustploy-gui/tests/format/ → gui.md
 - dashboard.test.luau
+- explorer_tree.test.luau — A árvore do Explorador (docs/plano-explorador.md): projetos como pastas, ambientes como subpastas…
 - git_registry.test.luau
 - jobs.test.luau
 - legacy_names.test.luau — Um daemon de antes do nome "Runtime" (infra/net/legacy.luau).
@@ -1061,6 +1096,7 @@
 - dados.test.luau — Aba Dados: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão cai).
 - deploy_plan.test.luau — "Deploy com dependências": start_deploy pede o plano ao daemon, mostra a ordem num `dialog`…
 - env_rows.test.luau — Linha de variável editável no lugar (handlers/projects/env_rows.luau + o ViewModel…
+- explorer.test.luau — O menu de botão direito da lista do Explorador (docs/plano-explorador.md, etapa 2): cada entrada…
 - jobs.test.luau — Ações dos jobs: Remover e Reconstruir pedem confirmação antes de mandar.
 - misc.test.luau — Handlers que só mexem nos stores, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
 - nav.test.luau — Navegação da sidebar, abas e busca (handlers/shell/nav.luau), sem conexão.
@@ -1317,6 +1353,12 @@
 - historico.component.gv — Aba "Histórico" do Deploy Engine; importada por deploy_engine.component.gv.
 - historico.vm.luau — a tela só lê o que o app publica no(s) store(s).
 
+### rustploy-gui/views/home/desktop/ → gui-views.md
+- desktop.component.gv — Desktop com atalhos para os aplicativos nativos e widgets do host.
+- desktop.vm.luau — Lançadores da área de trabalho.
+- widgets.component.gv
+- widgets.vm.luau
+
 ### rustploy-gui/views/home/infra/ → gui-views.md
 - infra.component.gv — Tela Infra (handlers/platform/infra.luau): bancos, brokers e armazenamentos que o servidor oferece…
 - infra.vm.luau — a tela Infra: recarregar, abrir o assistente e o painel de "mover para a Infra" (plano → confirmar).
@@ -1450,6 +1492,40 @@
 ### rustploy-gui/views/main_window/body/ → gui-views.md
 - body.component.gv — O corpo da janela principal: o login ou o shell, pela tela atual do store `navigation`.
 
+### rustploy-gui/views/mini_app_window/ → gui-views.md
+- mini_app_window.vm.luau — Inicializa uma janela de aplicativo com sessão própria e tela selecionada.
+
+### rustploy-gui/views/mini_app_window/apps/ → gui-views.md
+- deploy_engine.component.gv — Janela individual do mini-app deploy_engine.
+- deployments.component.gv — Janela individual do mini-app deployments.
+- explorer.component.gv — Janela individual do mini-app explorer.
+- infra.component.gv — Janela individual do mini-app infra.
+- ingress.component.gv — Janela individual do mini-app ingress.
+- monitoring.component.gv — Janela individual do mini-app monitoring.
+- running.component.gv — Janela individual do mini-app running.
+- runtime.component.gv — Janela individual do mini-app runtime.
+- schedules.component.gv — Janela individual do mini-app schedules.
+- settings.component.gv — Janela individual do mini-app settings.
+- support.component.gv — Janela do mini-app de suporte.
+- volumes.component.gv — Janela individual do mini-app volumes.
+- widgets.component.gv
+- widgets.vm.luau
+
+### rustploy-gui/views/mini_app_window/screens/ → gui-views.md
+- deploy_engine.screen.gv — Tela filha deploy_engine; carrega os recursos globais do app e o mini-app correto.
+- deployments.screen.gv — Tela filha deployments; carrega os recursos globais do app e o mini-app correto.
+- explorer.screen.gv — Tela filha explorer; carrega os recursos globais do app e o mini-app correto.
+- infra.screen.gv — Tela filha infra; carrega os recursos globais do app e o mini-app correto.
+- ingress.screen.gv — Tela filha ingress; carrega os recursos globais do app e o mini-app correto.
+- monitoring.screen.gv — Tela filha monitoring; carrega os recursos globais do app e o mini-app correto.
+- running.screen.gv — Tela filha running; carrega os recursos globais do app e o mini-app correto.
+- runtime.screen.gv — Tela filha runtime; carrega os recursos globais do app e o mini-app correto.
+- schedules.screen.gv — Tela filha schedules; carrega os recursos globais do app e o mini-app correto.
+- settings.screen.gv — Tela filha settings; carrega os recursos globais do app e o mini-app correto.
+- support.screen.gv — Tela filha Suporte.
+- volumes.screen.gv — Tela filha volumes; carrega os recursos globais do app e o mini-app correto.
+- widgets.screen.gv
+
 ### rustploy-gui/views/new_job_window/ → gui-views.md
 - new_job_window.screen.gv — Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do app principal…
 
@@ -1500,6 +1576,8 @@
 - access_key.luau — o token de conexão: endereço do daemon + token da API numa string só, para o login ter um campo.
 - backup_destination.luau — o destino S3 dos backups de dados: o que se digita vira o `BackupDestination` do protocolo e as…
 - deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (resposta, nil) ou (nil, erro), sem store, toast…
+- desktop_layout.luau — Atalhos e ordenação da área de trabalho são preferências do cliente.
+- desktop_notifications.luau — Notificações visíveis no desktop, persistidas localmente por servidor.
 - git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
 - healthcheck.luau — o healthcheck de um serviço: do spec para os campos do formulário (texto) e dos campos de volta…
 - infra_store.luau — o Model da tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o servidor…
@@ -1573,6 +1651,7 @@
 
 ### rustploy-gui/views/scripts/handlers/shell/ → gui-handlers.md
 - connection.luau — ciclo de vida da sessão: init (semeia o contexto), login/logout, configurações do daemon buscadas…
+- explorer.luau — o Explorador (docs/plano-explorador.md, etapa 1): a árvore à esquerda e a lista da pasta escolhida…
 - history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão "voltar" do mouse; o motor chama `on_back()`, em…
 - nav.luau — navegação da sidebar/tabs.
 - stream.luau — consumidor do SSE de /api/events: aplica o snapshot periódico (2s) e os eventos vivos do bus…
@@ -1592,6 +1671,7 @@
 
 ### rustploy-gui/views/scripts/presentation/ → gui-scripts.md
 - dashboard.luau — builders de lista do dashboard (deployments/projects/ services/docker/ingress/monitoring/deploy…
+- explorer_tree.luau — a árvore do Explorador (docs/plano-explorador.md): projetos como pastas, serviços e jobs como…
 - format.luau — fachada: reexporta os builders de views/scripts/fmt_*.luau sob um único módulo, para os handlers…
 - git.luau — builders dos provedores/repositórios/branches Git conectados (Gitea/GitHub) — Settings → Git e o…
 - infra_view.luau — o que a tela Infra lê dos stores, derivado do Model (domain/infra_store): cartões por categoria…
@@ -1747,6 +1827,10 @@
 ### rustploy-gui/views/shell/destroy_environment/ → gui-views.md
 - destroy_environment.component.gv — Destruir ambiente: o nome digitado é a confirmação, com a escolha de apagar os dados.
 - destroy_environment.vm.luau
+
+### rustploy-gui/views/shell/explorer/ → gui-views.md
+- explorer.component.gv — O Explorador (view = explorer; docs/plano-explorador.md): ocupa a janela inteira, sem a sidebar e a…
+- explorer.vm.luau — os cliques do Explorador; a lógica está em handlers/shell/explorer.luau.
 
 ### rustploy-gui/views/shell/job/ → gui-views.md
 - job.component.gv — Tela de um job (view = job), com a estrutura da tela de serviço.

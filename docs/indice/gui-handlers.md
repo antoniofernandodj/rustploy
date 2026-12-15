@@ -104,6 +104,8 @@ function M.project_description_change(value) — on_change da descrição (subt�
 local cancel_env_text()
 local import_env_text(text)
 function M.service_stop_id(service_id)
+function M.stop_delete_service(service_id) — "Parar e remover" do cartão do serviço e do menu do Explorador: confirma (avisando os jobs que caem…
+function M.deploy_all(project_id) — "Deploy" do projeto (cabeçalho do projeto e menu do Explorador): mostra a ordem de tudo e pede…
 types: ProjectEnvRecord
 
 ### secret_rows.luau — o NOME do secret editável no lugar, nas listas de secrets do projeto…
@@ -293,6 +295,39 @@ local connect(access_key) — on_submit/on_click do formulário de login: decodi
 function M.disconnect() — Logout: nada da sessão anterior pode sobreviver em RAM — nem nos stores e no estado dos ViewModels…
 function M.connect_with(token)
 
+### explorer.luau — o Explorador (docs/plano-explorador.md, etapa 1): a árvore à esquerda e a lista da pasta escolhida…
+local sort_mode_key()
+local order_key(parent)
+local position_key(parent)
+local sort_rows(rows, parent)
+local open_set()
+local save_open(paths)
+local target() — O item escolhido: a linha escolhida na lista, senão a própria pasta.
+local summary(shown, count) — O que a pasta é, no subtítulo: "Projeto de origem · 6 item(ns)".
+local status_line(chosen) — A barra de status do rodapé: o item escolhido, `worker · serviço · falhou`.
+local bar_actions(chosen) — As duas ações da barra do topo para o item escolhido: ver logs (serviços e itens da Infra) e fazer…
+local publish_panel()
+function M.publish() — - Refaz a árvore a partir do último snapshot e do último InfraList.
+function M.enter() — - Ao entrar na visão: busca a Infra (não vem no snapshot) e publica.
+function M.select(path) — - Clique num nó da árvore: mostra a pasta (ou a pasta do arquivo, com ele - escolhido na lista) e…
+function M.toggle(path) — - A seta de um nó da árvore: abre ou fecha a pasta, sem escolhê-la.
+function M.select_row(path) — - Clique numa linha da lista da direita.
+function M.tile(path) — - Clique num ícone da vista de ícones: o primeiro escolhe, o segundo no - mesmo ícone abre (o duplo…
+function M.up() — - O botão "subir uma pasta": a pasta de cima, ou a raiz.
+function M.set_mode(mode) — - A vista da lista: `icons`, `large` ou `details`.
+function M.set_sort(mode)
+function M.move_row(path, direction)
+function M.reorder_rows(order_json)
+function M.enter_row(path) — - Entra na pasta de uma linha (o "abrir" de uma pasta dentro da lista).
+function M.create_project_window()
+function M.open(path) — - Abre a tela que já existe para o nó.
+local reload_service(service_id) — Recarregar um serviço sem abrir a tela dele (o "Reiniciar" do menu).
+local open_logs(node)
+local new_service_in(node) — O projeto de uma pasta de projeto ou de ambiente, com o nome que o wizard de serviço mostra no…
+function M.menu(action, path) — - Um item do menu de botão direito da lista: `action` é o que fazer e `path` - a linha onde se…
+function M.bar(action) — - Os botões "Ver logs" e "Fazer deploy" da barra do topo: a mesma ação do - menu de botão direito…
+function M.index() — Para os testes: o índice da última publicação.
+
 ### history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão "voltar" do mouse; o motor chama `on_back()`, em…
 local entry(name, store, field)
 local snapshot()
@@ -308,6 +343,7 @@ function History.size()
 function M.goto_view(view)
 function M.nav_infra()
 function M.nav_projects()
+function M.open_view(view) — Abre uma visão global com o que ela precisa carregar ao entrar: o mesmo caminho da sidebar e das…
 function M.on_back() — Voltar uma visão: Backspace, Alt+← e o botão "voltar" do mouse (o motor chama `on_back` quando a…
 function M.deploy_tab(tab_name)
 function M.tab(tab_name) — Abas do detalhe do serviço (comando `tab` do service.vm).

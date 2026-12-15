@@ -9,7 +9,7 @@
 
 ### app.gv — Raiz do app: a janela (tamanho, decorações), tema, fontes, bandeja e as telas, uma por arquivo…
 <app>
-telas: app, log, new_job, new_service, new_project, new_registry_token, service_export, services_reorder
+telas: app, log, new_job, new_service, new_project, new_registry_token, service_export, services_reorder, mini_explorer, mini_running, mini_deployments, mini_deploy_engine, mini_monitoring, mini_schedules, mini_ingress, mini_runtime, mini_volumes, mini_infra, mini_settings, mini_support, mini_widgets
 motor: notifications.toggle, tray.open, tray.quit
 
 ## rustploy-gui/views/components/accept_links_toggle/
@@ -341,7 +341,6 @@ handlers: copy_container_id, copy_container_name, open_export_window, open_servi
 local projects()
 local bundle()
 local detail()
-function H.stop_delete_service(service_id)
 function H.copy_container_name(name)
 function H.copy_container_id(container_id)
 function H.service_card_deploy(service_id) — Botão ▶ do cartão do serviço na lista do projeto: o mesmo deploy da tela do serviço, sem abri-la.
@@ -451,8 +450,8 @@ comandos: copy_url
 
 ### home.component.gv — Telas globais da sidebar, cada uma numa seção por valor de view: Monitoring, Ingress, Deploy…
 <component>
-imports: HomeDeployEngine, HomeInfra, HomeIngress, HomeMonitoring, HomeRunning, HomeRuntime, HomeSchedules, HomeSettings, HomeVolumes
-views: running, monitoring, ingress, deploy_engine, runtime, volumes, infra, settings, schedules, support
+imports: Desktop, HomeDeployEngine, HomeInfra, HomeIngress, HomeMonitoring, HomeRunning, HomeRuntime, HomeSchedules, HomeSettings, HomeVolumes, LoadingRow
+views: desktop, running, monitoring, ingress, deploy_engine, runtime, volumes, infra, settings, schedules, support
 
 ## rustploy-gui/views/home/adopt_volume/
 
@@ -511,6 +510,27 @@ imports: StateCell, TableLink
 usa: StateCell, TableLink
 
 ### historico.vm.luau — a tela só lê o que o app publica no(s) store(s).
+
+## rustploy-gui/views/home/desktop/
+
+### desktop.component.gv — Desktop com atalhos para os aplicativos nativos e widgets do host.
+<component>
+props: kind, target_id, id, fill
+usa: DesktopContext, ShortcutContext
+handlers: close_mini_app, disconnect, mark_notification_read, move_shortcut, noop, open_deployments, open_engine, open_explorer, open_git_settings, open_infra, open_ingress, open_jobs, open_monitoring, open_running, open_runtime, open_settings, open_shortcut, open_support, open_volumes, open_widgets, remove_shortcut, reorder_shortcuts, set_shortcut_sort
+
+### desktop.vm.luau — Lançadores da área de trabalho.
+local registra_janela(view, title) — Registra a janela na lista que a barra de tarefas mostra como pills.
+local open(view, title, explorer_path)
+function on_broadcast(event, payload) — A janela de mini-app avisa o fechamento dela por broadcast; a taskbar (esta tela) remove a pill da…
+comandos: noop, open_explorer, open_shortcut, remove_shortcut, move_shortcut, set_shortcut_sort, reorder_shortcuts, close_mini_app, mark_notification_read, open_running, open_deployments, open_engine, open_monitoring, open_jobs, open_ingress, open_runtime, open_volumes, open_infra, open_settings, open_support, open_widgets, open_git_settings, disconnect
+
+### widgets.component.gv
+<component>
+handlers: set_widget
+
+### widgets.vm.luau
+comandos: set_widget
 
 ## rustploy-gui/views/home/infra/
 
@@ -927,14 +947,15 @@ comandos: load_older, copy_all
 <component>
 imports: ManualCommand
 usa: ManualCommand
-handlers: forget, language_select_english, language_select_portuguese, submit, type_token, update_app_apply, update_app_cancel
+handlers: forget, language_select_english, language_select_portuguese, submit, toggle_show_token, type_token, update_app_apply, update_app_cancel
 
 ### login.vm.luau
 local language()
 local settings()
-local target_of(token) — "conecta em host:porta" sob o campo; vazio quando o token não decodifica.
+local target_of(token) — "conecta em host:porta" (o texto do teste connection.test.luau o lê) e o par host/porta separados…
+local target_parts(token)
 local refresh(vm) — Tudo o que o campo mostra deriva do token digitado e da lista salva.
-comandos: language_select_english, language_select_portuguese, update_app_cancel, update_app_apply, type_token, forget, submit
+comandos: language_select_english, language_select_portuguese, update_app_cancel, update_app_apply, type_token, forget, toggle_show_token, submit
 
 ## rustploy-gui/views/main_window/
 
@@ -949,6 +970,146 @@ motor: window.close, window.drag, window.maximize, window.minimize, window.resiz
 ### body.component.gv — O corpo da janela principal: o login ou o shell, pela tela atual do store `navigation`.
 <component>
 imports: Login, Shell
+
+## rustploy-gui/views/mini_app_window/
+
+### mini_app_window.vm.luau — Inicializa uma janela de aplicativo com sessão própria e tela selecionada.
+function on_broadcast(event, payload)
+comandos: close_mini_app
+
+## rustploy-gui/views/mini_app_window/apps/
+
+### deploy_engine.component.gv — Janela individual do mini-app deploy_engine.
+<component>
+imports: DeployEngineView
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize
+
+### deployments.component.gv — Janela individual do mini-app deployments.
+<component>
+imports: DeploymentsView
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize
+
+### explorer.component.gv — Janela individual do mini-app explorer.
+<component>
+imports: ExplorerView
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize, window.resize
+
+### infra.component.gv — Janela individual do mini-app infra.
+<component>
+imports: InfraView
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize
+
+### ingress.component.gv — Janela individual do mini-app ingress.
+<component>
+imports: IngressView
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize
+
+### monitoring.component.gv — Janela individual do mini-app monitoring.
+<component>
+imports: MonitoringView
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize
+
+### running.component.gv — Janela individual do mini-app running.
+<component>
+imports: RunningView
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize
+
+### runtime.component.gv — Janela individual do mini-app runtime.
+<component>
+imports: RuntimeView
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize
+
+### schedules.component.gv — Janela individual do mini-app schedules.
+<component>
+imports: SchedulesView
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize
+
+### settings.component.gv — Janela individual do mini-app settings.
+<component>
+imports: SettingsView
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize
+
+### support.component.gv — Janela do mini-app de suporte.
+<component>
+
+### volumes.component.gv — Janela individual do mini-app volumes.
+<component>
+imports: VolumesView
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize
+
+### widgets.component.gv
+<component>
+imports: WidgetsView
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize, window.resize
+
+### widgets.vm.luau
+comandos: set_widget
+
+## rustploy-gui/views/mini_app_window/screens/
+
+### deploy_engine.screen.gv — Tela filha deploy_engine; carrega os recursos globais do app e o mini-app correto.
+<screen "Rustploy">
+imports: MiniApp
+
+### deployments.screen.gv — Tela filha deployments; carrega os recursos globais do app e o mini-app correto.
+<screen "Rustploy">
+imports: MiniApp
+
+### explorer.screen.gv — Tela filha explorer; carrega os recursos globais do app e o mini-app correto.
+<screen "Rustploy">
+imports: MiniApp
+
+### infra.screen.gv — Tela filha infra; carrega os recursos globais do app e o mini-app correto.
+<screen "Rustploy">
+imports: MiniApp
+
+### ingress.screen.gv — Tela filha ingress; carrega os recursos globais do app e o mini-app correto.
+<screen "Rustploy">
+imports: MiniApp
+
+### monitoring.screen.gv — Tela filha monitoring; carrega os recursos globais do app e o mini-app correto.
+<screen "Rustploy">
+imports: MiniApp
+
+### running.screen.gv — Tela filha running; carrega os recursos globais do app e o mini-app correto.
+<screen "Rustploy">
+imports: MiniApp
+
+### runtime.screen.gv — Tela filha runtime; carrega os recursos globais do app e o mini-app correto.
+<screen "Rustploy">
+imports: MiniApp
+
+### schedules.screen.gv — Tela filha schedules; carrega os recursos globais do app e o mini-app correto.
+<screen "Rustploy">
+imports: MiniApp
+
+### settings.screen.gv — Tela filha settings; carrega os recursos globais do app e o mini-app correto.
+<screen "Rustploy">
+imports: MiniApp
+
+### support.screen.gv — Tela filha Suporte.
+<screen "Rustploy">
+imports: MiniApp
+
+### volumes.screen.gv — Tela filha volumes; carrega os recursos globais do app e o mini-app correto.
+<screen "Rustploy">
+imports: MiniApp
+
+### widgets.screen.gv
+<screen "Widgets da área de trabalho">
+imports: MiniApp
 
 ## rustploy-gui/views/new_job_window/
 
@@ -1486,33 +1647,24 @@ comandos: services_reorder_drag, services_reorder_apply, cancel
 
 ### shell.component.gv — Casca do app conectado: sidebar, topbar e as views de projeto (Deployments, Projects, serviços de…
 <component>
-imports: DeploymentsView, HomeViews, JobView, LoadingRow, NavItem, PickerRow, ProjectCard, ProjectServicesView, ProjectsView, RunningCard, ServiceCard, ServiceDetail, StatCard, StateCell, TabButton, TableLink, TemplateRow, TopSearch, rp-badge
+imports: DeploymentsView, DesktopView, ExplorerView, HomeViews, JobView, LoadingRow, NavItem, PickerRow, ProjectCard, ProjectServicesView, ProjectsView, RunningCard, ServiceCard, ServiceDetail, StatCard, StateCell, TabButton, TableLink, TemplateRow, TopSearch, rp-badge
 usa: NavItem, ServiceDetail
-views: job
-handlers: disconnect, nav_deploy_engine, nav_deployments, nav_infra, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_runtime, nav_schedules, nav_settings, nav_support, nav_volumes, state_git_open, stop_all
+views: desktop, explorer, job
+handlers: disconnect, nav_deploy_engine, nav_deployments, nav_explorer, nav_infra, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_runtime, nav_schedules, nav_settings, nav_support, nav_volumes, state_git_open, stop_all
 motor: app:drawer::toggle:store.shell.menu
 
 ### shell.vm.luau — os botões da tela; a lógica está nos handlers.
 local nav()
 function H.stop_all()
-function H.nav_deployments()
-function H.nav_deploy_engine()
-function H.nav_running()
-function H.nav_monitoring()
-function H.nav_schedules()
-function H.nav_ingress()
-function H.nav_volumes()
-function H.nav_runtime()
-function H.nav_settings()
+local open_view(view)
 function H.state_git_open() — Botão "Abrir" do aviso do topo da sincronização com o git.
-function H.nav_support()
-comandos: nav_deployments, nav_deploy_engine, nav_running, nav_monitoring, nav_schedules, nav_ingress, nav_volumes, nav_infra, nav_runtime, nav_projects, nav_settings, state_git_open, nav_support, stop_all, disconnect
+comandos: nav_deployments, nav_deploy_engine, nav_running, nav_monitoring, nav_schedules, nav_ingress, nav_explorer, nav_volumes, nav_infra, nav_runtime, nav_projects, nav_settings, state_git_open, nav_support, stop_all, disconnect
 
 ## rustploy-gui/views/shell/deployments/
 
 ### deployments.component.gv — Lista de deployments (view = deployments); importada por shell.component.gv.
 <component>
-imports: StatCard, StateCell, TableLink
+imports: LoadingRow, StatCard, StateCell, TableLink
 usa: StatCard, StateCell, TableLink
 handlers: deployments_clear_finished
 
@@ -1531,6 +1683,18 @@ handlers: confirm_destroy, environment_destroy_cancel
 function H.environment_destroy_cancel()
 function H.destroy(typed_text, delete_volumes)
 comandos: environment_destroy_cancel, confirm_destroy
+
+## rustploy-gui/views/shell/explorer/
+
+### explorer.component.gv — O Explorador (view = explorer; docs/plano-explorador.md): ocupa a janela inteira, sem a sidebar e a…
+<component>
+props: kind, id, fill
+usa: ExplorerBlankContext, ExplorerMenu, ExplorerSideContext
+handlers: bar, create_project, disconnect, menu, reorder_rows, select, set_mode, set_sort, tile, toggle, up
+
+### explorer.vm.luau — os cliques do Explorador; a lógica está em handlers/shell/explorer.luau.
+local explorer()
+comandos: select, select_row, enter_row, menu, tile, toggle, up, set_mode, set_sort, move_row, reorder_rows, create_project, disconnect, bar
 
 ## rustploy-gui/views/shell/job/
 
@@ -1649,7 +1813,6 @@ handlers: delete_project, nav_projects, open_new_service_window, open_services_r
 local projects()
 local nav()
 function H.open_services_reorder_window() — Abre a janela "Reordenar serviços" do projeto aberto, semeada com os serviços na ordem atual (a do…
-function H.project_deploy() — Botão "Deploy" do projeto: mostra a ordem de tudo e pede aceitar/rejeitar.
 function H.open_new_service_window(start) — Botão "+ Novo serviço" (cabeçalho do projeto): abre o wizard numa JANELA à parte (motor Glacier…
 function H.project_tab(tab_name) — Abas (TabButton dispara `project_tab("services")`).
 comandos: nav_projects, project_tab, project_deploy, open_new_service_window, open_services_reorder_window, delete_project

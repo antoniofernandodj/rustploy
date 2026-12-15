@@ -10,7 +10,7 @@
 function on_back() — Ganchos que o motor chama pelo nome global (não por comando de ViewModel).
 
 ### ctx.d.luau — GERADO POR `glacier check --tipos` — não edite à mão: a próxima geração apaga.
-types: ComponentsAcceptLinksToggleVm, ComponentsAddEnvFormVm, ComponentsAddSecretFormVm, ComponentsDotenvEditorVm, ComponentsEnvRowVm, ComponentsExportActionsVm, ComponentsFilterFlagVm, ComponentsInfraMovePickerVm, ComponentsJobCardVm, ComponentsJobDescriptionVm, ComponentsJobEnvPanelVm, ComponentsJobFormVm, ComponentsJobTitleVm, ComponentsManualCommandVm, ComponentsMoveTargetPickerVm, ComponentsNewJobEnvAddVm, ComponentsNewJobEnvRowVm, ComponentsNewProjectFieldsVm, ComponentsProjectCardVm, ComponentsProjectDescriptionVm, ComponentsProjectTitleVm, ComponentsPruneBarVm, ComponentsRegistryTokenStepsVm, ComponentsRunningCardVm, ComponentsSecretNameVm, ComponentsServiceCardVm, ComponentsServiceDescriptionVm, ComponentsServiceTitleVm, ComponentsTableLinkVm, ComponentsTemplateSearchVm, ComponentsTopSearchVm, ComponentsWarmToggleVm, ComponentsWebhookUrlVm, HomeAdoptVolumeVm, HomeDeployEngineExecutandoVm, HomeDeployEngineFilaVm, HomeDeployEngineHistoricoVm, HomeDeployEngineVm, HomeInfraVm, HomeIngressVm, HomeMonitoringVm, HomeRouteEditorVm, HomeRouteRuleVm, HomeRunningVm, HomeRuntimeContainersVm, HomeRuntimeImagesVm, HomeRuntimeNetworksVm, HomeRuntimeRegistryVm, HomeRuntimeRetentionFormVm, HomeRuntimeVm, HomeRuntimeVolumesVm, HomeSchedulesVm, HomeSettingsBackupsVm, HomeSettingsGitVm, HomeSettingsGitsyncFormVm, HomeSettingsGitsyncVm, HomeSettingsLanguageVm, HomeSettingsMaintenanceVm, HomeSettingsRecoverFormVm, HomeSettingsRecoverVm, HomeSettingsRecoveryFileFormVm, HomeSettingsRecoverykeyVm, HomeSettingsUpdatesVm, HomeSettingsVm, HomeSettingsWebFormVm, HomeSettingsWebVm, HomeVm, HomeVolumesVm, LogWindowLogBodyVm, LoginVm, MainWindowBodyVm, NewJobWindowNewJobWizardVm, NewServiceAppFormVm, NewServiceDatabaseFormVm, NewServiceImportFormVm, NewServiceTemplateFormVm, NewServiceTemplateVarVm, NewServiceVm, ServiceAccessVm, ServiceAdvancedVm, ServiceBackupPolicyVm, ServiceConnectionVm, ServiceDadosVm, ServiceDatabasesVm, ServiceDeploymentsVm, ServiceDomainsVm, ServiceEditSharedDatabaseVm, ServiceEnvironmentVm, ServiceExportDataVm, ServiceExportWindowExportBodyVm, ServiceGeneralVm, ServiceHealthcheckVm, ServiceInfraGrantVm, ServiceJobsVm, ServiceLinksVm, ServiceLogsVm, ServiceMigrarVm, ServiceNewSharedDatabaseVm, ServicePickAndAddVm, ServiceRuntimeVm, ServiceVm, ServiceVolumeAttachVm, ServicesReorderWindowReorderBodyVm, ShellDeploymentsVm, ShellDestroyEnvironmentVm, ShellJobVm, ShellNewEnvironmentVm, ShellProjectDatabasesVm, ShellProjectEnvVm, ShellProjectEnvironmentsVm, ShellProjectJobsVm, ShellProjectSecretsVm, ShellProjectServicesVm, ShellProjectsVm, ShellVm
+types: ComponentsAcceptLinksToggleVm, ComponentsAddEnvFormVm, ComponentsAddSecretFormVm, ComponentsDotenvEditorVm, ComponentsEnvRowVm, ComponentsExportActionsVm, ComponentsFilterFlagVm, ComponentsInfraMovePickerVm, ComponentsJobCardVm, ComponentsJobDescriptionVm, ComponentsJobEnvPanelVm, ComponentsJobFormVm, ComponentsJobTitleVm, ComponentsManualCommandVm, ComponentsMoveTargetPickerVm, ComponentsNewJobEnvAddVm, ComponentsNewJobEnvRowVm, ComponentsNewProjectFieldsVm, ComponentsProjectCardVm, ComponentsProjectDescriptionVm, ComponentsProjectTitleVm, ComponentsPruneBarVm, ComponentsRegistryTokenStepsVm, ComponentsRunningCardVm, ComponentsSecretNameVm, ComponentsServiceCardVm, ComponentsServiceDescriptionVm, ComponentsServiceTitleVm, ComponentsTableLinkVm, ComponentsTemplateSearchVm, ComponentsTopSearchVm, ComponentsWarmToggleVm, ComponentsWebhookUrlVm, HomeAdoptVolumeVm, HomeDeployEngineExecutandoVm, HomeDeployEngineFilaVm, HomeDeployEngineHistoricoVm, HomeDeployEngineVm, HomeInfraVm, HomeIngressVm, HomeMonitoringVm, HomeRouteEditorVm, HomeRouteRuleVm, HomeRunningVm, HomeRuntimeContainersVm, HomeRuntimeImagesVm, HomeRuntimeNetworksVm, HomeRuntimeRegistryVm, HomeRuntimeRetentionFormVm, HomeRuntimeVm, HomeRuntimeVolumesVm, HomeSchedulesVm, HomeSettingsBackupsVm, HomeSettingsGitVm, HomeSettingsGitsyncFormVm, HomeSettingsGitsyncVm, HomeSettingsLanguageVm, HomeSettingsMaintenanceVm, HomeSettingsRecoverFormVm, HomeSettingsRecoverVm, HomeSettingsRecoveryFileFormVm, HomeSettingsRecoverykeyVm, HomeSettingsUpdatesVm, HomeSettingsVm, HomeSettingsWebFormVm, HomeSettingsWebVm, HomeVm, HomeVolumesVm, LogWindowLogBodyVm, LoginVm, MainWindowBodyVm, NewJobWindowNewJobWizardVm, NewServiceAppFormVm, NewServiceDatabaseFormVm, NewServiceImportFormVm, NewServiceTemplateFormVm, NewServiceTemplateVarVm, NewServiceVm, ServiceAccessVm, ServiceAdvancedVm, ServiceBackupPolicyVm, ServiceConnectionVm, ServiceDadosVm, ServiceDatabasesVm, ServiceDeploymentsVm, ServiceDomainsVm, ServiceEditSharedDatabaseVm, ServiceEnvironmentVm, ServiceExportDataVm, ServiceExportWindowExportBodyVm, ServiceGeneralVm, ServiceHealthcheckVm, ServiceInfraGrantVm, ServiceJobsVm, ServiceLinksVm, ServiceLogsVm, ServiceMigrarVm, ServiceNewSharedDatabaseVm, ServicePickAndAddVm, ServiceRuntimeVm, ServiceVm, ServiceVolumeAttachVm, ServicesReorderWindowReorderBodyVm, ShellDeploymentsVm, ShellDestroyEnvironmentVm, ShellExplorerVm, ShellJobVm, ShellNewEnvironmentVm, ShellProjectDatabasesVm, ShellProjectEnvVm, ShellProjectEnvironmentsVm, ShellProjectJobsVm, ShellProjectSecretsVm, ShellProjectServicesVm, ShellProjectsVm, ShellVm
 
 ### glacier.d.luau — Definições dos globais que o motor glacier-ui injeta no interpretador Luau em runtime (não existem…
 types: FetchResult, StreamHandle, Viewport, FetchProgress, AbortController, HttpResponse, HttpRequest, HttpError, HttpOptions, HttpRequestSpec, HttpClient, Timer, ZipEntry, StreamOptions, DateDelta, AppUpdateInfo, AppUpdatePlan, Store
@@ -33,6 +33,30 @@ function M.clear(api)
 types: Form
 
 ### deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (resposta, nil) ou (nil, erro), sem store, toast…
+
+### desktop_layout.luau — Atalhos e ordenação da área de trabalho são preferências do cliente.
+local storage_key()
+local broadcast_layout_change()
+function M.receive(payload)
+local read()
+local layout()
+local icon(kind)
+function M.refresh()
+function M.set_widget(name, visible)
+function M.load_last_backup()
+function M.pin(kind, ref)
+function M.remove(kind, ref)
+function M.move(kind, ref, direction)
+function M.set_sort(mode)
+function M.reorder(order_json)
+types: Pin
+
+### desktop_notifications.luau — Notificações visíveis no desktop, persistidas localmente por servidor.
+local key()
+local records()
+function M.refresh()
+function M.add(id, title, body)
+function M.mark_read(id)
 
 ### git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
 function M.label(kind) — O nome do provedor para o usuário.
@@ -202,6 +226,31 @@ local iso_to_epoch_seconds(iso_timestamp)
 function M.deploy_engine_detail(info)
 function M.deploy_engine_detail_steps(info)
 local item_label(info, budget) — A fila do Deploy Engine tem deploys, execuções de job e aquecimentos de job.
+
+### explorer_tree.luau — a árvore do Explorador (docs/plano-explorador.md): projetos como pastas, serviços e jobs como…
+local safe(id) — O caminho usa "/" entre os ids, e o conjunto de abertos separa caminhos por vírgula, ponto e…
+local lower(text)
+local by_name(left, right)
+local add(parent, child)
+local folder(child, icon)
+local file(child, icon) — O nome com o ícone na frente e o ponto de estado atrás: é o que o `treeview` desenha (ele só mostra…
+local service_icon(spec)
+local service_type(spec)
+local service_detail(spec)
+local fill_service(child, record)
+local fill_job(child, summary)
+local infra_projects(item) — Os projetos com quem cada item da Infra divide acesso: os da lista de acesso e os donos de um…
+function M.build(input) — - Monta a árvore.
+function M.folder_of(index, path) — - A pasta que a lista da direita mostra para o nó escolhido: ele mesmo se é - pasta, senão a pasta…
+function M.tone(item) — O tom do estado, que pinta o ponto e o selo: um dos modificadores…
+local svg_name(item, opened)
+local hue(item) — A cor do ícone: azul no projeto, verde no que vem da Infra, cinza no resto.
+local caption(item) — A legenda curta sob o nome, na vista de ícones: `serviço · rodando`.
+function M.rows_of(list) — - As linhas de uma lista de nós (a pasta aberta, ou as raízes).
+function M.rows(folder_node) — - As linhas da lista da direita: os filhos da pasta, na ordem da árvore.
+function M.crumb(index, path) — - O caminho legível no topo: `loja › homologação › api`.
+function M.ancestors(path) — - Os caminhos de todos os ancestrais de um nó, para abrir a árvore até ele.
+types: Kind, Node, Index, Input
 
 ### format.luau — fachada: reexporta os builders de views/scripts/fmt_*.luau sob um único módulo, para os handlers…
 

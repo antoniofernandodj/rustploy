@@ -2,6 +2,7 @@
 
 > Gerado por `make index`; não editar à mão. Sem números de linha:
 > `grep -n "nome" <dir><arquivo>` dá a linha. Cada item: `nome(params) — doc`.
+> HTML: `seções` = comentários `── X ──`; `x-data` = componentes Alpine; `chama` = métodos usados em `@click`/`@submit`/….
 > Luau: `function x(a)` = global (handler que o `.gv` chama pelo nome), `local x(a)` = privada, `function M.x(a)` = exportada pelo módulo.
 > Rust: métodos indentados sob `impl Tipo`; `struct`/`enum` listam campos/variantes;
 > `impl A, B for T` = impls de traits comuns (métodos omitidos).
@@ -10,6 +11,42 @@
 
 ### build.rs — Build script: logos dos blueprints para o release, `.desktop` no `cargo install` e recursos do…
 fn main()
+
+## rustploy-gui/design/rustploy_design/rustploy_configura_es/
+
+### code.html
+
+## rustploy-gui/design/rustploy_design/rustploy_gerenciador_de_tarefas/
+
+### code.html
+
+## rustploy-gui/design/rustploy_design/rustploy_gerenciador_de_volumes/
+
+### code.html
+
+## rustploy-gui/design/rustploy_design/rustploy_ingress/
+
+### code.html
+
+## rustploy-gui/design/rustploy_design/rustploy_login/
+
+### code.html
+
+## rustploy-gui/design/rustploy_design/rustploy_o_explorador/
+
+### code.html
+
+## rustploy-gui/design/rustploy_design/rustploy_rea_de_trabalho/
+
+### code.html
+
+## rustploy-gui/design/rustploy_design/rustploy_runtime/
+
+### code.html
+
+## rustploy-gui/design/rustploy_design/rustploy_servi_o_worker/
+
+### code.html
 
 ## rustploy-gui/src/
 
@@ -100,7 +137,7 @@ const ARCH, BINARY, MAX_ZIP_BYTES, MAX_SIGNATURE_BYTES, RESULT_FILE
 fn boot() -> GlacierUI — Boots the engine the way `main.rs` does, but from the workspace root so the workspace-relative…
 fn cd_ws_root() — Cd's to the workspace root (idempotent — safe alongside `boot`).
 fn comments_outside(src) -> String — Remove os comentários (`//` e `/* … */`) para que "a primeira tag" seja a primeira tag de verdade…
-testes: new_project_form_window_renders, sidebar_drawer_reveal_follows_the_menu_key, every_screen_builds_iced_elements, only_the_active_screen_is_evaluated, windows_declare_title_and_size, app_declares_fonts_and_daemon_settings, every_template_starts_with_a_header
+testes: new_project_form_window_renders, sidebar_drawer_reveal_follows_the_menu_key, explorer_list_with_every_menu_builds_iced_elements, every_screen_builds_iced_elements, only_the_active_screen_is_evaluated, windows_declare_title_and_size, app_declares_fonts_and_daemon_settings, every_template_starts_with_a_header
 
 ### layers.rs — A arquitetura em camadas de `views/scripts/`: cada camada só requer as de baixo.
 fn cd_gui_root()
@@ -184,6 +221,18 @@ function test_motor_de_deploy__job_e_aquecimento_levam_selo_nas_tres_listas() �
 function test_motor_de_deploy__o_historico_escolhe_o_icone_pelo_resultado() — - o histórico escolhe o ícone pelo resultado
 function test_motor_de_deploy__o_historico_leva_o_id_do_projeto() — - o histórico leva o id do projeto, achado pelo serviço
 function test_motor_de_deploy__ativos_e_fila_levam_o_id_do_projeto() — - ativos e fila levam o id do projeto, achado pelo serviço
+
+### explorer_tree.test.luau — A árvore do Explorador (docs/plano-explorador.md): projetos como pastas, ambientes como subpastas…
+local servico(id, nome, projeto, extras)
+local entrada()
+local nomes(lista)
+function test_explorador__raiz() — - os projetos comuns ficam na raiz, em ordem; a Infra e as telas do sistema - vêm depois
+function test_explorador__conteudo_do_projeto() — - dentro do projeto: serviços, atalhos da Infra, jobs e, por último, os - ambientes como subpastas
+function test_explorador__indice_por_caminho() — - o caminho é a chave do índice e o que o treeview devolve
+function test_explorador__lista_da_pasta() — - a lista da direita mostra a pasta do nó escolhido
+function test_explorador__infra() — - a Infra se divide nas três categorias e mostra quantos projetos têm acesso
+function test_explorador__ambiente_sem_origem() — - um ambiente cuja origem sumiu fica na raiz, para não desaparecer
+function test_explorador__arvore_achatada() — - a árvore desenhada: só os nós visíveis, com a profundidade, a seta e a - linha divisória antes da…
 
 ### git_registry.test.luau
 function test_provedor_conectado_mostra_o_login() — - provedor conectado mostra o @login
@@ -433,6 +482,26 @@ local job(tela) — Abre o job "job_1" (gatilho svc_1) com um daemon falso: os s
 function test_env_rows__job_lista_secrets_do_job_servico_e_projeto() — - a lista do job traz os secrets dele, os do serviço gatilho e os do projeto, - sem repetir nome
 function test_env_rows__job_ok_grava_com_job_id() — - no job, o OK pede confirmação e grava com o job_id
 function test_env_rows__job_adicionar_com_secret() — - adicionar no job: "usar secret" grava a referência ao secret - escolhido
+
+### explorer.test.luau — O menu de botão direito da lista do Explorador (docs/plano-explorador.md, etapa 2): cada entrada…
+local nova()
+local menu(tela, acao, caminho)
+local enviados(tela)
+function test_menu__reiniciar_servico() — - Reiniciar manda ServiceReload sem perguntar
+function test_menu__parar_cancelado() — - Parar pergunta antes; cancelar não manda nada
+function test_menu__parar_confirmado() — - Parar confirmado manda ServiceStop
+function test_menu__remover_servico() — - Parar e remover: para, pergunta pelos volumes e remove
+function test_menu__deploy_do_projeto_pede_o_plano() — - Deploy de tudo começa pelo plano do projeto
+function test_menu__excluir_job() — - Excluir job pergunta antes, como na tela de jobs
+function test_menu__abrir_pasta_entra_nela() — - "Abrir" numa pasta entra nela, sem sair do Explorador
+function test_menu__caminho_inexistente() — - um caminho que não existe mais (o item sumiu) não faz nada
+local chama(tela, codigo)
+local campo(tela, nome) — Um campo do store do Explorador, com o tipo de verdade.
+function test_explorador__raiz_na_lista() — - sem pasta escolhida, a lista mostra a raiz (projetos, Infra, sistema)
+function test_explorador__clique_de_novo_abre() — - o primeiro clique num ícone escolhe; o segundo, numa pasta, entra nela
+function test_explorador__subir() — - subir uma pasta volta à raiz, com a pasta de onde se veio escolhida
+function test_explorador__barra_do_item_escolhido() — - a barra de status e os botões do topo seguem o item escolhido
+function test_explorador__modo_da_vista() — - a vista só aceita os três modos
 
 ### jobs.test.luau — Ações dos jobs: Remover e Reconstruir pedem confirmação antes de mandar.
 local nova()
@@ -701,6 +770,8 @@ function test_o_app_todo_carrega() — - o app e todos os imports carregam (uma 
 function test_cada_janela_auxiliar_carrega() — - cada janela auxiliar carrega por conta própria
 function test_login_renderiza() — - a tela de login aparece sem sessão
 function test_visoes_do_shell() — - todas as visões do shell avaliam
+function test_explorador_renderiza() — - o Explorador mostra a árvore e a lista da pasta escolhida
+function test_explorador_menu_de_botao_direito() — - o botão direito numa linha da lista traz o menu do tipo dela: cada uma - das quatro células de…
 local janela(caminho, dados)
 function test_janela_novo_projeto_renderiza() — - janela Novo projeto
 function test_janela_novo_job_passos_e_recorrencias() — - janela Novo job, em cada passo, e o formulário
