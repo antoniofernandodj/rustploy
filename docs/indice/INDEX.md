@@ -1113,6 +1113,7 @@
 ### rustploy-gui/tests/layout/ → gui.md
 - abas_do_projeto.test.luau — As abas do projeto têm ÁREA (largura e altura) quando abertas.
 - abas_do_servico.test.luau — Linhas de lista das abas Domains e Data: o nome ocupa o que sobra da linha.
+- pin_desktop.test.luau — "Fixar na área de trabalho" (menu de contexto do Explorador → desktop): o pin grava no storage do…
 
 ### rustploy-gui/tests/lib/ → gui.md
 - access_key.test.luau

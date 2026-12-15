@@ -651,6 +651,12 @@ local confere(aba, texto)
 function test_aba_domains_nome_ocupa_a_sobra()
 function test_aba_dados_volume_ocupa_a_sobra()
 
+### pin_desktop.test.luau — "Fixar na área de trabalho" (menu de contexto do Explorador → desktop): o pin grava no storage do…
+local nova()
+local primeiro_slot(tela) — - O primeiro slot publicado (o item fixado, quando há).
+function test_pin__fixar_projeto_cria_o_primeiro_atalho()
+function test_pin__fixar_de_novo_nao_duplica() — - Fixar o mesmo item de novo não duplica o atalho.
+
 ## rustploy-gui/tests/lib/
 
 ### access_key.test.luau

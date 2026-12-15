@@ -522,7 +522,7 @@ handlers: close_mini_app, disconnect, mark_notification_read, move_shortcut, noo
 ### desktop.vm.luau — Lançadores da área de trabalho.
 local registra_janela(view, title) — Registra a janela na lista que a barra de tarefas mostra como pills.
 local open(view, title, explorer_path)
-function on_broadcast(event, payload) — A janela de mini-app avisa o fechamento dela por broadcast; a taskbar (esta tela) remove a pill da…
+function on_broadcast(event, payload) — Broadcasts que esta tela atende.
 comandos: noop, open_explorer, open_shortcut, remove_shortcut, move_shortcut, set_shortcut_sort, reorder_shortcuts, close_mini_app, mark_notification_read, open_running, open_deployments, open_engine, open_monitoring, open_jobs, open_ingress, open_runtime, open_volumes, open_infra, open_settings, open_support, open_widgets, open_git_settings, disconnect
 
 ### widgets.component.gv
