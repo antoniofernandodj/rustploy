@@ -165,6 +165,7 @@ function M.volumes_remove(volume_name)
 local new_service_is_broker(kind_id)
 local new_service_is_storage(kind_id)
 function M.open_wizard(project_id, start, infra)
+local existing_infra_project(api) — O projeto que deve receber um item novo da Infra quando o servidor ainda não tem um hospedeiro…
 function M.create(form) — - Cria o serviço com o que o formulário do passo atual tem.
 
 ## rustploy-gui/views/scripts/handlers/services/detail/

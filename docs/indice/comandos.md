@@ -10,7 +10,7 @@
 ProjectCreate | daemon: projects/project_create | gui: handlers/projects/projects | web: app
 ProjectDelete | daemon: projects/project_delete | gui: handlers/projects/projects | web: app
 ProjectUpdate | daemon: projects/project_update | gui: handlers/projects/projects, handlers/shell/explorer_edit | web: app, screens/project_detail
-ProjectList | daemon: projects/project_list | gui: handlers/projects/projects, handlers/services/detail/shared_database, types/protocol | web: screens/service_detail
+ProjectList | daemon: projects/project_list | gui: handlers/projects/projects, handlers/services/detail/shared_database, handlers/services/wizard, types/protocol | web: screens/service_detail
 ProjectServicesReorder — Define a ordem de exibição dos serviços do projeto: `service_ids` na… | daemon: projects/project_services_reorder | gui: — | web: app
 EnvironmentCreate — Cria um **ambiente** (homologação, preview…) a partir do projeto… | daemon: projects/environments::create | gui: — | web: screens/project_detail
 EnvironmentList — Os ambientes do projeto de origem `project_id`. | daemon: projects/environments::list | gui: handlers/projects/environments | web: screens/project_detail
@@ -67,7 +67,7 @@ SharedAccessRevoke | daemon: databases/shared_access::revoke | gui: domain/infra
 InfraList — Seção Infra: itens com seus recursos e projetos autorizados. | daemon: databases/infra::list | gui: presentation/infra_view, types/protocol | web: screens/infra
 InfraCreate — Cria um item de infra (o wizard de banco/broker/storage; `project_id`… | daemon: databases/infra::create | gui: handlers/services/wizard | web: app
 InfraAdoptPlan — Prévia de adotar um serviço na Infra. | daemon: databases/infra::plan | gui: domain/infra_store, types/protocol | web: screens/infra
-InfraAdopt — Adota o serviço: só marca; container, dados e variáveis não mudam. | daemon: databases/infra::adopt | gui: domain/infra_store | web: screens/infra
+InfraAdopt — Adota o serviço: só marca; container, dados e variáveis não mudam. | daemon: databases/infra::adopt | gui: domain/infra_store, handlers/services/wizard | web: screens/infra
 InfraRelease — Desfaz a adoção. | daemon: databases/infra::release | gui: domain/infra_store | web: screens/infra
 InfraProjectEnv — Nomes das variáveis que a Infra entrega a um projeto. | daemon: databases/infra::delivered_env | gui: — | web: —
 ManagedDatabaseList — Databases gerenciados de um servidor compartilhado. | daemon: databases/managed_database::list | gui: handlers/services/detail/shared_database | web: screens/service_detail
