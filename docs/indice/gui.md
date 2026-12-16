@@ -137,7 +137,8 @@ const ARCH, BINARY, MAX_ZIP_BYTES, MAX_SIGNATURE_BYTES, RESULT_FILE
 fn boot() -> GlacierUI — Boots the engine the way `main.rs` does, but from the workspace root so the workspace-relative…
 fn cd_ws_root() — Cd's to the workspace root (idempotent — safe alongside `boot`).
 fn comments_outside(src) -> String — Remove os comentários (`//` e `/* … */`) para que "a primeira tag" seja a primeira tag de verdade…
-testes: new_project_form_window_renders, sidebar_drawer_reveal_follows_the_menu_key, explorer_list_with_every_menu_builds_iced_elements, every_screen_builds_iced_elements, only_the_active_screen_is_evaluated, windows_declare_title_and_size, app_declares_fonts_and_daemon_settings, every_template_starts_with_a_header
+fn gv_files(dir, out)
+testes: new_project_form_window_renders, sidebar_drawer_reveal_follows_the_menu_key, explorer_list_with_every_menu_builds_iced_elements, every_screen_builds_iced_elements, only_the_active_screen_is_evaluated, windows_declare_title_and_size, app_declares_fonts_and_daemon_settings, every_template_starts_with_a_header, context_menus_belong_to_a_view_model, explorer_menu_actions_exist, on_submit_is_only_used_on_forms, mini_apps_import_the_shared_components_they_use, component_on_press_goes_through_press_area
 
 ### layers.rs — A arquitetura em camadas de `views/scripts/`: cada camada só requer as de baixo.
 fn cd_gui_root()
@@ -226,13 +227,15 @@ function test_motor_de_deploy__ativos_e_fila_levam_o_id_do_projeto() — - ativo
 local servico(id, nome, projeto, extras)
 local entrada()
 local nomes(lista)
-function test_explorador__raiz() — - os projetos comuns ficam na raiz, em ordem; a Infra e as telas do sistema - vêm depois
+function test_explorador__raiz() — - os projetos comuns ficam na pasta Projetos, em ordem; a Infra vem - depois
 function test_explorador__conteudo_do_projeto() — - dentro do projeto: serviços, atalhos da Infra, jobs e, por último, os - ambientes como subpastas
 function test_explorador__indice_por_caminho() — - o caminho é a chave do índice e o que o treeview devolve
 function test_explorador__lista_da_pasta() — - a lista da direita mostra a pasta do nó escolhido
 function test_explorador__infra() — - a Infra se divide nas três categorias e mostra quantos projetos têm acesso
-function test_explorador__ambiente_sem_origem() — - um ambiente cuja origem sumiu fica na raiz, para não desaparecer
+function test_explorador__ambiente_sem_origem() — - um ambiente cuja origem sumiu fica em Projetos, para não desaparecer
 function test_explorador__arvore_achatada() — - a árvore desenhada: só os nós visíveis, com a profundidade, a seta e a - linha divisória antes da…
+function test_explorador__endereco_ida_e_volta() — - o endereço `rp://` de um item leva de volta a ele, sem ligar para caixa
+function test_explorador__detalhe_longo_cortado() — - um detalhe longo aparece cortado, com o texto inteiro no balão
 
 ### git_registry.test.luau
 function test_provedor_conectado_mostra_o_login() — - provedor conectado mostra o @login
@@ -497,11 +500,19 @@ function test_menu__abrir_pasta_entra_nela() — - "Abrir" numa pasta entra nela
 function test_menu__caminho_inexistente() — - um caminho que não existe mais (o item sumiu) não faz nada
 local chama(tela, codigo)
 local campo(tela, nome) — Um campo do store do Explorador, com o tipo de verdade.
-function test_explorador__raiz_na_lista() — - sem pasta escolhida, a lista mostra a raiz (projetos, Infra, sistema)
-function test_explorador__clique_de_novo_abre() — - o primeiro clique num ícone escolhe; o segundo, numa pasta, entra nela
-function test_explorador__subir() — - subir uma pasta volta à raiz, com a pasta de onde se veio escolhida
-function test_explorador__barra_do_item_escolhido() — - a barra de status e os botões do topo seguem o item escolhido
+function test_explorador__raiz_na_lista() — - na raiz, a lista mostra Projetos e a Infra
+function test_explorador__clique_de_novo_abre() — - o primeiro clique no ícone escolhe; o segundo, numa pasta, entra nela
+function test_explorador__abre_servico_e_job() — - abrir um serviço ou um job troca o painel, sem sair do Explorador
+function test_explorador__voltar_e_avancar() — - voltar e avançar percorrem os lugares da aba
+function test_explorador__barra_de_endereco() — - o endereço digitado leva ao item; um que não existe deixa tudo como está
+function test_explorador__abas_independentes() — - cada aba tem lugar, vista e histórico próprios
+function test_explorador__renomear_e_desfazer() — - segundo clique no nome renomeia; desfazer volta o nome
+function test_menu__projeto_com_servico_nao_e_excluido() — - um projeto com serviço ou job dentro não chega a pedir a exclusão
+function test_menu__copiar_e_colar_job() — - copiar e colar um job cria outro no projeto, com nome livre
+function test_explorador__selecao() — - selecionar todos e inverter
+function test_explorador__barra_do_item_escolhido() — - os botões do topo seguem o item escolhido: logs e deploy num serviço, - deploy de tudo num…
 function test_explorador__modo_da_vista() — - a vista só aceita os três modos
+function test_explorador__aberto_por_atalho_sobe_um_nivel() — - aberto por um atalho da área de trabalho, o projeto não tem para onde voltar, mas sobe até…
 
 ### jobs.test.luau — Ações dos jobs: Remover e Reconstruir pedem confirmação antes de mandar.
 local nova()
@@ -560,6 +571,8 @@ local abre(tela, codigo) — Abre pelo caminho do clique, sem conexão (os fetch
 local volta(tela) — Pelo gancho global, como o motor chama (Backspace, Alt+←, botão do mouse).
 function test_voltar__reabre_o_projeto_na_mesma_aba() — - voltar reabre o projeto de onde se saiu, na mesma aba
 function test_voltar__reabre_o_servico_na_mesma_aba() — - voltar reabre o serviço de onde se saiu, na mesma aba
+function test_mini_apps__a_janela_que_se_cala_sai_da_barra() — - uma janela fechada pelo gerenciador (sem avisar) sai da barra de tarefas; a que dá sinal de vida…
+function test_mini_apps__a_pill_volta_se_a_janela_estava_viva() — - a pill tirada por engano volta no próximo sinal de vida; a de uma janela fechada de propósito, não
 
 ### recover.test.luau — Settings → Recuperar: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão…
 local nova(ctx_inicial)
@@ -656,6 +669,14 @@ local nova()
 local primeiro_slot(tela) — - O primeiro slot publicado (o item fixado, quando há).
 function test_pin__fixar_projeto_cria_o_primeiro_atalho()
 function test_pin__fixar_de_novo_nao_duplica() — - Fixar o mesmo item de novo não duplica o atalho.
+
+### pin_desktop_janelas.test.luau — "Fixar na área de trabalho" a partir do Explorador aberto como mini-app: o storage do glacier é um…
+local principal()
+local explorador()
+local layout_da(tela)
+local primeiro_slot(tela)
+function test_pin__do_mini_app_o_layout_fica_no_storage_da_janela()
+function test_pin__o_broadcast_leva_o_pin_a_janela_principal()
 
 ## rustploy-gui/tests/lib/
 

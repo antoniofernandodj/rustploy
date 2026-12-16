@@ -9,7 +9,7 @@
 ## Projects
 ProjectCreate | daemon: projects/project_create | gui: handlers/projects/projects | web: app
 ProjectDelete | daemon: projects/project_delete | gui: handlers/projects/projects | web: app
-ProjectUpdate | daemon: projects/project_update | gui: handlers/projects/projects | web: app, screens/project_detail
+ProjectUpdate | daemon: projects/project_update | gui: handlers/projects/projects, handlers/shell/explorer_edit | web: app, screens/project_detail
 ProjectList | daemon: projects/project_list | gui: handlers/projects/projects, handlers/services/detail/shared_database, types/protocol | web: screens/service_detail
 ProjectServicesReorder — Define a ordem de exibição dos serviços do projeto: `service_ids` na… | daemon: projects/project_services_reorder | gui: — | web: app
 EnvironmentCreate — Cria um **ambiente** (homologação, preview…) a partir do projeto… | daemon: projects/environments::create | gui: — | web: screens/project_detail
@@ -45,7 +45,7 @@ DeployDelete | daemon: deploys/deploy_delete | gui: handlers/shell/stream | web:
 
 ## Service lifecycle
 ServiceStop | daemon: features/deploy/stop | gui: handlers/projects/projects | web: app
-ServiceReload | daemon: services/service_reload | gui: handlers/shell/explorer | web: app
+ServiceReload | daemon: services/service_reload | gui: handlers/shell/explorer_actions | web: app
 
 ## Global views
 RecentDeployments | daemon: deploys/recent_deployments | gui: — | web: —
@@ -110,7 +110,7 @@ SecretRename — Renomeia um **secret** (do projeto, ou do serviço se `service_
 
 ## Pacote de serviço
 ServiceExportPlan — O que dá para levar do serviço: suas variáveis e as do projeto (com a… | daemon: features/iac/service_export/plan | gui: handlers/services/bundle, types/protocol | web: screens/service_bundle
-ServiceExport — Gera o pacote (YAML) do serviço. | daemon: features/iac/service_export/export | gui: — | web: screens/service_bundle
+ServiceExport — Gera o pacote (YAML) do serviço. | daemon: features/iac/service_export/export | gui: handlers/shell/explorer_edit | web: screens/service_bundle
 ServiceDataPlan — Dados do serviço (volumes): o que um export levaria. | daemon: (inline em dispatch.rs) | gui: handlers/services/detail/data, types/protocol | web: screens/service_detail
 ServicePortSuggestions — Portas do container que o serviço provavelmente tem (o que o… | daemon: (inline em dispatch.rs) | gui: — | web: screens/service_detail
 BackupDestinationGet — O destino S3 dos backups de dados (sem a chave secreta). | daemon: data_backup/backup_destination_get | gui: domain/backup_destination, types/protocol | web: app
@@ -123,19 +123,19 @@ ServiceBackupRestore — Restaura um backup do S3 **substituindo** os dados atua
 ServiceBackupDelete — Apaga um backup do S3. | daemon: data_backup/service_backup_delete | gui: — | web: screens/service_detail
 ServiceBackupPolicySet — Grava (ou, com `None`, apaga) a política de backup automático do… | daemon: data_backup/service_backup_policy_set | gui: — | web: screens/service_detail
 ServerRecoverStart — **Recuperar este servidor** (passo 1): num servidor **limpo**, traz a… | daemon: data_backup/server_recover::start | gui: — | web: app
-ServerRecoverStatus — Em que ponto a recuperação está. | daemon: data_backup/server_recover::status | gui: domain/desktop_layout, handlers/settings/recover, types/protocol | web: app
+ServerRecoverStatus — Em que ponto a recuperação está. | daemon: data_backup/server_recover::status | gui: handlers/settings/recover, handlers/shell/desktop_layout, types/protocol | web: app
 ServerRecoverRun — Recuperação (passo 2): restaura os dados e sobe cada serviço na ordem… | daemon: data_backup/server_recover::run | gui: types/protocol | web: app
 ServerRecoverCancel — Desiste: esquece a chave de recuperação da memória. | daemon: data_backup/server_recover::cancel | gui: types/protocol | web: app
 RecoveryKeyStatus — A chave **pública** de recuperação deste servidor (`[secrets]… | daemon: data_backup/recovery_key_status | gui: handlers/settings/recovery_key, types/protocol | web: app
 RecoveryKeyGenerate — **Gera** a chave de recuperação: grava só a pública no `config.toml`… | daemon: data_backup/recovery_key_generate | gui: — | web: app
-ServiceImport — Cria UM serviço novo a partir de um pacote, sem sobrescrever nada. | daemon: features/iac/service_import | gui: — | web: screens/service_bundle
+ServiceImport — Cria UM serviço novo a partir de um pacote, sem sobrescrever nada. | daemon: features/iac/service_import | gui: handlers/shell/explorer_edit | web: screens/service_bundle
 
 ## Jobs
-JobCreate | daemon: jobs/job_create | gui: — | web: app
+JobCreate | daemon: jobs/job_create | gui: handlers/shell/explorer_edit | web: app
 JobUpdate | daemon: jobs/job_update | gui: domain/jobs_api, handlers/jobs/job_env_core | web: app, screens/job_env
-JobDelete | daemon: jobs/job_delete | gui: domain/jobs_api | web: app
+JobDelete | daemon: jobs/job_delete | gui: domain/jobs_api, handlers/shell/explorer_edit | web: app
 JobDescriptionSet — Troca só a descrição do job (`""` apaga), sem reenviar o resto. | daemon: jobs/job_description_set | gui: handlers/jobs/job_screen | web: app
-JobRename — Troca só o nome do job, sem reenviar o resto nem mexer no agendamento. | daemon: jobs/job_rename | gui: handlers/jobs/job_screen | web: app
+JobRename — Troca só o nome do job, sem reenviar o resto nem mexer no agendamento. | daemon: jobs/job_rename | gui: handlers/jobs/job_screen, handlers/shell/explorer_edit | web: app
 JobList — Jobs de um único projeto (aba "Jobs" do projeto). | daemon: jobs/job_list | gui: handlers/jobs/job_env_core, handlers/services/detail/detail | web: —
 JobListAll — Todos os jobs, de todos os projetos (tela global da sidebar "Jobs"). | daemon: jobs/job_list_all | gui: types/protocol | web: —
 JobRunNow — Dispara o job imediatamente, fora do agendamento. | daemon: jobs/job_run_now | gui: domain/jobs_api | web: app
@@ -228,5 +228,5 @@ DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon:
 ## Paridade
 
 - Só GUI (18): InfraAudit, StateGitStatus, JobList, JobListAll, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, IngressRoutes, EnvBackupList, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList
-- Só webui (30): ProjectServicesReorder, EnvironmentCreate, EnvironmentDestroy, ServiceCreate, GetBuildLogs, ServiceConnectionInfo, MigrationRollback, MigrationDiscard, RegenerateWebhookToken, SetDaemonSettings, StateGitConfigure, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServiceExport, ServicePortSuggestions, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, RecoveryKeyGenerate, ServiceImport, JobCreate, ServiceWarm, ComposeInsertExternalVolume, ApplyUpdate, GitProviderDelete, GitRepoList, GitBranchList
+- Só webui (27): ProjectServicesReorder, EnvironmentCreate, EnvironmentDestroy, ServiceCreate, GetBuildLogs, ServiceConnectionInfo, MigrationRollback, MigrationDiscard, RegenerateWebhookToken, SetDaemonSettings, StateGitConfigure, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServicePortSuggestions, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, RecoveryKeyGenerate, ServiceWarm, ComposeInsertExternalVolume, ApplyUpdate, GitProviderDelete, GitRepoList, GitBranchList
 - Nem GUI nem webui (13): ServiceList, DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, IngressReconcile, EnvBackupRestore
