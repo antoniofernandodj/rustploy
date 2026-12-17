@@ -55,7 +55,7 @@ Como este guia está organizado:
    - **MCP** em `POST /mcp` (Streamable HTTP, respostas JSON):
      `claude mcp add --transport http rustploy https://SERVIDOR:PORTA/mcp --header "Authorization: Bearer <token>"`;
      (pronto, com o token, em Settings → Web Server → "Conectar um agente" →
-     Copiar, na GUI e na webui; a topbar das duas mostra a qual servidor a
+     Copiar, na GUI e na webui; a barra de tarefas da GUI e a topbar da webui mostram a qual servidor a
      sessão está ligada);
    - ou o mesmo MCP por `curl`, que é só JSON-RPC num POST;
    - ou `POST /api/rpc` direto com qualquer `Command`.
@@ -354,10 +354,10 @@ Qual casca usar (glacier-ui 0.117+):
 - **`app`** — só `views/app.gv`: o manifesto (o aplicativo, a janela principal,
   a bandeja, o `resources` global e as telas).
 - **`screen`** — os arquivos abertos como **tela de outra janela**
-  (`new_*_window.screen.gv`, `new_project_form.screen.gv`, `log_window.screen.gv`), apontados por
+  (`new_*_window.screen.gv`, `log_window.screen.gv`, os mini-apps), apontados por
   `screen(name = …, src = …)` no `app`. Levam só `title`.
-- **`component`** — todo o resto, e é a maioria: `shell.component.gv`, `home.component.gv`,
-  `service.component.gv`, `login.component.gv`, `new_service.component.gv`, os dez de `views/components/` e
+- **`component`** — todo o resto, e é a maioria: `desktop.component.gv`,
+  `explorer.component.gv`, `login.component.gv`, `new_service.component.gv`, os dez de `views/components/` e
   os pedaços de `views/shell/`, `views/service/` e `views/home/`.
   Todos eles são importados por outro template (`link(rel = import, …)`), então
   não há janela a que título ou tamanho se aplicariam — e o `component` não
@@ -494,6 +494,19 @@ confira com `luau-lsp analyze` em modo strict (pega nome inexistente) e rode
 (Chrome headless). Um renomeador de escopo (que não toca em campo de tabela
 `x.nome`, chave de construtor `{ nome = … }` nem string) é o caminho; o histórico e
 o mapa completo estão em `docs/arquivo/plano-nomes-descritivos.md`.
+
+### Guia de estilo dos `.gv`, `.gss` e `.luau`
+
+O guia completo está no [`rustploy-gui/AGENTS.md`](rustploy-gui/AGENTS.md). O que
+não se negocia:
+
+- **Nenhuma linha passa de 79 colunas** em `.gv`, `.gss` ou `.luau`, comentário
+  incluído (`cargo test --test columns`, no `rustploy-gui`). Exceções: arquivo
+  gerado e a linha que é só o `href` de um import.
+- **Luau sempre tipado**: `--!strict`, parâmetros e retorno anotados, nada de
+  `any` novo. Dado cru entra como `unknown` e é estreitado.
+- **Cada `.gv` importa o que usa**, e todo texto visível vem de `locales/`.
+- **Cada janela tem memória própria**: quem mostra um dado o busca.
 
 ### Luau
 
@@ -658,7 +671,7 @@ aninhamento e `@theme`); o porquê de cada decisão, em
   `glacier check` (na pasta `views/`) acusa as que aparecerem.
 - **`match`, `computed` e `key`** (glacier-ui 0.174). Escolha entre vários valores de uma
   mesma chave é `match @x { "a" { … } "b", "c" { … } else { … } }` (padrões são literais; o
-  roteador do `shell.component.gv` é o exemplo). Condição derivada repetida vira
+  roteador do `explorer.component.gv` é o exemplo). Condição derivada repetida vira
   `computed { is_github = @git_provider_kind == "github" }`: vale no bloco onde foi
   escrita, só a view enxerga (o Luau não) e não se liga com `::value`. Lista cujo item tem
   identificador único leva `each … (key = id)`: é a identidade do item (estado do
@@ -702,8 +715,8 @@ do sistema, e `font: mono` é a mono **do sistema**, não a JetBrains.
 ### Dividir um template grande em arquivos (`.gv`)
 
 Um arquivo de view passa de ~300 linhas → divida. Todo `if @view/@tab == …` com
-corpo maior que ~40 linhas vira arquivo. O padrão que `shell.component.gv` e
-`service.component.gv` seguem: o arquivo grande fica só com o cabeçalho e o **roteador**
+corpo maior que ~40 linhas vira arquivo. O padrão que `explorer_service.component.gv`
+segue: o arquivo grande fica só com o cabeçalho e o **roteador**
 (os `if`/`else if` que escolhem o corpo), e cada ramo vira
 `views/<area>/<nome>.component.gv`, um `component { … }` importado por
 `link(rel = import, href = "…", as = Nome)` e instanciado sem argumentos — ele
@@ -1284,21 +1297,13 @@ resolve, não necessariamente ao diretório de lançamento.
   contornável), então só o tamanho volta lá. Ver
   `docs/arquivo/plano-file-io-luau-e-geometria.md`.
 - **`views/`** (todos `.gv`) — `app.gv` (o manifesto: `app(...)` e a lista de
-  telas), `main_window.screen.gv` (a titlebar + handles de resize da principal,
-  que chaveia em `screen`), `login.component.gv`,
-  `shell.component.gv` (sidebar + topbar + o roteador `if @view`; o corpo de cada view mora
-  em `views/shell/`: `deployments`, `projects`, `project_services` e, dele, as
-  sub-abas `project_env`/`project_secrets`/`project_jobs`), `home.component.gv`
-  (só o roteador `if @view` das telas globais: Monitoring/Ingress/Deploy Engine/
-  Docker/Settings/Schedules; cada uma é um arquivo em `views/home/`, e o Docker e o
-  Settings ainda se dividem por sub-aba em `views/home/runtime/` e
-  `views/home/settings/`), `service.component.gv`
-  (cabeçalho do serviço, a fileira de abas e o roteador `if @tab`; **cada aba é
-  um arquivo em `views/service/`**, e a `general` ainda se divide em
-  `general_git`/`general_zip`/`general_gitea`/`general_compose`),
-  `new_service.component.gv` (wizard), as telas das
-  janelas separadas (`new_project_form.screen.gv`, `log_window.screen.gv`, `new_job_window.screen.gv`,
-  `new_registry_token_window.screen.gv`, `new_service_window.screen.gv`) e `components/*.component.gv`.
+  telas) e `main_window.screen.gv`, que mostra o login ou a **área de trabalho**
+  (`views/home/desktop/`: ícones, widgets, menu Iniciar, barra de tarefas). Cada
+  **mini-app** é uma janela de `views/mini_app_window/`, com o corpo em
+  `views/home/` ou `views/shell/`. O **Explorador de projetos**
+  (`views/shell/explorer/`) mostra pastas, serviços e jobs em abas; as abas de um
+  serviço são arquivos de `views/service/`. Completam: as janelas auxiliares (logs,
+  novo serviço, novo job, token de registry) e `components/*.component.gv`.
   Estilizados por `views/styles/app.gss`, linkado **uma vez** no `resources`
   global do `app` — as janelas separadas o recebem de graça (cada uma é um motor
   isolado que carrega as declarações globais do manifesto).
@@ -1306,7 +1311,7 @@ resolve, não necessariamente ao diretório de lançamento.
   motor Glacier próprio, que recebe a conexão via `data`; ele responde com
   `broadcast(evento, payload)` + `close_window()`, e o runner entrega o
   broadcast à principal, cujo `on_broadcast` atualiza a tela. É como o "Novo
-  projeto" funciona.
+  job" funciona.
 
 ## webui (`crates/daemon/webui/`)
 

@@ -11,9 +11,9 @@ ProjectCreate | daemon: projects/project_create | gui: handlers/projects/project
 ProjectDelete | daemon: projects/project_delete | gui: handlers/projects/projects | web: app
 ProjectUpdate | daemon: projects/project_update | gui: handlers/projects/projects, handlers/shell/explorer_edit | web: app, screens/project_detail
 ProjectList | daemon: projects/project_list | gui: handlers/projects/projects, handlers/services/detail/shared_database, handlers/services/wizard, types/protocol | web: screens/service_detail
-ProjectServicesReorder — Define a ordem de exibição dos serviços do projeto: `service_ids` na… | daemon: projects/project_services_reorder | gui: — | web: app
-EnvironmentCreate — Cria um **ambiente** (homologação, preview…) a partir do projeto… | daemon: projects/environments::create | gui: — | web: screens/project_detail
-EnvironmentList — Os ambientes do projeto de origem `project_id`. | daemon: projects/environments::list | gui: handlers/projects/environments | web: screens/project_detail
+ProjectServicesReorder — Define a ordem de exibição dos serviços do projeto: `service_ids` na… | daemon: projects/project_services_reorder | gui: handlers/shell/explorer | web: app
+EnvironmentCreate — Cria um **ambiente** (homologação, preview…) a partir do projeto… | daemon: projects/environments::create | gui: handlers/projects/environments | web: screens/project_detail
+EnvironmentList — Os ambientes do projeto de origem `project_id`. | daemon: projects/environments::list | gui: — | web: screens/project_detail
 EnvironmentCompare — Compara o ambiente `project_id` com a origem: serviço a serviço, a… | daemon: projects/environments::compare | gui: handlers/projects/environments | web: screens/project_detail
 EnvironmentPromote — **Promove** a release no ar de `from_service_id` para o serviço irmão… | daemon: projects/environments::promote | gui: handlers/projects/environments | web: screens/project_detail
 EnvironmentDestroy — **Destrói** o ambiente `project_id` (só um projeto que é ambiente; a… | daemon: projects/environments::destroy | gui: — | web: screens/project_detail
@@ -84,7 +84,7 @@ MigrationDiscard — Remove o banco antigo (**apaga os dados dele**) após o per
 ## Webhooks
 GetWebhookUrl | daemon: services/get_webhook_url | gui: handlers/services/detail/detail | web: screens/service_detail
 RegenerateWebhookToken | daemon: services/regenerate_webhook_token | gui: — | web: screens/service_detail
-GetDaemonSettings | daemon: settings/get_daemon_settings | gui: handlers/shell/connection, types/protocol | web: app
+GetDaemonSettings | daemon: settings/get_daemon_settings | gui: handlers/settings/server_settings, types/protocol | web: app
 SetDaemonSettings | daemon: settings/set_daemon_settings | gui: — | web: app
 
 ## Secrets
@@ -135,7 +135,7 @@ JobCreate | daemon: jobs/job_create | gui: handlers/shell/explorer_edit | web: a
 JobUpdate | daemon: jobs/job_update | gui: domain/jobs_api, handlers/jobs/job_env_core | web: app, screens/job_env
 JobDelete | daemon: jobs/job_delete | gui: domain/jobs_api, handlers/shell/explorer_edit | web: app
 JobDescriptionSet — Troca só a descrição do job (`""` apaga), sem reenviar o resto. | daemon: jobs/job_description_set | gui: handlers/jobs/job_screen | web: app
-JobRename — Troca só o nome do job, sem reenviar o resto nem mexer no agendamento. | daemon: jobs/job_rename | gui: handlers/jobs/job_screen, handlers/shell/explorer_edit | web: app
+JobRename — Troca só o nome do job, sem reenviar o resto nem mexer no agendamento. | daemon: jobs/job_rename | gui: handlers/shell/explorer_edit | web: app
 JobList — Jobs de um único projeto (aba "Jobs" do projeto). | daemon: jobs/job_list | gui: handlers/jobs/job_env_core, handlers/services/detail/detail | web: —
 JobListAll — Todos os jobs, de todos os projetos (tela global da sidebar "Jobs"). | daemon: jobs/job_list_all | gui: types/protocol | web: —
 JobRunNow — Dispara o job imediatamente, fora do agendamento. | daemon: jobs/job_run_now | gui: domain/jobs_api | web: app
@@ -174,7 +174,7 @@ RemoveVolume | daemon: runtime/runtime_remove::remove_volume | gui: domain/runti
 VolumeList — A tela **Volumes**: cada volume com o dono, o órfão, o backup e… | daemon: runtime/runtime_inventory::list_volume_info | gui: handlers/services/volumes, types/protocol | web: app, screens/service_detail, screens/volumes
 ComposeInsertExternalVolume — Insere no texto de um Compose a declaração `external: true` de um… | daemon: features/service_data/compose_volumes/insert_external_volume | gui: — | web: screens/service_detail
 RemoveNetwork | daemon: runtime/runtime_remove::remove_network | gui: domain/runtime_api | web: app
-StopAllManaged — Stops every container labeled `rustploy.managed=true`, regardless of… | daemon: runtime/runtime_inventory::stop_all_managed | gui: types/protocol | web: app
+StopAllManaged — Stops every container labeled `rustploy.managed=true`, regardless of… | daemon: runtime/runtime_inventory::stop_all_managed | gui: handlers/services/stop_all, types/protocol | web: app
 
 ## Ingress proxy
 IngressRoutes — Lê a tabela de rotas do ingress (domínios + portas). | daemon: observability/ingress::routes | gui: types/protocol | web: —
@@ -198,7 +198,7 @@ UpdateRollback — Volta os binários para os do backup da última atualização
 ApplyAppUpdate — Atualiza o **app desktop** (`rustploy-gui`) desta máquina para o da… | daemon: observability/apply_update::handle_app | gui: types/protocol | web: —
 
 ## Git providers
-GitProviderList | daemon: git/git_provider_list | gui: handlers/services/detail/detail, handlers/settings/settings, handlers/shell/connection, types/protocol | web: app, screens/service_bundle, screens/service_detail
+GitProviderList | daemon: git/git_provider_list | gui: handlers/services/detail/detail, handlers/settings/server_settings, handlers/settings/settings, types/protocol | web: app, screens/service_bundle, screens/service_detail
 GitProviderCreate | daemon: git/git_provider_create | gui: domain/git_provider | web: app
 GitProviderDelete — Remove uma conta git. | daemon: git/git_provider_delete | gui: — | web: app
 GitOAuthStart — Returns the Gitea authorization URL for the client to open in a… | daemon: git/git_oauth_start | gui: domain/git_provider | web: app
@@ -208,7 +208,7 @@ GitBranchList | daemon: git/git_branch_list | gui: — | web: app, screens/servi
 ## Wizard "Novo serviço"
 WizardCatalog | daemon: services/wizard::catalog | gui: handlers/services/wizard | web: app
 WizardCreate | daemon: services/wizard::create | gui: handlers/services/wizard | web: app
-Snapshot — Snapshot completo do dashboard como JSON (o mesmo que o SSE… | daemon: (inline em dispatch.rs) | gui: domain/routes_store, handlers/shell/history, handlers/shell/stream, types/protocol, types/snapshot | web: app
+Snapshot — Snapshot completo do dashboard como JSON (o mesmo que o SSE… | daemon: (inline em dispatch.rs) | gui: domain/routes_store, handlers/shell/stream, presentation/state_git, types/protocol, types/snapshot | web: app
 
 ## Registry OCI embutido
 RegistryStatus | daemon: registry/commands::status | gui: types/protocol | web: —
@@ -228,5 +228,5 @@ DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon:
 ## Paridade
 
 - Só GUI (18): InfraAudit, StateGitStatus, JobList, JobListAll, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, IngressRoutes, EnvBackupList, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList
-- Só webui (27): ProjectServicesReorder, EnvironmentCreate, EnvironmentDestroy, ServiceCreate, GetBuildLogs, ServiceConnectionInfo, MigrationRollback, MigrationDiscard, RegenerateWebhookToken, SetDaemonSettings, StateGitConfigure, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServicePortSuggestions, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, RecoveryKeyGenerate, ServiceWarm, ComposeInsertExternalVolume, ApplyUpdate, GitProviderDelete, GitRepoList, GitBranchList
+- Só webui (26): EnvironmentList, EnvironmentDestroy, ServiceCreate, GetBuildLogs, ServiceConnectionInfo, MigrationRollback, MigrationDiscard, RegenerateWebhookToken, SetDaemonSettings, StateGitConfigure, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServicePortSuggestions, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, RecoveryKeyGenerate, ServiceWarm, ComposeInsertExternalVolume, ApplyUpdate, GitProviderDelete, GitRepoList, GitBranchList
 - Nem GUI nem webui (13): ServiceList, DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, IngressReconcile, EnvBackupRestore

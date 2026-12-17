@@ -25,6 +25,7 @@ local secret_options(job, job_names) — Os secrets que uma variável do job pod
 function Core.load() — Relê o job (e os nomes dos secrets dele) e espalha nos stores.
 function Core.delete(key)
 function Core.text_toggle()
+function Core.save_dotenv()
 function Core.cancel_text()
 function Core.import_text(text)
 function Core.reorder(reorder_json) — Reordena (arraste): `reorder_json` é um JSON array de keys na nova ordem (linhas `__c<idx>` são…
@@ -39,26 +40,22 @@ function Core.secret_reveal(name) — 👁: pede o valor ao daemon (SecretReveal
 function Core.secret_hide(name)
 function Core.secret_copy(ref) — Copia o valor já revelado (a chave é "job:<id>:<nome>", a mesma da linha).
 
-### job_screen.luau — a tela de um job (shell/job.component.gv): nome e descrição editados no lugar, abas Geral…
+### job_screen.luau — a tela de um job (shell/explorer/explorer_job): descrição editada no lugar, abas Geral, Variáveis…
 function M.load_runs(job_id)
-function M.load(job_id, tab_name) — - Carrega o job sem mudar de visão (o Explorador o desenha no painel).
-local show(job_id, tab_name)
-function M.open(job_id)
-function M.back()
-local write_name()
+function M.load(job_id, tab_name) — - Carrega o job que o painel do Explorador desenha.
+function M.open(job_id) — - Abre um job no Explorador.
 local write_description()
-function M.job_name_change(value)
 function M.job_description_change(value)
-function M.name_flush() — As gravações em si, para os testes (`glacier test` não dispara os `after`).
-function M.description_flush()
+function M.description_flush() — A gravação em si, para os testes (`glacier test` não dispara os `after`).
 
-### jobs.luau — ações da tela global "Jobs" (sidebar) e da aba "Jobs" do projeto: rodar agora, aquecer…
+### jobs.luau — ações do mini-app Jobs e da aba "Jobs" do projeto: rodar agora, aquecer, pausar/ativar, remover…
 function M.run_now(job_id) — Bloqueia o botão IMEDIATAMENTE ao clicar (antes de qualquer resposta do backend chegar) e trava…
 function M.run_cancel(job_run_id) — Cancela um job_run em execução (ver docs/arquivo/plano-cancelamento-de-jobs.md): mata o processo…
 function M.toggle(job_id) — Pausa/ativa um job: `JobUpdate` substitui o registro inteiro, então reenviamos os campos como estão…
 local open_new_job(preset) — Abre a janela de cadastro de job (motor Glacier próprio, isolado).
 function M.open_new_job_window()
 function M.open_new_job_for_service() — "+ Novo job" da aba Jobs do serviço.
+function M.open_new_job_for_project(project_id, name) — - "Novo job" da pasta de um projeto, no Explorador.
 function M.open_logs_window(job_run_id) — Logs da última execução de um job — mesma janela genérica de logs (log_window.gv/.luau) usada por…
 local pre_deploy_warning(job_id) — O daemon tira o job apagado da fila de pré-deploy dos serviços sem avisar: a confirmação nomeia…
 function M.delete(job_id)
@@ -81,9 +78,10 @@ types: Row, Draft
 function M.open_project_record()
 local release_label(number)
 local note_label(note) — O que a tela diz quando um par não tem botão (ou o que o botão vai fazer).
-local change_rows(changes)
 function M.load()
-function M.promote(index_text, direction)
+function M.promote(index_text, direction) — - Promover ou Trazer, na janela Comparar: o par pela posição na lista.
+function M.create(project_id, name) — - Cria um ambiente (uma cópia do projeto).
+function M.open_destroy(project_id, name) — - Abre a confirmação de destruir (o nome digitado e a escolha dos dados).
 
 ### move_target.luau — O serviço de destino dos "↓ para o serviço" das abas do projeto.
 function M.get()
@@ -93,14 +91,13 @@ function M.set(service_id)
 function M.seed() — Semeia as chaves que a aba lê (antes do primeiro load).
 function M.load() — Recarrega a lista do projeto aberto e os servidores que ele pode usar.
 
-### projects.luau — grade de projetos: criar/editar/remover projeto, variáveis de ambiente de projeto, ações de serviço…
-function M.open_project(project_id, tab_name) — Abrir a lista de serviços de um projeto (grade read-only via snapshot).
-function M.create_project(raw_name, raw_description) — NOTA: create_project (formulário inline, removido da UI em favor da janela acima) é mantido por ser…
+### projects.luau — criar e remover projeto, a descrição e as variáveis dele, e as ações de serviço que os cartões e os…
+function M.open_project(project_id) — - Abre a pasta de um projeto no Explorador.
+function M.create_project(raw_name, raw_description) — - Cria um projeto.
 function M.delete_project(project_id)
 local project_edit_save()
 local project_edit_schedule()
-local project_title_change(value) — on_change do nome (título do cabeçalho).
-function M.project_description_change(value) — on_change da descrição (subtítulo do cabeçalho).
+function M.project_description_change(value) — on_change da descrição (aba Geral das Propriedades).
 local cancel_env_text()
 local import_env_text(text)
 function M.service_stop_id(service_id)
@@ -151,6 +148,10 @@ function M.update() — Aba Jobs do serviço aberto: os que o têm como gatilho 
 
 ### services.luau — detalhe do serviço (service.component.gv): a fachada.
 
+### stop_all.luau — "Parar tudo": para todos os serviços do servidor, depois de dizer quantos são.
+local running_count()
+function M.run()
+
 ### volumes.luau — tela Volumes (home/volumes.component.gv): cada volume com quem monta (serviço e caminho…
 local format_bytes(bytes)
 local mounts_label(volume)
@@ -184,8 +185,8 @@ function M.data_parts_text(parts) — - Texto das partes do plano: uma por linha
 function M.data_load() — - Abre a aba: pede o plano (só metadados) e mostra o que um export levaria.
 
 ### detail.luau — o fetch completo do painel de detalhe do serviço.
-function M.open_service(service_id, tab_name) — Abrir o detalhe de um serviço: navega e dispara o fetch (spec + logs + deployments + provedores…
-function M.load_service(service_id, tab_name) — - Carrega o detalhe sem mudar de visão (o Explorador o desenha no painel).
+function M.open_service(service_id, tab_name) — - Abre um serviço no Explorador.
+function M.load_service(service_id, tab_name) — - Carrega o detalhe de um serviço (spec, deployments e provedores Git).
 function M.fetch_service_detail(service_id) — One-shot: monta TODAS as chaves svc_*/f_* do painel de detalhe (equivalente a…
 
 ### environment.luau — variáveis de ambiente e segredos.
@@ -231,10 +232,6 @@ function M.release_compare(release_id) — "Comparar": o que um "voltar para est
 function M.release_diff_close()
 function M.release_rollback(release_id) — "Voltar para esta": sobrescreve a configuração do serviço com a da release e faz o deploy com a…
 
-### rename.luau — renomear o serviço (aba General).
-function M.service_rename_show_validation_errors(_erros_json) — on_validation_error do form(name = service_rename): o motor já acendeu o :invalid e publicou…
-function M.save_service_name() — (legado: o botão "Renomear" da aba General foi substituído pelo título editável acima; mantido por…
-
 ### shared_database.luau — servidor de banco compartilhado (aba Databases).
 function M.load_shared_state(spec, service_id) — Preenche service_can_share / service_shared e, se compartilhado, a aba Databases: os databases dele…
 function M.shared_database_edit_reset()
@@ -258,7 +255,6 @@ function M.step_label(step) — - O rótulo de uma etapa.
 function M.service_row(service) — - A linha de um serviço na tela, a partir do que o daemon devolveu.
 function M.apply(info)
 function M.load() — - Lê em que ponto a recuperação está e, enquanto roda, repolla.
-function M.recover_refresh()
 function M.kit_message(kit) — - O anúncio do kit lido.
 
 ### recovery_key.luau — Settings → Chave de recuperação (docs/arquivo/plano-chave-de-recuperacao.md).
@@ -267,6 +263,9 @@ function M.refresh_flags() — - Deriva do estado (`configured`, `generated`) as
 function M.load() — - Lê se há chave configurada e qual é a pública.
 function M.save_file_now()
 function M.recovery_key_open() — - Abre a aba (usada pelos avisos de "sem chave" em Backups e Sincronização).
+
+### server_settings.luau — o que o mini-app Configurações busca ao abrir: as configurações do daemon, o token de conexão, os…
+function M.load()
 
 ### settings.luau — Settings (Web Server) e Settings → Git (provedores Gitea: conectar via OAuth/PAT, atualizar lista…
 function M.git_provider_refresh_list()
@@ -290,30 +289,27 @@ function M.finish(ok, response, success_message)
 ## rustploy-gui/views/scripts/handlers/shell/
 
 ### broadcasts.luau — o que cada janela faz com as mensagens das outras.
-local field(payload, name)
 local announce(message) — As confirmações só aparecem onde a pessoa está: a janela principal e as do Explorador.
 local refresh_infra()
 local publish_explorer()
-local job_created(payload)
 function M.handle(event, payload)
 
-### connection.luau — ciclo de vida da sessão: init (semeia o contexto), login/logout, configurações do daemon buscadas…
+### connection.luau — ciclo de vida da sessão: init (semeia o contexto), login e logout.
 function init() — ── init: semeia o contexto para a UI pintar antes de qualquer dado ─────────
-local load_settings() — Configurações do daemon + provedores Git, buscados uma vez na conexão (não entram no snapshot para…
 local resolve_base(address) — O esquema de um `host:porta`: o token de conexão não o carrega.
 local connect(access_key) — on_submit/on_click do formulário de login: decodifica o token de conexão (base64 de…
 function M.disconnect() — Logout: nada da sessão anterior pode sobreviver em RAM — nem nos stores e no estado dos ViewModels…
 function M.connect_with(token)
 
 ### desktop_layout.luau — Atalhos e ordenação da área de trabalho são preferências do cliente.
+local pin_key(pin) — A chave de um atalho no mapa de posições.
 local storage_key()
 local widgets_key()
 function M.payload() — O `storage` é um arquivo por janela: quem muda o layout manda tudo o que é preferência (atalhos e…
 local broadcast_layout_change()
 function M.receive(payload)
 function M.widgets() — As preferências de widgets, para semear uma janela recém-aberta.
-local read()
-local layout()
+local layout() — O layout salvo, com o padrão no que faltar.
 local icon(kind)
 function M.refresh()
 function M.set_widget(name, visible)
@@ -323,7 +319,7 @@ function M.remove(kind, ref)
 function M.move(kind, ref, direction)
 function M.set_sort(mode)
 function M.reorder(order_json)
-types: Pin
+types: Pin, Payload
 
 ### explorer.luau — o Explorador (docs/plano-explorador.md): a árvore à esquerda e, à direita, a pasta, o serviço ou o…
 local server_key(prefix)
@@ -339,6 +335,7 @@ function M.current() — - O nó onde a aba está (nil na raiz).
 function M.chosen() — - Os itens escolhidos na pasta.
 function M.node(path)
 function M.find(kind, ref)
+local sort_freely(rows, parent) — A ordem livre: os serviços primeiro, na ordem gravada no servidor (a das linhas, que vêm do…
 local sort_rows(rows, parent)
 local rows_at(path)
 local summary(shown, count) — O que a pasta é, no subtítulo: "Projeto de origem · 6 item(ns)".
@@ -348,6 +345,8 @@ local new_in_category(category)
 local new_button(shown) — O botão "novo" da pasta aberta: projeto em Projetos, serviço num projeto, e só o que a categoria…
 local publish_tabs()
 local publish_location(shown)
+local shown_rows() — As linhas da pasta aberta ou, com o filtro, o que casa com ele nela e nas subpastas.
+local empty_hint()
 local publish_folder(shown)
 local publish_panel()
 local exists(path)
@@ -357,57 +356,68 @@ function M.navigate(path, row) — - Leva a aba a um lugar (pasta, serviço ou j
 function M.back()
 function M.forward()
 function M.up() — - O botão "nível acima": a pasta de cima, com a de onde se veio escolhida.
+local open_project_tab(node, tab_name) — As abas de um projeto ficam no diálogo Propriedades.
 function M.open_ref(kind, ref, tab_name) — - Abre um objeto do daemon (`kind` + `ref`) na aba atual, na aba interna - `tab_name` (ver…
 local open_target() — O item pedido por quem abriu a janela, quando ele já chegou do servidor.
 local leave_missing_location() — Se o lugar da aba sumiu (o item foi excluído), sobe até a pasta que ainda existe.
 function M.publish() — - Refaz a árvore a partir do último snapshot e do último InfraList.
+function M.publish_metrics() — - Chegaram métricas novas: só o painel de um serviço aberto as mostra.
 function M.enter() — - Ao entrar na visão: busca a Infra (não vem no snapshot) e publica.
 function M.refresh() — - Exibir → Atualizar (F5): busca tudo de novo, inclusive o detalhe aberto.
 local leave_edit()
 function M.select(path) — - Clique num nó da árvore: uma pasta abre; num serviço ou job, o primeiro - clique o escolhe na…
 function M.toggle(path) — - A seta de um nó da árvore: abre ou fecha a pasta, sem escolhê-la.
 function M.select_row(path) — - Clique numa linha da pasta: só escolhe.
-function M.press(action) — - O aperto fora de um controle (o `PressArea` das views).
+function M.press(action) — - O aperto fora de um controle (o `on_press` das views).
 function M.tile(path) — - Clique no ícone de um item: o primeiro escolhe, o segundo abre.
 function M.name_click(path) — - Clique no nome de um item: o primeiro escolhe, o segundo renomeia.
 function M.enter_row(path) — - Abre um item da pasta: entra na subpasta, no serviço ou no job.
 function M.select_all()
 function M.invert_selection()
 function M.edit_address() — - Clique no crachá: ele vira um campo com o endereço.
-function M.leave_address() — - Clique fora do campo: volta a ser crachá, sem navegar.
 function M.type_address(text)
 function M.go_to_address() — - "Ir" (ou Enter): vai ao endereço digitado.
+function M.start_filter() — - Ctrl+F: mostra o campo que filtra a pasta aberta e as subpastas.
+function M.type_filter(text)
+function M.stop_filter() — - Esc, ou o ✕ do campo: volta a mostrar a pasta inteira.
 local show_active_tab()
 function M.new_tab(path) — - Uma aba nova, em `path` ou no mesmo lugar da atual.
 function M.switch_tab(id)
-function M.close_tab(id)
+function M.close_tab(id) — - Fechar a última aba fecha a janela do Explorador.
 function M.new_window()
 function M.set_mode(mode) — - A vista da lista: `icons`, `large` ou `details`.
 function M.toggle_toolbar()
 function M.toggle_status()
 function M.set_sort(mode)
+local move_service(node, direction) — Muda a posição de um serviço no projeto dele.
 function M.move_row(path, direction) — - Muda a posição de um item na pasta, que passa à ordem livre.
 function M.receive_layout(payload) — - Outra janela mudou a ordem de uma pasta.
 function M.index() — Para os testes: o índice da última publicação.
 function M.menu(action, path) — - Os menus e os botões da tela (ver explorer_actions.luau).
 
 ### explorer_actions.luau — o que cada entrada dos menus e cada botão do Explorador faz.
-local explorer()
-local projects()
-local services()
-local jobs()
-local wizard()
 local changed()
 local reload_service(node)
 local open_logs(node)
 local new_project()
-function M.create_project() — - Cria o projeto com o nome digitado (Enter ou o botão).
+local project_folder(node) — O projeto ou ambiente onde se clicou, senão o que está aberto.
+local new_environment(node)
+local create_environment(project_id, name)
+function M.create_project() — - Cria o projeto (ou o ambiente) com o nome digitado (Enter ou o botão).
 local new_service(node) — Vale para a pasta de projeto onde se clicou ou para a que está aberta.
+local new_job(node)
+local compare(node) — O ambiente comparado com a origem, numa janela própria.
+local carry(node, direction)
 local new_infra(node) — A categoria da Infra limita o wizard ao que ela guarda.
 local delete_project(node)
 local properties(node)
 function M.run(action, path) — - Roda a ação do menu.
 function M.exists(action) — Para os testes: se o markup pede uma ação que existe.
+
+### explorer_api.luau — o que as partes do Explorador (menus, edição, propriedades) pedem a ele.
+function M.register(explorer)
+function M.get()
+types: Explorer
 
 ### explorer_detail.luau — o serviço ou o job aberto dentro do painel do Explorador: carrega o detalhe quando a aba chega nele…
 function M.content_of(node) — - O painel que um nó pede: folder | service | job.
@@ -417,7 +427,6 @@ function M.sync(node) — - Acerta o painel com o nó em que a aba está.
 function M.forget() — - Recarrega o que está aberto (Exibir → Atualizar).
 
 ### explorer_edit.luau — o menu Editar do Explorador: renomear no lugar, copiar/recortar/colar serviços e jobs entre…
-local explorer()
 local warn(message)
 local changed() — Depois de mudar algo no servidor: esta janela já, as outras pelo aviso.
 local can_rename(node)
@@ -445,9 +454,9 @@ function M.paste(path) — - Cola na pasta de projeto `path`, ou na escolhida/ab
 
 ### explorer_links.luau — "abrir este projeto/serviço/job" a partir de qualquer tela.
 function M.register(open)
-function M.follow(kind, ref, tab_name) — - `true` se o Explorador cuidou do pedido (quem chamou não muda de visão).
+function M.open(kind, ref, tab_name)
 
-### explorer_properties.luau — o diálogo Propriedades de um projeto: descrição, variáveis e secrets.
+### explorer_properties.luau — o diálogo Propriedades de um projeto: descrição, variáveis, secrets e bancos.
 function M.open(node)
 function M.tab(name)
 function M.close()
@@ -461,56 +470,69 @@ local restore()
 function M.open(location) — - Abre uma aba ao lado da atual e vai para ela, com a vista e as pastas - abertas da atual.
 local position_of(id)
 function M.switch(id) — - `true` se trocou de aba.
-function M.close(id) — - Fecha uma aba (a última não fecha).
+function M.close(id) — - Fecha uma aba (a última fica: ver explorer.close_tab).
 function M.remember(location) — - Registra a saída de `location` (antes de navegar).
 types: Tab
-
-### history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão "voltar" do mouse; o motor chama `on_back()`, em…
-local entry(name, store, field)
-local snapshot()
-local same(a, b)
-function History.push() — - Empilha o estado atual.
-function History.register(view, restore) — - Reabre a visão `view` pelo caminho do clique (ver o cabeçalho).
-function History.back() — - Volta uma visão.
-function History.drop(name, id) — - Esquece os retratos que apontam para `id` em `name` (o item foi removido; - `name` é o nome curto…
-function History.clear()
-function History.size()
 
 ### mini_apps.luau — abre os mini-apps da área de trabalho, cada um numa janela Glacier própria.
 local windows()
 local window_size(view) — O motor supõe uma janela de 1280×800 até o primeiro redimensionamento, e é com essa medida que ele…
 local add_pill(pill)
 local register_window(view, title)
+function M.receive_window(pill) — - A pill de uma janela que outra abriu sem passar por `open`.
+function M.close_if_mine(id) — - O ✕ da pill `id`: fecha esta janela se for a dela.
+function M.toggle_if_mine(id) — - O clique na pill `id`: minimiza esta janela ou a traz de volta, se for a - dela.
 function M.forget(id) — - A pill da janela `id` sai da barra de tarefas.
-function M.check_windows() — - Uma batida do relógio da principal: esquece as janelas que se calaram.
-function M.heard(pill) — - Uma janela deu sinal de vida.
-function M.start_heartbeat() — - Na janela de um mini-app: começa a dar sinal de vida.
+function M.say_goodbye() — - A janela deste mini-app está fechando, por qualquer caminho: avisa a - principal.
 function M.is_mini_app() — - Se esta janela é a de um mini-app (e não a principal).
 function M.open(request)
+function M.open_log(request) — - Abre uma janela de logs, com pill na barra de tarefas.
 function M.open_explorer(target) — - Uma janela nova do Explorador, já no item `target`.
-types: Request, Pill
+types: Request, Pill, LogWindow
 
-### nav.luau — navegação da sidebar/tabs.
-function M.goto_view(view)
-function M.nav_infra()
-function M.nav_projects()
-function M.open_view(view) — Abre uma visão global com o que ela precisa carregar ao entrar: o mesmo caminho da sidebar e das…
-function M.on_back() — Voltar uma visão: Backspace, Alt+← e o botão "voltar" do mouse (o motor chama `on_back` quando a…
-function M.deploy_tab(tab_name)
+### nav.luau — a visão de cada janela e as abas do serviço.
+function M.open_view(view) — - Mostra a visão de um mini-app, com o que ela precisa carregar ao entrar.
+function M.on_back() — - Backspace, Alt+← e o botão "voltar" do mouse: só o Explorador tem aonde - voltar.
 function M.tab(tab_name) — Abas do detalhe do serviço (comando `tab` do service.vm).
 
+### seeds.luau — o que toda janela publica ao nascer, antes de qualquer dado do servidor.
+function M.publish()
+
+### start_menu.luau — o menu Iniciar: os aplicativos e a busca, que acha projetos, serviços, jobs, itens da Infra…
+local icon_path(name)
+local apps() — Funções, e não tabelas: o texto muda com o idioma.
+local system_apps()
+function M.publish_apps() — - Os aplicativos do menu, no idioma atual.
+function M.open_app(view) — - Abre um mini-app pelo nome da visão.
+local publish(results)
+local results_for(term)
+local load_infra() — A Infra não vem no snapshot: é buscada uma vez, sem segurar o resto.
+function M.type_search(text) — - O texto da busca mudou.
+local results()
+function M.open() — - Ctrl+K: abre o menu, com o campo de busca já em foco.
+function M.close()
+function M.pick(position) — - Abre o resultado `position`.
+function M.submit() — - Enter: abre o primeiro resultado.
+
 ### stream.luau — consumidor do SSE de /api/events: aplica o snapshot periódico (2s) e os eventos vivos do bus…
+function M.listen(view, listener) — - Registra quem republica a visão `view`; só é chamado com ela na tela.
+local listener()
+local publish_monitoring()
+local publish_running()
 local rebuild_lists() — Reconstrói as listas filtradas pela busca a partir do último snapshot — sem rede, para a busca…
-local update_open_project() — Cabeçalho + grade de serviços do projeto aberto (view=project_services).
+local update_open_project() — O projeto aberto nas Propriedades: descrição, variáveis e secrets.
 local refresh_jobs_summary_local() — Recomputa SÓ o resumo e a contagem dos jobs (tela global "Jobs") a partir do último snapshot em…
 local refresh_deploy_engine_detail(active)
 function M.apply_update_info(update_info) — Preenche a aba Atualizações e o selo do Settings com um UpdateInfo.
 local apply_status_section(daemon_status) — Status do daemon (versão, uptime, contagem de serviços).
+function M.publish_deploy_timer(active) — - O tempo do deploy em voo do serviço aberto, seja quem for que o disparou - (esta janela, outra…
 local apply_engine_section(engine) — Deploy Engine: contadores, fila e o cronômetro do deploy em voo.
 local only_light_sections(changed)
 local refresh_now() — Refresh imediato após uma mutação: pega o snapshot completo num único RPC (o mesmo builder do SSE)…
 function M.deployments_clear_finished() — Limpeza em massa da tela Deployments: apaga (DeployDelete) todo deployment em estado terminal…
-function M.notify_deploy(deploy_event, service_name) — A central de notificações da área de trabalho: o começo e o fim de todo deploy, inclusive o que…
+function M.notify_deploy(deploy_event, service_name)
+local publish_metrics() — Redesenha a tela aberta com as métricas novas.
+local schedule_metrics()
 local apply_bus_event(bus_event) — Eventos vivos do bus: métricas e transições de deploy.
 function M.open_stream()
 
