@@ -26,7 +26,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.185.1 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.185.1/`:
+`glacier-ui` 0.186.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.186.0/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -989,6 +989,9 @@
 - glacier.jsonc
 - stylua.toml
 
+### rustploy-gui/.vscode/
+- settings.json
+
 ### rustploy-gui/assets/
 - application.manifest
 - rustploy.rc
@@ -1030,6 +1033,7 @@
 ### rustploy-gui/docs/
 - plano-explorador.md — Plano: o Explorador (Rustploy como sistema de arquivos)
 - plano-layout-mobile.md — Plano: layout para celular (< 560px)
+- plano-paridade-desktop.md — Plano: recuperar na área de trabalho o que a tela antiga fazia
 
 ### rustploy-gui/locales/
 - en.json
@@ -1055,6 +1059,7 @@
 
 ### rustploy-gui/tests/ → gui.md
 - app_manifest.rs — O que o Luau não alcança: o manifesto do `app(...)` (título, tamanho e fontes das janelas), a…
+- columns.rs — Nenhuma linha de `.gv`, `.gss` ou `.luau` passa de 79 colunas.
 - layers.rs — A arquitetura em camadas de `views/scripts/`: cada camada só requer as de baixo.
 - locales.rs — Os catálogos de idioma (`locales/en.json` e `locales/pt-BR.json`) e as views que os usam.
 
@@ -1063,7 +1068,10 @@
 - run.sh
 
 ### rustploy-gui/tests/fixtures/ → gui.md
+- every_view.component.gv — A tela de cada visão, pela chave `view` do store.
 - stores_de_tela.luau — Os testes semeiam e leem estado de tela por nome.
+- views.gv — O app dos testes: os estilos do app de verdade e uma janela só, que mostra a tela da visão pedida…
+- views.screen.gv — A janela única dos testes, com o script da janela principal.
 
 ### rustploy-gui/tests/fixtures/windows-update/
 - arm.zip.minisig
@@ -1080,6 +1088,7 @@
 
 ### rustploy-gui/tests/format/ → gui.md
 - dashboard.test.luau
+- explorer_search.test.luau — A busca por nome (presentation/explorer_search.luau).
 - explorer_tree.test.luau — A árvore do Explorador (docs/plano-explorador.md): projetos como pastas, ambientes como subpastas…
 - git_registry.test.luau
 - jobs.test.luau
@@ -1096,20 +1105,27 @@
 - connection.test.luau — Sessão e login (handlers/shell/connection.luau).
 - dados.test.luau — Aba Dados: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão cai).
 - deploy_plan.test.luau — "Deploy com dependências": start_deploy pede o plano ao daemon, mostra a ordem num `dialog`…
+- desktop_notifications.test.luau — Avisos da área de trabalho (domain/desktop_notifications.luau): quando nascem, quando se repetem e…
 - env_rows.test.luau — Linha de variável editável no lugar (handlers/projects/env_rows.luau + o ViewModel…
 - explorer.test.luau — O menu de botão direito da lista do Explorador (docs/plano-explorador.md, etapa 2): cada entrada…
+- explorer_environments.test.luau — Ambientes e jobs pelo menu do Explorador (docs/plano-paridade-desktop.md, etapa 2): criar, levar…
 - jobs.test.luau — Ações dos jobs: Remover e Reconstruir pedem confirmação antes de mandar.
+- metrics.test.luau — As métricas chegam pelo bus e a tela aberta se redesenha sem esperar um snapshot: o daemon só manda…
 - misc.test.luau — Handlers que só mexem nos stores, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
-- nav.test.luau — Navegação da sidebar, abas e busca (handlers/shell/nav.luau), sem conexão.
+- nav.test.luau — A visão de cada janela, as abas e o "voltar" (handlers/shell/nav.luau), sem conexão.
 - recover.test.luau — Settings → Recuperar: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão…
 - recovery_key.test.luau — Settings → Chave de recuperação: sem conexão os handlers são inertes, a tela nasce sem chave, e…
 - recovery_kit.test.luau — O arquivo de recuperação (`.rpkit`): o leitor em Luau abre o MESMO vetor de bytes que o teste do…
 - registry_picker.test.luau — Sub-aba Registry do serviço: o select de repositório/tag monta a imagem do registry embutido.
 - registry_retention.test.luau — Retenção de tags do registry (views/home/runtime/retention_form/retention_form.component.gv).
 - service_backup.test.luau — Aba Dados → Backup no S3: sem conexão os handlers são inertes (o botão pode ser clicado quando a…
+- service_deploy_timer.test.luau — O cronômetro de deploy na tela do serviço vale para qualquer deploy dele, também o que outra pessoa…
 - service_description.test.luau — Descrição do serviço no cabeçalho (handlers/services/service_description.luau): grava sozinha…
+- service_detail.test.luau — Abrir um serviço no Explorador: o detalhe inteiro é publicado nos stores.
 - settings_save.test.luau — Settings → Web Server → Salvar (`handlers/settings/settings.save`).
+- start_menu.test.luau — A busca do menu Iniciar e o filtro do Explorador.
 - state_git_clear.test.luau — Settings → Sincronização → "Limpar configuração" (`state_git_clear`) e o projeto editado no lugar…
+- stop_all.test.luau — "Parar tudo" (handlers/services/stop_all.luau).
 
 ### rustploy-gui/tests/layout/ → gui.md
 - abas_do_projeto.test.luau — As abas do projeto têm ÁREA (largura e altura) quando abertas.
@@ -1121,6 +1137,7 @@
 - access_key.test.luau
 - api.test.luau
 - helpers.test.luau
+- save_dotenv.test.luau — O botão ".env": pergunta onde salvar e grava o texto, sem abrir o editor.
 
 ### rustploy-gui/tests/models/ → gui.md
 - jobs_api.test.luau — O Model de jobs (views/scripts/domain/jobs_api.luau): o comando certo na API, sem store.
@@ -1136,9 +1153,10 @@
 - add_env.test.luau — AddEnvForm: com on_toggle o motor não grava a caixa; quem grava é o comando.
 - backups.test.luau — Settings → Backups pelo ViewModel (views/home/settings/backups/backups.vm.luau): o formulário nasce…
 - domains.test.luau — A aba Domains pelo ViewModel (views/service/domains/domains.vm.luau): o que se digita é da aba, os…
+- env_reorder.test.luau — Arrastar uma linha: o comando da tela repassa a ordem nova a quem grava.
 - git.test.luau — Settings → Git pelo ViewModel (views/home/settings/git/git.vm.luau): o formulário de conexão é da…
 - healthcheck.test.luau — A aba Healthcheck pelo ViewModel (views/service/healthcheck.vm.luau): os campos nascem do…
-- job_card.test.luau — Os botões do cartão de job e da tela do job (job_card.vm.luau, job.vm.luau): cada comando manda o…
+- job_card.test.luau — Os botões do cartão de job e da tela do job (job_card.vm.luau, explorer_job.vm.luau): cada comando…
 - job_env_panel.test.luau — Os botões do painel de envs do job (job_env_panel.vm.luau): cada comando chega ao job_env_core.
 - maintenance.test.luau — Settings → Manutenção pelo ViewModel (views/home/settings/maintenance/maintenance.vm.luau): o…
 - migration.test.luau — O formulário da aba Migrar (views/service/migrar/migrar.component.gv).
@@ -1213,7 +1231,7 @@
 - infra_move_picker.vm.luau — escolher um serviço existente para mover para a Infra: mostra o plano (o que muda, o que fica, o…
 
 ### rustploy-gui/views/components/job_card/ → gui-views.md
-- job_card.component.gv — Card de job (Sidebar → Jobs e aba Jobs do projeto), com a cara do card de serviço.
+- job_card.component.gv — Card de job (mini-app Jobs e aba Jobs do serviço), com a cara do card de serviço.
 - job_card.vm.luau — os botões do cartão de job; sem estado, o `job_id` vem de cada clique.
 
 ### rustploy-gui/views/components/job_config/ → gui-views.md
@@ -1231,9 +1249,9 @@
 - job_form.component.gv — O formulário de um job: a janela "Novo job" (`mode = "new"`) e a aba Geral da tela do job (`mode =…
 - job_form.vm.luau
 
-### rustploy-gui/views/components/job_title/ → gui-views.md
-- job_title.component.gv — Título editável do job.
-- job_title.vm.luau
+### rustploy-gui/views/components/list_filter/ → gui-views.md
+- list_filter.component.gv — O filtro de uma lista (Em execução, Deployments, Runtime, Infra).
+- list_filter.vm.luau — guarda o termo e refaz as listas da janela com ele.
 
 ### rustploy-gui/views/components/loading_row/ → gui-views.md
 - loading_row.component.gv — Linha "Carregando dados…" com spinner.
@@ -1246,9 +1264,6 @@
 - move_target_picker.component.gv — Seletor do serviço de destino.
 - move_target_picker.vm.luau
 
-### rustploy-gui/views/components/nav_item/ → gui-views.md
-- nav_item.component.gv — Item de navegação da sidebar: ícone (sempre visível) + rótulo (some abaixo de 900px de largura…
-
 ### rustploy-gui/views/components/new_job_env_add/ → gui-views.md
 - new_job_env_add.component.gv — "Adicionar variável" da janela Novo job.
 - new_job_env_add.vm.luau
@@ -1257,27 +1272,12 @@
 - new_job_env_row.component.gv — Uma variável do job novo, editável no lugar.
 - new_job_env_row.vm.luau
 
-### rustploy-gui/views/components/new_project_fields/ → gui-views.md
-- new_project_fields.component.gv — Campos da janela "Novo projeto".
-- new_project_fields.vm.luau
-
 ### rustploy-gui/views/components/picker_row/ → gui-views.md
 - picker_row.component.gv — Linha de escolha do wizard "Novo serviço": título + subtítulo à esquerda e um botão de ação à…
-
-### rustploy-gui/views/components/press_area/ → gui-views.md
-- press_area.component.gv — Uma região que responde ao aperto do mouse fora dos controles dela.
-
-### rustploy-gui/views/components/project_card/ → gui-views.md
-- project_card.component.gv — Card de projeto da grade de Projetos: nome, contagem de serviços, a descrição (cortada, com popover…
-- project_card.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/components/project_description/ → gui-views.md
 - project_description.component.gv — Descrição do projeto, no cabeçalho.
 - project_description.vm.luau
-
-### rustploy-gui/views/components/project_title/ → gui-views.md
-- project_title.component.gv — Nome do projeto, no cabeçalho.
-- project_title.vm.luau
 
 ### rustploy-gui/views/components/prune_bar/ → gui-views.md
 - prune_bar.component.gv — "Limpar tudo, não só dangling" + o botão de limpeza.
@@ -1303,10 +1303,6 @@
 - service_description.component.gv — Descrição no cabeçalho do serviço.
 - service_description.vm.luau
 
-### rustploy-gui/views/components/service_title/ → gui-views.md
-- service_title.component.gv — Título editável do serviço.
-- service_title.vm.luau
-
 ### rustploy-gui/views/components/stat_card/ → gui-views.md
 - stat_card.component.gv — Tile de KPI do cabeçalho (STATUS/UPTIME/SERVICES/CPU/…).
 
@@ -1327,10 +1323,6 @@
 - template_search.component.gv — Busca do catálogo de templates.
 - template_search.vm.luau
 
-### rustploy-gui/views/components/top_search/ → gui-views.md
-- top_search.component.gv — A busca da barra superior (filtra as listas).
-- top_search.vm.luau
-
 ### rustploy-gui/views/components/warm_toggle/ → gui-views.md
 - warm_toggle.component.gv — "Reaquecer após a limpeza": grava na hora (não é campo do spec).
 - warm_toggle.vm.luau
@@ -1339,8 +1331,8 @@
 - webhook_url.component.gv — A URL do webhook num campo só de leitura, com o Copiar colado.
 - webhook_url.vm.luau
 
-### rustploy-gui/views/home/ → gui-views.md
-- home.component.gv — Telas globais da sidebar, cada uma numa seção por valor de view: Monitoring, Ingress, Deploy…
+### rustploy-gui/views/components/window_frame/ → gui-views.md
+- window_frame.component.gv — A moldura das janelas sem decoração: bordas e cantos que redimensionam, com o conteúdo dentro.
 
 ### rustploy-gui/views/home/adopt_volume/ → gui-views.md
 - adopt_volume.component.gv — Adotar um volume sem dono: o serviço (Application) e o caminho no container.
@@ -1373,6 +1365,10 @@
 
 ### rustploy-gui/views/home/desktop/shortcut_context/ → gui-views.md
 - shortcut_context.component.gv — O menu de botão direito de um atalho da área de trabalho.
+
+### rustploy-gui/views/home/desktop/start_menu/ → gui-views.md
+- start_menu.component.gv — O menu Iniciar: a busca, os aplicativos e o Desconectar.
+- start_menu.vm.luau — os botões do menu; a lógica está em handlers/shell/start_menu.luau.
 
 ### rustploy-gui/views/home/infra/ → gui-views.md
 - infra.component.gv — Tela Infra (handlers/platform/infra.luau): bancos, brokers e armazenamentos que o servidor oferece…
@@ -1505,7 +1501,7 @@
 - main_window.screen.gv — Janela principal: titlebar própria, bordas de resize e o login ou o shell, com o script…
 
 ### rustploy-gui/views/main_window/body/ → gui-views.md
-- body.component.gv — O corpo da janela principal: o login ou o shell, pela tela atual do store `navigation`.
+- body.component.gv — O corpo da janela principal: o login ou a área de trabalho, pela tela do store `navigation`.
 
 ### rustploy-gui/views/mini_app_window/ → gui-views.md
 - mini_app_window.vm.luau — Inicializa uma janela de aplicativo com sessão própria e tela selecionada.
@@ -1513,6 +1509,7 @@
 ### rustploy-gui/views/mini_app_window/apps/ → gui-views.md
 - deploy_engine.component.gv — Janela individual do mini-app deploy_engine.
 - deployments.component.gv — Janela individual do mini-app deployments.
+- environment_compare.component.gv — Janela individual do mini-app Comparar ambiente.
 - explorer.component.gv — Janela individual do mini-app explorer.
 - infra.component.gv — Janela individual do mini-app infra.
 - ingress.component.gv — Janela individual do mini-app ingress.
@@ -1528,6 +1525,7 @@
 ### rustploy-gui/views/mini_app_window/screens/ → gui-views.md
 - deploy_engine.screen.gv — Tela filha deploy_engine; carrega os recursos globais do app e o mini-app correto.
 - deployments.screen.gv — Tela filha deployments; carrega os recursos globais do app e o mini-app correto.
+- environment_compare.screen.gv — Tela filha environment_compare; carrega os recursos globais do app e o mini-app correto.
 - explorer.screen.gv — Tela filha explorer; carrega os recursos globais do app e o mini-app correto.
 - infra.screen.gv — Tela filha infra; carrega os recursos globais do app e o mini-app correto.
 - ingress.screen.gv — Tela filha ingress; carrega os recursos globais do app e o mini-app correto.
@@ -1546,9 +1544,6 @@
 ### rustploy-gui/views/new_job_window/new_job_wizard/ → gui-views.md
 - new_job_wizard.component.gv — O assistente do "Novo job": escolher o projeto, o serviço gatilho e preencher o formulário.
 - new_job_wizard.vm.luau — os passos do "Novo job": projeto, serviço gatilho e formulário.
-
-### rustploy-gui/views/new_project_form/ → gui-views.md
-- new_project_form.screen.gv — Janela "Novo projeto": motor Glacier próprio, aberto por open_window a partir do app principal…
 
 ### rustploy-gui/views/new_registry_token_window/ → gui-views.md
 - new_registry_token_window.screen.gv — Janela "Novo token do registry": motor Glacier próprio, aberto por open_window a partir do app…
@@ -1594,6 +1589,7 @@
 - git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
 - healthcheck.luau — o healthcheck de um serviço: do spec para os campos do formulário (texto) e dos campos de volta…
 - infra_store.luau — o Model da tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o servidor…
+- inherited_env.luau — o que um serviço ou um job herda além das próprias variáveis, como seções do `.env` (o mesmo que o…
 - job_draft_env.luau — As variáveis do job NOVO: o job ainda não existe, então ficam nesta lista e vão no próprio…
 - jobs_api.luau — a conversa com a API dos jobs: devolve (resposta, nil) ou (nil, erro), sem store, toast nem diálogo.
 - managed_database.luau — os databases gerenciados que um projeto usa: monta os comandos de criar e atualizar e fala com a…
@@ -1614,15 +1610,15 @@
 ### rustploy-gui/views/scripts/handlers/jobs/ → gui-handlers.md
 - job_config.luau — o formulário de configuração de um job (fonte, main service, recorrência).
 - job_env_core.luau — a lógica das envs e secrets de UM job, sem depender da janela principal (sem State/Stream/History)…
-- job_screen.luau — a tela de um job (shell/job.component.gv): nome e descrição editados no lugar, abas Geral…
-- jobs.luau — ações da tela global "Jobs" (sidebar) e da aba "Jobs" do projeto: rodar agora, aquecer…
+- job_screen.luau — a tela de um job (shell/explorer/explorer_job): descrição editada no lugar, abas Geral, Variáveis…
+- jobs.luau — ações do mini-app Jobs e da aba "Jobs" do projeto: rodar agora, aquecer, pausar/ativar, remover…
 
 ### rustploy-gui/views/scripts/handlers/projects/ → gui-handlers.md
 - env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
 - environments.luau — aba Ambientes do projeto (shell/project_environments.component.gv).
 - move_target.luau — O serviço de destino dos "↓ para o serviço" das abas do projeto.
 - project_databases.luau — aba "Bancos compartilhados" do projeto (shell/project_databases.component.gv): os databases…
-- projects.luau — grade de projetos: criar/editar/remover projeto, variáveis de ambiente de projeto, ações de serviço…
+- projects.luau — criar e remover projeto, a descrição e as variáveis dele, e as ações de serviço que os cartões e os…
 - secret_rows.luau — o NOME do secret editável no lugar, nas listas de secrets do projeto…
 - secrets.luau — aba "Secrets" do projeto: criar/sobrescrever e apagar valores cifrados, e o atalho "usar secret" da…
 
@@ -1633,6 +1629,7 @@
 - service_description.luau — campo "Descrição" do cabeçalho do serviço (service.component.gv): grava só a descrição com…
 - service_jobs.luau — o que a aba Jobs do serviço lista além da fila.
 - services.luau — detalhe do serviço (service.component.gv): a fachada.
+- stop_all.luau — "Parar tudo": para todos os serviços do servidor, depois de dizer quantos são.
 - volumes.luau — tela Volumes (home/volumes.component.gv): cada volume com quem monta (serviço e caminho…
 - wizard.luau — wizard "Novo serviço".
 
@@ -1650,7 +1647,6 @@
 - mounted_volumes.luau — volumes montados (aba Dados).
 - registry_picker.luau — select de repositório/tag do registry embutido.
 - releases.luau — comparar e voltar release.
-- rename.luau — renomear o serviço (aba General).
 - shared_database.luau — servidor de banco compartilhado (aba Databases).
 - spec_mutation.luau — ServiceGet → muta → ServiceUpdate.
 - webhook.luau — webhook de deploy.
@@ -1659,23 +1655,26 @@
 - language.luau — idioma da interface: restaura o escolhido da última vez, troca ao vivo e lembra.
 - recover.luau — Settings → Recuperar: recuperar este servidor a partir do git + chave de recuperação + backups no…
 - recovery_key.luau — Settings → Chave de recuperação (docs/arquivo/plano-chave-de-recuperacao.md).
+- server_settings.luau — o que o mini-app Configurações busca ao abrir: as configurações do daemon, o token de conexão, os…
 - settings.luau — Settings (Web Server) e Settings → Git (provedores Gitea: conectar via OAuth/PAT, atualizar lista…
 - state_git.luau — Settings → Sync: a sincronização do estado de infra com um repositório git (Fases 6 e 7 de…
 
 ### rustploy-gui/views/scripts/handlers/shell/ → gui-handlers.md
 - broadcasts.luau — o que cada janela faz com as mensagens das outras.
-- connection.luau — ciclo de vida da sessão: init (semeia o contexto), login/logout, configurações do daemon buscadas…
+- connection.luau — ciclo de vida da sessão: init (semeia o contexto), login e logout.
 - desktop_layout.luau — Atalhos e ordenação da área de trabalho são preferências do cliente.
 - explorer.luau — o Explorador (docs/plano-explorador.md): a árvore à esquerda e, à direita, a pasta, o serviço ou o…
 - explorer_actions.luau — o que cada entrada dos menus e cada botão do Explorador faz.
+- explorer_api.luau — o que as partes do Explorador (menus, edição, propriedades) pedem a ele.
 - explorer_detail.luau — o serviço ou o job aberto dentro do painel do Explorador: carrega o detalhe quando a aba chega nele…
 - explorer_edit.luau — o menu Editar do Explorador: renomear no lugar, copiar/recortar/colar serviços e jobs entre…
 - explorer_links.luau — "abrir este projeto/serviço/job" a partir de qualquer tela.
-- explorer_properties.luau — o diálogo Propriedades de um projeto: descrição, variáveis e secrets.
+- explorer_properties.luau — o diálogo Propriedades de um projeto: descrição, variáveis, secrets e bancos.
 - explorer_tabs.luau — as abas do Explorador.
-- history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão "voltar" do mouse; o motor chama `on_back()`, em…
 - mini_apps.luau — abre os mini-apps da área de trabalho, cada um numa janela Glacier própria.
-- nav.luau — navegação da sidebar/tabs.
+- nav.luau — a visão de cada janela e as abas do serviço.
+- seeds.luau — o que toda janela publica ao nascer, antes de qualquer dado do servidor.
+- start_menu.luau — o menu Iniciar: os aplicativos e a busca, que acha projetos, serviços, jobs, itens da Infra…
 - stream.luau — consumidor do SSE de /api/events: aplica o snapshot periódico (2s) e os eventos vivos do bus…
 
 ### rustploy-gui/views/scripts/handlers/windows/ → gui-handlers.md
@@ -1693,6 +1692,7 @@
 
 ### rustploy-gui/views/scripts/presentation/ → gui-scripts.md
 - dashboard.luau — builders de lista do dashboard (deployments/projects/ services/docker/ingress/monitoring/deploy…
+- explorer_search.luau — a busca por nome do menu Iniciar e do filtro do Explorador.
 - explorer_tree.luau — a árvore do Explorador (docs/plano-explorador.md): projetos como pastas, serviços e jobs como…
 - format.luau — fachada: reexporta os builders de views/scripts/fmt_*.luau sob um único módulo, para os handlers…
 - git.luau — builders dos provedores/repositórios/branches Git conectados (Gitea/GitHub) — Settings → Git e o…
@@ -1719,7 +1719,6 @@
 - snapshot.luau — o snapshot do painel (`Command::Snapshot` e o SSE), com os tipos gerados do daemon…
 
 ### rustploy-gui/views/service/ → gui-views.md
-- service.component.gv — Detalhe de um serviço: cabeçalho com ações (deploy, stop, reload) e as abas General (fonte)…
 - service.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/service/access/ → gui-views.md
@@ -1832,17 +1831,6 @@
 - export_body.component.gv
 - export_body.vm.luau — a janela "Exportar serviço": o usuário marca quais variáveis do PROJETO levar (o rustploy não sabe…
 
-### rustploy-gui/views/services_reorder_window/ → gui-views.md
-- services_reorder_window.screen.gv — Janela "Reordenar serviços": motor Glacier próprio, aberto por open_window a partir do app…
-
-### rustploy-gui/views/services_reorder_window/reorder_body/ → gui-views.md
-- reorder_body.component.gv
-- reorder_body.vm.luau — a janela "Reordenar serviços": o usuário arrasta as linhas e "Reordenar" grava a ordem no daemon…
-
-### rustploy-gui/views/shell/ → gui-views.md
-- shell.component.gv — Casca do app conectado: sidebar, topbar e as views de projeto (Deployments, Projects, serviços de…
-- shell.vm.luau — os botões da tela; a lógica está nos handlers.
-
 ### rustploy-gui/views/shell/deployments/ → gui-views.md
 - deployments.component.gv — Lista de deployments (view = deployments); importada por shell.component.gv.
 - deployments.vm.luau — os botões da tela; a lógica está nos handlers.
@@ -1850,6 +1838,10 @@
 ### rustploy-gui/views/shell/destroy_environment/ → gui-views.md
 - destroy_environment.component.gv — Destruir ambiente: o nome digitado é a confirmação, com a escolha de apagar os dados.
 - destroy_environment.vm.luau
+
+### rustploy-gui/views/shell/environment_compare/ → gui-views.md
+- environment_compare.component.gv — A comparação de um ambiente com a origem, com Promover e Trazer por serviço.
+- environment_compare.vm.luau — os botões da tela; a lógica está nos handlers.
 
 ### rustploy-gui/views/shell/explorer/ → gui-views.md
 - explorer.component.gv — O Explorador: a árvore à esquerda e, à direita, as abas com a pasta, o serviço ou o job aberto.
@@ -1866,6 +1858,7 @@
 
 ### rustploy-gui/views/shell/explorer/explorer_job/ → gui-views.md
 - explorer_job.component.gv — O job aberto no Explorador: o cabeçalho, as ações e as abas.
+- explorer_job.vm.luau — a tela de um job: trocar de aba e as ações do cabeçalho.
 
 ### rustploy-gui/views/shell/explorer/explorer_menu/ → gui-views.md
 - explorer_menu.component.gv — O menu de botão direito de um item (na árvore e na pasta): o conteúdo escrito dentro da tag fica na…
@@ -1874,7 +1867,7 @@
 - explorer_menubar.component.gv — A barra de menus do Explorador: Arquivo, Editar e Exibir, e os atalhos de teclado das mesmas ações.
 
 ### rustploy-gui/views/shell/explorer/explorer_new_project/ → gui-views.md
-- explorer_new_project.component.gv — O diálogo "Novo projeto": só o nome; Enter cria.
+- explorer_new_project.component.gv — O diálogo "Novo projeto" (ou "Novo ambiente"): só o nome; Enter cria.
 
 ### rustploy-gui/views/shell/explorer/explorer_properties/ → gui-views.md
 - explorer_properties.component.gv — O diálogo Propriedades de um projeto: descrição, variáveis e secrets.
@@ -1891,14 +1884,6 @@
 ### rustploy-gui/views/shell/explorer/explorer_tree/ → gui-views.md
 - explorer_tree.component.gv — A árvore do Explorador: Projetos, Infra e o sistema.
 
-### rustploy-gui/views/shell/job/ → gui-views.md
-- job.component.gv — Tela de um job (view = job), com a estrutura da tela de serviço.
-- job.vm.luau — a tela de um job: voltar, trocar de aba e as ações do cabeçalho.
-
-### rustploy-gui/views/shell/new_environment/ → gui-views.md
-- new_environment.component.gv — O nome do ambiente novo e o botão de criar.
-- new_environment.vm.luau
-
 ### rustploy-gui/views/shell/project_databases/ → gui-views.md
 - project_databases.component.gv — Aba "Bancos compartilhados" do projeto: os databases gerenciados que o projeto usa (a env var é do…
 - project_databases.vm.luau — aba "Bancos compartilhados" do projeto: o formulário de "usar um banco compartilhado", a edição de…
@@ -1907,29 +1892,13 @@
 - project_env.component.gv — Aba Variáveis do projeto.
 - project_env.vm.luau — os botões da tela; a lógica está nos handlers.
 
-### rustploy-gui/views/shell/project_environments/ → gui-views.md
-- project_environments.component.gv — Aba Ambientes do projeto (handlers/projects/environments.luau).
-- project_environments.vm.luau — os botões da tela; a lógica está nos handlers.
-
-### rustploy-gui/views/shell/project_jobs/ → gui-views.md
-- project_jobs.component.gv — Aba Jobs do projeto.
-- project_jobs.vm.luau — a aba Jobs do projeto: abre a janela "Novo job".
-
 ### rustploy-gui/views/shell/project_secrets/ → gui-views.md
 - project_secrets.component.gv — Aba Secrets do projeto; a condição de carregamento vai na chamada.
 - project_secrets.vm.luau — os botões da tela; a lógica está nos handlers.
 
-### rustploy-gui/views/shell/project_services/ → gui-views.md
-- project_services.component.gv — Projeto aberto (view = project_services): cabeçalho/edição, sub-abas e grade de serviços; cada…
-- project_services.vm.luau — os botões da tela; a lógica está nos handlers.
-
-### rustploy-gui/views/shell/projects/ → gui-views.md
-- projects.component.gv — Lista de projetos (view = projects); importada por shell.component.gv.
-- projects.vm.luau — os botões da tela; a lógica está nos handlers.
-
 ### rustploy-gui/views/styles/ → gui-views.md
 - app.gss — Rustploy — glacier-ui stylesheet.
-- cards.gss — Os cartões de serviço, projeto e job.
+- cards.gss — Os cartões de serviço e job.
 - explorer.gss
 - home.gss — As visões da casca.
 - service.gss — As telas de um serviço.

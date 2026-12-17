@@ -9,7 +9,7 @@
 
 ### app.gv — Raiz do app: a janela (tamanho, decorações), tema, fontes, bandeja e as telas, uma por arquivo…
 <app>
-telas: app, log, new_job, new_service, new_project, new_registry_token, service_export, services_reorder, mini_explorer, mini_running, mini_deployments, mini_deploy_engine, mini_monitoring, mini_schedules, mini_ingress, mini_runtime, mini_volumes, mini_infra, mini_settings, mini_support, mini_widgets
+telas: app, log, new_job, new_service, new_registry_token, service_export, mini_explorer, mini_environment_compare, mini_running, mini_deployments, mini_deploy_engine, mini_monitoring, mini_schedules, mini_ingress, mini_runtime, mini_volumes, mini_infra, mini_settings, mini_support, mini_widgets
 motor: notifications.toggle, tray.open, tray.quit
 
 ## rustploy-gui/views/components/accept_links_toggle/
@@ -112,9 +112,10 @@ comandos: pick
 
 ## rustploy-gui/views/components/job_card/
 
-### job_card.component.gv — Card de job (Sidebar → Jobs e aba Jobs do projeto), com a cara do card de serviço.
+### job_card.component.gv — Card de job (mini-app Jobs e aba Jobs do serviço), com a cara do card de serviço.
 <component>
 props: filler, id, name, description, description_whole, description_truncated, description_popover_key, owner, recurrence, has_recurrence, next_run_at, enabled, running, last_run_id, last_run_label, last_run_kind, warm_label, warm_kind, warm_reason, is_warm
+imports: rp-badge
 usa: rp-badge
 handlers: cancel_run, delete, open_job, open_logs, rebuild, run_now, toggle, warm
 
@@ -148,11 +149,11 @@ comandos: change
 <component>
 imports: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
 usa: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
-handlers: copy_secret, delete_env, delete_secret, env_to_project, env_to_secret, hide_secret, reorder, reveal_secret, secret_to_env, secret_to_project, toggle_text
+handlers: copy_secret, delete_env, delete_secret, env_to_project, env_to_secret, hide_secret, reorder, reveal_secret, save_dotenv, secret_to_env, secret_to_project, toggle_text
 
 ### job_env_panel.vm.luau — os botões do painel de envs e secrets de um job; a lógica e o estado do job aberto moram em…
 local core()
-comandos: toggle_text, reorder, delete_env, env_to_secret, env_to_project, secret_to_env, secret_to_project, delete_secret, reveal_secret, hide_secret, copy_secret
+comandos: toggle_text, save_dotenv, reorder, delete_env, env_to_secret, env_to_project, secret_to_env, secret_to_project, delete_secret, reveal_secret, hide_secret, copy_secret
 
 ## rustploy-gui/views/components/job_form/
 
@@ -175,16 +176,14 @@ function H.collect(form) — O que o formulário diz, validado; `nil` deixa o mo
 types: JobConfig
 comandos: pick_source, pick_provider, pick_repo, pick_kind, delete_env, create, save
 
-## rustploy-gui/views/components/job_title/
+## rustploy-gui/views/components/list_filter/
 
-### job_title.component.gv — Título editável do job.
+### list_filter.component.gv — O filtro de uma lista (Em execução, Deployments, Runtime, Infra).
 <component>
-props: owner, server, revision
-handlers: change
+handlers: type_query
 
-### job_title.vm.luau
-function H.name_change(value)
-comandos: change
+### list_filter.vm.luau — guarda o termo e refaz as listas da janela com ele.
+comandos: type_query
 
 ## rustploy-gui/views/components/loading_row/
 
@@ -213,12 +212,6 @@ handlers: pick
 ### move_target_picker.vm.luau
 comandos: pick
 
-## rustploy-gui/views/components/nav_item/
-
-### nav_item.component.gv — Item de navegação da sidebar: ícone (sempre visível) + rótulo (some abaixo de 900px de largura…
-<component>
-props: label, icon, target, action, badge, extra
-
 ## rustploy-gui/views/components/new_job_env_add/
 
 ### new_job_env_add.component.gv — "Adicionar variável" da janela Novo job.
@@ -238,38 +231,11 @@ handlers: type_key, type_value
 ### new_job_env_row.vm.luau
 comandos: type_key, type_value
 
-## rustploy-gui/views/components/new_project_fields/
-
-### new_project_fields.component.gv — Campos da janela "Novo projeto".
-<component>
-handlers: cancel, submit
-
-### new_project_fields.vm.luau
-function H.create(title, summary)
-comandos: cancel, submit
-
 ## rustploy-gui/views/components/picker_row/
 
 ### picker_row.component.gv — Linha de escolha do wizard "Novo serviço": título + subtítulo à esquerda e um botão de ação à…
 <component>
 props: title, subtitle, button_label, action
-
-## rustploy-gui/views/components/press_area/
-
-### press_area.component.gv — Uma região que responde ao aperto do mouse fora dos controles dela.
-<component>
-props: on_area_press, fill
-
-## rustploy-gui/views/components/project_card/
-
-### project_card.component.gv — Card de projeto da grade de Projetos: nome, contagem de serviços, a descrição (cortada, com popover…
-<component>
-props: id, name, service_count, running_count, description, description_short, description_truncated, description_popover_key, can_delete, filler, environment_label
-handlers: delete_project, open_project
-
-### project_card.vm.luau — os botões da tela; a lógica está nos handlers.
-local projects()
-comandos: open_project, delete_project
 
 ## rustploy-gui/views/components/project_description/
 
@@ -279,16 +245,6 @@ props: owner, server, revision
 handlers: change
 
 ### project_description.vm.luau
-comandos: change
-
-## rustploy-gui/views/components/project_title/
-
-### project_title.component.gv — Nome do projeto, no cabeçalho.
-<component>
-props: owner, server, revision
-handlers: change
-
-### project_title.vm.luau
 comandos: change
 
 ## rustploy-gui/views/components/prune_bar/
@@ -317,6 +273,7 @@ comandos: submit, copy_login
 ### running_card.component.gv — Card de serviço do painel "Em execução": o resumo especializado por tipo (branch para Git, motor…
 <component>
 props: filler, id, name, port, status_label, status_color, kind_label, branch, detail, domains, cpu, mem, checks, has_webhook, webhook, webhook_shown, reveal_label, has_warm, warm_label, warm_color
+imports: rp-badge
 usa: rp-badge
 handlers: copy_webhook, open_service, running_deploy, running_toggle_reveal, service_stop_id
 
@@ -345,6 +302,7 @@ comandos: change
 ### service_card.component.gv — Card de serviço da aba "Serviços" de um projeto — o análogo do ProjectCard.
 <component>
 props: id, name, description, description_whole, description_truncated, description_popover_key, port, status_color, status_label, has_warm, has_pending, warm_label, warm_color, warm_reason, cpu, mem, filler, can_delete, container_name, container_id, container_name_full, container_id_full, container_extra
+imports: rp-badge
 usa: rp-badge
 handlers: copy_container_id, copy_container_name, open_export_window, open_service, service_card_deploy, service_stop_id, stop_delete_service
 
@@ -366,18 +324,6 @@ handlers: change
 
 ### service_description.vm.luau
 function H.change(value)
-comandos: change
-
-## rustploy-gui/views/components/service_title/
-
-### service_title.component.gv — Título editável do serviço.
-<component>
-props: owner, server, revision
-handlers: change
-
-### service_title.vm.luau
-function H.service_title_change(value) — on_change do título do cabeçalho (input disfarçado de título).
-function H.title_change(value)
 comandos: change
 
 ## rustploy-gui/views/components/stat_card/
@@ -427,15 +373,6 @@ function H.search_term() — Busca do catálogo de templates (filtra o cache no 
 function H.search(search_text)
 comandos: type_term
 
-## rustploy-gui/views/components/top_search/
-
-### top_search.component.gv — A busca da barra superior (filtra as listas).
-<component>
-handlers: type_query
-
-### top_search.vm.luau
-comandos: type_query
-
 ## rustploy-gui/views/components/warm_toggle/
 
 ### warm_toggle.component.gv — "Reaquecer após a limpeza": grava na hora (não é campo do spec).
@@ -457,12 +394,11 @@ handlers: copy_url
 ### webhook_url.vm.luau
 comandos: copy_url
 
-## rustploy-gui/views/home/
+## rustploy-gui/views/components/window_frame/
 
-### home.component.gv — Telas globais da sidebar, cada uma numa seção por valor de view: Monitoring, Ingress, Deploy…
+### window_frame.component.gv — A moldura das janelas sem decoração: bordas e cantos que redimensionam, com o conteúdo dentro.
 <component>
-imports: Desktop, HomeDeployEngine, HomeInfra, HomeIngress, HomeMonitoring, HomeRunning, HomeRuntime, HomeSchedules, HomeSettings, HomeVolumes, LoadingRow
-views: desktop, running, monitoring, ingress, deploy_engine, runtime, volumes, infra, settings, schedules, support
+motor: window.resize
 
 ## rustploy-gui/views/home/adopt_volume/
 
@@ -493,7 +429,7 @@ comandos: deploy_engine_tab
 
 ### executando.component.gv — Aba "Executando" do Deploy Engine; importada por deploy_engine.component.gv.
 <component>
-imports: StateCell, TableLink
+imports: LoadingRow, StateCell, TableLink
 usa: StateCell, TableLink
 handlers: deploy_engine_close_detail, deploy_engine_open_detail, queue_cancel
 
@@ -526,13 +462,12 @@ usa: StateCell, TableLink
 
 ### desktop.component.gv — Desktop com atalhos para os aplicativos nativos e widgets do host.
 <component>
-imports: DesktopContext, ShortcutContext
-usa: DesktopContext, ShortcutContext
-handlers: close_mini_app, disconnect, mark_notification_read, noop, open_deployments, open_engine, open_explorer, open_git_settings, open_infra, open_ingress, open_jobs, open_monitoring, open_running, open_runtime, open_settings, open_shortcut, open_support, open_volumes, open_widgets, reorder_shortcuts
+imports: DesktopContext, ShortcutContext, StartMenu
+usa: DesktopContext, ShortcutContext, StartMenu
+handlers: close_mini_app, close_start_menu, noop, open_app, open_git_settings, open_notification, open_shortcut, open_start_menu, reorder_shortcuts, toggle_mini_app
 
 ### desktop.vm.luau — Lançadores da área de trabalho.
-local open(view, title)
-comandos: noop, open_explorer, open_shortcut, remove_shortcut, move_shortcut, set_shortcut_sort, reorder_shortcuts, close_mini_app, mark_notification_read, open_running, open_deployments, open_engine, open_monitoring, open_jobs, open_ingress, open_runtime, open_volumes, open_infra, open_settings, open_support, open_widgets, open_git_settings, disconnect
+comandos: noop, open_shortcut, remove_shortcut, move_shortcut, set_shortcut_sort, reorder_shortcuts, toggle_mini_app, close_mini_app, open_notification, open_app, open_start_menu, close_start_menu, open_git_settings
 
 ### widgets.component.gv
 <component>
@@ -554,11 +489,20 @@ handlers: set_shortcut_sort
 props: kind, target_id
 handlers: move_shortcut, open_shortcut, remove_shortcut
 
+## rustploy-gui/views/home/desktop/start_menu/
+
+### start_menu.component.gv — O menu Iniciar: a busca, os aplicativos e o Desconectar.
+<component>
+handlers: disconnect, open_app, pick, submit, type_search
+
+### start_menu.vm.luau — os botões do menu; a lógica está em handlers/shell/start_menu.luau.
+comandos: type_search, submit, pick, open_app, disconnect
+
 ## rustploy-gui/views/home/infra/
 
 ### infra.component.gv — Tela Infra (handlers/platform/infra.luau): bancos, brokers e armazenamentos que o servidor oferece…
 <component>
-imports: InfraMovePicker, ServiceCard
+imports: InfraMovePicker, ListFilter, ServiceCard
 usa: InfraMovePicker, ServiceCard
 handlers: infra_adopt, infra_plan_cancel, infra_refresh, open_infra_wizard_window
 
@@ -571,7 +515,7 @@ comandos: open_infra_wizard_window, infra_refresh, infra_plan_cancel, infra_adop
 
 ### ingress.component.gv — Seção `ingress` (view = ingress) das telas globais; importada por home.component.gv.
 <component>
-imports: RouteEditor, StatCard, TabButton, TableLink
+imports: LoadingRow, RouteEditor, StatCard, TabButton, TableLink
 usa: RouteEditor, StatCard, TabButton, TableLink
 abas: custom, domains, ports
 handlers: ingress_tab, route_delete, route_edit, route_new
@@ -588,7 +532,7 @@ comandos: ingress_tab, route_new, route_edit, route_delete
 
 ### monitoring.component.gv — Seção `monitoring` (view = monitoring) das telas globais; importada por home.component.gv.
 <component>
-imports: StatCard, TableLink
+imports: LoadingRow, StatCard, TableLink
 usa: StatCard, TableLink
 
 ### monitoring.vm.luau — a tela só lê o que o app publica no(s) store(s).
@@ -621,19 +565,19 @@ comandos: type_path, pick_service, type_port, toggle_strip, remove
 
 ### running.component.gv — Seção `running` (view = running) das telas globais; importada por home.component.gv.
 <component>
-imports: RunningCard, StatCard
+imports: ListFilter, RunningCard, StatCard
 usa: RunningCard, StatCard
-handlers: open_project
+handlers: open_project, stop_all
 
 ### running.vm.luau — os botões da tela; a lógica está nos handlers.
 local projects()
-comandos: open_project
+comandos: open_project, stop_all
 
 ## rustploy-gui/views/home/runtime/
 
 ### runtime.component.gv — Seção `runtime` (view = runtime) das telas globais; importada por home.component.gv.
 <component>
-imports: RuntimeContainersTab, RuntimeImagesTab, RuntimeNetworksTab, RuntimeRegistryTab, RuntimeVolumesTab, StatCard, TabButton
+imports: ListFilter, RuntimeContainersTab, RuntimeImagesTab, RuntimeNetworksTab, RuntimeRegistryTab, RuntimeVolumesTab, StatCard, TabButton
 usa: RuntimeContainersTab, RuntimeImagesTab, RuntimeNetworksTab, RuntimeRegistryTab, RuntimeVolumesTab, StatCard, TabButton
 abas: containers, images, volumes, networks, registry
 handlers: runtime_tab
@@ -646,7 +590,7 @@ comandos: runtime_tab
 ### containers.component.gv — Containers — um por serviço gerido pelo Rustploy (ligação com projeto/serviço é direta, já que o…
 <component>
 props: rev
-imports: StateCell
+imports: LoadingRow, StateCell
 usa: StateCell
 handlers: runtime_prune_containers, runtime_remove_container, runtime_stop_container
 
@@ -663,7 +607,7 @@ comandos: runtime_prune_containers, runtime_remove_container, runtime_stop_conta
 ### images.component.gv — Images — projeto/serviço é melhor esforço (inferido pela tag; imagens manuais/de terceiros ficam…
 <component>
 props: rev
-imports: FilterFlag, PruneBar, StateCell
+imports: FilterFlag, LoadingRow, PruneBar, StateCell
 usa: FilterFlag, PruneBar, StateCell
 handlers: runtime_remove_image
 
@@ -679,7 +623,7 @@ comandos: runtime_remove_image
 ### networks.component.gv — Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
 <component>
 props: rev
-imports: FilterFlag, StateCell
+imports: FilterFlag, LoadingRow, StateCell
 usa: FilterFlag, StateCell
 handlers: runtime_prune_networks, runtime_remove_network
 
@@ -694,7 +638,7 @@ comandos: runtime_prune_networks, runtime_remove_network
 
 ### registry.component.gv — Registry — repositórios/tags do registry OCI embutido (Fase 1: só push/pull via docker CLI; sem…
 <component>
-imports: RetentionForm
+imports: LoadingRow, RetentionForm
 usa: RetentionForm
 handlers: registry_close_repo, registry_gc, registry_open_repo, registry_open_token_window, registry_remove_repo, registry_remove_tag, registry_remove_token
 
@@ -722,7 +666,7 @@ comandos: save
 ### volumes.component.gv — Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela stack Compose) ou, se o…
 <component>
 props: rev
-imports: FilterFlag, PruneBar, StateCell
+imports: FilterFlag, LoadingRow, PruneBar, StateCell
 usa: FilterFlag, PruneBar, StateCell
 handlers: runtime_remove_volume
 
@@ -791,7 +735,7 @@ comandos: git_provider_delete, pick_kind, connect, refresh, copy_redirect
 <component>
 imports: GitSyncForm
 usa: GitSyncForm
-handlers: infra_download, recovery_key_open, state_git_allow_finding, state_git_block_again, state_git_dismiss_removal, state_git_resolve_local, state_git_resolve_remote, state_git_resume
+handlers: infra_download, recovery_key_open, state_git_allow_finding, state_git_block_again, state_git_dismiss_removal, state_git_open_finding, state_git_resolve_local, state_git_resolve_remote, state_git_resume
 
 ### gitsync.vm.luau — os botões da tela; a lógica está nos handlers.
 local recovery_key()
@@ -802,8 +746,9 @@ function H.state_git_dismiss_removal(removal_id) — Esquece a marca "removido n
 function H.set_allowed(index, allowed)
 function H.state_git_allow_finding(index) — Marca uma SUSPEITA da auditoria como "não é segredo" (certezas não podem).
 function H.state_git_block_again(index)
+function H.state_git_open_finding(index) — Abre no Explorador a aba em que o achado se edita.
 function H.infra_download(vm)
-comandos: recovery_key_open, infra_download, state_git_resume, state_git_resolve_remote, state_git_resolve_local, state_git_dismiss_removal, state_git_allow_finding, state_git_block_again
+comandos: recovery_key_open, infra_download, state_git_resume, state_git_resolve_remote, state_git_resolve_local, state_git_dismiss_removal, state_git_allow_finding, state_git_open_finding, state_git_block_again
 
 ## rustploy-gui/views/home/settings/gitsync_form/
 
@@ -961,6 +906,9 @@ motor: textarea_end, textarea_top, window.close, window.drag, window.maximize, w
 
 ### log_body.vm.luau — o corpo da janela de logs: título, contagem, "Carregar anteriores", ir ao topo/fim, copiar e o…
 local log_window()
+local mini_apps()
+function on_broadcast(event, payload) — O ✕ da pill na barra de tarefas.
+function on_destroy() — Roda em todo fechamento: a pill sai da barra de tarefas.
 comandos: load_older, copy_all
 
 ## rustploy-gui/views/login/
@@ -989,14 +937,15 @@ motor: window.close, window.drag, window.maximize, window.minimize, window.resiz
 
 ## rustploy-gui/views/main_window/body/
 
-### body.component.gv — O corpo da janela principal: o login ou o shell, pela tela atual do store `navigation`.
+### body.component.gv — O corpo da janela principal: o login ou a área de trabalho, pela tela do store `navigation`.
 <component>
-imports: Login, Shell
+imports: Desktop, Login
 
 ## rustploy-gui/views/mini_app_window/
 
 ### mini_app_window.vm.luau — Inicializa uma janela de aplicativo com sessão própria e tela selecionada.
 function on_broadcast(event, payload)
+function on_destroy() — Roda em todo fechamento (✕, pill, Alt+F4): a pill sai da barra de tarefas.
 function on_back() — Backspace, Alt+← e o botão "voltar" do mouse.
 comandos: close_mini_app
 
@@ -1004,79 +953,101 @@ comandos: close_mini_app
 
 ### deploy_engine.component.gv — Janela individual do mini-app deploy_engine.
 <component>
-imports: DeployEngineView, DeployPlan, LoadingRow
+imports: DeployEngineView, DeployPlan, WindowFrame
+usa: WindowFrame
 handlers: close_mini_app
 motor: window.drag, window.maximize, window.minimize
 
 ### deployments.component.gv — Janela individual do mini-app deployments.
 <component>
-imports: DeployPlan, DeploymentsView
+imports: DeployPlan, DeploymentsView, WindowFrame
+usa: WindowFrame
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize
+
+### environment_compare.component.gv — Janela individual do mini-app Comparar ambiente.
+<component>
+imports: EnvironmentCompare, WindowFrame
+usa: WindowFrame
 handlers: close_mini_app
 motor: window.drag, window.maximize, window.minimize
 
 ### explorer.component.gv — Janela individual do mini-app explorer.
 <component>
-imports: DeployPlan, ExplorerView, rp-badge
-usa: ExplorerView
+imports: DeployPlan, ExplorerView, WindowFrame
+usa: ExplorerView, WindowFrame
 handlers: close_mini_app
-motor: window.drag, window.maximize, window.minimize, window.resize
+motor: window.drag, window.maximize, window.minimize
 
 ### infra.component.gv — Janela individual do mini-app infra.
 <component>
-imports: DeployPlan, InfraView, rp-badge
+imports: DeployPlan, InfraView, WindowFrame
+usa: WindowFrame
 handlers: close_mini_app
 motor: window.drag, window.maximize, window.minimize
 
 ### ingress.component.gv — Janela individual do mini-app ingress.
 <component>
-imports: IngressView, LoadingRow
+imports: IngressView, WindowFrame
+usa: WindowFrame
 handlers: close_mini_app
 motor: window.drag, window.maximize, window.minimize
 
 ### monitoring.component.gv — Janela individual do mini-app monitoring.
 <component>
-imports: LoadingRow, MonitoringView
+imports: MonitoringView, WindowFrame
+usa: WindowFrame
 handlers: close_mini_app
 motor: window.drag, window.maximize, window.minimize
 
 ### running.component.gv — Janela individual do mini-app running.
 <component>
-imports: DeployPlan, RunningView, rp-badge
+imports: DeployPlan, RunningView, WindowFrame
+usa: WindowFrame
 handlers: close_mini_app
 motor: window.drag, window.maximize, window.minimize
 
 ### runtime.component.gv — Janela individual do mini-app runtime.
 <component>
-imports: LoadingRow, RuntimeView
+imports: RuntimeView, WindowFrame
+usa: WindowFrame
 handlers: close_mini_app
 motor: window.drag, window.maximize, window.minimize
 
 ### schedules.component.gv — Janela individual do mini-app schedules.
 <component>
-imports: SchedulesView, rp-badge
+imports: SchedulesView, WindowFrame
+usa: WindowFrame
 handlers: close_mini_app
 motor: window.drag, window.maximize, window.minimize
 
 ### settings.component.gv — Janela individual do mini-app settings.
 <component>
-imports: SettingsView
+imports: SettingsView, WindowFrame
+usa: WindowFrame
 handlers: close_mini_app
 motor: window.drag, window.maximize, window.minimize
 
 ### support.component.gv — Janela do mini-app de suporte.
 <component>
+imports: WindowFrame
+usa: WindowFrame
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize
 
 ### volumes.component.gv — Janela individual do mini-app volumes.
 <component>
-imports: VolumesView
+imports: VolumesView, WindowFrame
+usa: WindowFrame
 handlers: close_mini_app
 motor: window.drag, window.maximize, window.minimize
 
 ### widgets.component.gv
 <component>
-imports: WidgetsView
+imports: WidgetsView, WindowFrame
+usa: WindowFrame
 handlers: close_mini_app
-motor: window.drag, window.maximize, window.minimize, window.resize
+motor: window.drag, window.maximize, window.minimize
 
 ## rustploy-gui/views/mini_app_window/screens/
 
@@ -1085,6 +1056,10 @@ motor: window.drag, window.maximize, window.minimize, window.resize
 imports: MiniApp
 
 ### deployments.screen.gv — Tela filha deployments; carrega os recursos globais do app e o mini-app correto.
+<screen "Rustploy">
+imports: MiniApp
+
+### environment_compare.screen.gv — Tela filha environment_compare; carrega os recursos globais do app e o mini-app correto.
 <screen "Rustploy">
 imports: MiniApp
 
@@ -1136,7 +1111,8 @@ imports: MiniApp
 
 ### new_job_window.screen.gv — Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do app principal…
 <screen "t(">
-imports: NewJobWizard
+imports: NewJobWizard, WindowFrame
+usa: WindowFrame
 motor: window.close, window.drag, window.minimize
 
 ## rustploy-gui/views/new_job_window/new_job_wizard/
@@ -1152,18 +1128,12 @@ motor: window.close
 local decode(list) — Uma lista do store (o JSON semeado, ou a tabela do padrão), já decodificada.
 comandos: pick_project, pick_service, pick_no_service, back
 
-## rustploy-gui/views/new_project_form/
-
-### new_project_form.screen.gv — Janela "Novo projeto": motor Glacier próprio, aberto por open_window a partir do app principal…
-<screen "t(">
-imports: NewProjectFields
-motor: window.close, window.drag, window.minimize
-
 ## rustploy-gui/views/new_registry_token_window/
 
 ### new_registry_token_window.screen.gv — Janela "Novo token do registry": motor Glacier próprio, aberto por open_window a partir do app…
 <screen "t(">
-imports: RegistryTokenSteps
+imports: RegistryTokenSteps, WindowFrame
+usa: WindowFrame
 motor: window.close, window.drag, window.minimize
 
 ## rustploy-gui/views/new_service/
@@ -1251,18 +1221,11 @@ comandos: type_value
 
 ### new_service_window.screen.gv — Janela do wizard "Novo serviço": motor Glacier próprio, aberto por open_window…
 <screen "t(">
-imports: NewServiceWizard, PickerRow, TemplateRow
+imports: NewServiceWizard, PickerRow, TemplateRow, WindowFrame
+usa: WindowFrame
 motor: window.close, window.drag, window.minimize
 
 ## rustploy-gui/views/service/
-
-### service.component.gv — Detalhe de um serviço: cabeçalho com ações (deploy, stop, reload) e as abas General (fonte)…
-<component>
-props: spec, api_url
-imports: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDescription, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceJobsTab, ServiceLogsTab, ServiceMigrarTab, ServiceTitle, TabButton
-usa: ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDescription, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceJobsTab, ServiceLogsTab, ServiceMigrarTab, ServiceTitle, TabButton, rp-badge
-abas: general, connection, environment, domains, migrar, dados, databases, access, deployments, jobs, healthcheck, logs, advanced
-handlers: nav_infra, open_export_window, open_logs_window, open_project, service_deploy, service_rebuild, service_reload, service_stop, service_warm, tab
 
 ### service.vm.luau — os botões da tela; a lógica está nos handlers.
 local projects()
@@ -1275,7 +1238,7 @@ function H.service_rebuild()
 function H.service_reload()
 function H.service_stop()
 function H.service_warm() — Aquece o serviço (constrói a imagem para popular o cache de build) sem fazer deploy: o container no…
-comandos: tab, nav_infra, open_export_window, open_logs_window, service_deploy, service_rebuild, service_reload, service_stop, service_warm, open_project
+comandos: tab, open_export_window, open_logs_window, service_deploy, service_rebuild, service_reload, service_stop, copy_container, service_warm, open_project
 
 ## rustploy-gui/views/service/access/
 
@@ -1322,6 +1285,7 @@ comandos: save
 ### connection.component.gv — Connection (valores copiáveis)
 <component>
 props: spec, service_id, api_url
+imports: rp-badge
 usa: rp-badge
 handlers: copy_value, shared_disable, shared_enable
 
@@ -1415,7 +1379,7 @@ comandos: shared_database_edit_cancel, save
 props: spec
 imports: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
 usa: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
-handlers: env_delete, env_export, env_reorder, env_text_toggle, env_to_project, env_to_secret, secret_copy, service_secret_delete, service_secret_hide, service_secret_reveal, service_secret_to_env, service_secret_to_project
+handlers: env_delete, env_export, env_reorder, env_text_toggle, env_to_project, env_to_secret, save_dotenv, secret_copy, service_secret_delete, service_secret_hide, service_secret_reveal, service_secret_to_env, service_secret_to_project
 
 ### environment.vm.luau — os botões da tela; a lógica está nos handlers.
 local environment()
@@ -1431,7 +1395,7 @@ function H.env_export()
 function H.env_text_toggle()
 function H.env_reorder(reorder_json) — Reordena env (arraste): `value` é um JSON array de keys na nova ordem.
 local spec_of(vm)
-comandos: service_secret_delete, env_to_secret, service_secret_reveal, service_secret_hide, secret_copy, service_secret_to_env, service_secret_to_project, env_to_project, env_delete, env_export, env_text_toggle, env_reorder
+comandos: service_secret_delete, env_to_secret, service_secret_reveal, service_secret_hide, secret_copy, service_secret_to_env, service_secret_to_project, env_to_project, env_delete, env_export, save_dotenv, env_text_toggle, env_reorder
 
 ## rustploy-gui/views/service/export_data/
 
@@ -1628,7 +1592,8 @@ comandos: attach
 
 ### service_export_window.screen.gv — Janela "Exportar serviço": motor Glacier próprio, aberto por open_window a partir do app principal…
 <screen "t(">
-imports: ExportBody
+imports: ExportBody, WindowFrame
+usa: WindowFrame
 motor: window.close, window.drag, window.minimize
 
 ## rustploy-gui/views/service_export_window/export_body/
@@ -1645,47 +1610,11 @@ local service_names(vm)
 local suggested(env_var)
 comandos: export_toggle, export_suggested, export_all, export_none
 
-## rustploy-gui/views/services_reorder_window/
-
-### services_reorder_window.screen.gv — Janela "Reordenar serviços": motor Glacier próprio, aberto por open_window a partir do app…
-<screen "t(">
-imports: ReorderBody
-motor: window.close, window.drag, window.minimize
-
-## rustploy-gui/views/services_reorder_window/reorder_body/
-
-### reorder_body.component.gv
-<component>
-handlers: cancel, services_reorder_apply, services_reorder_drag
-
-### reorder_body.vm.luau — a janela "Reordenar serviços": o usuário arrasta as linhas e "Reordenar" grava a ordem no daemon…
-local client()
-local numbered(items)
-local current(vm)
-comandos: services_reorder_drag, services_reorder_apply, cancel
-
-## rustploy-gui/views/shell/
-
-### shell.component.gv — Casca do app conectado: sidebar, topbar e as views de projeto (Deployments, Projects, serviços de…
-<component>
-imports: DeploymentsView, DesktopView, ExplorerView, HomeViews, JobView, LoadingRow, NavItem, PickerRow, ProjectCard, ProjectServicesView, ProjectsView, RunningCard, ServiceCard, ServiceDetail, StatCard, StateCell, TabButton, TableLink, TemplateRow, TopSearch, rp-badge
-usa: ExplorerView, NavItem, ServiceDetail
-views: desktop, explorer, job
-handlers: disconnect, nav_deploy_engine, nav_deployments, nav_explorer, nav_infra, nav_ingress, nav_monitoring, nav_projects, nav_running, nav_runtime, nav_schedules, nav_settings, nav_support, nav_volumes, state_git_open, stop_all
-motor: app:drawer::toggle:store.shell.menu
-
-### shell.vm.luau — os botões da tela; a lógica está nos handlers.
-local nav()
-function H.stop_all()
-local open_view(view)
-function H.state_git_open() — Botão "Abrir" do aviso do topo da sincronização com o git.
-comandos: nav_deployments, nav_deploy_engine, nav_running, nav_monitoring, nav_schedules, nav_ingress, nav_explorer, nav_volumes, nav_infra, nav_runtime, nav_projects, nav_settings, state_git_open, nav_support, stop_all, disconnect
-
 ## rustploy-gui/views/shell/deployments/
 
 ### deployments.component.gv — Lista de deployments (view = deployments); importada por shell.component.gv.
 <component>
-imports: LoadingRow, StatCard, StateCell, TableLink
+imports: ListFilter, LoadingRow, StatCard, StateCell, TableLink
 usa: StatCard, StateCell, TableLink
 handlers: deployments_clear_finished
 
@@ -1705,33 +1634,50 @@ function H.environment_destroy_cancel()
 function H.destroy(typed_text, delete_volumes)
 comandos: environment_destroy_cancel, confirm_destroy
 
+## rustploy-gui/views/shell/environment_compare/
+
+### environment_compare.component.gv — A comparação de um ambiente com a origem, com Promover e Trazer por serviço.
+<component>
+imports: DestroyEnvironmentForm
+usa: DestroyEnvironmentForm
+handlers: environment_bring_from_origin, environment_destroy_here, environment_open_origin, environment_promote_to_origin, environment_refresh
+
+### environment_compare.vm.luau — os botões da tela; a lógica está nos handlers.
+function H.environment_open_origin()
+function H.environment_refresh()
+function H.environment_promote_to_origin(index_text)
+function H.environment_bring_from_origin(index_text)
+function H.environment_destroy_here()
+comandos: environment_open_origin, environment_refresh, environment_promote_to_origin, environment_bring_from_origin, environment_destroy_here
+
 ## rustploy-gui/views/shell/explorer/
 
 ### explorer.component.gv — O Explorador: a árvore à esquerda e, à direita, as abas com a pasta, o serviço ou o job aberto.
 <component>
 props: service_spec, api_url
-imports: ExplorerBar, ExplorerFolder, ExplorerJob, ExplorerMenubar, ExplorerNewProject, ExplorerProperties, ExplorerService, ExplorerTabs, ExplorerTree, PressArea
-usa: ExplorerBar, ExplorerService, PressArea
+imports: DestroyEnvironmentForm, ExplorerBar, ExplorerFolder, ExplorerJob, ExplorerMenubar, ExplorerNewProject, ExplorerProperties, ExplorerService, ExplorerTabs, ExplorerTree
+usa: DestroyEnvironmentForm, ExplorerBar, ExplorerService
 handlers: press
 
 ### explorer.vm.luau — os cliques e os atalhos do Explorador; a lógica está em handlers/shell/explorer.luau.
 local explorer()
 local edit()
+local actions()
 local key(action) — Os atalhos de teclado atravessam um campo com o foco (Ctrl+C num texto é copiar o texto): só valem…
-comandos: menu, key, new_tab, type_name, type_project_name, create_project, commit_rename, back, forward, up, edit_address, leave_address, go_to_address, new_window, toggle_toolbar, toggle_status, select, press, select_row, name_click, tile, toggle, set_mode, set_sort, type_address, switch_tab, close_tab
+comandos: menu, key, start_filter, type_filter, stop_filter, new_tab, type_name, type_project_name, create_project, commit_rename, back, forward, up, edit_address, go_to_address, new_window, toggle_toolbar, toggle_status, select, press, select_row, name_click, tile, toggle, set_mode, type_address, switch_tab, close_tab
 
 ## rustploy-gui/views/shell/explorer/explorer_bar/
 
 ### explorer_bar.component.gv — A barra de ferramentas: voltar, avançar, nível acima, o endereço e os botões de ação da pasta…
 <component>
-handlers: back, edit_address, forward, go_to_address, menu, type_address, up
+handlers: back, edit_address, forward, go_to_address, menu, start_filter, stop_filter, type_address, type_filter, up
 
 ## rustploy-gui/views/shell/explorer/explorer_folder/
 
 ### explorer_folder.component.gv — A pasta aberta: o título, a ordem, a vista e os itens em grade ou tabela.
 <component>
-imports: ExplorerFolderMenu, ExplorerMenu, PressArea
-usa: ExplorerFolderMenu, ExplorerMenu, PressArea
+imports: ExplorerFolderMenu, ExplorerMenu
+usa: ExplorerFolderMenu, ExplorerMenu
 handlers: commit_rename, name_click, press, select_row, set_mode, tile, type_name
 
 ## rustploy-gui/views/shell/explorer/explorer_folder_menu/
@@ -1745,27 +1691,32 @@ handlers: menu
 
 ### explorer_job.component.gv — O job aberto no Explorador: o cabeçalho, as ações e as abas.
 <component>
-imports: ItemTab, JobDescription, JobEnvPanel, JobForm
+imports: ItemTab, JobDescription, JobEnvPanel, JobForm, rp-badge
 usa: ItemTab, JobDescription, JobForm, rp-badge
 abas: general, env, runs, advanced
 handlers: cancel_run, delete, open_logs, rebuild, run_now, tab, toggle, warm
+
+### explorer_job.vm.luau — a tela de um job: trocar de aba e as ações do cabeçalho.
+local jobs()
+function H.tab(tab_name)
+comandos: tab, run_now, cancel_run, toggle, warm, rebuild, delete, open_logs
 
 ## rustploy-gui/views/shell/explorer/explorer_menu/
 
 ### explorer_menu.component.gv — O menu de botão direito de um item (na árvore e na pasta): o conteúdo escrito dentro da tag fica na…
 <component>
-props: kind, id, has_content, fill
+props: kind, id, has_content, in_environment, fill
 handlers: menu
 
 ## rustploy-gui/views/shell/explorer/explorer_menubar/
 
 ### explorer_menubar.component.gv — A barra de menus do Explorador: Arquivo, Editar e Exibir, e os atalhos de teclado das mesmas ações.
 <component>
-handlers: close_tab, edit_address, forward, key, menu, new_tab, new_window, set_mode, toggle_status, toggle_toolbar, up
+handlers: close_tab, edit_address, forward, key, menu, new_tab, new_window, set_mode, start_filter, toggle_status, toggle_toolbar, up
 
 ## rustploy-gui/views/shell/explorer/explorer_new_project/
 
-### explorer_new_project.component.gv — O diálogo "Novo projeto": só o nome; Enter cria.
+### explorer_new_project.component.gv — O diálogo "Novo projeto" (ou "Novo ambiente"): só o nome; Enter cria.
 <component>
 handlers: create_project, key, type_project_name
 
@@ -1773,9 +1724,9 @@ handlers: create_project, key, type_project_name
 
 ### explorer_properties.component.gv — O diálogo Propriedades de um projeto: descrição, variáveis e secrets.
 <component>
-imports: ProjectDescription, ProjectEnvTab, ProjectSecretsTab, TabButton
-usa: ProjectDescription, TabButton
-abas: general, env, secrets
+imports: ProjectDatabasesTab, ProjectDescription, ProjectEnvTab, ProjectSecretsTab, TabButton
+usa: ProjectDatabasesTab, ProjectDescription, TabButton
+abas: general, env, secrets, databases
 handlers: close, tab
 
 ### explorer_properties.vm.luau — as abas e o fechar do diálogo; a lógica está em handlers/shell/explorer_properties.luau.
@@ -1787,14 +1738,16 @@ comandos: tab, close
 ### explorer_service.component.gv — O serviço aberto no Explorador: o cabeçalho, as ações e as abas.
 <component>
 props: spec, api_url
-imports: ItemTab, Overview, ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceJobsTab, ServiceLogsTab, ServiceMigrarTab
+imports: ItemTab, Overview, ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceJobsTab, ServiceLogsTab, ServiceMigrarTab, rp-badge
 usa: ItemTab, Overview, ServiceAccessTab, ServiceAdvancedTab, ServiceConnectionTab, ServiceDadosTab, ServiceDatabasesTab, ServiceDeploymentsTab, ServiceDomainsTab, ServiceEnvironmentTab, ServiceGeneralTab, ServiceHealthcheckTab, ServiceJobsTab, ServiceLogsTab, ServiceMigrarTab, rp-badge
 abas: overview, general, connection, environment, domains, migrar, dados, databases, access, deployments, jobs, healthcheck, logs, advanced
 handlers: open_export_window, service_deploy, service_rebuild, service_reload, service_stop, service_warm, tab
 
 ### explorer_service_general.component.gv — A aba Geral: o motivo da última falha, a origem, a execução e o consumo.
 <component>
-handlers: tab
+imports: ServiceDescription
+usa: ServiceDescription
+handlers: copy_container, tab
 
 ### explorer_service_tab.component.gv — Um botão da faixa de abas de um serviço ou job.
 <component>
@@ -1813,31 +1766,6 @@ handlers: close_tab, new_tab, switch_tab
 imports: ExplorerFolderMenu, ExplorerMenu
 usa: ExplorerFolderMenu, ExplorerMenu
 handlers: select, toggle
-
-## rustploy-gui/views/shell/job/
-
-### job.component.gv — Tela de um job (view = job), com a estrutura da tela de serviço.
-<component>
-imports: JobDescription, JobEnvPanel, JobForm, JobTitle, TabButton
-usa: JobDescription, JobForm, JobTitle, TabButton, rp-badge
-abas: general, env, runs, advanced
-handlers: back, cancel_run, delete, open_logs, rebuild, run_now, tab, toggle, warm
-
-### job.vm.luau — a tela de um job: voltar, trocar de aba e as ações do cabeçalho.
-local jobs()
-local screen()
-function H.tab(tab_name)
-comandos: back, tab, run_now, cancel_run, toggle, warm, rebuild, delete, open_logs
-
-## rustploy-gui/views/shell/new_environment/
-
-### new_environment.component.gv — O nome do ambiente novo e o botão de criar.
-<component>
-handlers: create
-
-### new_environment.vm.luau
-function H.create(typed_name)
-comandos: create
 
 ## rustploy-gui/views/shell/project_databases/
 
@@ -1859,7 +1787,7 @@ comandos: show, copy_url, edit, cancel_edit, save_edit, use, delete
 <component>
 imports: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker
 usa: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker
-handlers: project_env_delete, project_env_export, project_env_reorder, project_env_text_toggle, project_env_to_secret, project_env_to_service, project_secret_to_env
+handlers: project_env_delete, project_env_export, project_env_reorder, project_env_text_toggle, project_env_to_secret, project_env_to_service, project_secret_to_env, save_dotenv
 
 ### project_env.vm.luau — os botões da tela; a lógica está nos handlers.
 local secrets()
@@ -1868,38 +1796,9 @@ function H.project_env_to_service(key)
 function H.project_env_delete(key)
 function H.project_env_reorder(reorder_json)
 function H.project_env_text_toggle()
+function H.save_dotenv()
 function H.project_env_export()
-comandos: project_env_delete, project_env_reorder, project_env_text_toggle, project_env_export, project_env_to_secret, project_secret_to_env, project_env_to_service
-
-## rustploy-gui/views/shell/project_environments/
-
-### project_environments.component.gv — Aba Ambientes do projeto (handlers/projects/environments.luau).
-<component>
-imports: DestroyEnvironmentForm, NewEnvironmentForm
-usa: DestroyEnvironmentForm, NewEnvironmentForm
-handlers: environment_bring_from_origin, environment_destroy_ask, environment_destroy_here, environment_open, environment_open_origin, environment_promote_to_origin, environment_refresh
-
-### project_environments.vm.luau — os botões da tela; a lógica está nos handlers.
-function H.environment_open(project_id)
-function H.environment_open_origin()
-function H.environment_refresh()
-function H.environment_promote_to_origin(index_text)
-function H.environment_bring_from_origin(index_text)
-function H.open_destroy(project_id, name)
-function H.environment_destroy_here()
-function H.environment_destroy_ask(project_id)
-comandos: environment_open, environment_open_origin, environment_refresh, environment_promote_to_origin, environment_bring_from_origin, environment_destroy_here, environment_destroy_ask
-
-## rustploy-gui/views/shell/project_jobs/
-
-### project_jobs.component.gv — Aba Jobs do projeto.
-<component>
-imports: JobCard
-usa: JobCard
-handlers: new_job
-
-### project_jobs.vm.luau — a aba Jobs do projeto: abre a janela "Novo job".
-comandos: new_job
+comandos: project_env_delete, project_env_reorder, project_env_text_toggle, save_dotenv, project_env_export, project_env_to_secret, project_secret_to_env, project_env_to_service
 
 ## rustploy-gui/views/shell/project_secrets/
 
@@ -1918,40 +1817,11 @@ function H.secret_reveal(name)
 function H.secret_hide(name)
 comandos: secret_copy, secret_delete, project_secret_to_env, project_secret_to_service, secret_reveal, secret_hide
 
-## rustploy-gui/views/shell/project_services/
-
-### project_services.component.gv — Projeto aberto (view = project_services): cabeçalho/edição, sub-abas e grade de serviços; cada…
-<component>
-imports: ProjectDatabasesTab, ProjectDescription, ProjectEnvTab, ProjectEnvironmentsTab, ProjectJobsTab, ProjectSecretsTab, ProjectTitle, ServiceCard, TabButton
-usa: ProjectDatabasesTab, ProjectDescription, ProjectEnvTab, ProjectSecretsTab, ProjectTitle, ServiceCard, TabButton
-abas: env, secrets, jobs, environments, databases, services
-handlers: delete_project, nav_projects, open_new_service_window, open_services_reorder_window, project_deploy, project_tab
-
-### project_services.vm.luau — os botões da tela; a lógica está nos handlers.
-local projects()
-local nav()
-function H.open_services_reorder_window() — Abre a janela "Reordenar serviços" do projeto aberto, semeada com os serviços na ordem atual (a do…
-function H.open_new_service_window(start) — Botão "+ Novo serviço" (cabeçalho do projeto): abre o wizard numa JANELA à parte (motor Glacier…
-function H.project_tab(tab_name) — Abas (TabButton dispara `project_tab("services")`).
-comandos: nav_projects, project_tab, project_deploy, open_new_service_window, open_services_reorder_window, delete_project
-
-## rustploy-gui/views/shell/projects/
-
-### projects.component.gv — Lista de projetos (view = projects); importada por shell.component.gv.
-<component>
-imports: ProjectCard, StatCard
-usa: ProjectCard, StatCard
-handlers: open_new_project_window
-
-### projects.vm.luau — os botões da tela; a lógica está nos handlers.
-function H.open_new_project_window() — Abre a janela de cadastro de projeto (motor Glacier próprio, isolado).
-comandos: open_new_project_window
-
 ## rustploy-gui/views/styles/
 
 ### app.gss — Rustploy — glacier-ui stylesheet.
 
-### cards.gss — Os cartões de serviço, projeto e job.
+### cards.gss — Os cartões de serviço e job.
 
 ### explorer.gss
 
