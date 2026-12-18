@@ -63,15 +63,25 @@ else
     done
 fi
 
-echo "==> glacier check --sem-ctx (só achado novo falha)"
+echo "==> glacier check --sem-ctx + --strict (só achado novo falha)"
 found=$(mktemp)
 trap 'rm -f "$found"' EXIT
-# Sem a pasta e sem o número da linha, para a lista não mudar a cada edição.
-# `--sem-ctx`: o app fechou o `ctx` global — todo `ctx` em Luau das views e
-# toda leitura de `.gv` sem dono é achado (glacier-cli >= 0.37).
-glacier check --sem-ctx 2>&1 \
-    | sed -n "s#^.*/rustploy-gui/\(views/[^:]*\):[0-9]*: #\1: #p" \
-    | LC_ALL=C sort >"$found"
+# Normaliza: sem a pasta e sem o número da linha, para a lista não mudar a cada
+# edição. Os DOIS modos caem na MESMA lista-base — o ratchet é um só, então um
+# achado registrado para liberar um modo não abre exceção para o outro.
+#
+# `--sem-ctx`: o app fechou o `ctx` global — todo `ctx` em Luau das views e toda
+# leitura de `.gv` sem dono é achado (glacier-cli >= 0.37).
+# `--strict`: acrescenta a classe que não tinha vigia — o modo estrito do `.gss`
+# (`set_estrito`), em que propriedade desconhecida deixa de ser aviso e vira erro.
+# Um `paddingg:` digitado errado passava batido aqui. Vem desde a glacier-ui
+# 0.187.1 com os cinco avisos de `@media`, que chegam pelo motor do app, não pela
+# CLI (o `glacier check` é um `cargo run` do projeto).
+norm() { sed -n "s#^.*/rustploy-gui/\(views/[^:]*\):[0-9]*: #\1: #p"; }
+{
+    glacier check --sem-ctx 2>&1 | norm
+    glacier check --strict 2>&1 | norm
+} | LC_ALL=C sort -u >"$found"
 if [ "${1:-}" = "--update" ]; then
     cp "$found" "$baseline"
     echo "lista-base regravada: $(wc -l <"$baseline") achados"
@@ -82,4 +92,4 @@ if [ -n "$new" ]; then
     printf 'achados novos do glacier check:\n%s\n' "$new"
     exit 1
 fi
-echo "ok ($(wc -l <"$found") achados antigos)"
+echo "ok ($(wc -l <"$found") achados na lista-base, nenhum novo)"
