@@ -251,7 +251,7 @@ function test_find__caractere_de_padrao() — - um caractere de padrão é texto
 local servico(id, nome, projeto, extras)
 local entrada()
 local nomes(lista)
-function test_explorador__raiz() — - os projetos comuns ficam na pasta Projetos, em ordem; a Infra vem - depois
+function test_explorador__raiz() — - os projetos comuns ficam na pasta Projetos, em ordem; a Infra e a Rede - vêm depois
 function test_explorador__conteudo_do_projeto() — - dentro do projeto: serviços, atalhos da Infra, jobs e, por último, os - ambientes como subpastas
 function test_explorador__indice_por_caminho() — - o caminho é a chave do índice e o que o treeview devolve
 function test_explorador__lista_da_pasta() — - a lista da direita mostra a pasta do nó escolhido
@@ -260,6 +260,9 @@ function test_explorador__ambiente_sem_origem() — - um ambiente cuja origem su
 function test_explorador__arvore_achatada() — - a árvore desenhada: só os nós visíveis, com a profundidade, a seta e a - linha divisória antes da…
 function test_explorador__endereco_ida_e_volta() — - o endereço `rp://` de um item leva de volta a ele, sem ligar para caixa
 function test_explorador__detalhe_longo_cortado() — - um detalhe longo aparece cortado, com o texto inteiro no balão
+local com_rede() — A pasta Rede (docs/plano-rede-entre-servidores.md): um servidor remoto por subpasta; os projetos e…
+function test_explorador__rede_vazia() — - sem servidor cadastrado a pasta existe e fica vazia
+function test_explorador__rede_servidores_e_servicos() — - os servidores em ordem de nome, com o estado da última verificação; só - o servidor buscado tem…
 
 ### git_registry.test.luau
 function test_provedor_conectado_mostra_o_login() — - provedor conectado mostra o @login
@@ -318,6 +321,12 @@ function test_vinculos__linha_mostra_o_recurso() — - Fase 2: a linha mostra o 
 function test_vinculos__campo_de_recurso_segue_o_servico_escolhido() — - o campo de recurso segue o tipo do serviço escolhido em "Vincular a"
 function test_vinculos__nome_da_variavel_trocado_ou_omitido() — - nomes das variáveis: trocado, não entregar e o padrão (igual a - ServiceLink::env_name)
 function test_vinculos__linha_mostra_nomes_efetivos_e_aviso() — - a linha do vínculo mostra os nomes efetivos e avisa a variável já digitada
+
+### remote_network.test.luau — Os textos da rede entre servidores (docs/plano-rede-entre-servidores.md): o endereço de um remote…
+local link(extras)
+function test_rede__endereco() — - a porta padrão do esquema some; a outra aparece
+function test_rede__variaveis() — - prefixo + sufixo; sem secret não há _API_KEY; um nome vazio em - env_names não entrega
+function test_rede__linha_do_remote_link() — - a linha da lista mostra o servidor pelo nome cadastrado e a impressão - digital, nunca o valor
 
 ### runtime_cleanup.test.luau
 local target(id, kind, project_id, warm, extra)
@@ -625,6 +634,14 @@ function test_abas_e_campos__cada_aba_grava_a_sua_chave() — - cada aba grava a
 function test_voltar__fora_do_explorador_nao_faz_nada() — - fora do Explorador, voltar não muda nada (o histórico é das abas dele)
 function test_mini_apps__a_janela_fechada_sai_da_barra() — - o aviso de fechamento de um mini-app tira só a pill dele da barra de - tarefas
 function test_mini_apps__a_janela_de_logs_entra_na_barra() — - a janela de logs, que qualquer janela abre, pede a própria pill; o título - longo entra cortado
+
+### network_export.test.luau — "Exportar para cá" (handlers/network/network.luau): busca o pacote no remoto, copia os secrets que…
+local nova(itens)
+local exporta(tela)
+local preset(tela)
+local mensagens(tela)
+function test_exportar__copia_os_secrets_e_avisa_o_conflito() — - copia os secrets e avisa os que ficaram como estavam
+function test_exportar__falha_na_copia_nao_impede_o_import() — - daemon sem o comando: avisa e segue para o import
 
 ### recover.test.luau — Settings → Recuperar: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão…
 local nova(ctx_inicial)

@@ -1,22 +1,66 @@
-tive um certo problema, q era oq, precisei subir dois apps, um em cada servidor rustploy, e comunicar eles via rede. para isso, um precisava de uma chave de api do outro. mas fazer isso manualmente era monotono e trabalhoso, envolvia localizar o secret correto, copiar, cadastrar no outro servidor, apontar as env vars para os serviços adequados e deployar
-
-para uma solução disso eu pensei numa solução. o sistema na gui deve ter agora no gerenciador de projetos uma parte dedicada à rede, como é hoje no windows ou linux, onde tem a pasta de rede no explorador de arquivos / meu computador. ao entrar nessa pasta deve ser possivel ver todos os servidores cujo token de conexão foi cadastrado na parte de configuração, em alguma seção existente ou nova.
-
-com esta nova possibilidade, o outro servidor pode ser completamente controlado a partir do servidor 1, deployado, ter projetos e serviços importados, pode ter suas chaves e evs importados de forma inclusive a resolver completamente o primeiro problema apresentado:
-
-através do servidor rustploy-1 suba uma o serviço-y no host alvo, suba o serviço-z no servidor rustploy-2 e
-comunique o rustploy-1/serviço-y com o rustploy-2/serviço-z através de uma chave de api gerada no backend
-
-e com este mesmo prompt um agente deveria ser capaz de entender que deveria configurar um service 1 no server 1, depois configurar um service 2 em um server 2 e depois copiar as chaves geradas automaticamente a partir de comando de backend no server 1 para o server 2 sem nem ver as senhas
-
----
-
 # Plano: Rede entre servidores Rustploy
 
-> **Status:** proposta criada a partir do texto acima. Nada disto está implementado.
+> **Status (2026-12-20):** etapas 1 a 5 da §11 **implementadas** no daemon, na webui e na GUI
+> (branch `claude/elegant-johnson-5d2d56`); etapas 6 e 7 **não começaram**. O que entrou, o que
+> mudou em relação à proposta e o que ficou de fora está na §0, logo abaixo.
 > **Escopo:** daemon, GUI, webui, protocolo e índice. O nome curto da feature é
 > **rede de servidores**; o vínculo entre dois serviços em hosts diferentes é um
 > **remote link**.
+
+## 0. Estado da entrega (2026-12-20)
+
+**Entrou (etapas 1–5):**
+
+- **Registro remoto** — `remotes.yml` no estado do daemon (só existe com algum servidor), token
+  cifrado com `age` (`api_token_enc`; a auditoria de texto claro acusa um token em claro),
+  `RemoteServerList/Save/Delete/Test`. Cadastrar testa antes de gravar, tenta `https` e cai para
+  `http`, e recusa servidor repetido e o próprio endereço. Renomear não usa a rede.
+- **Leitura remota** — `RemoteRpc{remote_server_id, command}` com allowlist exaustiva
+  (`features/remote_network/allowlist.rs`): leitura, `ProjectCreate`, `ServiceCreate`,
+  `ServiceUpdate`, `ServiceImport`, `ServiceExport` **sem valores**, `SecretGenerate` e os
+  deploys. Apagar, revelar e restaurar ficam fora. A política exige do chamador o nível do
+  comando interno.
+- **Transferência de secret** — `SecretsPublicKey`, `SecretSealedExport` (proibido ao agente),
+  `SecretSealedSet` (auditados) e o orquestrador `RemoteSecretCopy`, que confere as impressões
+  digitais das duas pontas. O valor nunca passa por cliente.
+- **Remote link** — `ServiceSpec.remote_links`, `RemoteLinkPlan` (prévia com os endereços
+  possíveis e os avisos), `RemoteLinkSet`/`RemoteLinkDelete`. O deploy materializa
+  `<PREFIXO>_URL/_HOST/_PORT/_API_KEY` sem falar com o remoto. Um `ServiceUpdate` que omite
+  `remote_links` os mantém.
+- **Ações remotas** — "Deployar lá", "Exportar para cá" (o pacote sem valores vai para a tela
+  de importar e os secrets que o serviço usa vêm selados para o projeto daqui, por
+  `RemoteServiceSecretsCopy`) e "Conectar a serviço local", nos dois clientes.
+- **UI** — webui: menu **Rede**, Settings → **Servidores**, janela "Conectar serviço remoto" e o
+  painel "Usa em outros servidores" na aba Advanced. GUI: pasta **Rede** na raiz do Explorador
+  (servidor → projeto → serviço, buscados ao abrir o servidor), painel só leitura do serviço
+  remoto, Settings → **Servidores** e o formulário de remote link na aba Avançado. i18n en/pt-BR.
+- **Agente** — o manual (que vai nas `instructions` do MCP) e o `deploy_guide` têm as receitas
+  "suba Y aqui e Z no outro servidor" e "dois apps, um em cada servidor, com senha
+  compartilhada" (um servidor gera, o outro recebe a cópia selada, os dois leem da variável).
+- **Testes** — dois daemons reais em `127.0.0.1` cobrem cadastro, token errado, queda para
+  http, leitura remota, bloqueio de `SecretReveal`, cópia nos dois sentidos com impressões
+  iguais, remote link e as variáveis no deploy, YAML sem nada em claro, remoção e os secrets do
+  "Exportar para cá" (o do serviço antes do do projeto, conflito avisado, idempotente). GUI: árvore
+  da Rede com dados passados pelo JSON, textos do remote link e telas que estabilizam.
+
+**Mudou em relação à proposta:**
+
+- O "wizard" virou um formulário de uma página (servidor → projeto → serviço → endereço →
+  variáveis → prévia), na janela da webui e na aba Avançado da GUI.
+- A GUI não abre uma janela própria para o remote link: "Conectar a serviço local" leva à aba
+  Avançado do serviço daqui com o remoto já escolhido.
+- No "Exportar para cá" os secrets caem no escopo do **projeto** daqui (o serviço ainda não
+  existe quando a cópia roda); o serviço importado os enxerga pela ordem serviço → projeto. Um
+  que já exista com outro valor não é trocado: vira aviso.
+
+**Ficou de fora:**
+
+- **Etapa 6** — importar o projeto inteiro em ordem de dependência.
+- **Etapa 7** — telemetria, diagnóstico offline mais rico e permissões finas por servidor.
+- Logs e SSE remotos: o status do deploy remoto se vê abrindo o servidor de novo.
+- Os testes headless da webui não rodaram no ambiente da entrega (o proxy bloqueia o CDN do
+  Alpine); a webui foi conferida com `node --check` e pelos testes do daemon.
+
 
 ## 1. Objetivo
 
@@ -420,3 +464,16 @@ make index
 - a comunicação entre serviços usa endpoint HTTP(S)/porta alcançável, não overlay;
 - nenhuma ação destrutiva remota entra na primeira entrega;
 - GUI e webui recebem a mesma feature.
+
+## Apêndice: o pedido original
+
+> tive um certo problema, q era oq, precisei subir dois apps, um em cada servidor rustploy, e comunicar eles via rede. para isso, um precisava de uma chave de api do outro. mas fazer isso manualmente era monotono e trabalhoso, envolvia localizar o secret correto, copiar, cadastrar no outro servidor, apontar as env vars para os serviços adequados e deployar
+>
+> para uma solução disso eu pensei numa solução. o sistema na gui deve ter agora no gerenciador de projetos uma parte dedicada à rede, como é hoje no windows ou linux, onde tem a pasta de rede no explorador de arquivos / meu computador. ao entrar nessa pasta deve ser possivel ver todos os servidores cujo token de conexão foi cadastrado na parte de configuração, em alguma seção existente ou nova.
+>
+> com esta nova possibilidade, o outro servidor pode ser completamente controlado a partir do servidor 1, deployado, ter projetos e serviços importados, pode ter suas chaves e evs importados de forma inclusive a resolver completamente o primeiro problema apresentado:
+>
+> através do servidor rustploy-1 suba uma o serviço-y no host alvo, suba o serviço-z no servidor rustploy-2 e
+> comunique o rustploy-1/serviço-y com o rustploy-2/serviço-z através de uma chave de api gerada no backend
+>
+> e com este mesmo prompt um agente deveria ser capaz de entender que deveria configurar um service 1 no server 1, depois configurar um service 2 em um server 2 e depois copiar as chaves geradas automaticamente a partir de comando de backend no server 1 para o server 2 sem nem ver as senhas

@@ -125,6 +125,7 @@ impl AppState
   fn watchdog_ctx() -> WatchdogContext
   fn services_ctx() -> ServicesContext
   fn migration_ctx() -> MigrationContext
+  fn remote_network_ctx()
   fn iac_ctx() -> IacContext
   fn public_base_url() -> String — URL pública do daemon, sem barra final: base do webhook (`{base}/webhook/{service_id}/{token}`) e…
 
@@ -407,6 +408,9 @@ impl SecretsManager
   fn set(project_id, name, value) -> Result<()>
   fn set_scoped(project_id, scope, name, value) -> Result<()>
   fn generate_scoped(project_id, scope, name, kind, length, on_exists) -> Result<GenerateOutcome> — Sorteia um valor e o grava como secret **sem que ele saia do daemon** (`Command::SecretGenerate`).
+  fn seal_for(project_id, scope, name, recipient) -> Result<(String, Generated)> — Sela um secret para **outro** daemon (`Command::SecretSealedExport`, rede de servidores): decifra…
+  fn store_sealed(project_id, scope, name, envelope, on_exists) -> Result<(bool, Generated)> — Recebe um envelope selado por outro daemon para a identidade **deste** e o grava como secret pelo…
+  fn audit(project_id, scope, name, action) -> Result<()> — Uma linha na auditoria de secrets (quem/qual/quando — nunca o valor).
   fn delete_scoped(project_id, scope, name) -> Result<()>
   fn list_names(project_id) -> Result<Vec<String>>
   fn list_names_scoped(project_id, scope) -> Result<Vec<String>>
@@ -444,7 +448,7 @@ fn write_identity_into_config(path, line) -> Result<()> — Insere `line` logo a
 fn set_secrets_key_in_config(path, key, value) -> Result<()> — Define `key = "value"` em `[secrets]` do `config.toml` (troca a linha se já existe, senão insere…
 const GENERATED_SECRET_MAX_LENGTH
 impl From<Option<&'a str>> for Scope<'a>
-(37 testes)
+(39 testes)
 
 ### ttl_cache.rs — Cache de um valor só, com TTL, que junta chamadas concorrentes numa só ida à fonte lenta.
 struct TtlCache { ttl, slot } — Single-slot value cache with a TTL.
