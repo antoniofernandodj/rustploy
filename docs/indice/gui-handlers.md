@@ -461,6 +461,7 @@ local new_project()
 local project_folder(node) — O projeto ou ambiente onde se clicou, senão o que está aberto.
 local new_environment(node)
 local create_environment(project_id, name)
+function M.type_project_name(text) — - O nome digitado no diálogo: o aviso do nome reservado aparece na hora - (um ambiente vira "loja…
 function M.create_project() — - Cria o projeto (ou o ambiente) com o nome digitado (Enter ou o botão).
 local new_service(node) — Vale para a pasta de projeto onde se clicou ou para a que está aberta.
 local new_job(node)

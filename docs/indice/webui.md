@@ -309,6 +309,8 @@ function runtimeCleanupResourceLabel(name)
 function runtimeCleanupLastRunSummary(lastRun) — `lr`: `RuntimeCleanupLastRun?` (`{ at, results: [{ resource, count, reclaimed_bytes, error }] }`).
 function deployEngineRecentRows(recent) — Deploy Engine: "Histórico 24h".
 function jobRunRows(runs) — Histórico de execuções de um job (`JobRunHistory`).
+function isReservedProjectName(name) — "Infra" é do sistema (a seção e o projeto que a hospeda): nenhum projeto da pessoa usa o nome, em…
+function reservedProjectNameError()
 
 ### i18n.js — idioma da webui: inglês por padrão, português (pt-BR) a um clique, escolha lembrada.
 function storedLanguage()

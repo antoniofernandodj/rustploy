@@ -98,6 +98,10 @@ types: Form
 ### migration.luau — iniciar a migração de um banco para um servidor compartilhado.
 function M.complete(database, destination)
 
+### project_name.luau — o nome de um projeto: "Infra" é do sistema (a seção e o projeto que a hospeda), em qualquer caixa e…
+function M.is_reserved(name)
+function M.problem(name) — - O que impede o nome; nil quando serve (vazio fica a cargo de quem chama).
+
 ### recovery_kit.luau — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
 function M.crc32(bytes) — - CRC-32 (IEEE), bit a bit — o mesmo do daemon.
 local u16_at(bytes, at) — - `u16` little-endian que começa no byte `at` (1-based); `nil` se faltar.

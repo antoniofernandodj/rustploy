@@ -693,6 +693,15 @@ local mensagens(tela)
 function test_exportar__copia_os_secrets_e_avisa_o_conflito() — - copia os secrets e avisa os que ficaram como estavam
 function test_exportar__falha_na_copia_nao_impede_o_import() — - daemon sem o comando: avisa e segue para o import
 
+### project_name.test.luau — "Infra" é do sistema: o projeto que hospeda a seção não aparece em lista nenhuma, e nenhum projeto…
+local nova()
+local enviados(tela)
+function test_infra__o_hospedeiro_nao_e_listado() — - o hospedeiro sai da lista na entrada; o resto do app só vê os da pessoa
+function test_infra__nome_reservado() — - a regra do nome: qualquer caixa, com espaços; um nome que só começa com - "Infra" serve
+function test_infra__criar_com_o_nome_reservado() — - o diálogo "Novo projeto" avisa enquanto se digita e não envia
+function test_infra__ambiente_pode_se_chamar_infra() — - num ambiente o nome vira "loja (infra)": não é o reservado
+function test_infra__renomear_para_o_nome_reservado() — - renomear para "Infra" é recusado antes de ir ao daemon
+
 ### recover.test.luau — Settings → Recuperar: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão…
 local nova(ctx_inicial)
 function test_recover__sem_conexao_e_inerte() — - sem sessão, nada acontece (nem toast)

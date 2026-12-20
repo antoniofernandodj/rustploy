@@ -26,7 +26,10 @@ fn are_siblings(db, first_service_id, second_service_id) -> bool — Os dois ser
 
 ### infra.rs — Seção **Infra**.
 fn is_item(svc) -> bool
-fn running_in(all, project_id, item_id) -> Vec<String> — Serviços no ar do projeto `project_id`, fora o próprio item.
+struct ProjectView { resource_vars, project_env } — O que o projeto tem do item e que chega aos serviços dele: as variáveis dos recursos (nome e se são…
+fn project_view(db, project_id, item) -> Result<ProjectView>
+fn uses(svc, item, view) -> bool — Se `svc` usa o item de fato: um vínculo ou uma dependência apontando para ele, a variável de um…
+fn running_in(db, all, project_id, item) -> Result<Vec<String>> — Serviços no ar do projeto `project_id` que usam o item (ver [`uses`]), fora o próprio item.
 fn ensure_not_in_use(db, item, project_id) -> Result<()> — Recusa excluir o que `project_id` usa do item enquanto houver serviço dele no ar.
 fn ensure_item_unused(db, item) -> Result<()> — O mesmo para o item inteiro: nenhum projeto com acesso pode ter serviço no ar.
 fn list(db) -> Result<Vec<InfraItem>>
@@ -37,7 +40,7 @@ fn release(db, service_id) -> Result<()> — Desfaz a adoção: o item volta a s
 fn mark(db, service_id, infra, hide_host) -> Result<()>
 fn delivered(db, secrets, project_id) -> Vec<(String, String, String)> — As variáveis que a Infra entrega a um projeto: `(nome, valor, origem)`.
 fn delivered_names(db, project_id) -> Vec<InfraDeliveredEnv>
-(4 testes)
+(5 testes)
 
 ### infra_resources.rs — Recursos dentro de um item de infra além de database: vhost (RabbitMQ) e bucket (S3).
 fn default_env_var(svc) -> Option<&'static str>

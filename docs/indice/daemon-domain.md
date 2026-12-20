@@ -135,7 +135,9 @@ fn legacy_project_net_for(project_id) -> String — Nome de rede no formato **le
 (8 testes)
 
 ### project.rs
+fn is_reserved_project_name(name) -> bool — "Infra" é o nome da seção do sistema (e do projeto que a hospeda): nenhum projeto da pessoa pode…
 struct Project { id, infra_host, name, description, env_vars, env_comments, environment, created_at }
+const RESERVED_PROJECT_NAME
 
 ### registry.rs
 struct RegistryRepoInfo { name, tag_count, size_bytes, created_at } — Um repositório do registry embutido, para a lista da sub-aba Registry.
