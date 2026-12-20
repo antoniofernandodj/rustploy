@@ -524,6 +524,11 @@ fn service_of(location) -> Option<String>
 struct Stamp { length, fingerprint } — Metadados de um valor numa ponta: tamanho e impressão digital.
 fn copy(ctx, source, destination, name, destination_name, generate_if_missing, kind, on_exists)
 
+### service_secrets.rs — `RemoteServiceSecretsCopy`: o "Exportar para cá" leva junto os secrets que o serviço remoto usa.
+fn referenced_secrets(service) -> Vec<String> — Os nomes de secret que o serviço usa: env `secret:NOME` e a chave dos remote links dele.
+fn remote_call(ctx, remote_server_id, command) -> Result<Response, RemoteError>
+fn copy(ctx, remote_server_id, remote_service_id, project_id, on_exists)
+
 ## rustploy-daemon/crates/daemon/src/features/service_data/
 
 ### compose_volumes.rs — O que um arquivo Compose diz sobre volumes: quais a stack monta, onde, e quais são **externos**…

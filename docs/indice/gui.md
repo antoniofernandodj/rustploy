@@ -635,6 +635,14 @@ function test_voltar__fora_do_explorador_nao_faz_nada() — - fora do Explorador
 function test_mini_apps__a_janela_fechada_sai_da_barra() — - o aviso de fechamento de um mini-app tira só a pill dele da barra de - tarefas
 function test_mini_apps__a_janela_de_logs_entra_na_barra() — - a janela de logs, que qualquer janela abre, pede a própria pill; o título - longo entra cortado
 
+### network_export.test.luau — "Exportar para cá" (handlers/network/network.luau): busca o pacote no remoto, copia os secrets que…
+local nova(itens)
+local exporta(tela)
+local preset(tela)
+local mensagens(tela)
+function test_exportar__copia_os_secrets_e_avisa_o_conflito() — - copia os secrets e avisa os que ficaram como estavam
+function test_exportar__falha_na_copia_nao_impede_o_import() — - daemon sem o comando: avisa e segue para o import
+
 ### recover.test.luau — Settings → Recuperar: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão…
 local nova(ctx_inicial)
 function test_recover__sem_conexao_e_inerte() — - sem sessão, nada acontece (nem toast)

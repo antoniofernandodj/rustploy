@@ -484,7 +484,8 @@ function remoteEndpointLabel(endpoint) — O texto de um endereço de remote lin
     openService(serviceId)
     up()
     deployThere()
-    exportHere() — Busca o pacote (sem valores) no remoto e abre o "Importar" do Novo serviço já com ele.
+    exportHere() — Busca o pacote (sem valores) no remoto, copia os secrets que ele usa e abre o "Importar" do Novo…
+    copySecretsHere(service) — Os secrets que o serviço remoto usa vão selados para o projeto daqui (`RemoteServiceSecretsCopy`…
     connectToLocal()
     get: store, server, serverRows, project, offline, localProjects, breadcrumb, serviceRows, serviceDetailRows
   Alpine.data("remoteLinkWindow") — ── Janela: Conectar serviço remoto ───────────────────────────────────

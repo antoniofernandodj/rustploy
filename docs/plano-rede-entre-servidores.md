@@ -28,7 +28,8 @@
   `<PREFIXO>_URL/_HOST/_PORT/_API_KEY` sem falar com o remoto. Um `ServiceUpdate` que omite
   `remote_links` os mantém.
 - **Ações remotas** — "Deployar lá", "Exportar para cá" (o pacote sem valores vai para a tela
-  de importar) e "Conectar a serviço local", nos dois clientes.
+  de importar e os secrets que o serviço usa vêm selados para o projeto daqui, por
+  `RemoteServiceSecretsCopy`) e "Conectar a serviço local", nos dois clientes.
 - **UI** — webui: menu **Rede**, Settings → **Servidores**, janela "Conectar serviço remoto" e o
   painel "Usa em outros servidores" na aba Advanced. GUI: pasta **Rede** na raiz do Explorador
   (servidor → projeto → serviço, buscados ao abrir o servidor), painel só leitura do serviço
@@ -38,7 +39,8 @@
   compartilhada" (um servidor gera, o outro recebe a cópia selada, os dois leem da variável).
 - **Testes** — dois daemons reais em `127.0.0.1` cobrem cadastro, token errado, queda para
   http, leitura remota, bloqueio de `SecretReveal`, cópia nos dois sentidos com impressões
-  iguais, remote link e as variáveis no deploy, YAML sem nada em claro e remoção. GUI: árvore
+  iguais, remote link e as variáveis no deploy, YAML sem nada em claro, remoção e os secrets do
+  "Exportar para cá" (o do serviço antes do do projeto, conflito avisado, idempotente). GUI: árvore
   da Rede com dados passados pelo JSON, textos do remote link e telas que estabilizam.
 
 **Mudou em relação à proposta:**
@@ -47,13 +49,14 @@
   variáveis → prévia), na janela da webui e na aba Avançado da GUI.
 - A GUI não abre uma janela própria para o remote link: "Conectar a serviço local" leva à aba
   Avançado do serviço daqui com o remoto já escolhido.
+- No "Exportar para cá" os secrets caem no escopo do **projeto** daqui (o serviço ainda não
+  existe quando a cópia roda); o serviço importado os enxerga pela ordem serviço → projeto. Um
+  que já exista com outro valor não é trocado: vira aviso.
 
 **Ficou de fora:**
 
 - **Etapa 6** — importar o projeto inteiro em ordem de dependência.
 - **Etapa 7** — telemetria, diagnóstico offline mais rico e permissões finas por servidor.
-- Copiar secrets referenciados durante o "Exportar para cá" (§7): o pacote vem sem valores e
-  a tela de importar pede os que faltam.
 - Logs e SSE remotos: o status do deploy remoto se vê abrindo o servidor de novo.
 - Os testes headless da webui não rodaram no ambiente da entrega (o proxy bloqueia o CDN do
   Alpine); a webui foi conferida com `node --check` e pelos testes do daemon.

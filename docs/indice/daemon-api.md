@@ -457,7 +457,7 @@ fn dispatch(state, cmd) -> RpResponse
 fn daemon(token) -> (AppState, u16)
 fn access_key(port, token) -> String
 fn call(state, command) -> Response
-testes: cadastra_le_e_copia_a_chave_entre_dois_daemons_sem_revelar
+testes: cadastra_le_e_copia_a_chave_entre_dois_daemons_sem_revelar, exportar_para_ca_leva_os_secrets_do_servico_remoto
 
 ### mod.rs — Handlers da rede de servidores (`RemoteServer*`, `RemoteRpc`, `RemoteSecretCopy`, `RemoteLink*` e…
 fn dispatch(state, cmd) -> RpResponse
@@ -474,6 +474,7 @@ fn handle(state, remote_server_id, command) -> Response
 
 ### remote_secret_copy.rs — `Command::RemoteSecretCopy`: o único comando de alto nível que a GUI, a webui e o agente usam para…
 fn handle(state, source, destination, name, destination_name, generate_if_missing, kind, on_exists) -> Response
+fn service_secrets(state, remote_server_id, remote_service_id, project_id, on_exists) -> Response — `Command::RemoteServiceSecretsCopy`: o "Exportar para cá" leva os secrets do serviço remoto.
 
 ### remote_server.rs — `RemoteServerList`, `RemoteServerSave`, `RemoteServerDelete` e `RemoteServerTest`.
 fn list(state) -> Response

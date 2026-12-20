@@ -235,6 +235,7 @@ SecretsPublicKey — A chave pública `age` deste daemon (`age1…`), para onde 
 SecretSealedExport — Decifra um secret aqui e o sela **só** para `recipient_public_key`. | daemon: remote_network/secret_sealed::export | gui: — | web: —
 SecretSealedSet — Recebe um envelope selado para a identidade deste daemon e o grava… | daemon: remote_network/secret_sealed::set | gui: — | web: —
 RemoteSecretCopy — Copia um secret de um servidor para outro **sem o valor passar por… | daemon: remote_network/remote_secret_copy | gui: handlers/network/remote_links | web: screens/network
+RemoteServiceSecretsCopy — Copia para o projeto `project_id` **daqui** todos os secrets que o… | daemon: remote_network/remote_secret_copy::service_secrets | gui: handlers/network/network | web: screens/network
 RemoteLinkPlan — O que `RemoteLinkSet` gravaria no serviço local `service_id`… | daemon: remote_network/remote_link::plan | gui: handlers/network/remote_links, types/protocol | web: screens/network
 RemoteLinkSet — Grava (ou troca, pelo mesmo serviço remoto) um remote link no serviço… | daemon: remote_network/remote_link::set | gui: handlers/network/remote_links | web: screens/network
 RemoteLinkDelete — Tira o remote link para `remote_service_id` do serviço local. | daemon: remote_network/remote_link::delete | gui: handlers/network/remote_links | web: app
