@@ -1,5 +1,9 @@
 # Plano: Explorador, Desktop e correções do glacier-ui
 
+> **Estado (2026-12-20): implementado.** Fases 0–1 no glacier-ui 0.188.0
+> (glacier-cli 0.40.0, publicados); fases 2–7 no rustploy-gui 33981b7. Sem
+> release do rustploy e sem push dos commits do rustploy.
+
 **Objetivo:** aproximar o Explorador de projetos de um explorador de arquivos
 real, transformar a área de trabalho numa grade controlada pelo cliente e
 corrigir os comportamentos do glacier-ui de que essa UI depende. O plano já
