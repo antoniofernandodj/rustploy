@@ -23,7 +23,7 @@ ProjectEnvSet | daemon: projects/project_env_set | gui: handlers/projects/projec
 ServiceCreate | daemon: features/services/create | gui: — | web: app
 ServiceUpdate | daemon: features/services/update | gui: domain/service_spec, handlers/services/detail/links | web: app, screens/service_detail
 ServiceDescriptionSet — Grava só a **descrição** do serviço (texto livre: para que serve, o… | daemon: features/services/description/set | gui: handlers/services/service_description | web: screens/service_detail
-ServiceDelete — Apaga o serviço. | daemon: services/crate::store::services::get | gui: handlers/projects/projects | web: app
+ServiceDelete — Apaga o serviço. | daemon: services/crate::store::services::get | gui: handlers/projects/projects, handlers/shell/explorer_group | web: app
 ServiceVolumeAttach — Monta um volume num serviço Application: `host_path` é o nome de um… | daemon: features/services/volumes/attach | gui: domain/service_volume | web: screens/service_detail, screens/volumes
 ServiceVolumeDetach — Tira a montagem em `container_path` (os dados ficam no servidor). | daemon: features/services/volumes/detach | gui: handlers/services/detail/mounted_volumes | web: screens/service_detail
 ServiceList | daemon: services/service_list | gui: domain/remote_network | web: screens/network
@@ -31,9 +31,9 @@ ServiceGet | daemon: services/service_get | gui: domain/service_spec, handlers/s
 
 ## Deployments
 DeployStart | daemon: features/deploy/start | gui: handlers/network/network, handlers/services/detail/lifecycle, handlers/services/wizard | web: app, screens/network
-DeployWithDependencies — Faz o deploy de um serviço **e da árvore de dependências dele**… | daemon: features/deploy/tree/deploy_with_dependencies | gui: handlers/services/detail/lifecycle | web: app
+DeployWithDependencies — Faz o deploy de um serviço **e da árvore de dependências dele**… | daemon: features/deploy/tree/deploy_with_dependencies | gui: handlers/services/detail/lifecycle, handlers/shell/explorer_group | web: app
 ProjectDeploy — Faz o deploy de **todos os serviços do projeto**, cada um com as suas… | daemon: features/deploy/tree/project_deploy | gui: handlers/projects/projects | web: app
-DeployWithDependenciesPlan — **Só mostra** o plano de `DeployWithDependencies`, sem enfileirar… | daemon: features/deploy/tree/plan_for_service | gui: handlers/services/detail/lifecycle | web: app
+DeployWithDependenciesPlan — **Só mostra** o plano de `DeployWithDependencies`, sem enfileirar… | daemon: features/deploy/tree/plan_for_service | gui: handlers/services/detail/lifecycle, handlers/shell/explorer_group | web: app
 ProjectDeployPlan — Como `DeployWithDependenciesPlan`, para o `ProjectDeploy` (o projeto… | daemon: features/deploy/tree/plan_for_project | gui: handlers/projects/projects | web: app
 DeployAbort | daemon: deploys/deploy_abort | gui: domain/deploy_queue_api | web: app
 DeployRollback — Legado: só **consulta** o deploy Live anterior (não redeploya). | daemon: deploys/deploy_rollback | gui: — | web: —
@@ -44,8 +44,8 @@ DeployHistory | daemon: deploys/deploy_history | gui: handlers/services/detail/d
 DeployDelete | daemon: deploys/deploy_delete | gui: handlers/shell/stream | web: app
 
 ## Service lifecycle
-ServiceStop | daemon: features/deploy/stop | gui: handlers/projects/projects | web: app
-ServiceReload | daemon: services/service_reload | gui: handlers/shell/explorer_actions | web: app
+ServiceStop | daemon: features/deploy/stop | gui: handlers/projects/projects, handlers/shell/explorer_group | web: app
+ServiceReload | daemon: services/service_reload | gui: handlers/shell/explorer_actions, handlers/shell/explorer_group | web: app
 
 ## Global views
 RecentDeployments | daemon: deploys/recent_deployments | gui: — | web: —

@@ -340,24 +340,34 @@ local connect(access_key) — on_submit/on_click do formulário de login: decodi
 function M.disconnect() — Logout: nada da sessão anterior pode sobreviver em RAM — nem nos stores e no estado dos ViewModels…
 function M.connect_with(token)
 
-### desktop_layout.luau — Atalhos e ordenação da área de trabalho são preferências do cliente.
+### desktop_layout.luau — a área de trabalho: os atalhos fixados e os widgets numa grade só, a ordem e a posição de cada um.
 local pin_key(pin) — A chave de um atalho no mapa de posições.
 local storage_key()
-local widgets_key()
-function M.payload() — O `storage` é um arquivo por janela: quem muda o layout manda tudo o que é preferência (atalhos e…
+function M.payload() — O `storage` é um arquivo por janela: quem muda o layout manda tudo o que é preferência, e as outras…
 local broadcast_layout_change()
 function M.receive(payload)
-function M.widgets() — As preferências de widgets, para semear uma janela recém-aberta.
 local layout() — O layout salvo, com o padrão no que faltar.
+local save(changed)
+local save_and_tell(changed)
+function M.widgets() — Quais widgets aparecem.
 local icon(kind)
+local is_loaded(pin) — Se a lista de onde o atalho sai já chegou do servidor.
+local find_infra_service(ref) — Um item da Infra é um serviço: a lista da Infra só vem com a tela dela ou o Explorador abertos, e o…
+local find(index, pin)
+local shortcut_items(saved)
+local widget_items(saved)
+local next_job() — O próximo job agendado: "limpeza · 20/12 03:00".
 function M.refresh()
 function M.set_widget(name, visible)
 function M.load_last_backup()
+function M.pin_all(pins) — - Fixa vários de uma vez; os que já estão na área de trabalho ficam como - estão.
 function M.pin(kind, ref)
 function M.remove(kind, ref)
-function M.move(kind, ref, direction)
+local published()
+local blocks() — - Os mesmos itens como a grade os lê: só a chave e o tamanho.
+function M.move_item(move) — - Um item foi solto noutra célula: quem estava ali é empurrado, e a ordem - passa a ser a livre.
+function M.move(kind, ref, direction) — - "Mover para a esquerda/direita" do menu de um atalho: uma célula.
 function M.set_sort(mode)
-function M.reorder(order_json)
 types: Pin, Payload
 
 ### explorer.luau — o Explorador (docs/plano-explorador.md): a árvore à esquerda e, à direita, a pasta, o serviço ou o…
@@ -378,8 +388,9 @@ local sort_freely(rows, parent) — A ordem livre: os serviços primeiro, na ord
 local sort_rows(rows, parent)
 local rows_at(path)
 local summary(shown, count) — O que a pasta é, no subtítulo: "Projeto de origem · 6 item(ns)".
-local status_line(chosen, count) — A barra de status do rodapé: o item escolhido, `worker · serviço · falhou`.
+local status_line(chosen, group) — A barra de status do rodapé: o item escolhido, `worker · serviço · falhou`, ou quantos e de que…
 local item_buttons(chosen) — Os botões do item escolhido: ver logs e fazer deploy num serviço ou job, fazer deploy de tudo num…
+local group_buttons(chosen) — Os mesmos botões para vários: só o que vale para todos.
 local new_in_category(category)
 local new_button(shown) — O botão "novo" da pasta aberta: projeto em Projetos, serviço num projeto, e só o que a categoria…
 local publish_tabs()
@@ -387,6 +398,8 @@ local publish_location(shown)
 local shown_rows() — As linhas da pasta aberta ou, com o filtro, o que casa com ele nela e nas subpastas.
 local network_hint(shown) — A pasta Rede vazia ensina onde cadastrar; um servidor que falhou diz por quê.
 local empty_hint()
+local apply_cells(rows) — A célula gravada de cada item, na ordem livre.
+local publish_drop_target(shown) — Um projeto ou ambiente aberto aceita um item da Infra solto no fundo dele.
 local publish_folder(shown)
 local publish_panel()
 local exists(path)
@@ -410,7 +423,10 @@ local leave_edit()
 function M.select(path) — - Clique num nó da árvore: uma pasta abre; num serviço ou job, o primeiro - clique o escolhe na…
 function M.toggle(path) — - A seta de um nó da árvore: abre ou fecha a pasta, sem escolhê-la.
 function M.select_row(path) — - Clique numa linha da pasta: só escolhe.
+function M.select_items(gesture) — - Um gesto na pasta (clique, Ctrl, Shift, laço ou o vazio): a `surface` diz - o que foi tocado e a…
+function M.move_item(move) — - Um item foi solto noutra célula: quem estava ali é empurrado, e a pasta - passa à ordem livre.
 function M.press(action) — - O aperto fora de um controle (o `on_press` das views).
+local is_second_click(path) — Se este clique é o segundo no item.
 function M.tile(path) — - Clique no ícone de um item: o primeiro escolhe, o segundo abre.
 function M.name_click(path) — - Clique no nome de um item: o primeiro escolhe, o segundo renomeia.
 function M.enter_row(path) — - Abre um item da pasta: entra na subpasta, no serviço ou no job.
@@ -494,13 +510,67 @@ local paste_service(item, folder) — Copia um serviço pelo mesmo pacote do "Ex
 local paste_job(item, folder)
 function M.paste(path) — - Cola na pasta de projeto `path`, ou na escolhida/aberta.
 
+### explorer_grant.luau — o item da Infra solto num projeto: o diálogo que cria o acesso (e o recurso), e o menu do atalho…
+function M.payload(node) — - A carga de um nó da árvore ou da pasta (nil = não é um item da Infra que se - possa dar a um…
+function M.drop(target_path, source_path) — - Solta o item `source_path` no projeto ou ambiente `target_path`: abre o - diálogo.
+function M.close() — - Fecha o diálogo, menos enquanto o daemon cria o recurso.
+local link_path(project_path, item_id) — O atalho do item dentro do projeto.
+local reload()
+function M.open_existing() — - "Abrir" no aviso de que o projeto já tem acesso: vai ao atalho dele.
+function M.submit(typed) — - Envia o formulário.
+local in_use_text(service_id, project_id) — Os serviços do projeto que estão no ar usando o item.
+local finish(problem, message)
+local project_of(link)
+function M.revoke(link) — - "Remover acesso" do atalho: o projeto deixa de alcançar a instância.
+function M.delete_resource(link) — - "Excluir recurso" do atalho: o database, vhost ou bucket do projeto.
+types: Payload
+
+### explorer_group.luau — as ações sobre vários itens do Explorador.
+function M.items(nodes) — - Os itens como as regras da seleção os leem.
+function M.label(action, count) — - "Parar (3)".
+function M.entries(nodes) — - As entradas do menu para os itens escolhidos.
+function M.summary(nodes) — - O que a barra de status diz do grupo: `3 itens escolhidos · serviços`.
+local names_of(nodes)
+local report(done, count, failures) — `3 parados · 1 falhou: worker (o container não respondeu)`.
+local refresh()
+local each(nodes, done, attempt) — Um por vez, e o resumo no fim.
+local ask(title, message, label)
+local send(command)
+local reload(nodes)
+local stop(nodes)
+local triggered_jobs(nodes) — Os jobs disparados por estes serviços: o daemon os remove junto.
+local delete_services(nodes)
+local export(nodes)
+local plan_text(steps)
+local deploy(nodes)
+local run_jobs(nodes)
+local set_enabled(nodes, enabled) — Só os que mudam: pausar um pausado não conta como feito.
+local delete_jobs(nodes)
+local pin(nodes)
+function M.run(action, nodes) — - Roda a ação em todos os escolhidos, ou diz por que ela não vale para eles.
+function M.is_complete(action) — Para os testes: toda ação de grupo tem quem a execute e um nome.
+types: Entry
+
+### explorer_layout.luau — onde cada item de uma pasta do Explorador fica na grade.
+local server()
+local grid_key()
+function M.saved() — - As pastas arrumadas deste servidor, como estão gravadas: pasta → item → - célula.
+function M.restore(saved) — - Uma janela nova parte das pastas já arrumadas de quem a abriu.
+function M.cells(parent) — - A célula de cada item da pasta, pelo id dele (que sobrevive a um nome - novo).
+local write(parent, cells)
+function M.save(parent, cells)
+function M.receive(payload) — - Outra janela arrumou uma pasta.
+types: Change
+
 ### explorer_links.luau — "abrir este projeto/serviço/job" a partir de qualquer tela.
 function M.register(open)
 function M.open(kind, ref, tab_name)
 
 ### explorer_properties.luau — o diálogo Propriedades de um projeto: descrição, variáveis, secrets e bancos.
+local summary(node) — O resumo da aba Geral: quantos itens de cada tipo o projeto tem.
 function M.open(node)
 function M.tab(name)
+function M.enter() — - "Abrir": fecha o diálogo e entra no projeto.
 function M.close()
 
 ### explorer_tabs.luau — as abas do Explorador.
@@ -539,6 +609,9 @@ function M.tab(tab_name) — Abas do detalhe do serviço (comando `tab` do servi
 
 ### seeds.luau — o que toda janela publica ao nascer, antes de qualquer dado do servidor.
 function M.publish()
+
+### shell_loader.luau — carrega a área de trabalho só depois do login (`lazy_import` em main_window/body): quem abre o app…
+function M.load() — - Carrega uma vez; chamar de novo depois de um erro tenta outra vez.
 
 ### start_menu.luau — o menu Iniciar: os aplicativos e a busca, que acha projetos, serviços, jobs, itens da Infra…
 local icon_path(name)

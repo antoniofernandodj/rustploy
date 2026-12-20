@@ -464,10 +464,10 @@ usa: StateCell, TableLink
 <component>
 imports: DesktopContext, ShortcutContext, StartMenu
 usa: DesktopContext, ShortcutContext, StartMenu
-handlers: close_mini_app, close_start_menu, noop, open_app, open_git_settings, open_notification, open_shortcut, open_start_menu, reorder_shortcuts, toggle_mini_app
+handlers: close_mini_app, close_start_menu, move_item, noop, open_app, open_git_settings, open_notification, open_shortcut, open_start_menu, toggle_mini_app
 
 ### desktop.vm.luau — Lançadores da área de trabalho.
-comandos: noop, open_shortcut, remove_shortcut, move_shortcut, set_shortcut_sort, reorder_shortcuts, toggle_mini_app, close_mini_app, open_notification, open_app, open_start_menu, close_start_menu, open_git_settings
+comandos: noop, open_shortcut, remove_shortcut, move_shortcut, set_shortcut_sort, move_item, toggle_mini_app, close_mini_app, open_notification, open_app, open_start_menu, close_start_menu, open_git_settings
 
 ### widgets.component.gv
 <component>
@@ -949,7 +949,8 @@ motor: window.close, window.drag, window.maximize, window.minimize, window.resiz
 
 ### body.component.gv — O corpo da janela principal: o login ou a área de trabalho, pela tela do store `navigation`.
 <component>
-imports: Desktop, Login
+imports: Login
+handlers: load_shell
 
 ## rustploy-gui/views/mini_app_window/
 
@@ -1647,7 +1648,7 @@ comandos: deployments_clear_finished
 
 ## rustploy-gui/views/shell/destroy_environment/
 
-### destroy_environment.component.gv — Destruir ambiente: o nome digitado é a confirmação, com a escolha de apagar os dados.
+### destroy_environment.component.gv — O corpo de "Destruir ambiente": o nome digitado é a confirmação, com a escolha de apagar os dados.
 <component>
 props: session, name_hint
 handlers: confirm_destroy, environment_destroy_cancel
@@ -1678,16 +1679,16 @@ comandos: environment_open_origin, environment_refresh, environment_promote_to_o
 ### explorer.component.gv — O Explorador: a árvore à esquerda e, à direita, as abas com a pasta, o serviço ou o job aberto.
 <component>
 props: service_spec, api_url
-imports: DestroyEnvironmentForm, ExplorerBar, ExplorerFolder, ExplorerJob, ExplorerMenubar, ExplorerNewProject, ExplorerProperties, ExplorerRemoteService, ExplorerService, ExplorerTabs, ExplorerTree
-usa: DestroyEnvironmentForm, ExplorerBar, ExplorerService
-handlers: press
+imports: DestroyEnvironmentForm, ExplorerBar, ExplorerDialog, ExplorerFolder, ExplorerGrant, ExplorerJob, ExplorerMenubar, ExplorerNewProject, ExplorerProperties, ExplorerRemoteService, ExplorerService, ExplorerTabs, ExplorerTree
+usa: DestroyEnvironmentForm, ExplorerBar, ExplorerDialog, ExplorerGrant, ExplorerService
 
 ### explorer.vm.luau — os cliques e os atalhos do Explorador; a lógica está em handlers/shell/explorer.luau.
 local explorer()
 local edit()
+local grant()
 local actions()
 local key(action) — Os atalhos de teclado atravessam um campo com o foco (Ctrl+C num texto é copiar o texto): só valem…
-comandos: menu, key, start_filter, type_filter, stop_filter, new_tab, type_name, type_project_name, create_project, commit_rename, back, forward, up, edit_address, go_to_address, new_window, toggle_toolbar, toggle_status, select, press, select_row, name_click, tile, toggle, set_mode, type_address, switch_tab, close_tab
+comandos: menu, key, start_filter, type_filter, stop_filter, new_tab, type_name, type_project_name, create_project, commit_rename, back, forward, up, edit_address, go_to_address, new_window, toggle_toolbar, toggle_status, select, press, select_row, select_items, move_item, drop_infra, name_click, tile, toggle, set_mode, type_address, switch_tab, close_tab
 
 ## rustploy-gui/views/shell/explorer/explorer_bar/
 
@@ -1695,13 +1696,27 @@ comandos: menu, key, start_filter, type_filter, stop_filter, new_tab, type_name,
 <component>
 handlers: back, edit_address, forward, go_to_address, menu, start_filter, stop_filter, type_address, type_filter, up
 
+## rustploy-gui/views/shell/explorer/explorer_dialog/
+
+### explorer_dialog.component.gv — A casca de todo diálogo do Explorador: o fundo que prende o clique, o cartão, o título, o subtítulo…
+<component>
+props: title, subtitle, problem, is_wide
+handlers: press
+
+## rustploy-gui/views/shell/explorer/explorer_drag/
+
+### explorer_drag.component.gv — O arrasto com significado do Explorador, na árvore e na pasta: um item da Infra se leva a um…
+<component>
+props: kind, id, name, whole
+handlers: drop_infra
+
 ## rustploy-gui/views/shell/explorer/explorer_folder/
 
 ### explorer_folder.component.gv — A pasta aberta: o título, a ordem, a vista e os itens em grade ou tabela.
 <component>
-imports: ExplorerFolderMenu, ExplorerMenu
-usa: ExplorerFolderMenu, ExplorerMenu
-handlers: commit_rename, name_click, press, select_row, set_mode, tile, type_name
+imports: ExplorerDrag, ExplorerFolderMenu, ExplorerMenu
+usa: ExplorerDrag, ExplorerFolderMenu, ExplorerMenu
+handlers: commit_rename, drop_infra, move_item, name_click, press, select_items, set_mode, tile, type_name
 
 ## rustploy-gui/views/shell/explorer/explorer_folder_menu/
 
@@ -1709,6 +1724,17 @@ handlers: commit_rename, name_click, press, select_row, set_mode, tile, type_nam
 <component>
 props: tree
 handlers: menu
+
+## rustploy-gui/views/shell/explorer/explorer_grant/
+
+### explorer_grant.component.gv — O corpo do diálogo "Dar acesso", aberto ao soltar um item da Infra num projeto.
+<component>
+props: session
+handlers: cancel, open_existing, submit
+
+### explorer_grant.vm.luau — os campos do diálogo "Dar acesso"; a lógica está em handlers/shell/explorer_grant.luau.
+local grant()
+comandos: submit, open_existing, cancel
 
 ## rustploy-gui/views/shell/explorer/explorer_job/
 
@@ -1728,7 +1754,7 @@ comandos: tab, run_now, cancel_run, toggle, warm, rebuild, delete, open_logs
 
 ### explorer_menu.component.gv — O menu de botão direito de um item (na árvore e na pasta): o conteúdo escrito dentro da tag fica na…
 <component>
-props: kind, id, has_content, in_environment, fill
+props: kind, id, has_content, in_environment, has_access, has_resource, grouped, whole
 handlers: menu
 
 ## rustploy-gui/views/shell/explorer/explorer_menubar/
@@ -1739,22 +1765,22 @@ handlers: close_tab, edit_address, forward, key, menu, new_tab, new_window, set_
 
 ## rustploy-gui/views/shell/explorer/explorer_new_project/
 
-### explorer_new_project.component.gv — O diálogo "Novo projeto" (ou "Novo ambiente"): só o nome; Enter cria.
+### explorer_new_project.component.gv — O corpo do diálogo "Novo projeto" (ou "Novo ambiente"): só o nome; Enter cria.
 <component>
 handlers: create_project, key, type_project_name
 
 ## rustploy-gui/views/shell/explorer/explorer_properties/
 
-### explorer_properties.component.gv — O diálogo Propriedades de um projeto: descrição, variáveis e secrets.
+### explorer_properties.component.gv — O corpo do diálogo Propriedades de um projeto ou ambiente: o resumo e a descrição, as variáveis, os…
 <component>
 imports: ProjectDatabasesTab, ProjectDescription, ProjectEnvTab, ProjectSecretsTab, TabButton
 usa: ProjectDatabasesTab, ProjectDescription, TabButton
 abas: general, env, secrets, databases
-handlers: close, tab
+handlers: close, enter, tab
 
 ### explorer_properties.vm.luau — as abas e o fechar do diálogo; a lógica está em handlers/shell/explorer_properties.luau.
 local properties()
-comandos: tab, close
+comandos: tab, enter, close
 
 ## rustploy-gui/views/shell/explorer/explorer_remote_service/
 
@@ -1797,8 +1823,8 @@ handlers: close_tab, new_tab, switch_tab
 
 ### explorer_tree.component.gv — A árvore do Explorador: Projetos, Infra e o sistema.
 <component>
-imports: ExplorerFolderMenu, ExplorerMenu
-usa: ExplorerFolderMenu, ExplorerMenu
+imports: ExplorerDrag, ExplorerFolderMenu, ExplorerMenu
+usa: ExplorerDrag, ExplorerFolderMenu, ExplorerMenu
 handlers: select, toggle
 
 ## rustploy-gui/views/shell/project_databases/
