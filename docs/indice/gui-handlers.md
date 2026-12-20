@@ -62,6 +62,45 @@ function M.delete(job_id)
 function M.rebuild(job_id) — Reconstrói o job do zero (`JobWarm` com `force`): rebaixa as imagens e refaz o build sem cache…
 function M.warm(job_id) — Aquece o job (baixa as imagens que faltam e popula o cache de build) sem executá-lo.
 
+## rustploy-gui/views/scripts/handlers/network/
+
+### network.luau — a rede entre servidores (docs/plano-rede-entre-servidores.md) nas telas: a aba Settings →…
+local explorer()
+local publish_servers()
+local changed() — A árvore do Explorador mostra os servidores: cada mudança a refaz.
+function M.settings_refresh()
+function M.settings_save(access_key, name) — - Cadastra um servidor pelo token de conexão dele (`rustployd access-key` - no outro servidor).
+function M.settings_test(id)
+function M.settings_rename(id, name)
+function M.settings_delete(id)
+function M.deploy_there() — - Deployar lá: um DeployStart no servidor remoto, depois de confirmar.
+function M.export_here() — - Exportar para cá: o pacote do serviço remoto, sem valores, vai para o - passo "Importar" do…
+function M.connect_local() — - Conectar a serviço local: abre a aba Avançado do serviço daqui com o - formulário "Conectar…
+
+### remote_links.luau — "Conectar serviço remoto", na aba Avançado do serviço (docs/plano-rede-entre-servidores.md)…
+local services()
+local this_service()
+function M.server_options()
+local project_options(server_id)
+local forget_plan(form)
+function M.refresh_servers(form) — - Busca de novo a lista de servidores (o botão sob o formulário vazio).
+function M.start(form) — - Volta ao começo, com a lista de servidores que o Explorador ou o - Settings já buscaram (abrir a…
+function M.pick_server(form, server_id)
+function M.pick_project(form, project_id)
+function M.pick_service(form, service_id)
+local chosen_endpoint(form)
+local show_plan(form, shown)
+function M.preview(form) — - Pede ao daemon a prévia (Command::RemoteLinkPlan): ele lê o serviço - remoto, sugere o endereço e…
+local project_of(service_id)
+function M.save(form) — - Copia a chave entre os servidores e grava o remote link.
+function M.delete(server_id, remote_service_id)
+
+### remote_service.luau — o painel do serviço de outro servidor, aberto na pasta Rede do Explorador…
+local service_pairs(record)
+local local_projects()
+function M.show_service(server_id, service_id) — - O painel do serviço remoto (ExplorerRemoteService): o que o último - ServiceList trouxe.
+function M.pick_local_project(project_id)
+
 ## rustploy-gui/views/scripts/handlers/projects/
 
 ### env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
@@ -165,9 +204,9 @@ function M.volumes_remove(volume_name)
 ### wizard.luau — wizard "Novo serviço".
 local new_service_is_broker(kind_id)
 local new_service_is_storage(kind_id)
-function M.open_wizard(project_id, start, infra)
 local existing_infra_project(api) — O projeto que deve receber um item novo da Infra quando o servidor ainda não tem um hospedeiro…
 function M.create(form) — - Cria o serviço com o que o formulário do passo atual tem.
+types: ImportPreset
 
 ## rustploy-gui/views/scripts/handlers/services/detail/
 
@@ -346,11 +385,14 @@ local new_button(shown) — O botão "novo" da pasta aberta: projeto em Projetos
 local publish_tabs()
 local publish_location(shown)
 local shown_rows() — As linhas da pasta aberta ou, com o filtro, o que casa com ele nela e nas subpastas.
+local network_hint(shown) — A pasta Rede vazia ensina onde cadastrar; um servidor que falhou diz por quê.
 local empty_hint()
 local publish_folder(shown)
 local publish_panel()
 local exists(path)
 local original(path) — Um atalho da Infra dentro de um projeto leva ao item original.
+local build_tree()
+local load_remote(path) — Abrir um servidor da Rede busca, na primeira vez, o que ele tem: um RemoteRpc por projeto, que não…
 local go(path, row)
 function M.navigate(path, row) — - Leva a aba a um lugar (pasta, serviço ou job), guardando o atual no - histórico.
 function M.back()
@@ -420,7 +462,7 @@ function M.get()
 types: Explorer
 
 ### explorer_detail.luau — o serviço ou o job aberto dentro do painel do Explorador: carrega o detalhe quando a aba chega nele…
-function M.content_of(node) — - O painel que um nó pede: folder | service | job.
+function M.content_of(node) — - O painel que um nó pede: folder | service | job | remote_service.
 local publish_overview(node)
 function M.remember_tab(node) — - A aba interna (Geral, Ambiente…) que a pessoa deixou aberta.
 function M.sync(node) — - Acerta o painel com o nó em que a aba está.

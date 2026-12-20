@@ -458,6 +458,72 @@ fn container_is_running(docker, container_id) -> bool
 fn mark_service(db, bus, service_id, status, container_id)
 const BASE_TICK, MAX_RESTART_ATTEMPTS, RESTART_WAIT
 
+## rustploy-daemon/crates/daemon/src/features/remote_network/
+
+### allowlist.rs — O que pode atravessar um `RemoteRpc`.
+fn check(command) -> Result<(), &'static str> — `Ok` se `command` pode rodar num servidor remoto; senão, por quê.
+(2 testes)
+
+### client.rs — O cliente daemon → daemon: `POST /api/rpc` de outro rustploy, com o token dele.
+const MAX_RESPONSE_BYTES — Maior corpo de resposta aceito do remoto (um `ProjectList` grande cabe com folga).
+enum RemoteCallError { Unreachable, Unauthorized, Rejected, Protocol } — Por que uma chamada ao remoto falhou — cada caso tem uma correção diferente na tela.
+impl RemoteCallError
+  fn code() -> &'static str
+  fn message() -> String
+struct RemoteClient { base_url, token, http } — Um remoto pronto para chamar.
+impl RemoteClient
+  fn new(base_url, token) -> Result<Self, String> — `base_url` = `https://host:porta` (sem barra final).
+  fn rpc(command) -> Result<Response, RemoteCallError> — Manda um `Command` e lê a `Response`.
+fn first_line(text, max) -> String — A primeira linha de um texto, cortada em `max` caracteres.
+fn short_error(e) -> String — O erro do reqwest sem a URL inteira (que não tem segredo, mas polui) e curto.
+const CONNECT_TIMEOUT, CALL_TIMEOUT
+impl std::fmt::Debug for RemoteClient
+
+### links.rs — Remote links: os endereços que um serviço remoto oferece, a prévia do que o link entrega e as…
+fn server_host(server) -> String — O host do endereço do servidor (`rustploy-2.exemplo.com:9797` → `rustploy-2.exemplo.com`).
+fn endpoint_options(server, service) -> Vec<RemoteEndpoint> — Os endereços que o serviço remoto oferece, na ordem de preferência: domínio HTTPS, domínio HTTP (em…
+fn env_preview(link) -> Vec<RemoteLinkEnvPreview> — As variáveis que o link entrega, com o valor quando não é secret.
+type SecretEnv = (String, String) — `(nome da variável, nome do secret local)` da chave de um link.
+fn materialize(link) — As variáveis em claro de um link e, à parte, `(nome da variável, nome do secret local)` da chave…
+fn validate(link, allow_plain) -> Result<(), RemoteError> — Confere um link antes de gravar.
+fn remote_call(server, client, command) -> Result<Response, RemoteError>
+fn plan(ctx, local_service, remote_server_id, remote_project_id, remote_service_id, endpoint, env_prefix, env_names, secret_name) -> Result<RemoteLinkPlan, RemoteError> — A prévia de `RemoteLinkSet` (sem gravar).
+fn with_link(spec, link) -> crate::domain::ServiceSpec — O spec com o link gravado (troca o que já existia para o mesmo serviço remoto).
+(4 testes)
+
+### mod.rs — **Rede de servidores**: este daemon conhece outros rustploy (cadastro cifrado em `remotes.yml`)…
+struct RemoteNetworkContext { db, secrets, own_address } — O que a rede de servidores precisa do resto do daemon.
+struct RemoteError { code, message } — Um erro com o código da API (`Response::Err`) e a mensagem para a tela.
+impl RemoteError
+  fn new(code, message) -> Self
+  fn new_owned(code, message) -> Self
+  fn into_response() -> Response
+
+### registry.rs — O cadastro dos servidores remotos (`remotes.yml`): salvar, testar, remover e abrir um cliente.
+struct RemoteAccess { address, token } — O token de conexão do remoto já decodificado (a borda `api` decodifica `base64(host:porta::token)`).
+fn list(ctx) -> Vec<RemoteServer> — Os servidores cadastrados, sem credencial, na ordem de cadastro.
+fn client_for(ctx, remote_server_id) — Um servidor cadastrado e um cliente pronto para ele.
+struct Probe { status, daemon_version, secrets_public_key, error } — O que uma verificação descobriu.
+fn probe(client) -> Probe — Fala com o remoto: `DaemonStatus` confere alcance e token; `SecretsPublicKey` confere se ele…
+fn apply_probe(server, probe)
+fn default_name(address) -> String — O nome padrão: o host do endereço (`rustploy-2.exemplo.com:9797` → `rustploy-2.exemplo.com`).
+fn valid_name(name) -> Result<String, RemoteError>
+fn save(ctx, id, name, access, scheme) -> Result<RemoteServer, RemoteError> — Cadastra ou atualiza.
+fn delete(ctx, remote_server_id) -> Result<(), RemoteError> — Remove o cadastro (o remoto não é tocado).
+fn test(ctx, remote_server_id) -> Result<RemoteServer, RemoteError> — Verifica de novo e grava o resultado.
+(1 testes)
+
+### secret_transfer.rs — `RemoteSecretCopy`: um secret de um servidor para outro **sem o valor passar por cliente nenhum**.
+enum Side { Local, Remote } — Uma ponta da cópia: este daemon ou um remoto cadastrado.
+impl Side
+  fn open(ctx, location) -> Result<Self, RemoteError>
+  fn label() -> String
+  fn call(command) -> Result<Response, RemoteError>
+fn scope_of(location) -> Scope<'_>
+fn service_of(location) -> Option<String>
+struct Stamp { length, fingerprint } — Metadados de um valor numa ponta: tamanho e impressão digital.
+fn copy(ctx, source, destination, name, destination_name, generate_if_missing, kind, on_exists)
+
 ## rustploy-daemon/crates/daemon/src/features/service_data/
 
 ### compose_volumes.rs — O que um arquivo Compose diz sobre volumes: quais a stack monta, onde, e quais são **externos**…

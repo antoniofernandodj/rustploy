@@ -692,9 +692,9 @@ comandos: new_job
 
 ### settings.component.gv — Seção `settings` (view = settings) das telas globais; importada por home.component.gv.
 <component>
-imports: SettingsBackupsTab, SettingsGitSyncTab, SettingsGitTab, SettingsLanguageTab, SettingsMaintenanceTab, SettingsRecoverTab, SettingsRecoveryKeyTab, SettingsUpdatesTab, SettingsWebTab
+imports: SettingsBackupsTab, SettingsGitSyncTab, SettingsGitTab, SettingsLanguageTab, SettingsMaintenanceTab, SettingsRecoverTab, SettingsRecoveryKeyTab, SettingsServersTab, SettingsUpdatesTab, SettingsWebTab
 usa: SettingsGitTab, SettingsMaintenanceTab, SettingsRecoverTab
-abas: web, git, maintenance, gitsync, backups, recoverykey, recover, updates, language
+abas: web, git, maintenance, gitsync, backups, recoverykey, recover, servers, updates, language
 handlers: settings_tab_pick
 
 ### settings.vm.luau — os botões da tela; a lógica está nos handlers.
@@ -839,6 +839,16 @@ function H.recovery_key_save_again() — - "Baixar de novo" (a pessoa moveu/apag
 function H.recovery_key_copy()
 function H.recovery_key_dismiss() — - "Guardei em lugar seguro": esquece a privada.
 comandos: recovery_key_save_again, recovery_key_copy, recovery_key_dismiss
+
+## rustploy-gui/views/home/settings/servers/
+
+### servers.component.gv — Servidores: os outros servidores rustploy que este controla (docs/plano-rede-entre-servidores.md).
+<component>
+handlers: remove, rename_cancel, rename_save, rename_start, save, test
+
+### servers.vm.luau — o formulário de cadastro e os botões de cada servidor; a lógica está em…
+local network()
+comandos: save, test, rename_start, rename_cancel, rename_save, remove
 
 ## rustploy-gui/views/home/settings/updates/
 
@@ -1192,6 +1202,7 @@ function H.clear(form) — "Trocar pacote": volta ao início, sem lixo do pacote
 function H.choose(form, key) — Passa para a próxima escolha da variável do projeto (ciclo).
 function H.use_provider(form, provider_id)
 function H.create(form) — Analisa de novo com o que foi digitado e só cria se estiver limpo.
+function H.use_preset(form) — O pacote que veio com a janela (Exportar para cá): analisa uma vez e esquece, para "Trocar pacote"…
 comandos: analyze, pick_file, clear, create, choose, use_provider
 
 ## rustploy-gui/views/new_service/template_form/
@@ -1259,8 +1270,8 @@ comandos: infra_release, infra_remove, infra_revoke
 ### advanced.component.gv — Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências (ordem de subida) e…
 <component>
 props: spec, service_id
-imports: AcceptLinksToggle, AdvancedRuntimeForm, LinkPanel, PickAndAdd
-usa: AcceptLinksToggle, AdvancedRuntimeForm, LinkPanel, PickAndAdd
+imports: AcceptLinksToggle, AdvancedRuntimeForm, LinkPanel, PickAndAdd, RemoteLinkPanel
+usa: AcceptLinksToggle, AdvancedRuntimeForm, LinkPanel, PickAndAdd, RemoteLinkPanel
 handlers: consumer_delete, dependency_delete
 
 ### advanced.vm.luau — os botões da tela; a lógica está nos handlers.
@@ -1564,6 +1575,18 @@ function H.add_pre_deploy_check(picked) — Adiciona o job escolhido ao FIM da f
 function H.add_picked(kind, picked) — - O botão "adicionar" de `service/pick_and_add.component.gv`.
 comandos: submit_dependency, submit_consumer, submit_pre_deploy
 
+## rustploy-gui/views/service/remote_links/
+
+### remote_links.component.gv — Remote links: os serviços de OUTROS servidores rustploy que este usa…
+<component>
+props: session, spec
+handlers: pick_project, pick_server, pick_service, preview, refresh_servers, remove, save
+
+### remote_links.vm.luau — o estado do formulário "Conectar serviço remoto"; a lógica está em…
+local remote_links()
+local links_of(vm) — O spec chega como prop (JSON, do store `shell`).
+comandos: pick_server, pick_project, pick_service, refresh_servers, preview, save, remove
+
 ## rustploy-gui/views/service/runtime/
 
 ### runtime.component.gv — O formulário de execução da aba Avançado: réplicas, comando de execução, autostart e auto-deploy…
@@ -1655,7 +1678,7 @@ comandos: environment_open_origin, environment_refresh, environment_promote_to_o
 ### explorer.component.gv — O Explorador: a árvore à esquerda e, à direita, as abas com a pasta, o serviço ou o job aberto.
 <component>
 props: service_spec, api_url
-imports: DestroyEnvironmentForm, ExplorerBar, ExplorerFolder, ExplorerJob, ExplorerMenubar, ExplorerNewProject, ExplorerProperties, ExplorerService, ExplorerTabs, ExplorerTree
+imports: DestroyEnvironmentForm, ExplorerBar, ExplorerFolder, ExplorerJob, ExplorerMenubar, ExplorerNewProject, ExplorerProperties, ExplorerRemoteService, ExplorerService, ExplorerTabs, ExplorerTree
 usa: DestroyEnvironmentForm, ExplorerBar, ExplorerService
 handlers: press
 
@@ -1732,6 +1755,17 @@ handlers: close, tab
 ### explorer_properties.vm.luau — as abas e o fechar do diálogo; a lógica está em handlers/shell/explorer_properties.luau.
 local properties()
 comandos: tab, close
+
+## rustploy-gui/views/shell/explorer/explorer_remote_service/
+
+### explorer_remote_service.component.gv — O serviço de outro servidor rustploy, aberto na pasta Rede: só mostra o que o ServiceList remoto…
+<component>
+handlers: connect_local, deploy_there, export_here, pick_project, pick_service
+
+### explorer_remote_service.vm.luau — os botões do serviço remoto; a lógica está em handlers/network/network.luau.
+local network()
+local remote_service()
+comandos: deploy_there, export_here, connect_local, pick_project, pick_service
 
 ## rustploy-gui/views/shell/explorer/explorer_service/
 
