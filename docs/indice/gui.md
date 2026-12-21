@@ -524,6 +524,8 @@ function test_git__esquece_quando_resolve() — - resolvido, o problema pode avi
 function test_atualizacao__uma_por_versao() — - cada versão nova avisa uma vez
 function test_abrir__marca_lida_e_leva_ao_assunto() — - abrir uma notificação a marca como lida e diz aonde ela leva
 function test_abrir__sem_destino() — - as antigas, sem destino, só são marcadas
+function test_reabrir__so_traz_as_nao_lidas() — - ao abrir, só as não lidas vêm do armazenamento; a lida não volta
+function test_reabrir__lida_nao_e_avisada_outra_vez() — - a lida continua gravada: o mesmo evento não avisa de novo
 
 ### env_rows.test.luau — Linha de variável editável no lugar (handlers/projects/env_rows.luau + o ViewModel…
 local nova()
@@ -1216,6 +1218,10 @@ function test_a_previa_vira_linhas_desmarcadas()
 function test_importar_manda_so_o_marcado_e_mantem_por_padrao()
 function test_substituir_cancelado_nao_manda_nada()
 function test_substituir_confirmado_manda_Replace()
+local da_origem() — Aberto no painel de um projeto/serviço de OUTRO servidor: a origem vem dada e só o destino é…
+function test_da_origem_a_origem_vem_dada_e_o_destino_em_branco()
+function test_da_origem_sem_destino_nao_pede_a_previa()
+function test_da_origem_manda_a_origem_e_o_destino_escolhido()
 
 ### runtime.test.luau — O formulário de execução da aba Avançado (views/service/runtime.vm.luau): réplicas, comando…
 local tela_runtime()

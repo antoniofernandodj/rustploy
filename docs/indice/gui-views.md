@@ -272,7 +272,7 @@ comandos: submit, copy_login
 
 ### remote_env_import.component.gv — "Importar de outro servidor": variáveis e secrets de um projeto ou serviço de um servidor da Rede…
 <component>
-props: scope, project_id, service_id
+props: scope, project_id, service_id, from_server_id, from_project_id, from_service_id
 handlers: back, choose_all, choose_none, close_wizard, import, load_plan, open_wizard, pick_destination_project, pick_server, pick_source_project, toggle_secret, toggle_variable
 
 ### remote_env_import.vm.luau — o assistente "Importar de outro servidor" (docs/plano-importar-env-e-secrets-entre-servidores.md).
@@ -1732,8 +1732,8 @@ handlers: drop_infra
 
 ### explorer_folder.component.gv — A pasta aberta: o título, a ordem, a vista e os itens em grade ou tabela.
 <component>
-imports: ExplorerDrag, ExplorerFolderMenu, ExplorerMenu
-usa: ExplorerDrag, ExplorerFolderMenu, ExplorerMenu
+imports: ExplorerDrag, ExplorerFolderMenu, ExplorerMenu, RemoteEnvImport
+usa: ExplorerDrag, ExplorerFolderMenu, ExplorerMenu, RemoteEnvImport
 handlers: commit_rename, drop_infra, move_item, name_click, press, select_items, set_mode, tile, type_name
 
 ## rustploy-gui/views/shell/explorer/explorer_folder_menu/
@@ -1804,6 +1804,8 @@ comandos: tab, enter, close
 
 ### explorer_remote_service.component.gv — O serviço de outro servidor rustploy, aberto na pasta Rede: só mostra o que o ServiceList remoto…
 <component>
+imports: RemoteEnvImport
+usa: RemoteEnvImport
 handlers: connect_local, deploy_there, export_here, pick_project, pick_service
 
 ### explorer_remote_service.vm.luau — os botões do serviço remoto; a lógica está em handlers/network/network.luau.

@@ -148,3 +148,37 @@ O que foi verificado:
   o secret entraram;
 - webui: conferida pelo código (mesmos comandos, mesmas regras, `node --check`), **sem** abrir num
   navegador.
+
+## Atualização v0.1.147: partir da origem (2026-12-21)
+
+**O pedido do dono:** o botão acima só existia no destino (Propriedades do projeto, aba do serviço). Quem
+está navegando pela pasta **Rede** e vê o serviço ou projeto de outro servidor não tinha por onde
+importar dali. Agora o gesto também parte da **origem**.
+
+**Como ficou** (GUI e webui, nenhuma mudança no daemon: são os mesmos `RemoteEnvImportPlan` e
+`RemoteEnvImport`):
+
+- **Projeto de outro servidor** (Rede → servidor → projeto): botão **"Importar variáveis e secrets
+  para…"** no alto da pasta. **Serviço de outro servidor:** cartão "Variáveis e secrets" com o mesmo botão.
+- O painel mostra a origem já dada ("servidor › projeto › serviço") e pede só **para onde** (um projeto
+  daqui e, se quiser, um serviço dele). Depois é igual ao assistente de antes: prévia com as caixas de
+  marcar (variável que usa secret marca o secret), manter/substituir (substituir pede confirmação) e o
+  resumo.
+- Na webui, o painel fica na tela Rede, em qualquer projeto ou serviço aberto, e fecha sozinho ao trocar
+  de projeto/serviço.
+- O botão antigo (no destino) continua onde estava.
+- **Escolha que tomei:** a pessoa escolhe o destino **antes** de marcar o que trazer, porque a prévia
+  precisa do destino para dizer "já existe aqui". Marcar as chaves já na origem e só depois o destino
+  exigiria buscar a lista da origem sem a comparação; deixei como está.
+
+**O agente (MCP) faz tudo isso:** não há comando novo. A ferramenta `rpc` aceita `RemoteEnvImportPlan`
+(Observer) e `RemoteEnvImport` (Operator); o `status` devolve o `server_time` do `DaemonStatus`; a pausa da
+fila persiste. O manual do agente (`api/agent/manual.md`) agora cita o `server_time`, a pausa persistente e
+a parada graciosa, e traz um exemplo de importação. Verificado pelo `/mcp` de um daemon de teste.
+
+**Correção junto:** o menu de botão direito no fundo de uma pasta de sistema (Rustploy, Rede…) abria com
+um separador sozinho no topo (o grupo "Novo/Colar" vem vazio ali). O separador só aparece se houver item
+acima.
+
+**Atualizar um servidor em produção:** sem mudança de dados nem de protocolo; só UI e texto do manual.
+Seguro.

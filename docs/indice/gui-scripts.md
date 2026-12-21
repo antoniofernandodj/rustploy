@@ -39,7 +39,7 @@ types: Form
 local key(prefix)
 local records()
 local save(saved)
-function M.refresh()
+function M.refresh() — - Publica só as **não lidas**: ao abrir a interface, o que já foi lido não - volta.
 function M.mark_read(id) — - Marca como lida e devolve o destino, se ela tiver um.
 function M.track_git_problem(problem) — - O problema do git, a cada snapshot ("" = nenhum).
 function M.track_update(version) — - Uma versão nova do Rustploy: um aviso por versão.

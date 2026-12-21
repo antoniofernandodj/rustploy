@@ -489,11 +489,11 @@ function remoteEndpointLabel(endpoint) — O texto de um endereço de remote lin
     exportHere() — Busca o pacote (sem valores) no remoto, copia os secrets que ele usa e abre o "Importar" do Novo…
     copySecretsHere(service) — Os secrets que o serviço remoto usa vão selados para o projeto daqui (`RemoteServiceSecretsCopy`…
     connectToLocal()
-    get: store, server, serverRows, project, offline, localProjects, breadcrumb, serviceRows, serviceDetailRows
+    get: store, server, serverRows, project, offline, localProjects, breadcrumb, importOrigin, serviceRows, serviceDetailRows
   Alpine.data("remoteEnvImport") — ── Importar de outro servidor (Variáveis/Secrets do projeto, Ambiente do serviço) ── O mesmo…
     importHereLabel(here)
     importLocation(serverId, projectId, serviceId)
-    openImport()
+    openImport(from)
     closeImport()
     pickImportServer()
     pickImportSourceProject()

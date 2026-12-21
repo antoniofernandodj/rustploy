@@ -2764,3 +2764,25 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Armadilha:** o `Debian 12` traz o `docker-compose` v1; para testar deploy Compose num contêiner, copie o plugin
   v2 para `/usr/libexec/docker/cli-plugins/`. Sem ACME o ingress redireciona para HTTPS: ponha certificados de teste
   em `<db>/certs/<domínio>/`.
+
+## v0.1.147 (2026-12-21): importar a partir da origem, MCP com o manual em dia, menu e notificações (daemon 0.1.109, app 0.2.4)
+
+- **Entrou:** o assistente "Importar variáveis e secrets para…" agora também parte da **origem**: na pasta Rede,
+  num projeto ou serviço de outro servidor (GUI: botão na pasta do projeto e cartão no painel do serviço; webui:
+  painel na tela Rede). A origem vem dada, a pessoa escolhe o destino, marca o que trazer e importa (mesmos
+  comandos `RemoteEnvImportPlan`/`RemoteEnvImport`; plano atualizado em
+  `docs/plano-importar-env-e-secrets-entre-servidores.md`). O **manual do agente (MCP)** passou a citar o
+  `server_time`, a pausa persistente da fila, a parada graciosa e um exemplo de importação. Menu de botão
+  direito no fundo de pasta de sistema não abre mais com um separador sozinho no topo. **Notificações:** ao abrir
+  a interface só as **não lidas** vêm do armazenamento local; a lida some e não volta (continua gravada só para
+  o mesmo evento não avisar de novo).
+- **Verificado:** `make lint`, `make test`, `glacier test` (739/0) e `--layout --strict` (12/0). GUI num Xvfb contra
+  dois daemons de teste (um cadastrado na Rede do outro): Rede → origem → projeto → "Importar variáveis e secrets
+  para…" → prévia → importar (a variável com secret levou o secret junto; conferido no destino). Webui no Chrome:
+  o mesmo fluxo, até o resumo. **MCP** pelo `/mcp` do daemon de teste: `status` com `server_time`, prévia e
+  importação por `rpc`, pausa da fila sobrevivendo a um SIGTERM + reinício.
+- **Não verificado:** esta máquina (daemon local 0.1.67, sem MCP `rustploy-localhost`; não atualizada); o
+  painel do **serviço** remoto na GUI só por teste de ViewModel (a captura foi do projeto remoto; o cartão usa
+  o mesmo componente); as notificações só por teste (sem captura); Windows; docs do site (adiadas).
+- **Atualizar com dados:** seguro. Sem formato gravado, comando ou rota novos: só UI e o texto do manual do
+  agente. Teste de atualização com dados não se aplica (nada que toque proxy, volumes, rede ou nomes).
