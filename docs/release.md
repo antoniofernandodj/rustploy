@@ -2736,3 +2736,31 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   muda, então o teste de atualização com dados não se aplica. O servidor de **origem** não precisa ser atualizado
   (usa comandos que existem desde a v0.1.143). **Voltar para a 0.1.106** é seguro: o que foi importado são variáveis
   e secrets comuns.
+
+## v0.1.146 (2026-12-21): encerramento gracioso, fila que sobrevive a restart, horário do servidor, visual novo e arraste em grupo (daemon 0.1.108, app 0.2.3, glacier-ui 0.192.1)
+
+- **Entrou** (`docs/plano-doze-fatores-e-explorador.md`): pausa e dependências da fila gravadas no banco; no
+  SIGTERM os pedidos em curso terminam (até 10 s; `KillMode=mixed`); `rust-toolchain.toml` 1.100.0; `server_time`
+  em `SystemMetrics`/`DaemonStatus` e relógio nos dois clientes; botões de idioma marcados e escolha lembrada;
+  Settings, Runtime, Ingress e Gerenciador de tarefas com o visual do Explorador (GUI e webui); arrastar um item
+  selecionado leva o grupo. O arraste pedia dois consertos no motor: o grupo (0.192.0) e o clique que vazava para o
+  fundo da pasta e limpava a seleção no próprio aperto (0.192.1) — este só apareceu no teste na tela.
+- **Verificado:** `make lint` e `make test`; `glacier test` (734/0) e `--layout --strict` (12/0); CI e o ensaio da
+  release verdes antes da tag. **Atualização** em contêiner com systemd e Docker próprios, do `.deb` publicado
+  0.1.107 para o novo, com stack Compose com volume e dado gravado, app de registry, domínios, secret e job: 0
+  falhas (containers não recriados, volumes e redes iguais, dado intacto, domínios respondendo, redeploy,
+  restart com SSE aberto, pausa persistida) e volta para a 0.1.107 sem perda. GUI num Xvfb contra daemon isolado
+  (arraste em grupo, idioma, relógio, as quatro janelas) e webui no Chrome. `install.sh` (daemon e `gui`) num
+  `debian:12` pela URL pública com a assinatura conferida; `install.ps1` até o SHA-256.
+- **Não verificado:** esta máquina (o daemon local está na 0.1.67, não há MCP `rustploy-localhost` registrado e o
+  token em `/etc/rustploy` não é legível pelo usuário: não atualizado); Windows. **Docs do site adiadas a pedido do
+  dono** (exigem capturas novas). O teste `exemplo_robustez_luau` do glacier-ui falhou uma vez sob carga e passou
+  isolado três vezes.
+- **Atualizar com dados:** seguro (teste acima; Chiquitos e rustploy-dev na 0.1.106, rustploy na 0.1.107, fila
+  despausada nos três, conferidos pelo MCP). Muda: a pausa passa a valer após restart; um restart com pedidos em
+  curso leva até 10 s. Quem escolheu idioma na janela de Settings escolhe uma vez mais.
+- **Falta:** webui ainda baixa o Alpine de CDN em versão não fixada; menu de Settings e título da janela não
+  acompanham a troca de idioma sem reabrir.
+- **Armadilha:** o `Debian 12` traz o `docker-compose` v1; para testar deploy Compose num contêiner, copie o plugin
+  v2 para `/usr/libexec/docker/cli-plugins/`. Sem ACME o ingress redireciona para HTTPS: ponha certificados de teste
+  em `<db>/certs/<domínio>/`.
