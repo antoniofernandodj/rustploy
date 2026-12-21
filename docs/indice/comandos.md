@@ -64,7 +64,7 @@ ServiceConnectionInfo — Host e URL de conexão **dentro** da rede Docker do pr
 SharedAccessList — Projetos autorizados a alcançar um servidor de banco compartilhado. | daemon: databases/shared_access::list | gui: — | web: —
 SharedAccessGrant — Autoriza um projeto: conecta o servidor à rede dele sob o alias… | daemon: databases/shared_access::grant | gui: domain/infra_store | web: screens/infra
 SharedAccessRevoke | daemon: databases/shared_access::revoke | gui: domain/infra_store | web: screens/infra
-InfraList — Seção Infra: itens com seus recursos e projetos autorizados. | daemon: databases/infra::list | gui: presentation/infra_view, types/protocol | web: screens/infra
+InfraList — Seção Infra: itens com seus recursos e projetos autorizados. | daemon: databases/infra::list | gui: domain/remote_network, presentation/infra_view, types/protocol | web: screens/infra, screens/network
 InfraCreate — Cria um item de infra (o wizard de banco/broker/storage; `project_id`… | daemon: databases/infra::create | gui: handlers/services/wizard | web: app
 InfraAdoptPlan — Prévia de adotar um serviço na Infra. | daemon: databases/infra::plan | gui: domain/infra_store, types/protocol | web: screens/infra
 InfraAdopt — Adota o serviço: só marca; container, dados e variáveis não mudam. | daemon: databases/infra::adopt | gui: domain/infra_store, handlers/services/wizard | web: screens/infra
@@ -91,7 +91,7 @@ SetDaemonSettings | daemon: settings/set_daemon_settings | gui: — | web: app
 SecretSet | daemon: secrets/secret_set | gui: handlers/jobs/job_env_core, handlers/projects/secrets, handlers/services/detail/environment | web: app, screens/job_env, screens/service_detail
 SecretGenerate — Sorteia um valor **dentro do daemon** e o grava como secret cifrado… | daemon: secrets/secret_generate | gui: — | web: —
 SecretDelete | daemon: secrets/secret_delete | gui: handlers/jobs/job_env_core | web: app, screens/job_env, screens/service_detail
-SecretList | daemon: secrets/secret_list | gui: handlers/jobs/job_env_core, handlers/jobs/jobs, handlers/services/detail/detail | web: screens/job_env, screens/service_detail
+SecretList | daemon: secrets/secret_list | gui: handlers/jobs/job_env_core, handlers/jobs/jobs, handlers/services/detail/detail, handlers/shell/explorer_remote | web: screens/job_env, screens/network, screens/service_detail
 SecretReveal — Devolve o **valor** de um secret (botão "ver valor"). | daemon: secrets/secret_reveal | gui: handlers/jobs/job_env_core | web: screens/job_env, screens/project_detail, screens/service_detail
 InfraAudit — Lista o que está em claro (ou parece estar) no estado de infra — a… | daemon: secrets/infra_audit | gui: types/protocol | web: —
 InfraDownload — Baixa a infra: os mesmos arquivos que o `state_git` grava no… | daemon: secrets/infra_download | gui: types/protocol | web: app

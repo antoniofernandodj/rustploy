@@ -583,6 +583,24 @@ function M.tab(name)
 function M.enter() — - "Abrir": fecha o diálogo e entra no projeto.
 function M.close()
 
+### explorer_remote.luau — o que o Explorador faz com um projeto ou serviço de OUTRO servidor (a pasta Rede), além de olhar:
+local value_label(value) — Uma variável de lá como o diálogo a mostra (o valor de um secret não existe aqui: só o nome dele).
+local variables_of(node)
+local project_id_of(node)
+local secret_names(node)
+local summary(node, variables, secrets)
+function M.open_properties(node) — - Propriedades de um projeto ou serviço de outro servidor.
+function M.close_properties()
+function M.tab(name)
+local current_rows()
+function M.toggle_variable(key, value)
+function M.toggle_secret(name, value)
+function M.choose_all(chosen)
+function M.open_import(seed) — - O assistente.
+function M.import_from_properties(node) — - "Importar…" nas Propriedades: fecha o diálogo e abre o assistente com a - origem e o que estava…
+function M.import_selected() — - O botão "Importar…" das Propriedades abertas.
+function M.close_import()
+
 ### explorer_tabs.luau — as abas do Explorador.
 local new_tab(location)
 function M.list()

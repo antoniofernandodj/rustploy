@@ -2792,3 +2792,32 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   `debian:12` limpo (Docker) instalaram `rustployd 0.1.109-1` e `rustploy-gui 0.2.4-1`. `install.ps1` **não** foi
   repetido (instalador inalterado). Esta máquina não foi atualizada (mesmo motivo da v0.1.146).
 
+## v0.1.148 (2026-12-21): importar por Propriedades e Arquivo, Infra de outro servidor na Rede (daemon 0.1.110, app 0.2.5)
+
+- **Entrou** (`docs/plano-importar-env-e-secrets-entre-servidores.md`, "v0.1.148"): a importação de variáveis e
+  secrets saiu das abas e ficou em dois lugares do Explorador: **Propriedades** de um projeto ou serviço de outro
+  servidor (abas Geral, Variáveis e Secrets, só leitura, com caixas de marcar e o botão "Importar variáveis e
+  secrets para…") e **Arquivo → Importar de outro servidor…**, um assistente em quatro passos (De onde → Para
+  onde → O quê → Resumo). Aberto das Propriedades, a origem vem dada e o que foi marcado já vem marcado. Webui:
+  botão "Importar de outro servidor…" na tela Rede (modal) e a lista com caixas ao abrir um projeto ou serviço
+  remoto. **Infra na Rede:** o projeto hospedeiro da Infra de outro servidor (marcado ou antigo) deixa de
+  aparecer como projeto e vira a pasta de sistema **Infra**, só leitura; para isso o `InfraList` passou a
+  atravessar o `RemoteRpc` (leitura sem valores). Notificações e menu: ver v0.1.147.
+- **Verificado:** `make lint`; `cargo test` do daemon (811+ ok; 4 testes headless da webui falharam por
+  `LaunchTimeout` do Chrome com muitos em paralelo e **passaram** rodando isolados, e 2 outros também ao
+  repetir), do shared e da GUI; `glacier test` 748/0 e `--layout --strict` 12/0; testes novos (assistente em 4
+  passos e reabrir recomeçando, Propriedades remotas, árvore da Rede com a Infra de lá, `InfraList` na lista
+  permitida). **Na tela** (Xvfb, dois daemons de teste, um deles com Infra e um projeto "Infra" antigo): Rede →
+  origem mostra `loja` e a pasta Infra (verde, 1 item) sem o hospedeiro; Propriedades do projeto remoto →
+  Variáveis → marcar `DB_URL` → Importar → "Para onde" com a origem dada → prévia com `DB_URL` e `DB_PASS`
+  marcados → importado (conferido no destino); Arquivo → Importar começa em "De onde". Webui no Chrome: lista
+  com caixas, assistente em modal com pré-seleção e resumo; a pasta Infra e o sumiço do hospedeiro.
+- **Não verificado:** o painel de Propriedades do **serviço** remoto na GUI só por teste (a captura foi do
+  projeto); o `InfraList` remoto contra servidor de produção; esta máquina (daemon local 0.1.67, sem MCP local,
+  não atualizada); Windows; docs do site (adiadas). O navegador guarda o JS antigo da webui em cache (service
+  worker): quem atualizar o daemon precisa recarregar a página (Ctrl+Shift+R).
+- **Atualizar com dados:** seguro. Nenhum formato gravado muda; a lista do `RemoteRpc` só ganha uma leitura. Para
+  ver a pasta Infra de outro servidor, o servidor que aponta para ele precisa estar na 0.1.110; o de origem, não.
+  Voltar de versão é seguro. O botão de importar sai das abas do destino (quem usava o caminho antigo passa a
+  usar Propriedades ou Arquivo).
+

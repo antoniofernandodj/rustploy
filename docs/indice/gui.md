@@ -263,6 +263,12 @@ function test_explorador__detalhe_longo_cortado() — - um detalhe longo aparece
 local com_rede() — A pasta Rede (docs/plano-rede-entre-servidores.md): um servidor remoto por subpasta; os projetos e…
 function test_explorador__rede_vazia() — - sem servidor cadastrado a pasta existe e fica vazia
 function test_explorador__rede_servidores_e_servicos() — - os servidores em ordem de nome, com o estado da última verificação; só - o servidor buscado tem…
+local com_infra_remota(hospedeiro, outros) — A Infra de outro servidor (docs/plano-importar-env-e-secrets-entre-servidores.md, "v0.1.148"): o…
+local filhos_do_servidor(dados)
+function test_explorador__rede_infra_remota_marcada() — - o hospedeiro marcado some dos projetos e a pasta Infra aparece
+function test_explorador__rede_infra_remota_antiga() — - um hospedeiro antigo (sem a marca) só com itens da Infra também some
+function test_explorador__rede_projeto_infra_com_servico_comum_fica() — - com outro serviço dentro, o projeto continua à vista
+function test_explorador__rede_sem_infra_remota_sem_pasta() — - servidor velho (sem InfraList): nada de pasta Infra
 
 ### git_registry.test.luau
 function test_provedor_conectado_mostra_o_login() — - provedor conectado mostra o @login
@@ -636,6 +642,13 @@ function test_grupo__ativar_jobs() — - ativar só alcança o pausado
 function test_grupo__acao_de_um_so() — - uma ação de um item só, com vários escolhidos, não faz nada
 function test_grupo__deploy_soma_os_planos() — - deploy de vários: soma os planos, sem repetir, e só enfileira os - escolhidos, na ordem
 function test_grade__mover_grava_e_empurra() — - a grade guarda a célula pelo id, e arrastar passa à ordem livre
+
+### explorer_remote.test.luau — As Propriedades de um projeto ou serviço de OUTRO servidor (handlers/shell/explorer_remote.luau)…
+local nova()
+local no(path, kind, ref)
+local campo(tela, nome)
+function test_projeto_remoto_lista_variaveis_e_secrets()
+function test_marcar_e_importar_leva_origem_e_marcado()
 
 ### explorer_view_prefs.test.luau — O Explorador lembra, neste computador, a vista de cada pasta (por servidor) e as barras de…
 local abre() — Uma "abertura do app": instância nova, módulos novos, mesmo `storage`.
@@ -1209,19 +1222,21 @@ function test_salvar_a_edicao_envia_so_o_que_a_linha_tem()
 function test_mostrar_a_url_e_remover_confirma_antes()
 function test_trocar_de_projeto_limpa_o_que_foi_digitado()
 
-### remote_env_import.test.luau — O assistente "Importar de outro servidor" (remote_env_import.vm.luau): a prévia vem do…
-local nova()
-local ate_a_escolha()
+### remote_env_import.test.luau — O assistente "Importar de outro servidor" (remote_env_import.vm.luau), em quatro passos: De onde →…
+local nova(seed)
 local ultimo(tela)
-function test_abrir_preenche_o_destino_e_lista_os_servidores()
+local ate_a_escolha() — Do começo: a origem é escolhida e o assistente anda até a escolha.
+function test_abrir_do_menu_comeca_em_de_onde_e_lista_os_servidores()
+function test_sem_a_origem_nao_avanca()
+function test_os_quatro_passos_e_o_voltar()
+function test_sem_destino_nao_pede_a_previa()
 function test_a_previa_vira_linhas_desmarcadas()
 function test_importar_manda_so_o_marcado_e_mantem_por_padrao()
 function test_substituir_cancelado_nao_manda_nada()
 function test_substituir_confirmado_manda_Replace()
-local da_origem() — Aberto no painel de um projeto/serviço de OUTRO servidor: a origem vem dada e só o destino é…
-function test_da_origem_a_origem_vem_dada_e_o_destino_em_branco()
-function test_da_origem_sem_destino_nao_pede_a_previa()
-function test_da_origem_manda_a_origem_e_o_destino_escolhido()
+function test_das_propriedades_a_origem_vem_dada_e_pula_o_de_onde()
+function test_das_propriedades_o_que_estava_marcado_vem_marcado()
+function test_reabrir_recomeca_do_passo_um() — Abrir de novo (outra sessão) recomeça do "De onde", sem o resumo antigo.
 
 ### runtime.test.luau — O formulário de execução da aba Avançado (views/service/runtime.vm.luau): réplicas, comando…
 local tela_runtime()

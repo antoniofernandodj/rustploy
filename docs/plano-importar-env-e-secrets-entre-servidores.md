@@ -182,3 +182,35 @@ acima.
 
 **Atualizar um servidor em produção:** sem mudança de dados nem de protocolo; só UI e texto do manual.
 Seguro.
+
+## Atualização v0.1.148: a importação sai das abas e vira Propriedades + Arquivo → Importar (2026-12-21)
+
+**O pedido do dono:** o botão dentro das abas Variáveis/Secrets (destino) e o que pus na pasta/painel da
+Rede (v0.1.147) não agradaram. Dois lugares, com cara de Explorador:
+
+1. **Propriedades de um projeto ou serviço de outro servidor** (Rede → … → botão direito → Propriedades, ou
+   Arquivo → Propriedades): um diálogo parecido com o de um projeto daqui, com as abas **Geral** (resumo),
+   **Variáveis** e **Secrets**, só leitura, cada item com caixa de marcar e o botão **"Importar variáveis e
+   secrets para…"**. O valor de um secret nunca aparece (só o nome). O botão abre o assistente já com a
+   origem e o que foi marcado, no passo "Para onde".
+2. **Arquivo → "Importar de outro servidor…"** (Explorador): abre o assistente do começo, em quatro passos
+   com indicador no alto: **De onde** (servidor da Rede, projeto, serviço opcional) → **Para onde** (projeto
+   daqui, serviço opcional) → **O quê** (variáveis e secrets, com "já existe aqui" e a escolha manter /
+   substituir; variável que usa secret marca o secret junto) → **Resumo**.
+
+**Webui:** não tem menu Arquivo; o equivalente é o botão **"Importar de outro servidor…"** no cabeçalho da
+tela Rede (abre o assistente em modal) e, ao abrir um projeto ou serviço de outro servidor, a lista de
+variáveis e secrets com caixas e o botão "Importar variáveis e secrets para…".
+
+**Saíram** os botões antigos (abas do destino, pasta do projeto remoto, cartão do serviço remoto): o
+assistente é um só, nos dois lugares acima. Nenhum comando mudou (`RemoteEnvImportPlan` e `RemoteEnvImport`).
+
+**Junto, a Infra de outro servidor na Rede** (pergunta do dono): o projeto hospedeiro da Infra de lá
+(marcado `infra_host`, ou o antigo que só tem itens da Infra) **não aparece mais como projeto** e vira a
+pasta de sistema **Infra**, com as categorias, só leitura (nome, produto, estado); com qualquer serviço comum
+dentro, o projeto continua à vista. Isso precisou liberar o `InfraList` (só leitura, sem valores) na
+lista do `RemoteRpc`: **o servidor que aponta para os outros precisa ser 0.1.110+** para ver a pasta; o de
+origem não precisa mudar.
+
+**Atualizar um servidor em produção:** sem formato gravado novo; só UI, a lista permitida do `RemoteRpc`
+(mais permissiva em uma leitura) e o texto do manual do agente. Seguro; voltar de versão também.

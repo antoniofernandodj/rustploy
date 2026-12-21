@@ -466,7 +466,7 @@ const BASE_TICK, MAX_RESTART_ATTEMPTS, RESTART_WAIT
 
 ### allowlist.rs — O que pode atravessar um `RemoteRpc`.
 fn check(command) -> Result<(), &'static str> — `Ok` se `command` pode rodar num servidor remoto; senão, por quê.
-(2 testes)
+(3 testes)
 
 ### client.rs — O cliente daemon → daemon: `POST /api/rpc` de outro rustploy, com o token dele.
 const MAX_RESPONSE_BYTES — Maior corpo de resposta aceito do remoto (um `ProjectList` grande cabe com folga).

@@ -270,12 +270,14 @@ comandos: submit, copy_login
 
 ## rustploy-gui/views/components/remote_env_import/
 
-### remote_env_import.component.gv — "Importar de outro servidor": variáveis e secrets de um projeto ou serviço de um servidor da Rede…
+### remote_env_import.component.gv — "Importar de outro servidor": o assistente, em quatro passos (De onde → Para onde → O quê →…
 <component>
-props: scope, project_id, service_id, from_server_id, from_project_id, from_service_id
-handlers: back, choose_all, choose_none, close_wizard, import, load_plan, open_wizard, pick_destination_project, pick_server, pick_source_project, toggle_secret, toggle_variable
+props: session
+handlers: back, choose_all, choose_none, close_wizard, import, load_plan, pick_destination_project, pick_server, pick_source_project, to_destination, toggle_secret, toggle_variable
 
 ### remote_env_import.vm.luau — o assistente "Importar de outro servidor" (docs/plano-importar-env-e-secrets-entre-servidores.md).
+local read_seed()
+local contains(list, value)
 local whole_option()
 local service_or_nil(id)
 local local_projects() — Projeto e serviços daqui, do snapshot (o hospedeiro da Infra já não vem).
@@ -284,7 +286,8 @@ local project_of_service(service_id)
 local reset(vm)
 local load_servers(vm)
 local refresh_screens(vm) — A tela de onde o assistente foi aberto volta a ler o que mudou.
-comandos: open_wizard, close_wizard, pick_server, pick_source_project, pick_destination_project, load_plan, toggle_variable, toggle_secret, choose_all, choose_none, back, import
+local start(vm)
+comandos: open_wizard, close_wizard, to_destination, pick_server, pick_source_project, pick_destination_project, load_plan, toggle_variable, toggle_secret, choose_all, choose_none, back, import
 
 ## rustploy-gui/views/components/running_card/
 
@@ -1407,8 +1410,8 @@ comandos: shared_database_edit_cancel, save
 ### environment.component.gv — Environment
 <component>
 props: spec
-imports: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, RemoteEnvImport, SecretName
-usa: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, RemoteEnvImport, SecretName
+imports: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
+usa: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
 handlers: env_delete, env_export, env_reorder, env_text_toggle, env_to_project, env_to_secret, save_dotenv, secret_copy, service_secret_delete, service_secret_hide, service_secret_reveal, service_secret_to_env, service_secret_to_project
 
 ### environment.vm.luau — os botões da tela; a lógica está nos handlers.
@@ -1697,8 +1700,8 @@ comandos: environment_open_origin, environment_refresh, environment_promote_to_o
 ### explorer.component.gv — O Explorador: a árvore à esquerda e, à direita, as abas com a pasta, o serviço ou o job aberto.
 <component>
 props: service_spec, api_url
-imports: DestroyEnvironmentForm, ExplorerBar, ExplorerDialog, ExplorerFolder, ExplorerGrant, ExplorerJob, ExplorerMenubar, ExplorerNewProject, ExplorerProperties, ExplorerRemoteService, ExplorerService, ExplorerTabs, ExplorerTree
-usa: DestroyEnvironmentForm, ExplorerBar, ExplorerDialog, ExplorerGrant, ExplorerService
+imports: DestroyEnvironmentForm, ExplorerBar, ExplorerDialog, ExplorerFolder, ExplorerGrant, ExplorerJob, ExplorerMenubar, ExplorerNewProject, ExplorerProperties, ExplorerRemoteProperties, ExplorerRemoteService, ExplorerService, ExplorerTabs, ExplorerTree, RemoteEnvImport
+usa: DestroyEnvironmentForm, ExplorerBar, ExplorerDialog, ExplorerGrant, ExplorerService, RemoteEnvImport
 
 ### explorer.vm.luau — os cliques e os atalhos do Explorador; a lógica está em handlers/shell/explorer.luau.
 local explorer()
@@ -1732,8 +1735,8 @@ handlers: drop_infra
 
 ### explorer_folder.component.gv — A pasta aberta: o título, a ordem, a vista e os itens em grade ou tabela.
 <component>
-imports: ExplorerDrag, ExplorerFolderMenu, ExplorerMenu, RemoteEnvImport
-usa: ExplorerDrag, ExplorerFolderMenu, ExplorerMenu, RemoteEnvImport
+imports: ExplorerDrag, ExplorerFolderMenu, ExplorerMenu
+usa: ExplorerDrag, ExplorerFolderMenu, ExplorerMenu
 handlers: commit_rename, drop_infra, move_item, name_click, press, select_items, set_mode, tile, type_name
 
 ## rustploy-gui/views/shell/explorer/explorer_folder_menu/
@@ -1800,12 +1803,23 @@ handlers: close, enter, tab
 local properties()
 comandos: tab, enter, close
 
+## rustploy-gui/views/shell/explorer/explorer_remote_properties/
+
+### explorer_remote_properties.component.gv — O corpo do diálogo Propriedades de um projeto ou serviço de OUTRO servidor: o resumo e, só para…
+<component>
+imports: TabButton
+usa: TabButton
+abas: general, env, secrets
+handlers: choose_all, choose_none, close, import_selected, tab, toggle_secret, toggle_variable
+
+### explorer_remote_properties.vm.luau — as abas, as caixas de marcar e os botões do diálogo Propriedades de um projeto ou serviço de outro…
+local remote()
+comandos: tab, toggle_variable, toggle_secret, choose_all, choose_none, import_selected, close
+
 ## rustploy-gui/views/shell/explorer/explorer_remote_service/
 
 ### explorer_remote_service.component.gv — O serviço de outro servidor rustploy, aberto na pasta Rede: só mostra o que o ServiceList remoto…
 <component>
-imports: RemoteEnvImport
-usa: RemoteEnvImport
 handlers: connect_local, deploy_there, export_here, pick_project, pick_service
 
 ### explorer_remote_service.vm.luau — os botões do serviço remoto; a lógica está em handlers/network/network.luau.
@@ -1865,8 +1879,8 @@ comandos: show, copy_url, edit, cancel_edit, save_edit, use, delete
 
 ### project_env.component.gv — Aba Variáveis do projeto.
 <component>
-imports: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker, RemoteEnvImport
-usa: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker, RemoteEnvImport
+imports: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker
+usa: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker
 handlers: project_env_delete, project_env_export, project_env_reorder, project_env_text_toggle, project_env_to_secret, project_env_to_service, project_secret_to_env, save_dotenv
 
 ### project_env.vm.luau — os botões da tela; a lógica está nos handlers.
@@ -1884,8 +1898,8 @@ comandos: project_env_delete, project_env_reorder, project_env_text_toggle, save
 
 ### project_secrets.component.gv — Aba Secrets do projeto; a condição de carregamento vai na chamada.
 <component>
-imports: AddSecretForm, MoveTargetPicker, RemoteEnvImport, SecretName
-usa: AddSecretForm, MoveTargetPicker, RemoteEnvImport, SecretName
+imports: AddSecretForm, MoveTargetPicker, SecretName
+usa: AddSecretForm, MoveTargetPicker, SecretName
 handlers: project_secret_to_env, project_secret_to_service, secret_copy, secret_delete, secret_hide, secret_reveal
 
 ### project_secrets.vm.luau — os botões da tela; a lógica está nos handlers.
