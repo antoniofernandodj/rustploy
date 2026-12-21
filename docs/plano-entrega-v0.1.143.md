@@ -1,6 +1,6 @@
 # Entrega v0.1.143: Explorador, área de trabalho e rede de servidores
 
-> **Status (2026-12-20): em publicação.** Daemon `rustploy` 0.1.105, app `rustploy-gui` 0.2.0,
+> **Status (2026-12-20): publicado na v0.1.143.** Daemon `rustploy` 0.1.105, app `rustploy-gui` 0.2.0,
 > glacier-ui 0.191.0. Docs do site **não** entram nesta entrega (o dono vai fazer as capturas
 > depois). Merge da branch `claude/explorador-etapa-1-179728929726800` na `main` nos três repos.
 

@@ -2625,3 +2625,43 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Armadilha:** para testar o `install.ps1` no container do PowerShell, passe `LOCALAPPDATA`, `APPDATA` e
   `USERPROFILE` (`-e LOCALAPPDATA=/tmp/la …` e crie as pastas); sem elas o script para em "Cannot bind argument to
   parameter 'Path' because it is null", antes do download.
+
+## v0.1.143 (2026-12-20): Explorador e área de trabalho (app 0.2.0), rede de servidores, Infra reservado (daemon 0.1.105)
+
+- **Entrou:** três frentes que estavam na `main` desde a v0.1.142, descritas em `docs/plano-entrega-v0.1.143.md`:
+  - **Rede de servidores** (etapas 1–5 de `docs/plano-rede-entre-servidores.md`): o daemon guarda tokens de outros
+    rustploy (`remotes.yml`), lê e cria coisas neles, copia secrets selados e liga um serviço daqui a um de lá
+    (`remote_links`). Daemon, webui e GUI.
+  - **Explorador de projetos e área de trabalho** (app 0.2.0): árvore com abas, seleção múltipla, menus, arrastar item
+    da Infra para dar acesso, área de trabalho em grade. **Só na GUI**; a webui continua no painel antigo (pendência no
+    `TODO.md`).
+  - **Correções desta rodada:** "Infra" é nome reservado (criar e renomear recusam; um projeto que já se chama Infra
+    continua editável) e o hospedeiro da Infra some das listas da GUI; "em uso" de um item da Infra conta só quem usa
+    de fato; diálogos do motor com o visual do Explorador, Esc cancela, clique direito não atravessa diálogo, "Cancelar"
+    traduzido (glacier-ui 0.189–0.190); o Explorador lembra a vista de cada pasta, as barras e a largura da árvore;
+    `glacier test` dá a cada teste um storage vazio (glacier-ui 0.191).
+- **Verificado:**
+  - Daemon: `cargo test` do workspace inteiro, clippy `-D warnings`, `cargo fmt --check`; teste novo do nome
+    reservado (inclui o "Infra" antigo sem `infra_host`, que precisa continuar editável). App: `cargo test`
+    (largura de linha e chaves pt-BR inclusas), clippy, fmt, `glacier test` em todas as pastas (715/0) e
+    `--layout --strict` (12/0). Shared: testes e clippy.
+  - **Teste de atualização com dados:** o binário da 0.1.104 (tirado do `.deb` da v0.1.142) subiu num daemon isolado
+    dentro do `podman unshare --rootless-netns`, com projeto, secret, serviço Redis com volume nomeado `/data`
+    (arquivo gravado dentro), domínio e job; parado; o binário novo subiu no mesmo `db_path`. Projeto, secret, job,
+    domínio (rota no `IngressRoutes`, ingress respondendo 301 para HTTPS) e volume intactos; redeploy chegou a Running
+    e o arquivo gravado pela 0.1.104 continuava lá.
+  - Servidores pelo MCP, só leitura: o Chiquitos tem um projeto "Infra" antigo sem `infra_host` (por isso a regra
+    deixa editar quem já tem o nome); o Itemize e o rustploy-dev têm o hospedeiro marcado.
+  - `cargo publish` do `rustploy` 0.1.105 e do `rustploy-gui` 0.2.0; CI sem tag verde (`rustployd 0.1.105-1`
+    amd64/arm64, `rustploy-gui 0.2.0-1`); release assinada com a chave da máquina 1 (shim só para `-S`, `--dry-run`
+    antes, shim apagado); `sha256sum -c` e `minisign -V` nos 4 pacotes pela URL pública; `releases/latest` →
+    v0.1.143; `install.sh` e `-- gui` num `debian:12` limpo (Podman) instalaram `rustployd 0.1.105-1` e
+    `rustploy-gui 0.2.0-1`; `install.ps1` no Linux até o SHA-256.
+- **Não verificado:** o app e o daemon **desta máquina** não foram atualizados: `ApplyUpdate` e `ApplyAppUpdate`
+  responderam `forbidden` (`allow_agent_apply` desligado; é trava do dono, não foi mexida). Windows. **Docs do site
+  não publicadas** nesta entrega, por pedido do dono (faltam as capturas do Explorador, da área de trabalho e da rede
+  de servidores).
+- **Atualizar com dados:** seguro. O formato só cresce (`remote_links` com `serde(default)` e
+  `skip_serializing_if`; `remotes.yml` é arquivo novo); nenhum nome de stack, rede, volume ou container muda; o teste
+  acima passou. **Voltar para a 0.1.104:** funciona, mas ela ignora `remote_links` e `remotes.yml`, e ao regravar o
+  YAML perde os vínculos remotos criados na 0.1.105.
