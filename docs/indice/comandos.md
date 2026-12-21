@@ -226,7 +226,7 @@ DeployQueueReorder — Reordena a fila para exatamente a ordem dada (ids de depl
 DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon: deploys/deploy_queue_pause | gui: domain/deploy_queue_api | web: app
 
 ## Rede de servidores
-RemoteServerList — Os servidores rustploy remotos cadastrados **neste daemon**, sem… | daemon: remote_network/remote_server::list | gui: domain/remote_network, types/protocol | web: app
+RemoteServerList — Os servidores rustploy remotos cadastrados **neste daemon**, sem… | daemon: remote_network/remote_server::list | gui: domain/remote_network, types/protocol | web: app, screens/network
 RemoteServerSave — Cadastra (sem `id`) ou atualiza (com `id`) um servidor remoto. | daemon: remote_network/remote_server::save | gui: domain/remote_network | web: screens/network
 RemoteServerDelete — Remove o cadastro. | daemon: remote_network/remote_server::delete | gui: domain/remote_network | web: screens/network
 RemoteServerTest — Conecta, confere o token, lê a versão e a chave pública de secrets do… | daemon: remote_network/remote_server::test | gui: domain/remote_network | web: screens/network
@@ -236,6 +236,8 @@ SecretSealedExport — Decifra um secret aqui e o sela **só** para `recipient_p
 SecretSealedSet — Recebe um envelope selado para a identidade deste daemon e o grava… | daemon: remote_network/secret_sealed::set | gui: — | web: —
 RemoteSecretCopy — Copia um secret de um servidor para outro **sem o valor passar por… | daemon: remote_network/remote_secret_copy | gui: handlers/network/remote_links | web: screens/network
 RemoteServiceSecretsCopy — Copia para o projeto `project_id` **daqui** todos os secrets que o… | daemon: remote_network/remote_secret_copy::service_secrets | gui: handlers/network/network | web: screens/network
+RemoteEnvImportPlan — Prévia do "Importar de outro servidor": as variáveis (com valor) e os… | daemon: remote_network/remote_secret_copy::env_import_plan | gui: types/protocol | web: screens/network
+RemoteEnvImport — Traz de `source` para `destination` as variáveis `variables` e os… | daemon: remote_network/remote_secret_copy::env_import | gui: — | web: screens/network
 RemoteLinkPlan — O que `RemoteLinkSet` gravaria no serviço local `service_id`… | daemon: remote_network/remote_link::plan | gui: handlers/network/remote_links, types/protocol | web: screens/network
 RemoteLinkSet — Grava (ou troca, pelo mesmo serviço remoto) um remote link no serviço… | daemon: remote_network/remote_link::set | gui: handlers/network/remote_links | web: screens/network
 RemoteLinkDelete — Tira o remote link para `remote_service_id` do serviço local. | daemon: remote_network/remote_link::delete | gui: handlers/network/remote_links | web: app
@@ -243,5 +245,5 @@ RemoteLinkDelete — Tira o remote link para `remote_service_id` do serviço loc
 ## Paridade
 
 - Só GUI (19): InfraAudit, StateGitStatus, JobList, JobListAll, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, IngressRoutes, EnvBackupList, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList, SecretsPublicKey
-- Só webui (26): EnvironmentList, EnvironmentDestroy, ServiceCreate, GetBuildLogs, ServiceConnectionInfo, MigrationRollback, MigrationDiscard, RegenerateWebhookToken, SetDaemonSettings, StateGitConfigure, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServicePortSuggestions, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, RecoveryKeyGenerate, ServiceWarm, ComposeInsertExternalVolume, ApplyUpdate, GitProviderDelete, GitRepoList, GitBranchList
+- Só webui (27): EnvironmentList, EnvironmentDestroy, ServiceCreate, GetBuildLogs, ServiceConnectionInfo, MigrationRollback, MigrationDiscard, RegenerateWebhookToken, SetDaemonSettings, StateGitConfigure, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServicePortSuggestions, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, RecoveryKeyGenerate, ServiceWarm, ComposeInsertExternalVolume, ApplyUpdate, GitProviderDelete, GitRepoList, GitBranchList, RemoteEnvImport
 - Nem GUI nem webui (14): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, IngressReconcile, EnvBackupRestore, SecretSealedExport, SecretSealedSet

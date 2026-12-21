@@ -483,6 +483,18 @@ fn short_error(e) -> String — O erro do reqwest sem a URL inteira (que não te
 const CONNECT_TIMEOUT, CALL_TIMEOUT
 impl std::fmt::Debug for RemoteClient
 
+### env_import.rs — "Importar de outro servidor" (`RemoteEnvImportPlan` / `RemoteEnvImport`): as variáveis e os secrets…
+struct Source { project_id, service_id, variables, secrets } — O que a origem tem: as variáveis e, por secret, de que escopo dela ele sai.
+fn remote_id(location) -> Result<String, RemoteError>
+fn check_destination(location) -> Result<(), RemoteError>
+fn secret_names(ctx, server, project_id, service_id) -> Result<BTreeSet<String>, RemoteError>
+fn read_source(ctx, location) -> Result<Source, RemoteError>
+fn read_destination(ctx, location) — As variáveis e os nomes de secret que o destino (daqui) já tem, no escopo exato dele.
+fn here(existing, var) -> RemoteEnvHere
+fn plan(ctx, source, destination) -> Result<RemoteEnvImportPlan, RemoteError>
+fn item(kind, name, outcome, error) -> RemoteEnvImportItem
+fn import(ctx, source, destination, variables, secrets, on_exists)
+
 ### links.rs — Remote links: os endereços que um serviço remoto oferece, a prévia do que o link entrega e as…
 fn server_host(server) -> String — O host do endereço do servidor (`rustploy-2.exemplo.com:9797` → `rustploy-2.exemplo.com`).
 fn endpoint_options(server, service) -> Vec<RemoteEndpoint> — Os endereços que o serviço remoto oferece, na ordem de preferência: domínio HTTPS, domínio HTTP (em…

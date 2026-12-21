@@ -640,6 +640,14 @@ function test_vista_por_pasta_sobrevive_a_reabrir() — - cada pasta guarda a su
 function test_pasta_nova_usa_a_ultima_vista() — - a pasta sem vista escolhida abre na última escolhida em qualquer pasta
 function test_barras_e_largura_sobrevivem_a_reabrir() — - barra de ferramentas, de status e largura da árvore voltam ao reabrir
 
+### infra_refresh.test.luau — A lista da Infra (InfraList) acompanha o snapshot: um item excluído some do projeto sem reconectar.
+local nova(com_servico_comum)
+local projetos(tela)
+function test_infra__hospedeiro_sem_a_marca_nao_e_listado() — - o "Infra" antigo, só com itens da Infra, sai das listas como o marcado
+function test_infra__infra_com_servico_comum_continua_a_vista() — - com um serviço comum dentro, o "Infra" antigo continua à vista
+function test_infra__item_excluido_some_sem_reconectar() — - o item excluído sai da lista da Infra no próximo snapshot, sem reconectar
+function test_infra__snapshot_igual_nao_busca_a_infra() — - snapshot igual não busca a Infra de novo
+
 ### jobs.test.luau — Ações dos jobs: Remover e Reconstruir pedem confirmação antes de mandar.
 local nova()
 local enviados(tela)
@@ -891,6 +899,14 @@ function test_urls__normalize_url_recusa_vazio_e_esquema_que_nao_e_http_s() — 
 function test_booleanos__is_true_aceita_boolean_e_texto() — - is_true aceita o boolean (checkbox/toggle) e o texto "true"; o resto é - falso
 function test_booleanos__is_false_nao_confunde_ausente_com_falso() — - is_false só é verdadeiro para o false explícito; ausente não é falso - (padrão ligado)
 function test_env_value_from_draft__plain_secret_e_variavel_que_ja_era_secret() — - o valor digitado na edição no lugar vira Plain ou Secret
+
+### remote_env_import.test.luau — As contas do "Importar de outro servidor" (domain/remote_env_import).
+local plano()
+function test_linhas__valor_em_texto_ou_secret() — - o valor aparece como texto ou como "secret: NOME"
+function test_marcar__variavel_leva_o_secret() — - marcar a variável que aponta para um secret marca o secret junto
+function test_substituir__so_quando_ha_conflito() — - só pede confirmação de substituir quando algo escolhido já existe
+function test_local__campos_vazios_nao_vao() — - a origem leva o servidor; o destino daqui e o projeto inteiro não levam
+function test_resumo__conta_falhas() — - o resumo conta as falhas e mostra a causa
 
 ### save_dotenv.test.luau — O botão ".env": pergunta onde salvar e grava o texto, sem abrir o editor.
 local save(answer, owner, dotenv)
@@ -1174,6 +1190,16 @@ function test_editar_carrega_a_linha_e_cancelar_esvazia()
 function test_salvar_a_edicao_envia_so_o_que_a_linha_tem()
 function test_mostrar_a_url_e_remover_confirma_antes()
 function test_trocar_de_projeto_limpa_o_que_foi_digitado()
+
+### remote_env_import.test.luau — O assistente "Importar de outro servidor" (remote_env_import.vm.luau): a prévia vem do…
+local nova()
+local ate_a_escolha()
+local ultimo(tela)
+function test_abrir_preenche_o_destino_e_lista_os_servidores()
+function test_a_previa_vira_linhas_desmarcadas()
+function test_importar_manda_so_o_marcado_e_mantem_por_padrao()
+function test_substituir_cancelado_nao_manda_nada()
+function test_substituir_confirmado_manda_Replace()
 
 ### runtime.test.luau — O formulário de execução da aba Avançado (views/service/runtime.vm.luau): réplicas, comando…
 local tela_runtime()

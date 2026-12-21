@@ -208,6 +208,7 @@ fn list(state, server_service_id) -> RpResponse
 fn create(state, req) -> RpResponse
 fn valid_env_name(name) -> bool
 fn update(state, req) -> RpResponse — Edita sem apagar dados: limites no servidor (só se mudaram), depois a env var (a nova recebe a URL…
+fn stopped_message(server, resource) -> String — Por que não dá para excluir o recurso agora, e as duas saídas.
 fn delete(state, id) -> RpResponse
 fn list_all(state) -> RpResponse
 
@@ -457,7 +458,7 @@ fn dispatch(state, cmd) -> RpResponse
 fn daemon(token) -> (AppState, u16)
 fn access_key(port, token) -> String
 fn call(state, command) -> Response
-testes: cadastra_le_e_copia_a_chave_entre_dois_daemons_sem_revelar, exportar_para_ca_leva_os_secrets_do_servico_remoto
+testes: cadastra_le_e_copia_a_chave_entre_dois_daemons_sem_revelar, exportar_para_ca_leva_os_secrets_do_servico_remoto, importa_variaveis_e_secrets_de_projeto_e_de_servico
 
 ### mod.rs — Handlers da rede de servidores (`RemoteServer*`, `RemoteRpc`, `RemoteSecretCopy`, `RemoteLink*` e…
 fn dispatch(state, cmd) -> RpResponse
@@ -475,6 +476,8 @@ fn handle(state, remote_server_id, command) -> Response
 ### remote_secret_copy.rs — `Command::RemoteSecretCopy`: o único comando de alto nível que a GUI, a webui e o agente usam para…
 fn handle(state, source, destination, name, destination_name, generate_if_missing, kind, on_exists) -> Response
 fn service_secrets(state, remote_server_id, remote_service_id, project_id, on_exists) -> Response — `Command::RemoteServiceSecretsCopy`: o "Exportar para cá" leva os secrets do serviço remoto.
+fn env_import_plan(state, source, destination) -> Response — `Command::RemoteEnvImportPlan`: a prévia do "Importar de outro servidor".
+fn env_import(state, source, destination, variables, secrets, on_exists) -> Response — `Command::RemoteEnvImport`: traz as variáveis e os secrets escolhidos.
 
 ### remote_server.rs — `RemoteServerList`, `RemoteServerSave`, `RemoteServerDelete` e `RemoteServerTest`.
 fn list(state) -> Response

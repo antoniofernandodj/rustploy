@@ -268,6 +268,24 @@ motor: window.close
 local trim(text)
 comandos: submit, copy_login
 
+## rustploy-gui/views/components/remote_env_import/
+
+### remote_env_import.component.gv — "Importar de outro servidor": variáveis e secrets de um projeto ou serviço de um servidor da Rede…
+<component>
+props: scope, project_id, service_id
+handlers: back, choose_all, choose_none, close_wizard, import, load_plan, open_wizard, pick_destination_project, pick_server, pick_source_project, toggle_secret, toggle_variable
+
+### remote_env_import.vm.luau — o assistente "Importar de outro servidor" (docs/plano-importar-env-e-secrets-entre-servidores.md).
+local whole_option()
+local service_or_nil(id)
+local local_projects() — Projeto e serviços daqui, do snapshot (o hospedeiro da Infra já não vem).
+local local_services(project_id)
+local project_of_service(service_id)
+local reset(vm)
+local load_servers(vm)
+local refresh_screens(vm) — A tela de onde o assistente foi aberto volta a ler o que mudou.
+comandos: open_wizard, close_wizard, pick_server, pick_source_project, pick_destination_project, load_plan, toggle_variable, toggle_secret, choose_all, choose_none, back, import
+
 ## rustploy-gui/views/components/running_card/
 
 ### running_card.component.gv — Card de serviço do painel "Em execução": o resumo especializado por tipo (branch para Git, motor…
@@ -1389,8 +1407,8 @@ comandos: shared_database_edit_cancel, save
 ### environment.component.gv — Environment
 <component>
 props: spec
-imports: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
-usa: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, SecretName
+imports: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, RemoteEnvImport, SecretName
+usa: AddEnvForm, AddSecretForm, DotenvEditor, EnvRow, RemoteEnvImport, SecretName
 handlers: env_delete, env_export, env_reorder, env_text_toggle, env_to_project, env_to_secret, save_dotenv, secret_copy, service_secret_delete, service_secret_hide, service_secret_reveal, service_secret_to_env, service_secret_to_project
 
 ### environment.vm.luau — os botões da tela; a lógica está nos handlers.
@@ -1845,8 +1863,8 @@ comandos: show, copy_url, edit, cancel_edit, save_edit, use, delete
 
 ### project_env.component.gv — Aba Variáveis do projeto.
 <component>
-imports: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker
-usa: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker
+imports: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker, RemoteEnvImport
+usa: AddEnvForm, DotenvEditor, EnvRow, MoveTargetPicker, RemoteEnvImport
 handlers: project_env_delete, project_env_export, project_env_reorder, project_env_text_toggle, project_env_to_secret, project_env_to_service, project_secret_to_env, save_dotenv
 
 ### project_env.vm.luau — os botões da tela; a lógica está nos handlers.
@@ -1864,8 +1882,8 @@ comandos: project_env_delete, project_env_reorder, project_env_text_toggle, save
 
 ### project_secrets.component.gv — Aba Secrets do projeto; a condição de carregamento vai na chamada.
 <component>
-imports: AddSecretForm, MoveTargetPicker, SecretName
-usa: AddSecretForm, MoveTargetPicker, SecretName
+imports: AddSecretForm, MoveTargetPicker, RemoteEnvImport, SecretName
+usa: AddSecretForm, MoveTargetPicker, RemoteEnvImport, SecretName
 handlers: project_secret_to_env, project_secret_to_service, secret_copy, secret_delete, secret_hide, secret_reveal
 
 ### project_secrets.vm.luau — os botões da tela; a lógica está nos handlers.
