@@ -2665,3 +2665,30 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   `skip_serializing_if`; `remotes.yml` é arquivo novo); nenhum nome de stack, rede, volume ou container muda; o teste
   acima passou. **Voltar para a 0.1.104:** funciona, mas ela ignora `remote_links` e `remotes.yml`, e ao regravar o
   YAML perde os vínculos remotos criados na 0.1.105.
+
+## v0.1.144 (2026-12-21): "em uso" da Infra pelo valor, não pelo nome; Propriedades mais largo (daemon 0.1.106, app 0.2.1)
+
+- **Entrou:**
+  - **Daemon:** no Chiquitos, um banco de teste num item da Infra (`teswteeeee`, variável `DATABASE_URL`) não podia
+    ser excluído: a env do projeto Chiquitos já tinha `DATABASE_URL` (secret do próprio banco dele), e o nome igual
+    bastava para contar os 8 serviços como usuários do item. Agora a variável de um recurso só prende o item se o
+    valor apontar para ele: texto que cita o endereço do item, ou secret que, decifrado, o cita. Secret que não dá
+    para decifrar continua prendendo (o lado seguro). Vale para excluir o item, excluir o banco dele e tirar o acesso
+    de um projeto.
+  - **App:** o diálogo de Propriedades do Explorador acompanha a janela (até 1100 × 820, centralizado) em vez de 780
+    fixos; a lista de secrets da aba Variáveis ficava curta demais para ler o nome.
+- **Verificado:**
+  - Daemon: `cargo test` do workspace, clippy `-D warnings`, fmt; teste novo
+    `variavel_com_o_mesmo_nome_so_prende_se_apontar_para_o_item` (texto e secret apontando para outro banco não
+    prendem; apontando para o item, prendem; secret sem como decifrar prende). O caso do Chiquitos foi conferido pelo
+    MCP, só leitura: o secret `DATABASE_URL` do projeto é o antigo, nada foi sobrescrito pelo recurso.
+  - App: `cargo test`, clippy, fmt, `glacier test` em todas as pastas e `--layout --strict`, `check-gui`. Na bancada
+    (daemon isolado + Xvfb no netns rootless), capturas do diálogo centralizado e da lista aberta com um secret de 52
+    caracteres lido por inteiro.
+  - Publish: ver a lista do v0.1.143 (mesmo roteiro): `cargo publish`, CI sem tag, release assinada com o shim,
+    `sha256sum -c` e `minisign -V` pela URL pública, `install.sh` e `-- gui` num `debian:12` (Podman), `install.ps1`
+    até o SHA-256.
+- **Não verificado:** a atualização do app e do daemon desta máquina por comando (o daemon local recusa:
+  `allow_agent_apply` desligado); Windows. Docs do site seguem pendentes (capturas do dono).
+- **Atualizar com dados:** seguro. Nada no formato, nos nomes ou no proxy muda; o teste de atualização com dados não
+  se aplica (a mudança só deixa de recusar uma exclusão). Voltar para a 0.1.105 é seguro (volta só o falso positivo).
