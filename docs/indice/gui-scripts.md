@@ -11,10 +11,10 @@ function on_back() — Ganchos que o motor chama pelo nome global (não por coma
 function on_broadcast(event, payload) — Mensagens das outras janelas (glacier `broadcast`).
 
 ### ctx.d.luau — GERADO POR `glacier check --tipos` — não edite à mão: a próxima geração apaga.
-types: ComponentsAcceptLinksToggleVm, ComponentsAddEnvFormVm, ComponentsAddSecretFormVm, ComponentsDotenvEditorVm, ComponentsEnvRowVm, ComponentsExportActionsVm, ComponentsFilterFlagVm, ComponentsInfraMovePickerVm, ComponentsJobCardVm, ComponentsJobDescriptionVm, ComponentsJobEnvPanelVm, ComponentsJobFormVm, ComponentsListFilterVm, ComponentsManualCommandVm, ComponentsMoveTargetPickerVm, ComponentsNewJobEnvAddVm, ComponentsNewJobEnvRowVm, ComponentsProjectDescriptionVm, ComponentsPruneBarVm, ComponentsRegistryTokenStepsVm, ComponentsRunningCardVm, ComponentsSecretNameVm, ComponentsServiceCardVm, ComponentsServiceDescriptionVm, ComponentsTableLinkVm, ComponentsTemplateSearchVm, ComponentsWarmToggleVm, ComponentsWebhookUrlVm, HomeAdoptVolumeVm, HomeDeployEngineExecutandoVm, HomeDeployEngineFilaVm, HomeDeployEngineHistoricoVm, HomeDeployEngineVm, HomeDesktopStartMenuVm, HomeDesktopVm, HomeDesktopWidgetsVm, HomeInfraVm, HomeIngressVm, HomeMonitoringVm, HomeRouteEditorVm, HomeRouteRuleVm, HomeRunningVm, HomeRuntimeContainersVm, HomeRuntimeImagesVm, HomeRuntimeNetworksVm, HomeRuntimeRegistryVm, HomeRuntimeRetentionFormVm, HomeRuntimeVm, HomeRuntimeVolumesVm, HomeSchedulesVm, HomeSettingsBackupsVm, HomeSettingsGitVm, HomeSettingsGitsyncFormVm, HomeSettingsGitsyncVm, HomeSettingsLanguageVm, HomeSettingsMaintenanceVm, HomeSettingsRecoverFormVm, HomeSettingsRecoverVm, HomeSettingsRecoveryFileFormVm, HomeSettingsRecoverykeyVm, HomeSettingsUpdatesVm, HomeSettingsVm, HomeSettingsWebFormVm, HomeSettingsWebVm, HomeVolumesVm, LogWindowLogBodyVm, LoginVm, MainWindowBodyVm, MiniAppWindowVm, NewJobWindowNewJobWizardVm, NewServiceAppFormVm, NewServiceDatabaseFormVm, NewServiceImportFormVm, NewServiceTemplateFormVm, NewServiceTemplateVarVm, NewServiceVm, ServiceAccessVm, ServiceAdvancedVm, ServiceBackupPolicyVm, ServiceConnectionVm, ServiceDadosVm, ServiceDatabasesVm, ServiceDeploymentsVm, ServiceDomainsVm, ServiceEditSharedDatabaseVm, ServiceEnvironmentVm, ServiceExportDataVm, ServiceExportWindowExportBodyVm, ServiceGeneralVm, ServiceHealthcheckVm, ServiceInfraGrantVm, ServiceJobsVm, ServiceLinksVm, ServiceLogsVm, ServiceMigrarVm, ServiceNewSharedDatabaseVm, ServicePickAndAddVm, ServiceRuntimeVm, ServiceVm, ServiceVolumeAttachVm, ShellDeploymentsVm, ShellDestroyEnvironmentVm, ShellEnvironmentCompareVm, ShellExplorerExplorerJobVm, ShellExplorerExplorerPropertiesVm, ShellExplorerVm, ShellProjectDatabasesVm, ShellProjectEnvVm, ShellProjectSecretsVm
+types: ComponentsAcceptLinksToggleVm, ComponentsAddEnvFormVm, ComponentsAddSecretFormVm, ComponentsDotenvEditorVm, ComponentsEnvRowVm, ComponentsExportActionsVm, ComponentsFilterFlagVm, ComponentsInfraMovePickerVm, ComponentsJobCardVm, ComponentsJobDescriptionVm, ComponentsJobEnvPanelVm, ComponentsJobFormVm, ComponentsListFilterVm, ComponentsManualCommandVm, ComponentsMoveTargetPickerVm, ComponentsNewJobEnvAddVm, ComponentsNewJobEnvRowVm, ComponentsProjectDescriptionVm, ComponentsPruneBarVm, ComponentsRegistryTokenStepsVm, ComponentsRunningCardVm, ComponentsSecretNameVm, ComponentsServiceCardVm, ComponentsServiceDescriptionVm, ComponentsTableLinkVm, ComponentsTemplateSearchVm, ComponentsWarmToggleVm, ComponentsWebhookUrlVm, HomeAdoptVolumeVm, HomeDeployEngineExecutandoVm, HomeDeployEngineFilaVm, HomeDeployEngineHistoricoVm, HomeDeployEngineVm, HomeDesktopStartMenuVm, HomeDesktopVm, HomeDesktopWidgetsVm, HomeInfraVm, HomeIngressVm, HomeMonitoringVm, HomeRouteEditorVm, HomeRouteRuleVm, HomeRunningVm, HomeRuntimeContainersVm, HomeRuntimeImagesVm, HomeRuntimeNetworksVm, HomeRuntimeRegistryVm, HomeRuntimeRetentionFormVm, HomeRuntimeVm, HomeRuntimeVolumesVm, HomeSchedulesVm, HomeSettingsBackupsVm, HomeSettingsGitVm, HomeSettingsGitsyncFormVm, HomeSettingsGitsyncVm, HomeSettingsLanguageVm, HomeSettingsMaintenanceVm, HomeSettingsRecoverFormVm, HomeSettingsRecoverVm, HomeSettingsRecoveryFileFormVm, HomeSettingsRecoverykeyVm, HomeSettingsServersVm, HomeSettingsUpdatesVm, HomeSettingsVm, HomeSettingsWebFormVm, HomeSettingsWebVm, HomeVolumesVm, LogWindowLogBodyVm, LoginVm, MainWindowBodyVm, MiniAppWindowVm, NewJobWindowNewJobWizardVm, NewServiceAppFormVm, NewServiceDatabaseFormVm, NewServiceImportFormVm, NewServiceTemplateFormVm, NewServiceTemplateVarVm, NewServiceVm, ServiceAccessVm, ServiceAdvancedVm, ServiceBackupPolicyVm, ServiceConnectionVm, ServiceDadosVm, ServiceDatabasesVm, ServiceDeploymentsVm, ServiceDomainsVm, ServiceEditSharedDatabaseVm, ServiceEnvironmentVm, ServiceExportDataVm, ServiceExportWindowExportBodyVm, ServiceGeneralVm, ServiceHealthcheckVm, ServiceInfraGrantVm, ServiceJobsVm, ServiceLinksVm, ServiceLogsVm, ServiceMigrarVm, ServiceNewSharedDatabaseVm, ServicePickAndAddVm, ServiceRemoteLinksVm, ServiceRuntimeVm, ServiceVm, ServiceVolumeAttachVm, ShellDeploymentsVm, ShellDestroyEnvironmentVm, ShellEnvironmentCompareVm, ShellExplorerExplorerGrantVm, ShellExplorerExplorerJobVm, ShellExplorerExplorerPropertiesVm, ShellExplorerExplorerRemoteServiceVm, ShellExplorerVm, ShellProjectDatabasesVm, ShellProjectEnvVm, ShellProjectSecretsVm
 
-### glacier.d.luau — Definições dos globais que o motor glacier-ui injeta no interpretador Luau em runtime (não existem…
-types: FetchResult, StreamHandle, Viewport, FetchProgress, AbortController, HttpResponse, HttpRequest, HttpError, HttpOptions, HttpRequestSpec, HttpClient, Timer, ZipEntry, StreamOptions, DateDelta, AppUpdateInfo, AppUpdatePlan, Store
+### glacier.d.luau — Tipos dos globais que o motor glacier-ui injeta em runtime.
+types: FetchResult, StreamHandle, StreamOptions, Viewport, Breakpoint, Media, FetchProgress, AbortController, HttpResponse, HttpRequest, HttpError, HttpOptions, HttpRequestSpec, HttpClient, ConsoleConfig, ZipEntry, FileFilter, FileDialogOptions, Timer, DateParts, DateDelta, ViewModel, ViewModelDecl, Store, TestComponent, TestViewModel, RenderNode, RenderQuery, AppUpdateInfo, AppUpdatePlan
 
 ## rustploy-gui/views/scripts/domain/
 
@@ -98,6 +98,10 @@ types: Form
 ### migration.luau — iniciar a migração de um banco para um servidor compartilhado.
 function M.complete(database, destination)
 
+### project_name.luau — o nome de um projeto: "Infra" é do sistema (a seção e o projeto que a hospeda), em qualquer caixa e…
+function M.is_reserved(name)
+function M.problem(name) — - O que impede o nome; nil quando serve (vazio fica a cargo de quem chama).
+
 ### recovery_kit.luau — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
 function M.crc32(bytes) — - CRC-32 (IEEE), bit a bit — o mesmo do daemon.
 local u16_at(bytes, at) — - `u16` little-endian que começa no byte `at` (1-based); `nil` se faltar.
@@ -108,6 +112,21 @@ types: Kit
 ### registry_api.luau — a conversa com a API do registry embutido: devolve (resposta, nil) ou (nil, erro), sem store, toast…
 function M.gc(api)
 function M.token_list(api)
+
+### remote_network.luau — o Model da rede entre servidores (docs/plano-rede-entre-servidores.md): os servidores rustploy…
+function M.is_fetched()
+function M.servers()
+function M.contents()
+function M.server(id)
+function M.call(command) — - Um Command qualquer no daemon local; `(resposta, nil)` ou `(nil, erro)`.
+function M.refresh_servers() — - Busca a lista de servidores (Command::RemoteServerList).
+local replace_server(server)
+function M.test(id) — - Testa de novo a conexão e grava o estado (Command::RemoteServerTest).
+function M.delete(id)
+function M.load(server_id) — - Os projetos e serviços do servidor remoto: um ProjectList e um - ServiceList por projeto, pelo…
+function M.is_loaded(server_id)
+function M.reset() — Para os testes: começa do zero.
+types: Contents
 
 ### routes_store.luau — o Model das rotas próprias (tela Ingress): as rotas do último RouteList, as linhas de caminho do…
 local trim(text)
@@ -167,6 +186,12 @@ function M.remove_tcp_port(spec, host_port)
 
 ### service_volume.luau — montar um volume num serviço: valida o que se digitou e fala com a API.
 
+### shared_access.luau — dar a um projeto acesso a um item da Infra: o que ele já tem lá, se o nome do recurso serve e o…
+function M.has_access(item, project_id) — - Se o projeto já alcança a instância.
+function M.suggested_name(resource_kind, project_name) — - Um nome válido tirado do nome do projeto: `Loja Nova` vira `loja_nova` (ou - `loja-nova` num…
+function M.name_problem(resource_kind, name) — - Por que o nome não serve (nil = serve).
+types: Form
+
 ## rustploy-gui/views/scripts/infra/
 
 ### download.luau — salvar um arquivo "para baixar" (chave de recuperação, token do registry): vai direto para a pasta…
@@ -222,6 +247,21 @@ function M.fold(text) — - O texto em minúsculas e sem acentos.
 function M.rank(name, folded_term) — - 1 se `name` começa com o termo, 2 se só o contém, nil se não o tem.
 function M.find(list, term) — - Os nós de `list` (e de dentro deles) cujo nome casa com `term`.
 
+### explorer_selection.luau — as regras da seleção do Explorador: o que um clique (com Ctrl ou Shift) escolhe, que grupo os itens…
+local position_of(list, wanted)
+local set_of(list)
+function M.group(items)
+local all_services(items) — - Se a ação é dos serviços: os de um projeto e os da Infra, juntos ou não.
+local is_job(item)
+local is_copyable(item)
+local is_pinnable(item)
+local only_jobs(items)
+function M.actions(items) — - As ações que valem para o grupo inteiro, na ordem do menu.
+function M.is_group_action(action) — - Se `action` é uma das ações de grupo.
+function M.blocked_reason(action, items) — - Por que a ação não vale para estes itens (nil = vale): nada escolhido, um - grupo misto demais ou…
+function M.main_action(items) — - A ação do botão azul da barra para o grupo: "" quando nenhuma vale.
+types: Item, Group, Action, Gesture, Block
+
 ### explorer_tree.luau — a árvore do Explorador (docs/plano-explorador.md): projetos como pastas, serviços e jobs como…
 local safe(id) — O caminho usa "/" entre os ids, e o conjunto de abertos separa caminhos por vírgula, ponto e…
 local lower(text)
@@ -235,6 +275,9 @@ local service_detail(spec)
 local fill_service(child, record)
 local fill_job(child, summary)
 local infra_projects(item) — Os projetos com quem cada item da Infra divide acesso: os da lista de acesso e os donos de um…
+local link_detail(resources) — O que o atalho diz na pasta: os recursos do projeto, senão de onde ele vem.
+function M.remote_status(server)
+local network_root(network) — A pasta Rede: um servidor remoto por subpasta e, depois de aberto, os projetos e serviços dele.
 function M.build(input) — - Monta a árvore.
 function M.folder_of(index, path) — - A pasta que a lista da direita mostra para o nó escolhido: ele mesmo se é - pasta, senão a pasta…
 function M.tone(item) — O tom do estado, que pinta o ponto e o selo: um dos modificadores…
@@ -251,7 +294,7 @@ function M.resolve(roots, address) — - O caminho de um endereço digitado, sem
 function M.find(index, kind, ref) — - O nó de um objeto do daemon (`kind` + `ref`), onde quer que esteja.
 function M.icon(item) — - O ícone monocromático de um nó (as abas e a barra de endereço).
 function M.ancestors(path) — - Os caminhos de todos os ancestrais de um nó, para abrir a árvore até ele.
-types: Kind, Node, Index, Input, TreeRow, FolderRow
+types: Kind, Node, Index, RemoteContents, NetworkInput, Input, TreeRow, FolderRow
 
 ### format.luau — fachada: reexporta os builders de views/scripts/fmt_*.luau sob um único módulo, para os handlers…
 
@@ -261,6 +304,14 @@ function M.git_providers(providers)
 function M.git_repos(repositories)
 function M.git_branches(branches)
 types: GitRepoRow, GitBranchRow
+
+### grid_layout.luau — onde cada item fica numa grade de células (a pasta do Explorador e a área de trabalho).
+local fit(block, columns) — A largura que um item ocupa de fato: um maior que a grade fica com ela inteira.
+local valid(cell) — Uma célula gravada à mão ou por uma versão antiga pode não ser célula.
+local next_cell(at, block, columns)
+local is_free(block, at, placed)
+function M.read(saved, legacy_columns) — - As posições que se leem do `storage`: só as células válidas.
+types: Block, Cell, Positions, Move
 
 ### infra_view.luau — o que a tela Infra lê dos stores, derivado do Model (domain/infra_store): cartões por categoria…
 local projects()
@@ -289,6 +340,13 @@ types: RegistryTagRow
 
 ### registry_view.luau — a lista de tokens do registry no store `registry` (`registry_tokens`, `registry_tokens_count`).
 function M.refresh_tokens()
+
+### remote_network.luau — os textos da rede entre servidores (docs/plano-rede-entre-servidores.md): a linha de um servidor na…
+function M.server_row(server)
+function M.endpoint_label(endpoint) — - `https://api.exemplo.com` ou `http://10.0.0.5:8080`: a porta padrão do - esquema não aparece.
+function M.endpoint_kind_label(endpoint) — - O tipo do endereço, para a escolha no formulário.
+function M.env_names(link) — - O nome de cada variável que o remote link entrega: o prefixo e o sufixo, - ou o nome trocado em…
+types: ServerRow, LinkRow
 
 ### running.luau — painel "Em execução".
 local in_rows(services) — Agrupa os cards em linhas de COLUMNS; a última é completada com espaçadores (`filler = true`) para…
@@ -419,7 +477,7 @@ function M.hour_minute_split(hour_minute_text) — "HH:MM" -> hour, minute (núm
 ## rustploy-gui/views/scripts/types/
 
 ### protocol.luau — GERADO pelo daemon (src/protocol/luau_types.rs) a partir do esquema de `Command`, `Response` e…
-types: ActiveDeployInfo, ArchiveSource, BackupDestination, BackupDestinationView, BackupEntry, BackupPolicy, BackupRun, BuildLogLine, Command, ComposeSource, ContainerMetricsPoint, DaemonStatus, DashboardCheck, DashboardProject, DashboardService, DataPart, DeployBatchItem, DeployBatchStatus, DeployEngineSummary, DeployState, Deployment, DeploymentSummary, DomainRoute, EnvComment, EnvVar, EnvVarValue, EnvironmentComparison, EnvironmentOf, EnvironmentServicePair, EnvironmentSummary, Event, GitAccount, GitAuthMode, GitBranch, GitProvider, GitProviderKind, GitRepo, GitSource, Healthcheck, HealthcheckKind, ImportWarning, InfraAdoptPlan, InfraCategory, InfraDeliveredEnv, InfraFile, InfraItem, InfraResource, InfraResourceKind, IngressDomainRoute, IngressPortRoute, IngressSnapshot, Job, JobGitSource, JobRun, JobSummary, JobWarmStatus, LinkResource, LogEntry, LogExecution, LogHistoryEntry, LogStream, ManagedContainer, ManagedDatabase, ManagedDatabaseCreateReq, ManagedDatabaseUpdateReq, Migration, MigrationStartReq, MigrationStep, PathRule, PlaintextFinding, PlanVar, PortSuggestion, Project, ProjectEnvChoice, ProjectEnvState, ProjectEnvStatus, QueueItemKind, RecoverService, Recurrence, RegistryRepoInfo, RegistryRetentionConfig, RegistryStatusInfo, RegistryTagInfo, RegistryTokenInfo, Release, ReleaseChange, ReleaseDiff, ReleaseImageStatus, ResourceLimits, Response, Route, RouteAction, RouteBasicAuth, RuntimeCleanupConfig, RuntimeCleanupLastRun, RuntimeCleanupResourceResult, RuntimeContainerInfo, RuntimeImageInfo, RuntimeNetworkInfo, RuntimeVolumeInfo, SecretKind, SecretMoveOp, SecretOnExists, ServerRecoverInfo, Service, ServiceBackups, ServiceDataPlan, ServiceExportPlan, ServiceImportReport, ServiceImportReq, ServiceLink, ServiceSource, ServiceSpec, ServiceStatus, ServiceWarmStatus, SharedAccess, SharedServerConfig, StateGitCommit, StateGitRejected, StateGitRemoved, StateGitResolveChoice, StateGitStatus, StateTransition, SystemMetricsPoint, TcpPortRoute, UpdateInfo, UpdateProgress, UpdateStage, VolumeInfo, VolumeMount, VolumeMountUse, WarmAfterCleanupTarget, WarmAfterCleanupTargets, WarmTargetKind, WizardCreateReq, ResponseFields
+types: ActiveDeployInfo, ArchiveSource, BackupDestination, BackupDestinationView, BackupEntry, BackupPolicy, BackupRun, BuildLogLine, Command, ComposeSource, ContainerMetricsPoint, DaemonStatus, DashboardCheck, DashboardProject, DashboardService, DataPart, DeployBatchItem, DeployBatchStatus, DeployEngineSummary, DeployState, Deployment, DeploymentSummary, DomainRoute, EnvComment, EnvVar, EnvVarValue, EnvironmentComparison, EnvironmentOf, EnvironmentServicePair, EnvironmentSummary, Event, GitAccount, GitAuthMode, GitBranch, GitProvider, GitProviderKind, GitRepo, GitSource, Healthcheck, HealthcheckKind, ImportWarning, InfraAdoptPlan, InfraCategory, InfraDeliveredEnv, InfraFile, InfraItem, InfraResource, InfraResourceKind, IngressDomainRoute, IngressPortRoute, IngressSnapshot, Job, JobGitSource, JobRun, JobSummary, JobWarmStatus, LinkResource, LogEntry, LogExecution, LogHistoryEntry, LogStream, ManagedContainer, ManagedDatabase, ManagedDatabaseCreateReq, ManagedDatabaseUpdateReq, Migration, MigrationStartReq, MigrationStep, PathRule, PlaintextFinding, PlanVar, PortSuggestion, Project, ProjectEnvChoice, ProjectEnvState, ProjectEnvStatus, QueueItemKind, RecoverService, Recurrence, RegistryRepoInfo, RegistryRetentionConfig, RegistryStatusInfo, RegistryTagInfo, RegistryTokenInfo, Release, ReleaseChange, ReleaseDiff, ReleaseImageStatus, RemoteEndpoint, RemoteEndpointKind, RemoteLink, RemoteLinkEnvPreview, RemoteLinkPlan, RemoteSecretCopyResult, RemoteSecretLocation, RemoteServer, RemoteServerScheme, RemoteServerStatus, RemoteServiceSecretCopy, ResourceLimits, Response, Route, RouteAction, RouteBasicAuth, RuntimeCleanupConfig, RuntimeCleanupLastRun, RuntimeCleanupResourceResult, RuntimeContainerInfo, RuntimeImageInfo, RuntimeNetworkInfo, RuntimeVolumeInfo, SecretKind, SecretMoveOp, SecretOnExists, ServerRecoverInfo, Service, ServiceBackups, ServiceDataPlan, ServiceExportPlan, ServiceImportReport, ServiceImportReq, ServiceLink, ServiceSource, ServiceSpec, ServiceStatus, ServiceWarmStatus, SharedAccess, SharedServerConfig, StateGitCommit, StateGitRejected, StateGitRemoved, StateGitResolveChoice, StateGitStatus, StateTransition, SystemMetricsPoint, TcpPortRoute, UpdateInfo, UpdateProgress, UpdateStage, VolumeInfo, VolumeMount, VolumeMountUse, WarmAfterCleanupTarget, WarmAfterCleanupTargets, WarmTargetKind, WizardCreateReq, ResponseFields
 
 ### snapshot.luau — o snapshot do painel (`Command::Snapshot` e o SSE), com os tipos gerados do daemon…
 types: SnapshotProject, SnapshotServiceRecord, SnapshotService, Snapshot

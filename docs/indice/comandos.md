@@ -10,7 +10,7 @@
 ProjectCreate | daemon: projects/project_create | gui: handlers/projects/projects | web: app
 ProjectDelete | daemon: projects/project_delete | gui: handlers/projects/projects | web: app
 ProjectUpdate | daemon: projects/project_update | gui: handlers/projects/projects, handlers/shell/explorer_edit | web: app, screens/project_detail
-ProjectList | daemon: projects/project_list | gui: handlers/projects/projects, handlers/services/detail/shared_database, handlers/services/wizard, types/protocol | web: screens/service_detail
+ProjectList | daemon: projects/project_list | gui: domain/remote_network, handlers/projects/projects, handlers/services/detail/shared_database, handlers/services/wizard, types/protocol | web: screens/network, screens/service_detail
 ProjectServicesReorder — Define a ordem de exibição dos serviços do projeto: `service_ids` na… | daemon: projects/project_services_reorder | gui: handlers/shell/explorer | web: app
 EnvironmentCreate — Cria um **ambiente** (homologação, preview…) a partir do projeto… | daemon: projects/environments::create | gui: handlers/projects/environments | web: screens/project_detail
 EnvironmentList — Os ambientes do projeto de origem `project_id`. | daemon: projects/environments::list | gui: — | web: screens/project_detail
@@ -23,17 +23,17 @@ ProjectEnvSet | daemon: projects/project_env_set | gui: handlers/projects/projec
 ServiceCreate | daemon: features/services/create | gui: — | web: app
 ServiceUpdate | daemon: features/services/update | gui: domain/service_spec, handlers/services/detail/links | web: app, screens/service_detail
 ServiceDescriptionSet — Grava só a **descrição** do serviço (texto livre: para que serve, o… | daemon: features/services/description/set | gui: handlers/services/service_description | web: screens/service_detail
-ServiceDelete — Apaga o serviço. | daemon: services/crate::store::services::get | gui: handlers/projects/projects | web: app
+ServiceDelete — Apaga o serviço. | daemon: services/crate::store::services::get | gui: handlers/projects/projects, handlers/shell/explorer_group | web: app
 ServiceVolumeAttach — Monta um volume num serviço Application: `host_path` é o nome de um… | daemon: features/services/volumes/attach | gui: domain/service_volume | web: screens/service_detail, screens/volumes
 ServiceVolumeDetach — Tira a montagem em `container_path` (os dados ficam no servidor). | daemon: features/services/volumes/detach | gui: handlers/services/detail/mounted_volumes | web: screens/service_detail
-ServiceList | daemon: services/service_list | gui: — | web: —
-ServiceGet | daemon: services/service_get | gui: domain/service_spec, handlers/services/detail/detail, handlers/services/detail/links | web: app, screens/service_detail
+ServiceList | daemon: services/service_list | gui: domain/remote_network | web: screens/network
+ServiceGet | daemon: services/service_get | gui: domain/service_spec, handlers/services/detail/detail, handlers/services/detail/links | web: app, screens/network, screens/service_detail
 
 ## Deployments
-DeployStart | daemon: features/deploy/start | gui: handlers/services/detail/lifecycle, handlers/services/wizard | web: app
-DeployWithDependencies — Faz o deploy de um serviço **e da árvore de dependências dele**… | daemon: features/deploy/tree/deploy_with_dependencies | gui: handlers/services/detail/lifecycle | web: app
+DeployStart | daemon: features/deploy/start | gui: handlers/network/network, handlers/services/detail/lifecycle, handlers/services/wizard | web: app, screens/network
+DeployWithDependencies — Faz o deploy de um serviço **e da árvore de dependências dele**… | daemon: features/deploy/tree/deploy_with_dependencies | gui: handlers/services/detail/lifecycle, handlers/shell/explorer_group | web: app
 ProjectDeploy — Faz o deploy de **todos os serviços do projeto**, cada um com as suas… | daemon: features/deploy/tree/project_deploy | gui: handlers/projects/projects | web: app
-DeployWithDependenciesPlan — **Só mostra** o plano de `DeployWithDependencies`, sem enfileirar… | daemon: features/deploy/tree/plan_for_service | gui: handlers/services/detail/lifecycle | web: app
+DeployWithDependenciesPlan — **Só mostra** o plano de `DeployWithDependencies`, sem enfileirar… | daemon: features/deploy/tree/plan_for_service | gui: handlers/services/detail/lifecycle, handlers/shell/explorer_group | web: app
 ProjectDeployPlan — Como `DeployWithDependenciesPlan`, para o `ProjectDeploy` (o projeto… | daemon: features/deploy/tree/plan_for_project | gui: handlers/projects/projects | web: app
 DeployAbort | daemon: deploys/deploy_abort | gui: domain/deploy_queue_api | web: app
 DeployRollback — Legado: só **consulta** o deploy Live anterior (não redeploya). | daemon: deploys/deploy_rollback | gui: — | web: —
@@ -44,8 +44,8 @@ DeployHistory | daemon: deploys/deploy_history | gui: handlers/services/detail/d
 DeployDelete | daemon: deploys/deploy_delete | gui: handlers/shell/stream | web: app
 
 ## Service lifecycle
-ServiceStop | daemon: features/deploy/stop | gui: handlers/projects/projects | web: app
-ServiceReload | daemon: services/service_reload | gui: handlers/shell/explorer_actions | web: app
+ServiceStop | daemon: features/deploy/stop | gui: handlers/projects/projects, handlers/shell/explorer_group | web: app
+ServiceReload | daemon: services/service_reload | gui: handlers/shell/explorer_actions, handlers/shell/explorer_group | web: app
 
 ## Global views
 RecentDeployments | daemon: deploys/recent_deployments | gui: — | web: —
@@ -110,7 +110,7 @@ SecretRename — Renomeia um **secret** (do projeto, ou do serviço se `service_
 
 ## Pacote de serviço
 ServiceExportPlan — O que dá para levar do serviço: suas variáveis e as do projeto (com a… | daemon: features/iac/service_export/plan | gui: handlers/services/bundle, types/protocol | web: screens/service_bundle
-ServiceExport — Gera o pacote (YAML) do serviço. | daemon: features/iac/service_export/export | gui: handlers/shell/explorer_edit | web: screens/service_bundle
+ServiceExport — Gera o pacote (YAML) do serviço. | daemon: features/iac/service_export/export | gui: handlers/network/network, handlers/shell/explorer_edit | web: screens/network, screens/service_bundle
 ServiceDataPlan — Dados do serviço (volumes): o que um export levaria. | daemon: (inline em dispatch.rs) | gui: handlers/services/detail/data, types/protocol | web: screens/service_detail
 ServicePortSuggestions — Portas do container que o serviço provavelmente tem (o que o… | daemon: (inline em dispatch.rs) | gui: — | web: screens/service_detail
 BackupDestinationGet — O destino S3 dos backups de dados (sem a chave secreta). | daemon: data_backup/backup_destination_get | gui: domain/backup_destination, types/protocol | web: app
@@ -225,8 +225,23 @@ DeployQueuePromote — Move um deploy enfileirado para o início da fila ("furar
 DeployQueueReorder — Reordena a fila para exatamente a ordem dada (ids de deployment). | daemon: deploys/deploy_queue_reorder | gui: domain/deploy_queue_api | web: app
 DeployQueuePause — Pausa (`true`) ou retoma (`false`) a fila global. | daemon: deploys/deploy_queue_pause | gui: domain/deploy_queue_api | web: app
 
+## Rede de servidores
+RemoteServerList — Os servidores rustploy remotos cadastrados **neste daemon**, sem… | daemon: remote_network/remote_server::list | gui: domain/remote_network, types/protocol | web: app
+RemoteServerSave — Cadastra (sem `id`) ou atualiza (com `id`) um servidor remoto. | daemon: remote_network/remote_server::save | gui: domain/remote_network | web: screens/network
+RemoteServerDelete — Remove o cadastro. | daemon: remote_network/remote_server::delete | gui: domain/remote_network | web: screens/network
+RemoteServerTest — Conecta, confere o token, lê a versão e a chave pública de secrets do… | daemon: remote_network/remote_server::test | gui: domain/remote_network | web: screens/network
+RemoteRpc — Executa um `Command` **no servidor remoto**, com o token cadastrado. | daemon: remote_network/remote_rpc | gui: domain/remote_network | web: screens/network
+SecretsPublicKey — A chave pública `age` deste daemon (`age1…`), para onde outro daemon… | daemon: remote_network/secret_sealed::public_key | gui: types/protocol | web: —
+SecretSealedExport — Decifra um secret aqui e o sela **só** para `recipient_public_key`. | daemon: remote_network/secret_sealed::export | gui: — | web: —
+SecretSealedSet — Recebe um envelope selado para a identidade deste daemon e o grava… | daemon: remote_network/secret_sealed::set | gui: — | web: —
+RemoteSecretCopy — Copia um secret de um servidor para outro **sem o valor passar por… | daemon: remote_network/remote_secret_copy | gui: handlers/network/remote_links | web: screens/network
+RemoteServiceSecretsCopy — Copia para o projeto `project_id` **daqui** todos os secrets que o… | daemon: remote_network/remote_secret_copy::service_secrets | gui: handlers/network/network | web: screens/network
+RemoteLinkPlan — O que `RemoteLinkSet` gravaria no serviço local `service_id`… | daemon: remote_network/remote_link::plan | gui: handlers/network/remote_links, types/protocol | web: screens/network
+RemoteLinkSet — Grava (ou troca, pelo mesmo serviço remoto) um remote link no serviço… | daemon: remote_network/remote_link::set | gui: handlers/network/remote_links | web: screens/network
+RemoteLinkDelete — Tira o remote link para `remote_service_id` do serviço local. | daemon: remote_network/remote_link::delete | gui: handlers/network/remote_links | web: app
+
 ## Paridade
 
-- Só GUI (18): InfraAudit, StateGitStatus, JobList, JobListAll, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, IngressRoutes, EnvBackupList, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList
+- Só GUI (19): InfraAudit, StateGitStatus, JobList, JobListAll, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, IngressRoutes, EnvBackupList, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList, SecretsPublicKey
 - Só webui (26): EnvironmentList, EnvironmentDestroy, ServiceCreate, GetBuildLogs, ServiceConnectionInfo, MigrationRollback, MigrationDiscard, RegenerateWebhookToken, SetDaemonSettings, StateGitConfigure, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServicePortSuggestions, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, RecoveryKeyGenerate, ServiceWarm, ComposeInsertExternalVolume, ApplyUpdate, GitProviderDelete, GitRepoList, GitBranchList
-- Nem GUI nem webui (13): ServiceList, DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, IngressReconcile, EnvBackupRestore
+- Nem GUI nem webui (14): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, IngressReconcile, EnvBackupRestore, SecretSealedExport, SecretSealedSet

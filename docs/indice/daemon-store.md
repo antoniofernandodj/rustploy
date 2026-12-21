@@ -291,7 +291,7 @@ fn check_env(out, project, scope, vars)
 fn compose_suspect_lines(content) -> Vec<String> — Linhas de compose do tipo `POSTGRES_PASSWORD: valor` / `- API_TOKEN=valor` com valor literal.
 fn audit_project(out, p)
 fn plaintext_findings(st) -> Vec<Finding> — Tudo o que está em claro (ou parece estar), em ordem estável.
-(6 testes)
+(7 testes)
 
 ### migrate.rs — A migração **única** SQL → YAML (Fase 4 do plano, seção R4).
 const MARK_KEY — Chave em `daemon_settings` que marca a migração como concluída.
@@ -310,7 +310,9 @@ fn first_difference(a, b) -> String — Mensagem útil quando a ida e volta dive
 
 ### model.rs — O **estado de infra tipado** (Fase 4 do plano `docs/arquivo/plano-backup-estado-em-git.md`, R2/R3)…
 const SCHEMA — Versão do formato dos arquivos.
-struct InfraState { settings, providers, projects }
+struct InfraState { settings, providers, projects, remotes }
+struct RemoteServerInfra { server, api_token_enc } — Um servidor remoto da rede de servidores: o que os clientes veem ([`RemoteServer`]) mais o token da…
+struct RemotesFile { remotes }
 struct SettingsInfra { acme_email, registry_domain, docker_cleanup_config, registry_retention, backup_destination } — As chaves de configuração do `daemon_settings` (R2.1).
 struct ProviderInfra { id, kind, name, base_url, auth_mode, oauth_client_id, oauth_client_secret_enc, account_login, account_avatar, created_at } — Config de um git provider.
 struct ProjectInfra { id, infra_host, name, description, env_vars, env_comments, network_name, created_at, services, jobs, secrets, managed_databases, shared_access, service_order, environment, routes }
@@ -335,8 +337,8 @@ impl InfraState
   fn from_files(files) -> Result<Option<InfraState>> — Monta o estado a partir de `caminho → bytes` (de um disco **ou de uma árvore do git**, sem…
   fn write(tree) -> Result<()> — Grava o estado inteiro numa transação: escreve o que mudou e **apaga** os projetos que deixaram de…
 fn upgrade_project_v1(bytes) -> Result<ProjectInfra> — Lê um `project.yml` do schema 1: renomeia `db_kind` → `product` em cada `services[].spec` antes de…
-const MANIFEST, SETTINGS, PROVIDERS
-(7 testes)
+const MANIFEST, SETTINGS, PROVIDERS, REMOTES
+(8 testes)
 
 ### rekey.rs — Recifra **tudo** o que está cifrado (`ENC[age:…]`) na infra para a identidade deste servidor e a…
 fn walk(v, path, f) -> Result<usize> — Recifra o que `f` conseguir; devolve quantos valores trocou.

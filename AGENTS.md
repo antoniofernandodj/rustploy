@@ -216,6 +216,19 @@ marca; `secret:NOME` nunca é decifrado. Desenho e o que NÃO atravessa:
 `docs/arquivo/plano-copiar-servico-entre-servidores.md`. Feature de UI: entrou na webui
 (`screens/service_bundle.js`) **e** na GUI (`handlers/services/bundle*.luau`).
 
+### Rede entre servidores (remotes, RemoteRpc, remote links)
+
+Um daemon cadastra outros (`remotes.yml`, token cifrado; `RemoteServerList/Save/Delete/Test`)
+e fala com eles só pelo `RemoteRpc`, que passa por uma allowlist
+(`features/remote_network/allowlist.rs`): comando fora dela é recusado. Secret
+atravessa selado (`SecretsPublicKey` → `SecretSealedExport` → `SecretSealedSet`,
+orquestrado por `RemoteSecretCopy`), conferido pela impressão digital; nunca em
+claro. `ServiceSpec.remote_links` entrega `<PREFIXO>_URL/_HOST/_PORT/_API_KEY`
+(`RemoteLinkPlan/Set/Delete`). UI nos dois clientes: pasta "Rede" no Explorador,
+Settings → Servers e o painel de remote links na aba Avançado (webui
+`screens/network.js`; GUI `handlers/network/`, `domain/remote_network.luau`).
+Plano e o que ficou de fora: `docs/plano-rede-entre-servidores.md`.
+
 ### Botão que dispara requisição fica travado até a resposta
 
 Nos DOIS clientes, todo botão que gera uma requisição ao daemon é bloqueado no

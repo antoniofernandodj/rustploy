@@ -251,7 +251,7 @@ function test_find__caractere_de_padrao() — - um caractere de padrão é texto
 local servico(id, nome, projeto, extras)
 local entrada()
 local nomes(lista)
-function test_explorador__raiz() — - os projetos comuns ficam na pasta Projetos, em ordem; a Infra vem - depois
+function test_explorador__raiz() — - os projetos comuns ficam na pasta Projetos, em ordem; a Infra e a Rede - vêm depois
 function test_explorador__conteudo_do_projeto() — - dentro do projeto: serviços, atalhos da Infra, jobs e, por último, os - ambientes como subpastas
 function test_explorador__indice_por_caminho() — - o caminho é a chave do índice e o que o treeview devolve
 function test_explorador__lista_da_pasta() — - a lista da direita mostra a pasta do nó escolhido
@@ -260,6 +260,9 @@ function test_explorador__ambiente_sem_origem() — - um ambiente cuja origem su
 function test_explorador__arvore_achatada() — - a árvore desenhada: só os nós visíveis, com a profundidade, a seta e a - linha divisória antes da…
 function test_explorador__endereco_ida_e_volta() — - o endereço `rp://` de um item leva de volta a ele, sem ligar para caixa
 function test_explorador__detalhe_longo_cortado() — - um detalhe longo aparece cortado, com o texto inteiro no balão
+local com_rede() — A pasta Rede (docs/plano-rede-entre-servidores.md): um servidor remoto por subpasta; os projetos e…
+function test_explorador__rede_vazia() — - sem servidor cadastrado a pasta existe e fica vazia
+function test_explorador__rede_servidores_e_servicos() — - os servidores em ordem de nome, com o estado da última verificação; só - o servidor buscado tem…
 
 ### git_registry.test.luau
 function test_provedor_conectado_mostra_o_login() — - provedor conectado mostra o @login
@@ -318,6 +321,12 @@ function test_vinculos__linha_mostra_o_recurso() — - Fase 2: a linha mostra o 
 function test_vinculos__campo_de_recurso_segue_o_servico_escolhido() — - o campo de recurso segue o tipo do serviço escolhido em "Vincular a"
 function test_vinculos__nome_da_variavel_trocado_ou_omitido() — - nomes das variáveis: trocado, não entregar e o padrão (igual a - ServiceLink::env_name)
 function test_vinculos__linha_mostra_nomes_efetivos_e_aviso() — - a linha do vínculo mostra os nomes efetivos e avisa a variável já digitada
+
+### remote_network.test.luau — Os textos da rede entre servidores (docs/plano-rede-entre-servidores.md): o endereço de um remote…
+local link(extras)
+function test_rede__endereco() — - a porta padrão do esquema some; a outra aparece
+function test_rede__variaveis() — - prefixo + sufixo; sem secret não há _API_KEY; um nome vazio em - env_names não entrega
+function test_rede__linha_do_remote_link() — - a linha da lista mostra o servidor pelo nome cadastrado e a impressão - digital, nunca o valor
 
 ### runtime_cleanup.test.luau
 local target(id, kind, project_id, warm, extra)
@@ -490,6 +499,18 @@ function test_deploy_plan__so_o_servico_faz_o_deploy_simples() — - Só o servi
 function test_deploy_plan__rejeitar_nao_deploya_nada() — - Rejeitar (ou fechar o diálogo): nada mais é enviado ao daemon, nem toast
 function test_deploy_plan__sem_dialogo_pendente_answer_lanca() — - sem diálogo aberto não há o que responder
 
+### desktop_layout.test.luau — A área de trabalho numa grade só: a leitura do layout antigo, o arrasto que empurra e o que fica…
+local nova(layout)
+local atalhos(tela)
+local salvo(tela)
+function test_desktop__le_o_formato_antigo() — - o layout antigo vira células, sem perder atalho
+function test_desktop__arrastar_empurra_e_grava() — - soltar um atalho sobre outro o empurra, e tudo é gravado no formato novo
+function test_desktop__widget_empurra_atalhos() — - arrastar um widget empurra os atalhos da frente
+function test_desktop__ordem_por_nome_preserva_as_celulas() — - por nome, os atalhos fluem; a posição guardada volta na ordem livre
+function test_desktop__o_que_fica_fixado() — - um item da Infra fixado não some por a lista da Infra não ter chegado, e - um projeto excluído…
+function test_desktop__esconder_widget() — - esconder um widget tira da grade e guarda a escolha
+function test_desktop__mover_pelo_menu() — - "mover para a direita" troca uma célula
+
 ### desktop_notifications.test.luau — Avisos da área de trabalho (domain/desktop_notifications.luau): quando nascem, quando se repetem e…
 local nova(servidor) — O `storage` do teste é um só para todos: cada teste usa um servidor seu.
 local roda(tela, codigo)
@@ -573,6 +594,52 @@ function test_ambiente__trazer_da_origem() — - Trazer faz o caminho contrário
 function test_ambiente__sem_versao_nao_promove() — - sem versão para levar, avisa e não manda nada
 function test_ambiente__destruir_pede_o_nome() — - Destruir abre a confirmação que pede o nome
 
+### explorer_grant.test.luau — Levar um item da Infra a um projeto: quem aceita, o diálogo de cada tipo, o que vai ao daemon e o…
+local nova()
+local solta(tela, origem, destino)
+local campo(tela, nome)
+local envia(tela, nome)
+local enviados(tela)
+function test_soltar__banco_no_projeto() — - um banco solto num projeto abre o diálogo com o nome sugerido
+function test_soltar__invalido() — - destino ou origem que não serve não faz nada
+function test_enviar__banco() — - enviar com o nome em branco usa o sugerido, e o limite vai junto
+function test_enviar__nome_invalido() — - o nome errado ou repetido é barrado antes de enviar
+function test_enviar__erro_do_daemon() — - o erro do daemon aparece no diálogo, que continua aberto
+function test_enviar__instancia() — - a instância inteira não leva nome; quem já tem acesso não o duplica
+local com_atalho(tela)
+local menu(tela, acao)
+function test_atalho__acesso_e_recurso() — - o atalho sabe o que o projeto tem no item
+function test_atalho__remover_e_excluir() — - remover o acesso e excluir o recurso perguntam antes
+
+### explorer_group.test.luau — A seleção múltipla do Explorador: os gestos da `surface`, o menu do grupo e o que cada ação manda…
+local nova() — `recusa` é o id que o daemon falso recusa.
+local chama(tela, codigo)
+local campo(tela, nome)
+local gesto(tela, fonte, caminhos, extras)
+local escolhidos(tela)
+local enviados(tela)
+local acoes(tela)
+function test_grupo__gestos() — - Ctrl soma, Shift pega o intervalo, o vazio desfaz
+function test_grupo__o_clique_que_escolhe_nao_abre() — - a `surface` escolhe no aperto: o clique que escolheu não abre, o próximo - abre
+function test_grupo__clique_num_dos_escolhidos() — - com vários escolhidos, clicar num deles volta a escolher só ele
+function test_grupo__menu() — - o menu do grupo só mostra o que vale para todos
+function test_grupo__acoes_completas() — - toda ação de grupo tem quem a execute e um nome
+function test_grupo__parar() — - parar vários pergunta uma vez e manda um comando por serviço; a falha de - um não impede os outros
+function test_grupo__parar_cancelado() — - cancelar não manda nada
+function test_grupo__excluir_jobs() — - excluir jobs: uma confirmação, um pedido por job
+function test_grupo__ativar_jobs() — - ativar só alcança o pausado
+function test_grupo__acao_de_um_so() — - uma ação de um item só, com vários escolhidos, não faz nada
+function test_grupo__deploy_soma_os_planos() — - deploy de vários: soma os planos, sem repetir, e só enfileira os - escolhidos, na ordem
+function test_grade__mover_grava_e_empurra() — - a grade guarda a célula pelo id, e arrastar passa à ordem livre
+
+### explorer_view_prefs.test.luau — O Explorador lembra, neste computador, a vista de cada pasta (por servidor) e as barras de…
+local abre() — Uma "abertura do app": instância nova, módulos novos, mesmo `storage`.
+local vai(tela, caminho)
+local vista(tela)
+function test_vista_por_pasta_sobrevive_a_reabrir() — - cada pasta guarda a sua vista, e ela volta ao reabrir o app
+function test_pasta_nova_usa_a_ultima_vista() — - a pasta sem vista escolhida abre na última escolhida em qualquer pasta
+function test_barras_e_largura_sobrevivem_a_reabrir() — - barra de ferramentas, de status e largura da árvore voltam ao reabrir
+
 ### jobs.test.luau — Ações dos jobs: Remover e Reconstruir pedem confirmação antes de mandar.
 local nova()
 local enviados(tela)
@@ -625,6 +692,23 @@ function test_abas_e_campos__cada_aba_grava_a_sua_chave() — - cada aba grava a
 function test_voltar__fora_do_explorador_nao_faz_nada() — - fora do Explorador, voltar não muda nada (o histórico é das abas dele)
 function test_mini_apps__a_janela_fechada_sai_da_barra() — - o aviso de fechamento de um mini-app tira só a pill dele da barra de - tarefas
 function test_mini_apps__a_janela_de_logs_entra_na_barra() — - a janela de logs, que qualquer janela abre, pede a própria pill; o título - longo entra cortado
+
+### network_export.test.luau — "Exportar para cá" (handlers/network/network.luau): busca o pacote no remoto, copia os secrets que…
+local nova(itens)
+local exporta(tela)
+local preset(tela)
+local mensagens(tela)
+function test_exportar__copia_os_secrets_e_avisa_o_conflito() — - copia os secrets e avisa os que ficaram como estavam
+function test_exportar__falha_na_copia_nao_impede_o_import() — - daemon sem o comando: avisa e segue para o import
+
+### project_name.test.luau — "Infra" é do sistema: o projeto que hospeda a seção não aparece em lista nenhuma, e nenhum projeto…
+local nova()
+local enviados(tela)
+function test_infra__o_hospedeiro_nao_e_listado() — - o hospedeiro sai da lista na entrada; o resto do app só vê os da pessoa
+function test_infra__nome_reservado() — - a regra do nome: qualquer caixa, com espaços; um nome que só começa com - "Infra" serve
+function test_infra__criar_com_o_nome_reservado() — - o diálogo "Novo projeto" avisa enquanto se digita e não envia
+function test_infra__ambiente_pode_se_chamar_infra() — - num ambiente o nome vira "loja (infra)": não é o reservado
+function test_infra__renomear_para_o_nome_reservado() — - renomear para "Infra" é recusado antes de ir ao daemon
 
 ### recover.test.luau — Settings → Recuperar: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão…
 local nova(ctx_inicial)
@@ -744,7 +828,7 @@ function test_aba_dados_volume_ocupa_a_sobra()
 
 ### pin_desktop.test.luau — "Fixar na área de trabalho" (menu de contexto do Explorador → desktop): o pin grava no storage do…
 local nova()
-local primeiro_slot(tela) — - O primeiro slot publicado (o item fixado, quando há).
+local atalhos(tela) — - Os atalhos publicados, sem os widgets: "loja,api".
 function test_pin__fixar_projeto_cria_o_primeiro_atalho()
 function test_pin__fixar_de_novo_nao_duplica() — - Fixar o mesmo item de novo não duplica o atalho.
 
@@ -752,7 +836,7 @@ function test_pin__fixar_de_novo_nao_duplica() — - Fixar o mesmo item de novo 
 local principal()
 local explorador()
 local layout_da(tela)
-local primeiro_slot(tela)
+local atalhos(tela)
 function test_pin__do_mini_app_o_layout_fica_no_storage_da_janela()
 function test_pin__o_broadcast_leva_o_pin_a_janela_principal()
 
@@ -818,6 +902,43 @@ function test_o_botao_do_projeto_salva_as_variaveis_dele()
 
 ## rustploy-gui/tests/models/
 
+### explorer_selection.test.luau — As regras da seleção múltipla do Explorador: o que cada gesto escolhe e o que o menu de um grupo…
+local gesture(source, keys, modifiers)
+local applied(sent, selection, anchor)
+local items(...)
+local ids(list)
+function test_gesto__clique_troca() — - um clique simples troca a seleção e vira a âncora
+function test_gesto__ctrl_alterna() — - Ctrl+clique liga e desliga um item, sem mexer nos outros
+function test_gesto__shift_pega_o_intervalo() — - Shift+clique pega da âncora até o item, nos dois sentidos, e mantém a - âncora
+function test_gesto__shift_sem_ancora() — - Shift sem âncora é um clique comum
+function test_gesto__laco() — - o laço troca a seleção; com Ctrl, soma
+function test_gesto__vazio_desfaz() — - clicar no vazio desfaz a escolha, menos com Ctrl
+function test_grupo() — - o grupo dos itens escolhidos
+function test_acoes__servicos() — - serviços: nada de job, e recortar não aparece
+function test_acoes__infra() — - serviços da Infra não se copiam
+function test_acoes__jobs() — - jobs: pausar e ativar contam só quem muda
+function test_acoes__mistas() — - misto: só o que vale para todos
+function test_acoes__separadores() — - uma linha separa as seções, sem sobrar no começo
+function test_bloqueio() — - o motivo de uma ação não valer
+function test_botao_principal() — - o botão azul segue o grupo
+
+### grid_layout.test.luau — A grade do Explorador e da área de trabalho: onde os itens ficam, quem é empurrado numa colisão e o…
+local icon(key)
+local cell(column, row)
+local shown(blocks, positions) — "a=1,1 b=2,1", na ordem da lista.
+function test_place__ordem_de_leitura() — - sem nada gravado, a ordem de leitura
+function test_place__respeita_o_gravado() — - quem tem lugar gravado fica nele e os novos ocupam o que sobra
+function test_place__janela_menor() — - a janela encolheu: o que não cabe vai para uma célula livre, sem cair em - cima de ninguém
+function test_place__bloco_maior_que_a_grade() — - um bloco mais largo que a grade ocupa a largura toda
+function test_drop__celula_livre() — - soltar numa célula livre não mexe em mais ninguém
+function test_drop__empurra_a_cadeia() — - soltar em cima de outro empurra a cadeia até a primeira célula livre
+function test_drop__vira_a_linha() — - no fim da linha, o empurrão continua na de baixo
+function test_drop__widget_empurra_varios() — - um widget solto sobre vários atalhos empurra todos, sem sobreposição
+function test_drop__atalho_pula_o_widget() — - um atalho não empurra um widget: pula por cima dele
+function test_drop__encosta_na_borda() — - soltar fora da largura encosta na última coluna que cabe
+function test_read__formato_antigo() — - o layout antigo guardava a posição corrida: vira coluna e linha
+function test_read__ignora_invalidos() — - lixo no storage não vira posição
+
 ### jobs_api.test.luau — O Model de jobs (views/scripts/domain/jobs_api.luau): o comando certo na API, sem store.
 local fake(responses)
 function test_run_now_e_cancel_mandam_o_id()
@@ -881,7 +1002,7 @@ function test_cada_janela_auxiliar_carrega() — - cada janela auxiliar carrega 
 function test_login_renderiza() — - a tela de login aparece sem sessão
 function test_visoes_do_shell() — - todas as visões do shell avaliam
 function test_explorador_renderiza() — - o Explorador mostra a árvore e a lista da pasta escolhida
-function test_explorador_menu_de_botao_direito() — - o botão direito numa linha da lista traz o menu do tipo dela: cada uma - das quatro células de…
+function test_explorador_menu_de_botao_direito() — - o botão direito numa linha da lista ou num ícone traz o menu do tipo - dele, um por item.
 local janela(caminho, dados)
 function test_janela_novo_job_passos_e_recorrencias() — - janela Novo job, em cada passo, e o formulário
 function test_janela_de_logs_renderiza() — - janela de logs ao vivo

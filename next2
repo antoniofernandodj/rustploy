@@ -1,0 +1,498 @@
+# Plano: Explorador, Desktop e correções do glacier-ui
+
+> **Estado (2026-12-20): implementado.** Fases 0–1 no glacier-ui 0.188.0
+> (glacier-cli 0.40.0, publicados); fases 2–7 no rustploy-gui 33981b7. Sem
+> release do rustploy e sem push dos commits do rustploy.
+
+**Objetivo:** aproximar o Explorador de projetos de um explorador de arquivos
+real, transformar a área de trabalho numa grade controlada pelo cliente e
+corrigir os comportamentos do glacier-ui de que essa UI depende. O plano já
+considera o estado atual do agregador, do `rustploy-gui`, do daemon e do
+glacier-ui 0.186.
+
+## Estado encontrado
+
+- O Explorador já tem árvore, abas, histórico, busca, `select_all`,
+  `invert_selection`, renomear, copiar/recortar/colar e menus por tipo. A
+  seleção existe em `explorer_selection`, mas não tem retângulo, não é
+  orientada a grupos de ação e os menus continuam tratando um item só.
+- A pasta já mostra `infra_link` para um item da Infra que o projeto alcança.
+  `infra_store.grant` já distingue instância inteira (`SharedAccessGrant`) de
+  database/vhost/bucket (`ManagedDatabaseCreate`). O fluxo atual ainda é por
+  formulário separado, não por drop.
+- O Desktop usa um `flow` de slots com `drag_handle` e `on_reorder`. Ele guarda
+  pins e posições no cliente, mas os widgets ficam numa coluna fixa à direita e
+  não participam da mesma grade/colisão.
+- O glacier-ui já tem menu de contexto e reorder por alça, mas não tem surface
+  de grade com coordenadas livres, seleção por retângulo nem drop com destino
+  semântico.
+
+## Decisões de base
+
+### Grade
+
+- A unidade guardada é a célula `(column, row)`, não pixel. Durante o drag a
+  caixa segue o ponteiro; ao soltar, ela encaixa na célula mais próxima.
+- Cada item tem `width_cells` e `height_cells`. Atalhos de projeto/serviço/job
+  são 1×1. Widgets do Desktop podem ocupar blocos (ex.: 4×4 e 4×5). A colisão
+  é entre retângulos, nunca entre pontos.
+- A grade calcula colunas/linhas com a área útil da janela. No Desktop, a área
+  útil termina antes da taskbar. No Explorador, a grade vive dentro do
+  `scrollable` da pasta.
+- Ao abrir uma pasta sem layout salvo, os itens entram na primeira célula livre
+  em ordem de leitura. Ao redimensionar a janela, as posições são normalizadas
+  para dentro das novas colunas/linhas sem permitir sobreposição.
+- Se soltar sobre um item ocupado, o item destino e os seguintes da cadeia de
+  colisão se deslocam para a próxima célula livre à direita; se a linha
+  acabar, a reorganização continua na linha seguinte. Blocos de widget podem
+  empurrar vários itens.
+- `Esc`, soltar fora da área válida ou um segundo clique cancelam o drag e
+  restauram a posição anterior.
+- Nenhuma posição nova vai para o backend. O layout fica em `storage`, por
+  servidor e por contexto, e é reenviado às outras janelas pelo broadcast que
+  já existe.
+
+### Dois tipos de drag
+
+1. **Drag de layout:** rearranja atalhos/widgets dentro da mesma grade.
+2. **Drag semântico:** leva um significado para outro destino. O único caso
+   desta fase é `infra_item` → `project`/`environment` para criar acesso. Ele
+   nunca rearranja ícones.
+
+O motor precisa expor os dois sem que o Explorador confunda "soltar por cima"
+com "mover para a célula".
+
+## Fase 0 — correções no glacier-ui
+
+### 0.1 Renomear confirmando ao clicar fora
+
+- Adicionar ao `textinput` um comportamento de commit no blur, sem fazer o
+  Explorador adivinhar: `textinput(on_blur = commit_rename(),
+  commit_on_blur = true)` ou o equivalente acordado no glacier.
+- O clique fora precisa ser capturado pelo motor antes de virar seleção; o
+  commit roda primeiro. O mesmo clique não deve também abrir outro item nem
+  limpar a seleção de forma inconsistente.
+- `Enter` continua `on_submit`; `Esc` continua cancelar. O commit não pode
+  rodar duas vezes entre blur e submit.
+- Testes do glacier: abrir rename, clicar fora e confirmar; clicar fora depois
+  de Enter; clicar fora e depois clicar num item.
+
+### 0.2 Menu de contexto substituindo menu aberto
+
+- Um segundo clique direito fora do menu aberto deve fechar o menu atual e
+  abrir o novo no ponto do clique.
+- Se o segundo clique direito está dentro do menu atual, continua o
+  comportamento atual de escolher item.
+- O overlay do menu não pode engolir o `right_press` do `contextmenu` da base
+  quando o clique está fora dele. Se o motor não puder repassar o evento, ele
+  deve fechar e reemitir o `OpenContextMenu` com a mesma posição.
+- Teste do glacier com dois `contextmenu` em áreas distintas.
+
+### 0.3 Lazy import real
+
+**Achado da inspeção:** import de fato ocupa memória. Hoje o glacier não trata
+`link(rel = import)` como dado declarativo "só quando renderiza":
+
+- `load_imports` caminha pela árvore registrada e carrega todo import
+  encontrado, inclusive os que estão dentro de um `if` falso;
+- `register_component_inner` lê e parseia o `.gv`, guarda o AST na tabela de
+  templates, processa styles/defines e guarda a declaração do ViewModel; só
+  instala um componente Luau imediatamente quando o template tem script real;
+- cada componente com script real cria a própria VM Lua (`Lua::new()`), com
+  prelúdio, módulos e globals do motor; ViewModel é metadata no registro, mas
+  precisa de VM para rodar comandos/init.
+- o que é lazy hoje é só a **árvore avaliada**: `reevaluate_all` avalia a tela
+  atual e telas fixadas, e descarta árvores avaliadas que saíram de uso. O
+  AST/template, o script e a VM continuam registrados.
+
+No Rustploy atual, os mini apps já nascem lazy em nível de janela: abrir
+Explorer/Deployments/Settings cria um motor novo e registra só a tela pedida.
+Mas a janela principal importa `Login` e `Desktop` no mesmo `body`, logo o
+shell é carregado enquanto o login está na tela. Isso é pequeno hoje, mas a
+feature certa é lazy import geral, não só um split de tela.
+
+Implementar no glacier:
+
+1. **Declaração lazy no markup.**
+
+   ```gv
+   resources {
+     lazy_import(href = "../../home/desktop/desktop.component.gv", as = Desktop)
+   }
+   ```
+
+   `lazy_import` guarda apenas `alias -> href`. Não chama
+   `register_component_inner` no boot e não entra na fila de imports.
+
+2. **Carregar por função Luau.**
+
+   ```luau
+   local Stores = require("../../scripts/infra/screen_stores")
+
+   function M.load_shell(): ()
+     local err, message = import_component("Desktop")
+     if err then
+       Stores.shell.set { shell_error_message = message }
+       return
+     end
+
+     Stores.shell.set {
+       shell_component = "Desktop",
+       shell_is_ready = true,
+     }
+   end
+   ```
+
+   `Stores.shell` é um `app_store` novo com `shell_component`,
+   `shell_is_ready` e `shell_error_message`. O handler é de ViewModel/handler
+   shell; o script não usa `ctx`.
+
+   - `import_component(alias)` resolve o `lazy_import` declarado; a variante
+     `import_component(path, alias)` aceita caminho direto.
+   - A chamada é idempotente: se o alias já está registrado, devolve sucesso
+     sem carregar de novo.
+   - Se chamada de dentro de handler/corrotina, segue o mesmo mecanismo dos
+     outros efeitos do glacier: pede o import ao motor, o motor registra e
+     retoma o script.
+   - Depois do sucesso, o componente pode ser renderizado por `render`, dentro
+     da fronteira condicional:
+
+     ```gv
+     if @shell_is_ready {
+       render(component = @shell_component, api_url = @api_url)
+     }
+     ```
+
+3. **Semântica de fronteira.**
+
+   - A árvore só atravessa o `if` quando a condição é verdadeira. Enquanto for
+     falsa, nada é avaliado nem renderizado.
+   - A carga é explícita: o import declarado não carrega "só porque existe";
+     carrega quando `import_component` é chamado.
+   - Se a condição voltar a falsa, a árvore avaliada sai da memória, mas o
+     registro pode permanecer para reabrir rápido. Opcionalmente, expor
+     `unload_component(alias)` para liberar AST + VM quando o app souber que
+     não vai mais usar.
+
+4. **Conflitos, reload e `glacier check`.**
+
+   - Alias lazy não pode colidir com builtin nem com componente já registrado.
+   - `glacier check` precisa conhecer os lazy aliases declarados, mesmo sem o
+     AST carregado, para validar o nome usado no `render` e avisar caminho
+     inválido.
+   - Hot reload precisa recarregar um componente lazy já carregado e manter
+     aliases não carregados como declarações.
+   - Erros de leitura/parse são devolvidos ao Luau como `ok=false, message`,
+     sem derrubar a janela.
+
+Manter também o split por tela quando ele for natural, mas não como substituto
+do lazy import. Ele resolve só a fronteira login→shell; o lazy import resolve
+qualquer componente em qualquer tela.
+
+## Fase 1 — surface de grade e seleção no glacier
+
+Implementar uma primitiva única reusável pelo Desktop e pelo Explorador. O
+nome pode ser ajustado, mas a responsabilidade é:
+
+- posicionar filhos por célula/retângulo;
+- iniciar drag por alça ou por press + limiar de movimento;
+- emitir `move_grid_item` com origem e destino;
+- desenhar e emitir seleção retangular;
+- expor hitboxes dos itens para a seleção;
+- lidar com scroll e com resize da área.
+
+Contrato mínimo:
+
+```gv
+surface(
+  ::items = @items,
+  item_key = item_key,
+  item_position = item_position,
+  item_size = item_size,
+  on_move = move_grid_item(),
+  on_select_rect = select_grid_items(),
+  selection_color = #2F81F7,
+) {
+  each @items as item (key = item_key) {
+    // conteúdo normal do atalho ou widget
+  }
+}
+```
+
+Comportamento da seleção:
+
+- O retângulo azul tem corpo transparente e borda sólida.
+- Começa no fundo da grade, não em cima de um item.
+- Seleciona itens cujo retângulo intersecta o retângulo desenhado.
+- Clique simples limpa e escolhe; `Ctrl` alterna; `Shift` escolhe do âncora
+  até o item atual na ordem visível.
+- `Ctrl+A` seleciona tudo visível; `Esc` limpa e cancela drag.
+- Durante drag multi-selecionado, a caixa em movimento representa o grupo; por
+  enquanto, só reordenar grupo a partir de um atalho por vez é aceitável.
+
+Sem essa primitiva, o resto vira comportamento frágil construído por cima de
+`flow`.
+
+## Fase 2 — seleção e ações múltiplas no Explorador
+
+### 2.1 Modelo de seleção
+
+- Manter `explorer_selection` como lista de paths, mas acrescentar âncora e
+  ordem visível.
+- Criar um módulo puro `explorer_selection` com tipos e regras: `single`,
+  `many`, `group`, `action`, `blocked_reason`.
+- A política nunca chama API nem escreve store. Assim é testável.
+
+### 2.2 Política de ações
+
+| Ação | Regra |
+|---|---|
+| Deploy | só serviços. Sempre enfileira um deploy por vez, como hoje; nunca roda o grupo todo junto. As dependências entram antes de quem depende delas. |
+| Parar | só serviços. |
+| Recarregar | só serviços. |
+| Run now / pausar/ativar | só jobs. |
+| Excluir jobs | só jobs, com confirmação e contagem. |
+| Excluir serviços | só serviços, com confirmação por item ou em lote. |
+| Copiar/recortar/colar | só serviços/jobs; não pode incluir pasta/projeto/ambiente. |
+| Exportar | só serviços. |
+| Fixar no Desktop | aceita o grupo se todos os itens são pináveis. |
+| Renomear | só quando a seleção tem um item. |
+| Propriedades | só quando a seleção tem um item. |
+| Mover para cima/baixo | só quando a seleção tem um item; em modo tabela. |
+| Deploy de tudo | só projeto/ambiente sozinho; nunca em seleção mista. |
+| Promover/trazer/destroy ambiente/compare | só um ambiente; nunca em seleção mista. |
+| Novo projeto/serviço/job/ambiente | ação de pasta/fundo; não usa seleção. |
+
+- Menu dinâmico recebe o grupo e mostra só o que é coerente.
+- Labels com contagem: `Parar (3)`, `Fazer deploy (3)`, `Excluir jobs (2)`.
+- Se um grupo for misto, mostrar apenas ações válidas para todos ou uma entrada
+  neutra como `Seleção mista`; não esconder o menu sem contexto.
+- Ação destrutiva pede confirmação com contagem e tipo. Ação de stop pode ser
+  direta, mas com toast consolidado.
+- Deploy múltiplo abre um dialog de confirmação antes de enfileirar. O dialog
+  mostra a ordem dos deploys e marca, em cada linha, se o serviço foi
+  selecionado ou é dependência. Não existe deploy em paralelo nem "deploy de
+  todos junto": a fila global continua um deploy por vez.
+
+### 2.3 Execução
+
+- O executor de ações mantém um único botão ocupado até o primeiro toast,
+  seguindo a convenção `busy_buttons`.
+- Mostrar um resumo por erro: `3 parados · 1 falhou: nome`.
+- Não deixar uma falha deixar a UI em estado inconsistente: atualizar o
+  snapshot ao final.
+- Deploy múltiplo:
+  1. calcular o plano de cada serviço selecionado
+     (`DeployWithDependenciesPlan` ou um comando novo somente leitura,
+     `ServicesDeployPlan`, se o merge no cliente ficar frágil);
+  2. mesclar os planos, deduplicar dependências e ordenar quem não depende de
+     ninguém primeiro;
+  3. mostrar essa ordem no dialog de confirmação;
+  4. ao confirmar, enfileirar os deploys raiz na ordem planejada com os
+     comandos normais. Dependências já no ar, na fila ou em execução não
+     entram duas vezes.
+  A execução continua individual, pela fila global; a UI só organiza o pedido.
+- Outras ações múltiplas podem usar os comandos existentes. Se o conjunto
+  grande gerar falha parcial, acrescentar depois comandos explícitos ao daemon:
+  `ServicesStop` e `JobsDelete`.
+
+### 2.4 Interações
+
+- Retângulo funciona nas vistas `icons` e `large`.
+- Em `details`, Ctrl/Shift/click e `Ctrl+A` funcionam; o retângulo é opcional.
+- A barra de status mostra contagem e grupo. Os botões do topo seguem as mesmas
+  regras do menu.
+- Ao mudar de pasta, limpar ou manter só os itens visíveis, como já acontece no
+  `publish_folder`.
+
+## Fase 3 — grade do Explorador
+
+- Trocar o `flow` das vistas `icons`/`large` pela nova `surface`.
+- Criar chave de layout estável por servidor e pasta:
+  `explorer_grid:<server>:<parent>`; item chave por `kind + ref`, não pelo
+  nome, para sobreviver a rename.
+- O layout é só do cliente. O modo `free` passa a ler essas posições; os modos
+  `name` e `modified` continuam ordenando, mas mantêm as posições salvas para
+  quando o usuário voltar a `free`.
+- Não criar nesting por drag:
+  - projeto não entra dentro de projeto;
+  - serviço não entra dentro de ambiente;
+  - job não vira filho de serviço.
+- O único drag para outra pasta continua sendo copiar/recortar/colar. Isso
+  preserva a semântica do daemon e evita mover recursos entre projetos por
+  acidente.
+- O drag dentro da pasta rearranja e resolve colisão como descrito.
+- Drag de serviço sobre serviço pode, no futuro, ganhar ações contextuais, mas
+  não faz isso silenciosamente.
+- Atalho da Infra é 1×1 e se rearranja como arquivo, mas drag semântico da
+  Infra não reordena.
+
+## Fase 4 — drag da Infra para criar acesso
+
+### 4.1 Payload e destinos
+
+- Payload: `area`, `kind`, `ref`, `resource_kind`, `category`, `name`.
+- Destino válido: `project` ou `environment`, na tree view ou na área
+  principal. As quatro combinações pedidas funcionam:
+  1. Infra na tree → projeto na tree;
+  2. Infra na tree → projeto na área;
+  3. Infra na área → projeto na tree;
+  4. Infra na área → projeto na área.
+- O cursor precisa indicar destino válido/inválido. Drop inválido não faz nada
+  e não reordena.
+
+### 4.2 Diálogo
+
+Usar o mesmo design do Explorador: backdrop, card, campos compactos, botões
+primário/cancelar e mensagens no lugar certo.
+
+| Tipo da Infra | Campos |
+|---|---|
+| Database | nome do database, env var, overwrite/skip env, connection limit, statement timeout. |
+| Vhost (RabbitMQ) | nome do vhost. |
+| Bucket (RustFS/MinIO) | nome do bucket. |
+| Instance (Redis) | confirmação apenas. |
+
+Análise do pedido: **sim**, database/vhost/bucket precisam de dialog. Instância
+inteira não precisa de campo extra; um dialog de confirmação evita drop
+acidental. O projeto de destino já vem do drop e fica destacado; não é campo
+editável no MVP.
+
+Antes de enviar:
+
+- se já existe acesso/recurso para aquele projeto, não criar duplicado;
+- mostrar o recurso existente e oferecer abrir as propriedades dele;
+- validar nome e deixar o daemon recusar ciclos/uso com a mensagem real.
+
+Depois de enviar:
+
+- toast de sucesso;
+- recarregar `InfraList` e o snapshot;
+- navegar/destacar o `infra_link` novo dentro do projeto, sem obrigar.
+
+### 4.3 Menu do atalho
+
+No botão direito sobre `infra_link`:
+
+- **Abrir original**;
+- **Ver acesso**;
+- **Remover acesso** (`SharedAccessRevoke`), quando é acesso de instância;
+- **Excluir recurso** (`ManagedDatabaseDelete`), quando existe
+  database/vhost/bucket criado para aquele projeto, com confirmação forte e
+  aviso se o daemon disser que está em uso;
+- se as duas formas existirem, mostrar as duas ações separadamente. "Remover
+  acesso" não pode apagar um recurso sem o usuário entender.
+
+## Fase 5 — Desktop como grade unificada
+
+- Trocar `desktop__shortcuts` + `desktop__widgets` por uma única `surface`.
+- Itens da grade:
+  - atalhos fixados (`project`, `environment`, `service`, `job`,
+    `infra_item`);
+  - widget `server`;
+  - widget `deploys`.
+- Um item único no storage:
+
+```lua
+{
+  version = 1,
+  sort_mode = "free",
+  pins = { ... },
+  widgets = { server = true, deploys = true },
+  positions = {
+    ["project#5:prj_1"] = { column = 1, row = 1 },
+    ["widget:server"] = { column = 5, row = 1, width = 4, height = 4 },
+  },
+}
+```
+
+- Migrar o layout antigo na leitura; nunca perder pins.
+- O cabeçalho do widget é a alça de drag; o corpo continua clicável.
+- O atalho pode ser arrastado pelo próprio tile com limiar de movimento; o
+  clique sem movimento continua abrindo.
+- Taskbar, StartMenu e dialogs ficam fora da área da grade.
+- Se a janela ficar pequena demais, a grade expande verticalmente e o Desktop
+  ganha scroll só na área útil.
+- `name`/`modified` continuam podendo ordenar atalhos, mas widgets não têm data
+  natural e ficam fixos nas células salvas.
+
+## Fase 6 — dialogs e propriedades
+
+- Criar componentes comuns de card/backdrop/botões para todos os dialogs do
+  Explorador: novo projeto, destroy ambiente, grant por drop, propriedades.
+- Título, subtítulo, corpo, campo de erro e barra de botões com o mesmo
+  espaçamento/tipografia do Explorador.
+- Fechar por `Esc` e pelo clique no backdrop, exceto enquanto uma ação está
+  ocupada.
+- Todo dialog destrutivo tem **Cancelar** explícito; todo dialog de criação
+  também.
+- Redesenhar Propriedades de projeto como aba/card dentro do padrão: resumo,
+  seções, campos com labels consistentes e ações no rodapé. Nada de misturar
+  estilos de tela antiga com o mini-app.
+
+## Fase 7 — testes e integração
+
+### glacier-ui
+
+- testes de rename/outside e menu substituto;
+- exemplo/teste de `surface` com drag, drop ocupado, resize e seleção;
+- rodar um exemplo real antes de publicar, conforme o fluxo do AGENTS.
+
+### rustploy-gui
+
+- `tests/models` para política de seleção e regras de grupo;
+- testes Luau para algoritmo de grade: colisão, empurrar, resize, migração do
+  layout antigo;
+- testes da árvore para `infra_link`, recurso por projeto e drag payload;
+- testes de menus dinâmicos e executores de ações múltiplas;
+- `make check-gui`;
+- `cargo test --workspace`;
+- `glacier test --layout --strict tests/layout`;
+- locales completas em `en.json` e `pt-BR.json`.
+
+### daemon
+
+- só se entrar em lote: tipos, handlers, testes de ordem de dependência e
+  `make luau-types`;
+- nenhum estado de layout no daemon.
+
+## Ordem de entrega
+
+1. Corrigir rename/context menu no glacier.
+2. Implementar lazy import real no glacier.
+3. Implementar `surface` no glacier.
+4. Seleção e ações múltiplas no Explorador.
+5. Grade do Explorador.
+6. Drop Infra→Projeto, dialog e menu do atalho.
+7. Desktop unificado e widgets rearranjáveis.
+8. Redesign dos dialogs/propriedades.
+9. Hardening, teclado, acessibilidade, i18n e index.
+
+## Riscos
+
+- **Eventos de mouse:** retângulo e drag por pixel exigem coordenadas que o
+  markup atual não entrega. Por isso a `surface` é primitiva do glacier, não
+  gambiarra em Luau.
+- **Dois drags num mesmo gesto:** o motor precisa decidir entre rearranjo e
+  drop semântico no início do gesto.
+- **Layout antigo:** migrar sem perder pins e posições.
+- **Ações destrutivas:** confirmação e contagem são obrigatórias; falha parcial
+  tem que ficar visível.
+- **Perf:** não reavaliar a árvore a cada movimento de drag; a `surface` deve
+  manter estado de arrasto e publicar mudanças no fim/na célula.
+
+## Definition of done
+
+- Clique fora confirma rename.
+- Segundo clique direito troca de menu no ponto novo.
+- `lazy_import` não carrega AST/script/VM no boot.
+- `import_component` registra o componente na primeira chamada, e `render`
+  desenha só dentro da fronteira condicional.
+- Desktop e pasta usam grade com colisão e layout no cliente.
+- Widgets e atalhos não ocupam a mesma célula.
+- Seleção múltipla tem retângulo visual e menus coerentes.
+- Ações múltiplas funcionam com confirmação, resumo e fallback de erro.
+- Drop da Infra cria/remove acesso e recurso com dialog no design do
+  Explorador.
+- `make check-gui`, testes do glacier e `make test` passam.
+- Nenhuma posição de grade nova é persistida no daemon.

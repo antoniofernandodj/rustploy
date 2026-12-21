@@ -451,6 +451,42 @@ fn token_revoke(state, name) -> RpResponse
 ### mod.rs — Handlers de registry: o `dispatch` recebe os `Command` da seção e chama o handler certo.
 fn dispatch(state, cmd) -> RpResponse
 
+## rustploy-daemon/crates/daemon/src/api/handlers/remote_network/
+
+### integration_tests.rs — Dois daemons de verdade em `127.0.0.1` (sem Docker): o caso de aceitação do plano — a chave de…
+fn daemon(token) -> (AppState, u16)
+fn access_key(port, token) -> String
+fn call(state, command) -> Response
+testes: cadastra_le_e_copia_a_chave_entre_dois_daemons_sem_revelar, exportar_para_ca_leva_os_secrets_do_servico_remoto
+
+### mod.rs — Handlers da rede de servidores (`RemoteServer*`, `RemoteRpc`, `RemoteSecretCopy`, `RemoteLink*` e…
+fn dispatch(state, cmd) -> RpResponse
+fn keep_remote_links_if_omitted(state, raw, cmd) — `ServiceUpdate` de um cliente que não conhece `remote_links` (o app desktop ou a webui de antes da…
+
+### remote_link.rs — `RemoteLinkPlan`, `RemoteLinkSet` e `RemoteLinkDelete`: o remote link de um serviço local.
+fn local_service(state, service_id) -> Result<Service, Response>
+fn plan(state, service_id, remote_server_id, remote_project_id, remote_service_id, endpoint, env_prefix, env_names, secret_name) -> Response
+fn set(state, service_id, link, allow_plain) -> Response
+fn delete(state, service_id, remote_server_id, remote_service_id) -> Response
+
+### remote_rpc.rs — `Command::RemoteRpc`: um `Command` da lista permitida executado num servidor remoto, com o token…
+fn handle(state, remote_server_id, command) -> Response
+
+### remote_secret_copy.rs — `Command::RemoteSecretCopy`: o único comando de alto nível que a GUI, a webui e o agente usam para…
+fn handle(state, source, destination, name, destination_name, generate_if_missing, kind, on_exists) -> Response
+fn service_secrets(state, remote_server_id, remote_service_id, project_id, on_exists) -> Response — `Command::RemoteServiceSecretsCopy`: o "Exportar para cá" leva os secrets do serviço remoto.
+
+### remote_server.rs — `RemoteServerList`, `RemoteServerSave`, `RemoteServerDelete` e `RemoteServerTest`.
+fn list(state) -> Response
+fn save(state, id, name, access_key, scheme) -> Response
+fn delete(state, id) -> Response
+fn test(state, id) -> Response
+
+### secret_sealed.rs — Os comandos internos da cópia de secret entre servidores: `SecretsPublicKey`, `SecretSealedExport`…
+fn public_key(state) -> Response
+fn export(state, project_id, service_id, name, recipient_public_key) -> Response
+fn set(state, project_id, service_id, name, envelope, on_exists) -> Response
+
 ## rustploy-daemon/crates/daemon/src/api/handlers/runtime/
 
 ### mod.rs — Handlers de runtime: o `dispatch` recebe os `Command` da seção e chama o handler certo.
@@ -654,7 +690,7 @@ fn accepts_gzip(req) -> bool — O cliente aceita gzip? (`Accept-Encoding` cont�
 fn json_response(bytes, accept_gzip) -> Response<ApiBody> — Resposta JSON, comprimida com gzip quando o cliente aceita e o corpo passa de [`GZIP_MIN`].
 fn gzip(data) -> std::io::Result<Vec<u8>> — Comprime `data` em gzip (flate2, mesmo crate do tar do build Docker).
 fn constant_time_eq(a, b) -> bool — Short-circuits on length mismatch but is otherwise constant-time over the compared bytes.
-(20 testes)
+(21 testes)
 
 ### public_routes.rs — Rotas HTTP **públicas** (sem Bearer): o webhook de deploy e o callback OAuth do Gitea.
 fn webhook(req, state) -> Response<Full<Bytes>> — `POST /webhook/{service_id}/{token}` — valida o token e dispara um deploy, a menos que o serviço…
