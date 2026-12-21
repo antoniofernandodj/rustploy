@@ -2823,4 +2823,9 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Armadilha (CI):** o `tools/check-gui.sh` reprova função sem uso e `any` novo em `handlers/` e nos ViewModels
   (o `luau-lsp` não está nesta máquina: só o CI pega). O app 0.2.5 chegou ao crates.io antes de o CI avisar e foi
   substituído pelo 0.2.6 (só tipagem e uma função removida); a release é a do 0.2.6.
+- **Publish:** `cargo publish` do `rustploy` 0.1.110 e do `rustploy-gui` 0.2.6; CI e ensaio da release verdes
+  antes da tag; assinada com a chave da máquina 2 (shim só para `-S`, `--dry-run` antes, shim apagado); release
+  publicada com 9 arquivos; `install.sh` e `install.sh -s -- gui` num `debian:12` limpo instalaram
+  `rustployd 0.1.110-1` e `rustploy-gui 0.2.6-1`. `install.ps1` não repetido (instalador inalterado). Esta
+  máquina não foi atualizada.
 
