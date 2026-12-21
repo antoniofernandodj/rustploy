@@ -2692,3 +2692,35 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   `allow_agent_apply` desligado); Windows. Docs do site seguem pendentes (capturas do dono).
 - **Atualizar com dados:** seguro. Nada no formato, nos nomes ou no proxy muda; o teste de atualização com dados não
   se aplica (a mudança só deixa de recusar uma exclusão). Voltar para a 0.1.105 é seguro (volta só o falso positivo).
+
+## v0.1.145 (2026-12-21): importar variáveis e secrets de outro servidor; lista da Infra sem reconectar (daemon 0.1.107, app 0.2.2)
+
+- **Entrou:**
+  - **Importar de outro servidor** (plano: `docs/plano-importar-env-e-secrets-entre-servidores.md`). Botão
+    "Importar de outro servidor…" nas abas **Variáveis** e **Secrets** das Propriedades do projeto e na aba
+    **Ambiente** do serviço, no app e na webui. Escolhe-se o servidor da Rede, o projeto dele e, se quiser, um
+    serviço; o destino vem preenchido (dá para trocar por outro projeto ou serviço daqui). A prévia lista as
+    variáveis (com o valor, ou "secret: NOME") e os nomes dos secrets, dizendo o que já existe aqui. Marcar uma
+    variável que aponta para um secret marca o secret junto. O padrão é **manter** o que já existe; substituir pede
+    confirmação. O valor de um secret vai **selado** de servidor para servidor (o mesmo caminho do
+    `RemoteSecretCopy`) e nunca passa pelo app. Uma variável que aponta para um secret que não existe aqui falha
+    sozinha, com o motivo. Comandos novos: `RemoteEnvImportPlan` (Observer) e `RemoteEnvImport` (Operator), no
+    manual do agente.
+  - **App:** a lista da Infra acompanha o snapshot: um item excluído ou com o acesso revogado some do Explorador sem
+    desconectar (antes o atalho ficava lá, morto, até reconectar). Um projeto "Infra" antigo, de antes da marca de
+    hospedeiro, que só tem itens da Infra, deixa de aparecer como projeto.
+  - **Daemon:** excluir um banco de um item da Infra parado diz o que fazer (ligar o item) em vez de só "não está
+    rodando".
+- **Verificado:**
+  - Daemon: `cargo test` do workspace (810 + 21 + 8 + 90), clippy `-D warnings`, fmt; teste com **dois daemons de
+    verdade** (`importa_variaveis_e_secrets_de_projeto_e_de_servico`): prévia com igual/diferente/ausente, variável
+    sem o secret falha sozinha, com o secret entra e o valor chega, substituir troca, serviço → serviço com o secret
+    do serviço no escopo do serviço (e não no do projeto), origem fora da Rede recusada.
+  - App: `cargo test`, clippy, fmt, `glacier test` em todas as pastas (format 224, handlers 203, viewmodel 68,
+    windows 50, models 45, lib 53, tela 74) e `--layout --strict` (12), `check-gui` sem achado novo. Testes novos do
+    assistente (módulo e ViewModel: prévia, marcar a variável marca o secret, manter por padrão, substituir cancelado
+    não manda nada, confirmado manda `Replace`) e da lista da Infra (4). **Na bancada** (daemon isolado + Xvfb no
+    netns rootless, o daemon cadastrado na Rede dele mesmo): o assistente aberto nas Propriedades de "loja", o
+    hospedeiro da Infra fora da lista de projetos de lá, a prévia, a caixa do secret marcada junto com a variável, e
+    a importação para "blog" com o resumo "importado" nos dois.
+  - webui: conferida pelo código (mesmos comandos e regras) e `node --check`; **não** foi aberta num navegador.
