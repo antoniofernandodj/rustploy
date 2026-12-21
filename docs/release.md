@@ -2786,3 +2786,9 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   o mesmo componente); as notificações só por teste (sem captura); Windows; docs do site (adiadas).
 - **Atualizar com dados:** seguro. Sem formato gravado, comando ou rota novos: só UI e o texto do manual do
   agente. Teste de atualização com dados não se aplica (nada que toque proxy, volumes, rede ou nomes).
+- **Publish:** `cargo publish` do `rustploy` 0.1.109 e do `rustploy-gui` 0.2.4; ensaio da release e CI da tag verdes
+  antes de assinar; assinada com a chave da máquina 2 (`--key ~/.minisign/rustploy-reserva.key`, shim só para `-S`,
+  `--dry-run` antes, shim apagado); release publicada com 9 arquivos; `install.sh` e `install.sh -s -- gui` num
+  `debian:12` limpo (Docker) instalaram `rustployd 0.1.109-1` e `rustploy-gui 0.2.4-1`. `install.ps1` **não** foi
+  repetido (instalador inalterado). Esta máquina não foi atualizada (mesmo motivo da v0.1.146).
+
