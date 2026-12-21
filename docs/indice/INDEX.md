@@ -26,7 +26,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.190.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.190.0/`:
+`glacier-ui` 0.191.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.191.0/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -1136,6 +1136,7 @@
 - explorer_environments.test.luau — Ambientes e jobs pelo menu do Explorador (docs/plano-paridade-desktop.md, etapa 2): criar, levar…
 - explorer_grant.test.luau — Levar um item da Infra a um projeto: quem aceita, o diálogo de cada tipo, o que vai ao daemon e o…
 - explorer_group.test.luau — A seleção múltipla do Explorador: os gestos da `surface`, o menu do grupo e o que cada ação manda…
+- explorer_view_prefs.test.luau — O Explorador lembra, neste computador, a vista de cada pasta (por servidor) e as barras de…
 - jobs.test.luau — Ações dos jobs: Remover e Reconstruir pedem confirmação antes de mandar.
 - metrics.test.luau — As métricas chegam pelo bus e a tela aberta se redesenha sem esperar um snapshot: o daemon só manda…
 - misc.test.luau — Handlers que só mexem nos stores, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.

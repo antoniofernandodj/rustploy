@@ -632,6 +632,14 @@ function test_grupo__acao_de_um_so() — - uma ação de um item só, com vário
 function test_grupo__deploy_soma_os_planos() — - deploy de vários: soma os planos, sem repetir, e só enfileira os - escolhidos, na ordem
 function test_grade__mover_grava_e_empurra() — - a grade guarda a célula pelo id, e arrastar passa à ordem livre
 
+### explorer_view_prefs.test.luau — O Explorador lembra, neste computador, a vista de cada pasta (por servidor) e as barras de…
+local abre() — Uma "abertura do app": instância nova, módulos novos, mesmo `storage`.
+local vai(tela, caminho)
+local vista(tela)
+function test_vista_por_pasta_sobrevive_a_reabrir() — - cada pasta guarda a sua vista, e ela volta ao reabrir o app
+function test_pasta_nova_usa_a_ultima_vista() — - a pasta sem vista escolhida abre na última escolhida em qualquer pasta
+function test_barras_e_largura_sobrevivem_a_reabrir() — - barra de ferramentas, de status e largura da árvore voltam ao reabrir
+
 ### jobs.test.luau — Ações dos jobs: Remover e Reconstruir pedem confirmação antes de mandar.
 local nova()
 local enviados(tela)
