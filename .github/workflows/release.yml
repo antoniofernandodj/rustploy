@@ -142,6 +142,10 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
+      # O `rust-toolchain.toml` troca o compilador; o alvo precisa ser instalado nele também.
+      - name: Add Windows target to the pinned toolchain
+        run: rustup target add x86_64-pc-windows-msvc
+
       - name: Cache cargo registry
         uses: actions/cache@v4
         with:

@@ -337,6 +337,9 @@ function test_toggle_travado_sem_limpeza() — - toggle do serviço: travado e d
 function test_toggle_travado_sem_aquecimento() — - toggle do serviço: travado quando o aquecimento geral está desligado
 function test_toggle_editavel() — - toggle do serviço: editável com tudo ligado, com a escolha do daemon
 
+### server_clock.test.luau
+function test_mostra_a_hora_no_fuso_do_servidor()
+
 ### service_detail.test.luau
 local postgres_vars()
 function test_origem_e_healthcheck__source_summary_parts_de_cada_origem() — - source_summary_parts de cada origem
@@ -666,6 +669,12 @@ function test_job_config_save__grava_com_job_update()
 function test_job_config_save__sem_main_service_nao_grava()
 function test_job_form__trocar_fonte_e_recorrencia() — - os botões do formulário (fonte e recorrência) funcionam na tela do job
 
+### language.test.luau — A janela de Settings não passa pelo `restore` da principal: o botão do idioma em uso tem de vir…
+local abre(locale)
+local marcado(tela, label)
+function test_ingles_vem_marcado()
+function test_portugues_vem_marcado()
+
 ### metrics.test.luau — As métricas chegam pelo bus e a tela aberta se redesenha sem esperar um snapshot: o daemon só manda…
 function test_monitoring_enche_sem_snapshot_novo()
 
@@ -876,6 +885,13 @@ function test_hint__mostra_o_servidor_e_as_pontas_da_chave() — - mostra o serv
 function test_auth_headers__so_com_token_vira_bearer() — - sem token não há cabeçalho; com token, é Bearer
 function test_failure_text__mensagem_do_motor_ou_status() — - a mensagem do motor vence; sem ela, o status HTTP
 function test_new__guarda_base_e_trata_token_vazio() — - o cliente guarda a base e o token; token vazio vira nil
+
+### grid_layout.test.luau
+local blocks(...)
+local at(cells, key)
+local move(keys)
+function test_o_grupo_anda_junto_e_empurra_quem_estava_la()
+function test_sem_grupo_so_o_solto_anda()
 
 ### helpers.test.luau
 function test_trim__apara_as_pontas_e_aceita_nil_e_nao_texto() — - apara as pontas e aceita nil e não-texto

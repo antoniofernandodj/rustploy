@@ -1,0 +1,6 @@
+# Toolchain fixada: a máquina de quem desenvolve e o CI compilam com o mesmo compilador.
+# Ao subir a versão, mude os quatro arquivos (agregador, daemon, gui e shared).
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

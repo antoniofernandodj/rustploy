@@ -1906,3 +1906,5 @@ comandos: secret_copy, secret_delete, project_secret_to_env, project_secret_to_s
 ### home.gss — As visões da casca.
 
 ### service.gss — As telas de um serviço.
+
+### workspace.gss — Janelas de ferramenta com a cara do Explorador Settings, Runtime, Ingress e Gerenciador de tarefas.

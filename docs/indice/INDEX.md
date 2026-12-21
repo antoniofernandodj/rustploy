@@ -26,7 +26,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.191.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.191.0/`:
+`glacier-ui` 0.192.1 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.192.1/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -54,6 +54,7 @@
 - install.sh
 - next2
 - next3.md — Plano: o ambiente como espelho da origem
+- rust-toolchain.toml
 - uninstall.sh
 
 ### .claude/
@@ -94,6 +95,7 @@
 - plano-completar-viewmodel.md — Plano: completar a migração da rustploy-gui para ViewModel
 - plano-convergencia-templates-gui-webui.md — Plano: convergência dos templates (GUI iced ↔ web UI)
 - plano-descricao-do-job-e-nome-jobs.md — Descrição do job e o nome "Jobs" na interface
+- plano-doze-fatores-e-explorador.md — Doze fatores, horário do servidor, visual novo e arraste em grupo
 - plano-entrega-v0.1.143.md — Entrega v0.1.143: Explorador, área de trabalho e rede de servidores
 - plano-evolucao-do-backend-grafico.md — Plano (preliminar): tirar o glacier-ui de dentro do iced, sem reescrever o que é difícil
 - plano-flags-e-contadores-tipados.md — Flags e contadores com tipo na GUI
@@ -204,6 +206,7 @@
 - README.md — Rustploy
 - docker-compose.test.yml
 - install.sh
+- rust-toolchain.toml
 
 ### rustploy-daemon/crates/daemon/ → daemon-core.md
 - Cargo.toml — Rustploy PaaS daemon — lightweight self-hosted deployment platform
@@ -478,6 +481,7 @@
 - git.rs — Clone de repositório git para build, com progresso, credenciais de provedor conectado ou secret, e…
 - mod.rs — Motor de deploy: fila global, executor, recuperação no boot, clone git e resolução de env vars.
 - queue.rs — Fila **global** de deploys: no máximo um deploy rodando por vez no daemon.
+- queue_state.rs — O que a fila de deploys guarda no banco para sobreviver a um restart: a pausa e as dependências dos…
 - recovery.rs — Recuperação no boot: aborta deploys interrompidos, reconcilia status com o Docker e restaura as…
 - release.rs — Releases fora do executor: a lista com o estado de cada uma (é a atual? a imagem ainda existe?) e o…
 - shared_net.rs — Servidor de banco compartilhado: conecta o container dele às redes dos projetos autorizados, sob o…
@@ -616,6 +620,7 @@
 - mod.rs — Infraestrutura transversal (barramento de eventos, segredos, health checks), sem regra de negócio.
 - s3.rs — Cliente S3 mínimo, em hyper cru (o daemon não usa `reqwest`), para o backup dos dados dos serviços…
 - secrets.rs — `SecretsManager`: cifra e decifra os segredos do daemon.
+- shutdown.rs — Encerramento gracioso: no SIGTERM os listeners param de aceitar, as conexões HTTP terminam o pedido…
 - ttl_cache.rs — Cache de um valor só, com TTL, que junta chamadas concorrentes numa só ida à fonte lenta.
 
 ### rustploy-daemon/crates/daemon/src/protocol/ → daemon-domain.md
@@ -1013,6 +1018,7 @@
 - README.md — rustploy-gui por dentro
 - build.rs — Build script: logos dos blueprints para o release, `.desktop` no `cargo install` e recursos do…
 - glacier.jsonc
+- rust-toolchain.toml
 - stylua.toml
 
 ### rustploy-gui/.vscode/
@@ -1122,6 +1128,7 @@
 - links.test.luau — Vínculos (aba Advanced): docs/plano-recursos-e-vinculos.md.
 - remote_network.test.luau — Os textos da rede entre servidores (docs/plano-rede-entre-servidores.md): o endereço de um remote…
 - runtime_cleanup.test.luau
+- server_clock.test.luau
 - service_detail.test.luau
 - shared_databases.test.luau — Banco compartilhado do lado de quem usa (aba Databases num serviço comum)…
 - state_git.test.luau
@@ -1142,6 +1149,7 @@
 - explorer_view_prefs.test.luau — O Explorador lembra, neste computador, a vista de cada pasta (por servidor) e as barras de…
 - infra_refresh.test.luau — A lista da Infra (InfraList) acompanha o snapshot: um item excluído some do projeto sem reconectar.
 - jobs.test.luau — Ações dos jobs: Remover e Reconstruir pedem confirmação antes de mandar.
+- language.test.luau — A janela de Settings não passa pelo `restore` da principal: o botão do idioma em uso tem de vir…
 - metrics.test.luau — As métricas chegam pelo bus e a tela aberta se redesenha sem esperar um snapshot: o daemon só manda…
 - misc.test.luau — Handlers que só mexem nos stores, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
 - nav.test.luau — A visão de cada janela, as abas e o "voltar" (handlers/shell/nav.luau), sem conexão.
@@ -1170,6 +1178,7 @@
 ### rustploy-gui/tests/lib/ → gui.md
 - access_key.test.luau
 - api.test.luau
+- grid_layout.test.luau
 - helpers.test.luau
 - remote_env_import.test.luau — As contas do "Importar de outro servidor" (domain/remote_env_import).
 - save_dotenv.test.luau — O botão ".env": pergunta onde salvar e grava o texto, sem abrir o editor.
@@ -1983,10 +1992,12 @@
 - home.gss — As visões da casca.
 - service.gss — As telas de um serviço.
 - theme.json
+- workspace.gss — Janelas de ferramenta com a cara do Explorador Settings, Runtime, Ingress e Gerenciador de tarefas.
 
 ### rustploy-shared/
 - .gitignore
 - Cargo.toml — Shared types and protocol definitions for the Rustploy PaaS platform
+- rust-toolchain.toml
 
 ### rustploy-shared/src/
 - lib.rs — Tipos compartilhados entre o daemon e os clientes: domínio, protocolo e nomes derivados.

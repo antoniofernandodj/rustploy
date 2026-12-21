@@ -284,8 +284,10 @@ function M.set_webhook_url(url) — A URL do webhook é longa (base + service_id
 ## rustploy-gui/views/scripts/handlers/settings/
 
 ### language.luau — idioma da interface: restaura o escolhido da última vez, troca ao vivo e lembra.
-local language_apply(locale) — Aplica a locale na tela e marca qual dos dois botões está ativo.
+local language_apply(locale) — Aplica a locale na tela.
 function M.restore() — Chamado uma vez na subida da janela principal.
+local language_choose(locale) — Troca, lembra e avisa as outras janelas: o `storage` é um arquivo por janela, e é o da principal…
+function M.remember(locale) — A principal guarda a escolha feita noutra janela.
 function M.language_select_english()
 function M.language_select_portuguese()
 

@@ -318,6 +318,7 @@ local fit(block, columns) — A largura que um item ocupa de fato: um maior que 
 local valid(cell) — Uma célula gravada à mão ou por uma versão antiga pode não ser célula.
 local next_cell(at, block, columns)
 local is_free(block, at, placed)
+function M.drop_move(blocks, move) — - O que a `surface` avisou: o item solto e, num arrasto em grupo, os demais - de `keys`, todos…
 function M.read(saved, legacy_columns) — - As posições que se leem do `storage`: só as células válidas.
 types: Block, Cell, Positions, Move
 
@@ -419,6 +420,7 @@ types: AuditTarget
 
 ### time.luau — timestamps e durações.
 function M.time_hms(iso_timestamp) — HH:MM:SS local de um timestamp do daemon.
+function M.server_clock(server_time, iso_timestamp) — "HH:MM:SS" do relógio do servidor, no fuso **dele**: é o trecho de hora do RFC 3339 que o daemon…
 function M.date_day_month_hour_minute(iso_timestamp) — "dd/mm HH:MM" local.
 function M.date_day_month_hour_minute_second(iso_timestamp) — "dd/mm HH:MM:SS" local.
 function M.date_time_full(iso_timestamp) — "dd/mm/aaaa HH:MM:SS" local (log de uma execução antiga: a data importa).

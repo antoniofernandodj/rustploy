@@ -953,9 +953,11 @@ declarar **todas** as seções (`[daemon]`, `[ingress]` + `[ingress.acme]`,
 `[docker]`, `[deploy]`, `[metrics]`, `[secrets]`, `[api]`, `[env_backup]`,
 `[external_ports]`, `[registry]`).
 
-Overrides por env: `RUSTPLOY_DB_PATH`, `RUSTPLOY_LOG_LEVEL`,
-`RUSTPLOY_API_TOKEN`. O daemon loga JSON estruturado; a verbosidade sai de
-`RUST_LOG=<nível>` ou `RUSTPLOY_LOG_LEVEL`.
+Overrides por env (só estes; `platform/config.rs`): `RUSTPLOY_DB_PATH`,
+`RUSTPLOY_LOG_LEVEL`, `RUSTPLOY_HTTP_PORT`, `RUSTPLOY_API_{ENABLED,BIND,PORT,TOKEN,DOMAIN}`
+e `RUSTPLOY_REGISTRY_{ENABLED,PORT,DOMAIN,STORAGE_DIR}`. O daemon loga texto compacto, sem
+horário (o journal o põe), em `stdout`; a verbosidade sai de `RUST_LOG=<nível>` ou
+`RUSTPLOY_LOG_LEVEL`.
 
 Defaults que importam: banco em `/var/lib/rustploy/db`, identidade `age` dos
 secrets em `/etc/rustploy/age.key`, API em `127.0.0.1:9797`, ingress em `0.0.0.0:8080`
@@ -1166,7 +1168,14 @@ step, e manter tudo num `PreDeployCheck` evita ter de persistir o índice. Ver
 **Recovery ao reiniciar**: o daemon busca todo deployment em estado não-terminal
 e decide pelo estado — pré-swap (o container antigo ainda vive) é rollback
 seguro; swap em curso exige inspecionar o que existe no Docker; `Promoting`
-conclui; `RollingBack` conclui e marca `Failed`.
+conclui; `RollingBack` conclui e marca `Failed`. A pausa da fila e as dependências de um lote
+voltam do banco (`features/deploy/queue_state.rs`).
+
+**Encerramento** (`platform/shutdown.rs`): no SIGTERM/SIGINT o daemon interrompe o deploy em
+andamento, para de aceitar conexões, espera os pedidos HTTP em curso (até 10 s) e sai. Listener
+novo precisa parar em `shutdown::global().requested()` e servir a conexão por `.drive(…)`;
+resposta que não termina sozinha (SSE) também precisa escutar o pedido. O unit usa
+`KillMode=mixed` para o SIGTERM não matar o `docker build` antes do daemon.
 
 ### Falha de deploy: onde a causa aparece
 

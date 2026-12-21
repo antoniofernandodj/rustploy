@@ -18,6 +18,7 @@ fn get(db, key) -> Result<Option<String>>
 fn set(db, key, value) -> Result<()>
 fn delete(db, key) -> Result<()>
 fn sql_get(db, key) -> Result<Option<String>> — Leitura **direta da tabela**, sem desviar para o YAML.
+fn keys_with_prefix(db, prefix) -> Result<Vec<String>> — Chaves de **runtime** (tabela) que começam com `prefix`.
 const KEY_WEBHOOK_BASE_URL — DEPRECADA: a base pública passou a ser derivada de `[api] domain`/`port` (ver…
 const KEY_DOCKER_CLEANUP_CONFIG — JSON de `crate::domain::RuntimeCleanupConfig` — ver `crate::features::maintenance`.
 const KEY_REGISTRY_RETENTION — JSON de `crate::domain::RegistryRetentionConfig` — ver `crate::features::registry::retention`.

@@ -112,7 +112,8 @@ fn publish_registry_route(config, db, ingress, tls) — Domínio público do reg
 fn spawn(config, state, ingress, tls, registry_storage) — Sobe o proxy de ingress, a API HTTP/JSON + SSE e o listener do registry.
 
 ### mod.rs — Montagem do `rustployd`: config e diretórios, banco, Docker, ingress, `AppState`, recuperação de…
-fn run() -> Result<()> — Sobe o daemon inteiro e segura o processo (encerramento é o sinal do systemd).
+fn run() -> Result<()> — Sobe o daemon inteiro e segura o processo até o SIGTERM/SIGINT.
+fn stop(state) — Para de aceitar trabalho, espera os pedidos em andamento e descarrega o que está em buffer.
 
 ### state.rs — Estado compartilhado do daemon (`AppState`) e os caches do inventário Docker.
 type OAuthStates = Arc<Mutex<HashMap<String, String>>> — Pending OAuth handshakes: CSRF `state` → `provider_id`, consumed by the `/oauth/gitea/callback`…
@@ -451,6 +452,22 @@ fn set_secrets_key_in_config(path, key, value) -> Result<()> — Define `key = "
 const GENERATED_SECRET_MAX_LENGTH
 impl From<Option<&'a str>> for Scope<'a>
 (39 testes)
+
+### shutdown.rs — Encerramento gracioso: no SIGTERM os listeners param de aceitar, as conexões HTTP terminam o pedido…
+const DRAIN_TIMEOUT — Prazo para os pedidos em andamento.
+struct Shutdown { requested }
+fn global() -> &'static Shutdown — O do processo.
+impl Shutdown
+  fn new() -> Self
+  fn trigger()
+  fn requested() — Resolve quando o encerramento é pedido (na hora, se já foi).
+  fn drive(connection) -> Result<(), C::Error> — Toca uma conexão HTTP até o fim; no encerramento, ela termina o pedido atual e fecha.
+  fn drain(timeout) -> bool — Espera as conexões em andamento.
+struct StopSignals { terminate, interrupt } — Os sinais de parada: `SIGTERM` (systemd) e `SIGINT` (Ctrl-C).
+impl StopSignals
+  fn listen() -> std::io::Result<Self>
+  fn recv() -> &'static str
+(2 testes)
 
 ### ttl_cache.rs — Cache de um valor só, com TTL, que junta chamadas concorrentes numa só ida à fonte lenta.
 struct TtlCache { ttl, slot } — Single-slot value cache with a TTL.

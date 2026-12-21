@@ -48,7 +48,7 @@ impl DeployState
   fn label() -> &'static str
 struct StateTransition { from, to, at, message }
 struct DeploymentSummary { deployment, service_name, project_name }
-struct DaemonStatus { version, uptime_secs, services_running, services_total }
+struct DaemonStatus { version, uptime_secs, services_running, services_total, server_time }
 enum QueueItemKind { Deploy, Job, Warm } — O que um item da fila global é: um deploy, a execução de um job avulso (Agendamentos) ou o…
 struct ActiveDeployInfo { deployment_id, service_id, service_name, project_name, state, started_at, elapsed_secs, current_state_secs, states, kind }
 struct DeployEngineSummary { version, uptime_secs, active, recent, total_24h, successful_24h, failed_24h, queued, paused }
@@ -116,7 +116,7 @@ impl Default for JobGitSource
 
 ### metrics.rs
 struct ContainerMetricsPoint { service_id, container_id, cpu_percent, mem_used_bytes, mem_limit_bytes, net_rx_bytes, net_tx_bytes, timestamp }
-struct SystemMetricsPoint { cpu_percent, mem_used_bytes, mem_total_bytes, disk_used_bytes, disk_total_bytes, load_avg_1, load_avg_5, load_avg_15, timestamp }
+struct SystemMetricsPoint { cpu_percent, mem_used_bytes, mem_total_bytes, disk_used_bytes, disk_total_bytes, load_avg_1, load_avg_5, load_avg_15, timestamp, server_time }
 
 ### mod.rs — Modelos de domínio: projeto, serviço e suas fontes, deployment, jobs, bancos, registry e inventário…
 
