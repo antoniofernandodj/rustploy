@@ -94,6 +94,7 @@
 - plano-completar-viewmodel.md — Plano: completar a migração da rustploy-gui para ViewModel
 - plano-convergencia-templates-gui-webui.md — Plano: convergência dos templates (GUI iced ↔ web UI)
 - plano-descricao-do-job-e-nome-jobs.md — Descrição do job e o nome "Jobs" na interface
+- plano-entrega-v0.1.143.md — Entrega v0.1.143: Explorador, área de trabalho e rede de servidores
 - plano-evolucao-do-backend-grafico.md — Plano (preliminar): tirar o glacier-ui de dentro do iced, sem reescrever o que é difícil
 - plano-flags-e-contadores-tipados.md — Flags e contadores com tipo na GUI
 - plano-geracao-e-rotacao-de-segredos.md — Geração e rotação de segredos (senha de banco, broker, storage, token JWT, par VAPID)
