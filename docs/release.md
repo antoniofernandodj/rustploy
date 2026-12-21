@@ -2792,7 +2792,7 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   `debian:12` limpo (Docker) instalaram `rustployd 0.1.109-1` e `rustploy-gui 0.2.4-1`. `install.ps1` **não** foi
   repetido (instalador inalterado). Esta máquina não foi atualizada (mesmo motivo da v0.1.146).
 
-## v0.1.148 (2026-12-21): importar por Propriedades e Arquivo, Infra de outro servidor na Rede (daemon 0.1.110, app 0.2.5)
+## v0.1.148 (2026-12-21): importar por Propriedades e Arquivo, Infra de outro servidor na Rede (daemon 0.1.110, app 0.2.6)
 
 - **Entrou** (`docs/plano-importar-env-e-secrets-entre-servidores.md`, "v0.1.148"): a importação de variáveis e
   secrets saiu das abas e ficou em dois lugares do Explorador: **Propriedades** de um projeto ou serviço de outro
@@ -2820,4 +2820,7 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   ver a pasta Infra de outro servidor, o servidor que aponta para ele precisa estar na 0.1.110; o de origem, não.
   Voltar de versão é seguro. O botão de importar sai das abas do destino (quem usava o caminho antigo passa a
   usar Propriedades ou Arquivo).
+- **Armadilha (CI):** o `tools/check-gui.sh` reprova função sem uso e `any` novo em `handlers/` e nos ViewModels
+  (o `luau-lsp` não está nesta máquina: só o CI pega). O app 0.2.5 chegou ao crates.io antes de o CI avisar e foi
+  substituído pelo 0.2.6 (só tipagem e uma função removida); a release é a do 0.2.6.
 
