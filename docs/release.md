@@ -2724,3 +2724,15 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
     hospedeiro da Infra fora da lista de projetos de lá, a prévia, a caixa do secret marcada junto com a variável, e
     a importação para "blog" com o resumo "importado" nos dois.
   - webui: conferida pelo código (mesmos comandos e regras) e `node --check`; **não** foi aberta num navegador.
+  - Publish: `cargo publish` do `rustploy` 0.1.107 e do `rustploy-gui` 0.2.2; CI sem tag verde (`rustployd 0.1.107-1`
+    amd64/arm64, `rustploy-gui 0.2.2-1`); release assinada com a chave da máquina 1 (shim só para `-S`, `--dry-run`
+    antes, shim apagado); `sha256sum -c` e `minisign -V` nos 4 pacotes pela URL pública; `releases/latest` →
+    v0.1.145; `install.sh` e `-- gui` num `debian:12` limpo (Podman) instalaram `rustployd 0.1.107-1` e
+    `rustploy-gui 0.2.2-1`; `install.ps1` no Linux até o SHA-256.
+- **Não verificado:** o app e o daemon **desta máquina** não foram atualizados: `ApplyUpdate` e `ApplyAppUpdate`
+  responderam `forbidden` (`allow_agent_apply` desligado; trava do dono, não foi mexida). A webui num navegador.
+  Importar de um servidor de verdade (só daemons de teste). Windows. Docs do site seguem pendentes (capturas do dono).
+- **Atualizar com dados:** seguro. Só comandos novos; nenhum formato gravado, nome, rede, volume ou rota do proxy
+  muda, então o teste de atualização com dados não se aplica. O servidor de **origem** não precisa ser atualizado
+  (usa comandos que existem desde a v0.1.143). **Voltar para a 0.1.106** é seguro: o que foi importado são variáveis
+  e secrets comuns.
