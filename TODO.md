@@ -94,9 +94,13 @@ Em `docs/` ficaram só os guias de referência e os planos que ainda não termin
 - [ ] **Backup em git: o que sobrou.** (1) Testes manuais do R10.7 3c: rollback real de Compose (`git revert` da
   remoção reata o container), divergência com GitHub/Gitea de verdade e o procedimento manual por SSH. (2) Comando para
   **recifrar os secrets antigos para a chave de recuperação** (os salvos antes de configurá-la, como o `REDIS_PASSWORD`
-  do Chiquitos, só abrem com o `age.key` do servidor). (3) Ajustes visuais: `<select>` da webui com fundo branco,
-  "Cancelar" em português nos diálogos da GUI em inglês (embutido no glacier), desalinhamento das linhas de env da webui
-  com o botão 🔒. Contexto: `docs/arquivo/plano-backup-estado-em-git.md`.
+  do Chiquitos, só abrem com o `age.key` do servidor). (3) Ajustes visuais: `<select>` da webui com fundo branco e
+  desalinhamento das linhas de env da webui com o botão 🔒. Contexto: `docs/arquivo/plano-backup-estado-em-git.md`.
+
+- [ ] **Explorador e área de trabalho na webui.** Entraram só na GUI (app 0.2.0, v0.1.143); a webui continua no painel
+  antigo, contra a convenção de toda feature de UI nos dois clientes. Escrever o plano de paridade (o que entra, em que
+  ordem, se o painel antigo fica como alternativa) antes de começar. Contexto: `next2`, `docs/plano-explorador.md`,
+  `docs/plano-entrega-v0.1.143.md`.
 
 - [ ] **Convergência de templates GUI↔webui, Fases 2–4** (Fases 0 e 1 feitas). Exigem alinhar o escopo com o dono antes.
   `docs/plano-convergencia-templates-gui-webui.md` e `docs/inventario-paridade-telas.md`.
