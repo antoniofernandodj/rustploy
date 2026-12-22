@@ -41,7 +41,15 @@ if ($App.MainWindowHandle -eq 0) { throw 'o app está rodando, mas sem janela' }
 Write-Host "janela aberta: '$($App.MainWindowTitle)', $([int]($App.WorkingSet64 / 1MB)) MB"
 $App | Stop-Process -Force
 $App | Wait-Process -Timeout 10 -ErrorAction SilentlyContinue
-$State = "$(Get-Content "$Data\startup-state" -ErrorAction SilentlyContinue)"
+# O app trava este arquivo, e o Windows só solta a trava um instante depois de o processo acabar.
+$State = $null
+for ($Try = 1; $null -eq $State; $Try++) {
+    try { $State = "$(Get-Content "$Data\startup-state" -ErrorAction Stop)" } catch {
+        Write-Host "startup-state, tentativa ${Try}: $($_.Exception.Message)"
+        if ($Try -ge 20) { throw }
+        Start-Sleep -Milliseconds 500
+    }
+}
 Write-Host "startup-state: '$State'"
 if ($Crash -and $State -notlike 'software *') { throw 'depois da queda, a partida deveria ficar por software' }
 if (-not $Crash -and $State) { throw 'uma partida boa deveria apagar a marca' }
