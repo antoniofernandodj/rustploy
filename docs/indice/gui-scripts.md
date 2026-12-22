@@ -42,8 +42,9 @@ local save(saved)
 function M.refresh() — - Publica só as **não lidas**: ao abrir a interface, o que já foi lido não - volta.
 function M.mark_read(id) — - Marca como lida e devolve o destino, se ela tiver um.
 function M.track_git_problem(problem) — - O problema do git, a cada snapshot ("" = nenhum).
+function M.track_repo_problems(notices) — - Repositórios que o próximo deploy não vai conseguir clonar.
 function M.track_update(version) — - Uma versão nova do Rustploy: um aviso por versão.
-types: Destination, Notification
+types: Destination, Notification, RepoNotice
 
 ### git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
 function M.label(kind) — O nome do provedor para o usuário.
@@ -357,6 +358,13 @@ function M.endpoint_kind_label(endpoint) — - O tipo do endereço, para a escol
 function M.env_names(link) — - O nome de cada variável que o remote link entrega: o prefixo e o sufixo, - ou o nome trocado em…
 types: ServerRow, LinkRow
 
+### repo_refs.luau — a situação do repositório Git de cada serviço e job (`repo_refs` do snapshot).
+function M.by_id(repo_refs)
+local broken_reason(repo_ref)
+function M.view(repo_ref)
+function M.notices(repo_refs)
+types: RepoRef, ById, View, Notice
+
 ### running.luau — painel "Em execução".
 local in_rows(services) — Agrupa os cards em linhas de COLUMNS; a última é completada com espaçadores (`filler = true`) para…
 function M.mask_webhook(url) — `https://host/webhook/<id>/<token>` → `https://host/webhook/<id>/••••••••`.
@@ -403,7 +411,6 @@ local row(label, value)
 local last_deployment(input) — O último deployment do serviço (a lista do snapshot vem do mais novo para o mais velho, mas não…
 local source_kind(spec)
 local subtitle(input)
-local provider_rows(spec)
 local percent(used, total)
 function M.build(input) — - Os campos do store `service_overview`.
 types: Overview, Input
@@ -487,7 +494,7 @@ function M.hour_minute_split(hour_minute_text) — "HH:MM" -> hour, minute (núm
 ## rustploy-gui/views/scripts/types/
 
 ### protocol.luau — GERADO pelo daemon (src/protocol/luau_types.rs) a partir do esquema de `Command`, `Response` e…
-types: ActiveDeployInfo, ArchiveSource, BackupDestination, BackupDestinationView, BackupEntry, BackupPolicy, BackupRun, BuildLogLine, Command, ComposeSource, ContainerMetricsPoint, DaemonStatus, DashboardCheck, DashboardProject, DashboardService, DataPart, DeployBatchItem, DeployBatchStatus, DeployEngineSummary, DeployState, Deployment, DeploymentSummary, DomainRoute, EnvComment, EnvVar, EnvVarValue, EnvironmentComparison, EnvironmentOf, EnvironmentServicePair, EnvironmentSummary, Event, GitAccount, GitAuthMode, GitBranch, GitProvider, GitProviderKind, GitRepo, GitRepoPin, GitRepoPinResult, GitRepoRef, GitRepoRefStatus, GitSource, Healthcheck, HealthcheckKind, ImportWarning, InfraAdoptPlan, InfraCategory, InfraDeliveredEnv, InfraFile, InfraItem, InfraResource, InfraResourceKind, IngressDomainRoute, IngressPortRoute, IngressSnapshot, Job, JobGitSource, JobRun, JobSummary, JobWarmStatus, LinkResource, LogEntry, LogExecution, LogHistoryEntry, LogStream, ManagedContainer, ManagedDatabase, ManagedDatabaseCreateReq, ManagedDatabaseUpdateReq, Migration, MigrationStartReq, MigrationStep, PathRule, PlaintextFinding, PlanVar, PortSuggestion, Project, ProjectEnvChoice, ProjectEnvState, ProjectEnvStatus, QueueItemKind, RecoverService, Recurrence, RegistryRepoInfo, RegistryRetentionConfig, RegistryStatusInfo, RegistryTagInfo, RegistryTokenInfo, Release, ReleaseChange, ReleaseDiff, ReleaseImageStatus, RemoteEndpoint, RemoteEndpointKind, RemoteEnvHere, RemoteEnvImportItem, RemoteEnvImportOutcome, RemoteEnvImportPlan, RemoteEnvImportSecret, RemoteEnvImportVariable, RemoteLink, RemoteLinkEnvPreview, RemoteLinkPlan, RemoteSecretCopyResult, RemoteSecretLocation, RemoteServer, RemoteServerScheme, RemoteServerStatus, RemoteServiceSecretCopy, ResourceLimits, Response, Route, RouteAction, RouteBasicAuth, RuntimeCleanupConfig, RuntimeCleanupLastRun, RuntimeCleanupResourceResult, RuntimeContainerInfo, RuntimeImageInfo, RuntimeNetworkInfo, RuntimeVolumeInfo, SecretKind, SecretMoveOp, SecretOnExists, ServerRecoverInfo, Service, ServiceBackups, ServiceDataPlan, ServiceExportPlan, ServiceImportReport, ServiceImportReq, ServiceLink, ServiceSource, ServiceSpec, ServiceStatus, ServiceWarmStatus, SharedAccess, SharedServerConfig, StateGitCommit, StateGitRejected, StateGitRemoved, StateGitResolveChoice, StateGitStatus, StateTransition, SystemMetricsPoint, TcpPortRoute, UpdateInfo, UpdateProgress, UpdateStage, VolumeInfo, VolumeMount, VolumeMountUse, WarmAfterCleanupTarget, WarmAfterCleanupTargets, WarmTargetKind, WizardCreateReq, ResponseFields
+types: ActiveDeployInfo, ArchiveSource, BackupDestination, BackupDestinationView, BackupEntry, BackupPolicy, BackupRun, BuildLogLine, Command, ComposeSource, ContainerMetricsPoint, DaemonStatus, DashboardCheck, DashboardProject, DashboardService, DataPart, DeployBatchItem, DeployBatchStatus, DeployEngineSummary, DeployState, Deployment, DeploymentSummary, DomainRoute, EnvComment, EnvVar, EnvVarValue, EnvironmentComparison, EnvironmentOf, EnvironmentServicePair, EnvironmentSummary, Event, GitAccount, GitAuthMode, GitBranch, GitProvider, GitProviderKind, GitRepo, GitRepoPin, GitRepoPinResult, GitRepoRef, GitRepoRefHealth, GitRepoRefStatus, GitSource, Healthcheck, HealthcheckKind, ImportWarning, InfraAdoptPlan, InfraCategory, InfraDeliveredEnv, InfraFile, InfraItem, InfraResource, InfraResourceKind, IngressDomainRoute, IngressPortRoute, IngressSnapshot, Job, JobGitSource, JobRun, JobSummary, JobWarmStatus, LinkResource, LogEntry, LogExecution, LogHistoryEntry, LogStream, ManagedContainer, ManagedDatabase, ManagedDatabaseCreateReq, ManagedDatabaseUpdateReq, Migration, MigrationStartReq, MigrationStep, PathRule, PlaintextFinding, PlanVar, PortSuggestion, Project, ProjectEnvChoice, ProjectEnvState, ProjectEnvStatus, QueueItemKind, RecoverService, Recurrence, RegistryRepoInfo, RegistryRetentionConfig, RegistryStatusInfo, RegistryTagInfo, RegistryTokenInfo, Release, ReleaseChange, ReleaseDiff, ReleaseImageStatus, RemoteEndpoint, RemoteEndpointKind, RemoteEnvHere, RemoteEnvImportItem, RemoteEnvImportOutcome, RemoteEnvImportPlan, RemoteEnvImportSecret, RemoteEnvImportVariable, RemoteLink, RemoteLinkEnvPreview, RemoteLinkPlan, RemoteSecretCopyResult, RemoteSecretLocation, RemoteServer, RemoteServerScheme, RemoteServerStatus, RemoteServiceSecretCopy, ResourceLimits, Response, Route, RouteAction, RouteBasicAuth, RuntimeCleanupConfig, RuntimeCleanupLastRun, RuntimeCleanupResourceResult, RuntimeContainerInfo, RuntimeImageInfo, RuntimeNetworkInfo, RuntimeVolumeInfo, SecretKind, SecretMoveOp, SecretOnExists, ServerRecoverInfo, Service, ServiceBackups, ServiceDataPlan, ServiceExportPlan, ServiceImportReport, ServiceImportReq, ServiceLink, ServiceSource, ServiceSpec, ServiceStatus, ServiceWarmStatus, SharedAccess, SharedServerConfig, StateGitCommit, StateGitRejected, StateGitRemoved, StateGitResolveChoice, StateGitStatus, StateTransition, SystemMetricsPoint, TcpPortRoute, UpdateInfo, UpdateProgress, UpdateStage, VolumeInfo, VolumeMount, VolumeMountUse, WarmAfterCleanupTarget, WarmAfterCleanupTargets, WarmTargetKind, WizardCreateReq, ResponseFields
 
 ### snapshot.luau — o snapshot do painel (`Command::Snapshot` e o SSE), com os tipos gerados do daemon…
 types: SnapshotProject, SnapshotServiceRecord, SnapshotService, Snapshot

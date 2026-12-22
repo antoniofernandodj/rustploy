@@ -514,6 +514,8 @@
 - gitea.rs — Minimal Gitea API client: OAuth2 token exchange/refresh plus the few REST endpoints the UI needs…
 - github.rs — Minimal GitHub API client: OAuth2 token exchange/refresh plus the few REST endpoints the UI needs…
 - mod.rs — Clients for hosted Git providers.
+- repo_monitor.rs — Conferência periódica dos repositórios em uso: grava o ID de quem ainda está só por URL, acompanha…
+- repo_monitor_tests.rs
 - repo_ref.rs — Referência forte a um repositório: o **ID** no provedor, e não o nome.
 - repo_ref_tests.rs
 
@@ -1137,6 +1139,7 @@
 - legacy_names.test.luau — Um daemon de antes do nome "Runtime" (infra/net/legacy.luau).
 - links.test.luau — Vínculos (aba Advanced): docs/plano-recursos-e-vinculos.md.
 - remote_network.test.luau — Os textos da rede entre servidores (docs/plano-rede-entre-servidores.md): o endereço de um remote…
+- repo_refs.test.luau
 - runtime_cleanup.test.luau
 - server_clock.test.luau
 - service_detail.test.luau
@@ -1762,6 +1765,7 @@
 - registry.luau — formata repositórios/tags do registry OCI embutido pra exibição na sub-aba Runtime > Registry.
 - registry_view.luau — a lista de tokens do registry no store `registry` (`registry_tokens`, `registry_tokens_count`).
 - remote_network.luau — os textos da rede entre servidores (docs/plano-rede-entre-servidores.md): a linha de um servidor na…
+- repo_refs.luau — a situação do repositório Git de cada serviço e job (`repo_refs` do snapshot).
 - running.luau — painel "Em execução".
 - runtime_cleanup.luau — resumo textual da limpeza automática de Docker (Settings → Manutenção).
 - service_detail.luau — builders da tela de detalhe de serviço (source, healthcheck, env vars, logs, deployments, domains…

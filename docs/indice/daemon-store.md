@@ -86,6 +86,7 @@ fn delete_by_trigger_service(db, service_id) -> Result<u64> — Remove todos os 
 fn stream_to_str(s) -> &'static str
 fn str_to_stream(s) -> LogStream
 fn append(db, job_run_id, stream, line, timestamp) -> Result<()>
+fn append_all(db, job_run_id, lines) -> Result<()> — Grava muitas linhas numa transação só.
 fn get_for_run(db, job_run_id) -> Result<Vec<BuildLogLine>>
 (1 testes)
 

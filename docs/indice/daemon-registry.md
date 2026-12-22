@@ -65,6 +65,29 @@ fn usable_token_for_url(secrets, p, url) -> Result<String> — [`usable_token`],
 fn refresh_access_token(db, secrets, p) -> Option<String> — Attempts to refresh an expired OAuth access token, persisting the new pair.
 (4 testes)
 
+### repo_monitor.rs — Conferência periódica dos repositórios em uso: grava o ID de quem ainda está só por URL, acompanha…
+const TICK — Quanto demora, no máximo, para um serviço novo ou editado ser conferido.
+const UNSETTLED_EVERY — Quem não está confirmado é conferido mais vezes, para o aviso sumir logo depois do conserto.
+struct Entry { origin, row, due }
+struct RepoMonitor { entries, wake } — O último resultado de cada origem Git.
+impl RepoMonitor
+  fn run(db, secrets)
+  fn recheck_unsettled() — Uma conta foi conectada, ou alguém pediu a conferência: o que não estava confirmado é consultado de…
+  fn rows(db) -> Vec<GitRepoRef> — O que as telas mostram.
+  fn is_due(owner, origin) -> bool
+  fn pass(db, secrets) — Confere o que venceu, uma origem por vez (ver `check_all`).
+  fn settle(db, owner, origin, row) — Grava o que é seguro gravar e guarda o resultado.
+const FIRST_DELAY, HEALTHY_EVERY
+
+### repo_monitor_tests.rs
+fn db_with(url, repo_id) -> Arc<Db>
+fn edit(db, url, repo_id)
+fn row(status, health, full_name) -> GitRepoRef
+fn settle(monitor, db, row)
+fn stored(db) -> (String, Option<String>)
+const URL
+testes: grava_o_id_so_quando_o_nome_confere, acompanha_o_rename_de_quem_ja_tem_id, aviso_some_quando_a_origem_muda_e_volta_a_ser_conferido, provedor_fora_do_ar_nao_apaga_o_que_se_sabia, github_de_verdade_uma_passada_grava_o_id
+
 ### repo_ref.rs — Referência forte a um repositório: o **ID** no provedor, e não o nome.
 enum RepoOwner { Service, Job } — Quem guarda a referência.
 struct RepoOrigin { url, repo_id, provider_id, credentials, project_id } — O que se sabe da origem Git na hora de resolver.
@@ -97,8 +120,17 @@ fn decide(url, id, by_id, by_name) -> Result<ResolvedUrl> — O que fazer com um
 fn resolve_for_clone(db, secrets, owner, origin) -> Result<ResolvedUrl> — A URL a clonar.
 fn adopt_in_background(db, secrets, owner, origin) — Grava o ID de uma origem que **acabou de ser escolhida** (serviço/job criado, ou URL trocada).
 fn origins(db) -> Vec<(RepoOwner, String, RepoOrigin)> — Todas as origens Git do servidor (serviços e jobs), com o rótulo `projeto/nome`.
-fn describe(stored, url, lookup) — Traduz as respostas do provedor para a linha do `repos check`.
-fn check_all(db, secrets) -> Vec<GitRepoRef> — A situação de cada origem Git.
+struct Inspection { status, health, found, detail } — O que a consulta de uma origem revelou.
+fn same_name(url, full_name) -> bool — A URL gravada já diz `full_name`?
+fn describe(stored, url, lookup, by_name, conclusive) -> Inspection — Traduz as respostas do provedor.
+struct LookupCache(HashMap<(String, Option<String>, String), Lookup>) — Respostas já obtidas nesta rodada: dez serviços do mesmo repositório custam uma consulta.
+impl LookupCache
+  fn get(db, secrets, access, wanted) -> Lookup
+enum Wanted { Id, Name }
+fn is_conclusive(access, origin) -> bool — A recusa do provedor vale para o clone? Não quando o clone usa uma credencial que a consulta não…
+fn inspect(db, secrets, origin, cache) -> Inspection — Consulta a situação de uma origem.
+fn to_row(owner, name, origin, seen) -> GitRepoRef
+fn check_all(db, secrets) -> Vec<GitRepoRef> — A situação de cada origem Git, consultada agora.
 fn pin_reviewed(db, secrets, pins) -> Vec<(GitRepoPin, Result<()>)> — Grava os IDs que a pessoa conferiu.
 fn pin_one(db, secrets, known, pin) -> Result<()>
 fn update_name(db, secrets, owner, origin, id) -> Result<()> — Atualiza a URL gravada de uma origem que já é por ID, se o repositório mudou de nome.
@@ -116,7 +148,7 @@ fn db_with(url, repo_id) -> Arc<Db>
 fn stored(db) -> Vec<(String, Option<String>)>
 fn conta() -> StoredProvider
 const URL
-testes: separa_e_troca_o_nome_na_url, usuario_e_senha_nao_saem_na_listagem, decide_o_que_clonar, regravar_mantem_ou_descarta_o_id, fonte_antiga_abre_e_nao_ganha_campo, le_as_respostas_do_provedor, grava_a_referencia_sem_atropelar_uma_edicao, cliente_antigo_nao_apaga_o_id, sem_id_o_clone_e_o_de_sempre, listagem_e_gravacao_do_que_nao_tem_suporte, listar_repositorios_atualiza_os_nomes, situacao_na_listagem, github_de_verdade_acompanha_o_nome, github_de_verdade_acha_o_repositorio_pelo_id
+testes: separa_e_troca_o_nome_na_url, usuario_e_senha_nao_saem_na_listagem, decide_o_que_clonar, regravar_mantem_ou_descarta_o_id, fonte_antiga_abre_e_nao_ganha_campo, le_as_respostas_do_provedor, grava_a_referencia_sem_atropelar_uma_edicao, cliente_antigo_nao_apaga_o_id, sem_id_o_clone_e_o_de_sempre, listagem_e_gravacao_do_que_nao_tem_suporte, listar_repositorios_atualiza_os_nomes, situacao_na_listagem, so_avisa_quando_o_deploy_vai_mesmo_falhar, recusa_so_vale_com_a_credencial_do_clone, mesmo_repositorio_custa_uma_consulta, github_de_verdade_acompanha_o_nome, github_de_verdade_acha_o_repositorio_pelo_id
 
 ## rustploy-daemon/crates/daemon/src/features/registry/
 

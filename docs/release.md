@@ -2854,3 +2854,24 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   conferidas depois de publicada. `install.sh` e `install.sh -s -- gui` num `debian:12` limpo instalaram
   `rustployd 0.1.111-1` e `rustploy-gui 0.2.8-1`; `install.ps1` conferido até o SHA-256. Esta máquina não foi
   atualizada: `allow_agent_apply` está desligado.
+
+## v0.1.150 (2026-12-22): conferência automática dos repositórios Git (daemon 0.1.112, app 0.2.9)
+
+- **Entrou** (`docs/plano-referencia-de-repo-por-id.md`, "Conferência automática"): o daemon confere os repositórios de
+  serviços e jobs logo depois de subir e uma vez por dia. Grava o ID de quem só tinha a URL, atualiza a URL de quem
+  mudou de nome e avisa quando o próximo deploy vai falhar por falta de acesso: selo e motivo no serviço e no job,
+  notificação na GUI, faixa no topo da webui. Os detalhes do serviço mostram "por ID" ou "só por URL".
+- **Continua manual:** repositório sem ID cujo nome já **redireciona**. As telas pedem para conferir, e quem confirma é
+  o `sudo rustploy-cli repos fix`.
+- **Atualizar com dados:** seguro, e sem ação manual. Só a referência Git muda no YAML da infra (com a sincronização
+  com o Git ligada, isso gera um commit). Nenhum deploy, parada ou reinício; nomes de container, rede, volume, stack e
+  domínios ficam iguais. A 0.1.111 lê a infra gravada pela nova sem perder nada.
+- **Verificado:** daemon 0.1.111 publicado criando os dados, 0.1.112 assumindo a mesma pasta e a volta para a 0.1.111:
+  a única diferença nos arquivos foram as referências Git. Contra o GitHub real: ID gravado, nome antigo corrigido pelo
+  ID, repositório inexistente avisado. Na GUI (Xvfb): notificação, clique que abre o serviço certo, selo e motivo em
+  serviço e job. Na webui (Chrome sem cabeça): a faixa e o selo.
+- **Não verificado:** um Gitea real; o selo "conferir repositório" aberto na tela (só por teste automático); a
+  conferência das 24 horas seguintes (testada pelo relógio interno, não esperando um dia).
+- **Achado no caminho:** na lista de notificações da GUI, um texto longo espremia o título. Corrigido.
+- **Armadilha:** as suítes do daemon e da GUI rodando juntas deixam o Chrome dos `headless_tests` lento, e um teste
+  de tela falha por tempo. Rode os `headless_tests` sozinhos.

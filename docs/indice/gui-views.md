@@ -108,7 +108,7 @@ comandos: pick
 
 ### job_card.component.gv — Card de job (mini-app Jobs e aba Jobs do serviço), com a cara do card de serviço.
 <component>
-props: filler, id, name, description, description_whole, description_truncated, description_popover_key, owner, recurrence, has_recurrence, next_run_at, enabled, running, last_run_id, last_run_label, last_run_kind, warm_label, warm_kind, warm_reason, is_warm
+props: filler, id, name, description, description_whole, description_truncated, description_popover_key, owner, recurrence, has_recurrence, next_run_at, enabled, running, last_run_id, last_run_label, last_run_kind, warm_label, warm_kind, warm_reason, is_warm, has_repo_problem, repo_label, repo_color, repo_reason
 imports: rp-badge
 usa: rp-badge
 handlers: cancel_run, delete, open_job, open_logs, rebuild, run_now, toggle, warm

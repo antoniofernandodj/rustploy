@@ -84,7 +84,8 @@ struct GitAccount { login, avatar_url } — The connected account, populated onc
 struct GitProvider { id, kind, name, base_url, auth_mode, oauth_client_id, account, created_at } — A connected Git provider, as exposed to clients.
 struct GitRepo { id, full_name, clone_url, default_branch, private } — A repository listed from a provider's API.
 enum GitRepoRefStatus { Pinned, Renamed, Ready, UrlOnly, NotFound, Unavailable } — Situação da referência de um repositório em uso.
-struct GitRepoRef { id, is_job, name, url, status, repo_id, full_name, detail } — Um repositório em uso por um serviço ou job (resposta de `GitRepoRefList`).
+enum GitRepoRefHealth { Ok, Attention, Broken } — O que a situação de um repositório significa para o próximo deploy.
+struct GitRepoRef { id, is_job, name, url, status, repo_id, full_name, detail, health, checked_at } — Um repositório em uso por um serviço ou job (resposta de `GitRepoRefList` e seção `repo_refs` do…
 struct GitRepoPin { id, is_job, repo_id } — Um ID conferido por uma pessoa, a gravar com `GitRepoRefPin`.
 struct GitRepoPinResult { id, is_job, error }
 fn merge_repo_id(stored_url, stored_id, url, incoming_id) -> Option<String> — O `repo_id` que fica gravado quando uma origem é regravada por um cliente.

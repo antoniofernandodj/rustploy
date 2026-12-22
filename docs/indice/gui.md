@@ -335,6 +335,13 @@ function test_rede__endereco() — - a porta padrão do esquema some; a outra ap
 function test_rede__variaveis() — - prefixo + sufixo; sem secret não há _API_KEY; um nome vazio em - env_names não entrega
 function test_rede__linha_do_remote_link() — - a linha da lista mostra o servidor pelo nome cadastrado e a impressão - digital, nunca o valor
 
+### repo_refs.test.luau
+local ref(campos)
+function test_repo_refs__sem_dado_nada_aparece() — - sem conferência (daemon antigo) nada aparece
+function test_repo_refs__saudavel_nao_avisa() — - por ID mostra o ID; provedor fora do ar não é problema
+function test_repo_refs__notificacoes() — - a notificação abre o serviço ou o job, e um provedor fora do ar não resolve
+function test_repo_refs__cada_problema_explica_o_motivo() — - cada defeito tem o próprio texto; redirecionamento é só atenção
+
 ### runtime_cleanup.test.luau
 local target(id, kind, project_id, warm, extra)
 function test_lista_agrupa_por_projeto() — - um cabeçalho por projeto e os itens embaixo, na ordem do daemon
@@ -533,6 +540,7 @@ function test_abrir__marca_lida_e_leva_ao_assunto() — - abrir uma notificaçã
 function test_abrir__sem_destino() — - as antigas, sem destino, só são marcadas
 function test_reabrir__so_traz_as_nao_lidas() — - ao abrir, só as não lidas vêm do armazenamento; a lida não volta
 function test_reabrir__lida_nao_e_avisada_outra_vez() — - a lida continua gravada: o mesmo evento não avisa de novo
+function test_repositorio__avisa_uma_vez_e_esquece_quando_resolve() — - repositório inacessível avisa uma vez, a lista vazia de um daemon recém - iniciado não apaga…
 
 ### env_rows.test.luau — Linha de variável editável no lugar (handlers/projects/env_rows.luau + o ViewModel…
 local nova()

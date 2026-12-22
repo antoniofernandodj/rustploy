@@ -147,6 +147,7 @@ function savePrefs(preferences)
     updateFollowProgress() — Acompanha a atualização até um estado final.
     updateRollback() — Volta os binários para os do backup da última atualização (Command::UpdateRollback).
     updateCheckNow()
+    repoRef(id) — A situação do repositório de um serviço ou job, pronta para a tela.
     stateGitTimeLabel(isoTimestamp) — "dd/mm HH:MM:SS" local de um instante RFC 3339 do status, ou "—".
     stateGitPendingDeploy(serviceId) — O serviço mudou por um commit externo e ainda não foi redeployado.
     stateGitOpen() — Abre a aba da sincronização e carrega o formulário a partir do status atual.
@@ -213,7 +214,7 @@ function savePrefs(preferences)
     startServiceLogs()
     stopServiceLogs()
     setServiceTab(tab)
-    get: gitProviderRedirect, servicesReorderRows, serviceSection, newJobProjects, newJobServicesFiltered, stateGitStatus, stateGitAuditFindings, stateGitAlertMessage, stateGitConfigured, warmTargetGroups
+    get: gitProviderRedirect, servicesReorderRows, serviceSection, newJobProjects, newJobServicesFiltered, stateGitStatus, stateGitAuditFindings, stateGitAlertMessage, repoAlertMessage, stateGitConfigured, warmTargetGroups
 
 ### busy.js — feedback imediato e trava de clique para toda ação assíncrona.
 const isBusy(element)
@@ -302,6 +303,7 @@ function retentionHours(text) — Horas de retenção da limpeza do Docker, do f
 function jobWarmLabel(warm) — Rótulo/cor do aquecimento de um job.
 function warmReasonText(reason) — Rótulo/cor do aquecimento de um serviço com build.
 function serviceWarmLabel(warm)
+function repoRefView(repoRef) — A situação do repositório Git de um serviço ou job (`repo_refs` do snapshot).
 function jobSummaryRows(list, term, inflight) — Tela global "Jobs": uma linha por job, de todos os projetos.
 function oauthRedirectUri(base, kind) — Redirect URI do OAuth (`{base}/oauth/{gitea|github}/callback`).
 function gitKindLabel(kind)

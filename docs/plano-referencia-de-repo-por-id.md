@@ -1,11 +1,11 @@
 # Plano: referenciar repositórios Git por ID
 
-**Status (2026-12-22):** etapas 1 e 2 implementadas (daemon e `rustploy-cli repos check|fix`), entregues na v0.1.149. As duas
-interfaces já reconhecem o repositório pelo ID. Faltam a indicação "por ID / só por URL" nas telas (etapa 3) e a
-atualização automática do próprio rustploy (etapa 4).
+**Status (2026-12-22):** etapas 1 e 2 entregues na v0.1.149; a conferência automática e a etapa 3 (indicação e aviso
+nas telas), na v0.1.150. Falta a atualização automática do próprio rustploy (etapa 4).
 
-**Ordem em cada servidor:** atualizar o daemon → `sudo rustploy-cli repos check` → conferir → `sudo rustploy-cli
-repos fix` → só então renomear os repositórios. **O repositório `rustploy` ainda não pode ser renomeado.**
+**Ordem em cada servidor:** atualizar o daemon e esperar alguns minutos: ele grava os IDs sozinho. Antes de renomear,
+confirme com `sudo rustploy-cli repos check` que tudo está "por ID". **O repositório `rustploy` ainda não pode ser
+renomeado.**
 
 ## O problema, em linguagem simples
 
@@ -73,8 +73,8 @@ O deploy parado não derruba a versão que está no ar.
 
 ## Migração do que já está em produção
 
-Um comando que a pessoa roda, em vez de uma tarefa automática no boot, porque só ela sabe dizer se cada
-nome ainda aponta para o repositório certo:
+Na v0.1.149, só um comando que a pessoa roda. Desde a v0.1.150 o caso sem dúvida é automático (próxima seção), e o
+comando fica para diagnóstico, para corrigir na hora e para o caso que pede uma pessoa:
 
 - `rustploy-cli repos check`: não grava nada; lista `serviço/job → dono/nome → ID` e o que ficaria só por URL.
 - `rustploy-cli repos fix`: grava os IDs da lista conferida e atualiza a URL de quem já é por ID e foi
@@ -91,7 +91,7 @@ um nome já tiver sido reocupado, ela gravaria o ID errado. Por isso:
 - a lista do `repos check` precisa ser conferida antes do `repos fix`.
 
 Serviço ou job **novo**, ou com a URL trocada, ganha o ID sozinho ao ser salvo: a pessoa acabou de escolher o
-endereço. Só o que já existia passa pela conferência.
+endereço.
 
 Para apontar um serviço para outro repositório editando o **YAML** à mão, troque a `url` e apague o `repo_id`:
 na edição direta do arquivo, o ID vence. Pelas telas e pela API ele é descartado sozinho.
@@ -100,7 +100,46 @@ Ficam por URL, sem ID: SSH, `file://` e hosts que não são GitHub nem um Gitea 
 Repositório com credencial manual (sem conta conectada) usa o próprio token na consulta; repositório
 público do GitHub usa consulta anônima, limitada a 60 por hora por IP.
 
+## Conferência automática (v0.1.150)
+
+**Por quê:** pedir que alguém rode um comando em cada servidor deixa metade deles para trás. E um serviço pode perder
+o acesso ao repositório (token trocado, repositório movido) sem ninguém saber até o próximo deploy falhar.
+
+O daemon confere todos os repositórios meio minuto depois de subir e, depois disso, **uma vez por dia**
+(`features/git_providers/repo_monitor.rs`). Serviço novo ou editado é conferido em até um minuto. O que não está
+confirmado (sem acesso, só por URL, provedor fora do ar) é conferido de hora em hora, e na hora quando uma conta Git é
+conectada ou alguém roda o `repos check`.
+
+| O que o provedor responde | O que o daemon faz |
+|---|---|
+| Sem ID gravado, e o nome é exatamente o gravado | grava o ID |
+| Com ID gravado, e o nome mudou | atualiza a URL |
+| Sem ID gravado, e o nome **redireciona** | só avisa (atenção): não há ID anterior que prove que é o certo |
+| 404, credencial recusada, ou o nome é de outro repositório | avisa: o próximo deploy vai falhar |
+| Sem rede, erro 5xx, cota esgotada | nada: mantém o que já sabia |
+
+- **Só acusa quando a consulta usou a mesma credencial do clone.** Com usuário e senha dentro da URL, ou um secret
+  num Gitea (que pode ser senha, e não token), o 404 não prova nada e não vira aviso.
+- **Risco aceito:** se um nome antigo já tiver sido ocupado por outro repositório antes da primeira conferência, o ID
+  gravado é o do ocupante. Não piora nada: sem ID, o deploy já clonaria esse mesmo repositório.
+- **Cota:** serviços do mesmo repositório com a mesma credencial custam uma consulta só.
+- **Nada disso faz deploy, para ou reinicia serviço.** Gravar o ID muda o YAML da infra e, com a sincronização com o
+  Git ligada, gera um commit.
+- O resultado fica só em memória. As telas o recebem na seção `repo_refs` do snapshot, e a API, no `GitRepoRefList`
+  (campo `health`).
+- **Nas telas:** selo "repositório inacessível" ou "conferir repositório" no serviço e no job, com o motivo;
+  "por ID / só por URL" nos detalhes do serviço; uma notificação na GUI e uma faixa no topo da webui.
+
+Sem opção para desligar: o daemon já consulta o provedor a cada deploy.
+
 ## Atualizar um servidor em produção
+
+**v0.1.150:** quem tem repositório só por URL ganha o ID sozinho. Nada muda em nomes de container, rede, volume, stack
+ou domínio, e nenhum deploy é disparado. A 0.1.111 abre a infra gravada pela nova sem perder nada, porque o formato é
+o mesmo; para a 0.1.110 vale o que está abaixo.
+
+**v0.1.149:**
+
 
 - **Conferido pelo MCP em 2026-12-22, só leitura:** os três servidores estão no daemon 0.1.110. Chiquitos tem 7
   serviços com fonte Git e Itemize, 25, todos com URL `https://github.com/…`, nenhum por SSH; o servidor de
@@ -121,8 +160,7 @@ público do GitHub usa consulta anônima, limitada a 60 por hora por IP.
    `features/maintenance/service_warm.rs`. As regras de preservação entram em
    `features/services/update.rs` e no equivalente dos jobs.
 2. **Migração:** `rustploy-cli repos check` e `repos fix`, e o comando correspondente na API.
-3. **Telas (GUI e webui).** Mostrar se a referência é por ID ou só por URL. Não bloqueia as etapas 1 e
-   2: o daemon resolve o ID sozinho ao salvar.
+3. **Telas (GUI e webui).** Mostrar se a referência é por ID ou só por URL. Feita na v0.1.150.
 4. **O próprio rustploy.** A atualização automática também usa nome fixo, no daemon (`[update] repo`) e
    no app (`updater.rs`). Trocar pelo ID, inclusive na conferência do endereço de download em
    `update-core`. O repositório `rustploy` só pode ser renomeado depois que todos os servidores e apps
