@@ -1,0 +1,40 @@
+# Instala o app pela release publicada, com o comando da documentação, e o abre num Windows de verdade.
+name: Windows smoke
+
+on:
+  workflow_dispatch:
+
+jobs:
+  install-and-open:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar
+        shell: powershell
+        run: Get-Content -Raw -Encoding UTF8 install.ps1 | Invoke-Expression
+      - name: Atalhos
+        shell: powershell
+        run: |
+          $Shell = New-Object -ComObject WScript.Shell
+          foreach ($Folder in 'Desktop', 'Programs') {
+              $Link = Join-Path ([Environment]::GetFolderPath($Folder)) 'Rustploy.lnk'
+              $Found = Test-Path $Link
+              Write-Host "$Folder : $Link : $Found"
+              if (-not $Found) { Write-Host "::error::sem atalho em $Folder"; $Failed = $true; continue }
+              $Target = $Shell.CreateShortcut($Link).TargetPath
+              if (-not (Test-Path $Target)) { Write-Host "::error::atalho quebrado: $Target"; $Failed = $true }
+          }
+          if ($Failed) { exit 1 }
+      - name: Abrir
+        if: ${{ always() }}
+        shell: powershell
+        run: .\tools\smoke\windows.ps1 -Exe "$env:LOCALAPPDATA\Rustploy\rustploy-gui.exe" -Out smoke
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: smoke-${{ matrix.os }}
+          path: smoke
