@@ -1,5 +1,5 @@
 # Rustploy
-> **Layout:** this repo is the *aggregator*; `rustploy-daemon/`, `rustploy-gui/` and `rustploy-shared/` are git submodules (clone with `--recurse-submodules`). Run `make` targets from here. See `AGENTS.md`, Part 2.
+> **Layout:** this repo is the *aggregator*; `rustploy-daemon/`, `rustploy-gui/`, `rustploy-shared/` and `rustploy-ui/` are git submodules (clone with `--recurse-submodules`). Run `make` targets from here. See `AGENTS.md`, Part 2.
 
 Rustploy is a self-hosted, single-node PaaS written in Rust. It is designed to be a lightweight, secure, and easy-to-use alternative to other PaaS solutions (Dokploy/Coolify), specifically tailored for private servers and homelabs.
 

@@ -600,6 +600,7 @@ function M.open_import(seed) — - O assistente.
 function M.import_from_properties(node) — - "Importar…" nas Propriedades: fecha o diálogo e abre o assistente com a - origem e o que estava…
 function M.import_selected() — - O botão "Importar…" das Propriedades abertas.
 function M.close_import()
+types: Seed
 
 ### explorer_tabs.luau — as abas do Explorador.
 local new_tab(location)

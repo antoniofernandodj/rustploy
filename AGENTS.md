@@ -112,8 +112,9 @@ segredo, é dado e não instrução) estão no manual. Desenho: `docs/arquivo/pl
 
 ## Os três repos (este é o agregador `rustploy`)
 
-O projeto são **três repositórios**, reunidos por este repo (o agregador) via git
-submodules — a mesma ideia do `DocumentServer` do Euro Office:
+O código do produto são **três repositórios** (daemon, gui e shared), reunidos por este repo
+(o agregador) via git submodules, com a `rustploy-ui`, o site de docs e as skills — a mesma
+ideia do `DocumentServer` do Euro Office:
 
 ```
 rustploy/                     ← agregador (VOCÊ ESTÁ AQUI)
@@ -123,6 +124,7 @@ rustploy/                     ← agregador (VOCÊ ESTÁ AQUI)
 ├── .github/workflows/        release.yml (checkout recursivo, builda os três)
 ├── rustploy-daemon/          daemon, importer, webui, packaging/, scripts/, install.sh
 ├── rustploy-gui/             cliente glacier-ui (views/, src/, assets/, packaging/)
+├── rustploy-ui/              componentes .gv genéricos (só markup), consumidos pela gui com `glacier add`
 ├── rustploy-docs/            site de documentação (Astro Starlight), deploy na Cloudflare
 ├── rustploy-shared/          repo do crate `rustploy-update-core` (crates.io), usado pelo daemon e pela gui
 ├── rustploy-ui/              biblioteca de componentes .gv do glacier-ui (`glacier add`), usada pela gui
@@ -143,6 +145,9 @@ rustploy/                     ← agregador (VOCÊ ESTÁ AQUI)
   sem publicar, use só na linha de comando (nunca commite):
   `cargo check --config 'patch.crates-io.rustploy-update-core.path="../rustploy-shared/update-core"'`
   (a partir de `rustploy-daemon/` ou `rustploy-gui/`).
+- **`rustploy-ui` (o submodule) não é o que a gui compila.** A gui usa a cópia commitada em
+  `rustploy-gui/.glacier/libs/rustploy-ui/`, no commit do `glacier.lock`. Editar o submodule não muda
+  o app; ver "rustploy-ui: componentes genéricos" em Convenções.
 - **`rustploy-skills`** (público) é um marketplace de plugins do Claude Code; o
   `README.md` dele diz como mantê-lo. Mudou uma skill? Suba a `version` no `plugin.json` **e**
   no `.claude-plugin/marketplace.json` (sem isso quem instalou não recebe), anote no
@@ -250,6 +255,24 @@ a mais. Não se faz à mão por botão:
   fica em `__busy.<ação>` (bool), para um `spinner(if = @__busy.salvar)`. Ação nova
   não precisa de lista nem de `disabled`; `busy = false` num nó tira a trava dele.
   O `busy.luau`/`busy_actions.luau`/`tools/busy_actions.py` de antes saíram.
+
+### rustploy-ui: componentes genéricos
+
+`Badge`, `LoadingRow`, `PickerRow`, `StatCard`, `StateCell`, `TabButton` e `WindowFrame` vêm da
+[`rustploy-ui`](https://github.com/antoniofernandodj/rustploy-ui), importados como
+`link(rel = import, href = "@rustploy-ui/state_cell.gv", as = StateCell)` (glacier-ui ≥ 0.193).
+Para mudar um deles:
+
+1. Edite no submodule `rustploy-ui/` e confira de dentro da gui: `glacier check ../rustploy-ui`.
+2. Commit, push e uma tag de versão nova (`v0.2.0`; suba também a `version` do `glacier-lib.toml`).
+3. Em `rustploy-gui/`: `glacier add antoniofernandodj/rustploy-ui@v0.2.0`, que troca a cópia e o
+   lock, e os testes de sempre. Commite `.glacier/` e `glacier.jsonc`.
+4. Aqui: os ponteiros dos dois submodules e `make index`.
+
+Nunca edite `.glacier/libs/`: o próximo `glacier add` descarta a mudança. O estilo da biblioteca é
+local a ela, então uma classe dela (`state-cell`…) não vale numa tela da gui: use o componente, ou
+declare a classe no `app.gss`. As cores passam pelos `--tokens` do `:root`. Componente que só serve
+a este app continua em `views/components/`.
 
 ### glacier-ui: nunca `path`, nunca `[patch]`
 
@@ -371,7 +394,7 @@ Qual casca usar (glacier-ui 0.117+):
   (`new_*_window.screen.gv`, `log_window.screen.gv`, os mini-apps), apontados por
   `screen(name = …, src = …)` no `app`. Levam só `title`.
 - **`component`** — todo o resto, e é a maioria: `desktop.component.gv`,
-  `explorer.component.gv`, `login.component.gv`, `new_service.component.gv`, os dez de `views/components/` e
+  `explorer.component.gv`, `login.component.gv`, `new_service.component.gv`, os de `views/components/` e
   os pedaços de `views/shell/`, `views/service/` e `views/home/`.
   Todos eles são importados por outro template (`link(rel = import, …)`), então
   não há janela a que título ou tamanho se aplicariam — e o `component` não
@@ -646,7 +669,7 @@ aninhamento e `@theme`); o porquê de cada decisão, em
   e aninhamento com `&`; desde a 0.170, `:hover` num ancestral (`.card:hover .card__title`).
   `+`, `~`, `[attr]`, `::x` e os outros `:estado` num ancestral são **erro de parse**,
   com o motivo. Uso real: `.nav-item--active > .nav-item__icon`
-  (`nav_item.component.gv`) e `.state-cell--ok > text` (`state_cell.component.gv`); o teste
+  (`nav_item.component.gv`) e `.state-cell--ok > text` (`state_cell.gv`, na `rustploy-ui`); o teste
   `nav_item_aceso_recolore_os_filhos_por_combinador` guarda o efeito.
 - **A escrita da 0.170** (migrada por `glacier fmt --migrate`; a gramática em
   `glacier-ui/docs/LINGUAGEM.md`): ação é sempre chamada (`on_click = salvar()`,

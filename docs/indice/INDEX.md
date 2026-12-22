@@ -20,13 +20,14 @@
 - `gui-scripts.md` — rustploy-gui: demais scripts Luau (estado, rede, formatação, janelas) (rustploy-gui/views/scripts/)
 - `gui-views.md` — rustploy-gui: telas e componentes .gv, estilos (rustploy-gui/views/)
 - `gui.md` — rustploy-gui (Rust) (rustploy-gui/)
+- `ui.md` — rustploy-ui: componentes .gv genéricos (props, slots) que a gui importa como @rustploy-ui/… (rustploy-ui/)
 - `importer.md` — importer (rustploy-daemon/crates/importer/)
 - `tools.md` — ferramentas do repositório (tools/)
 - `comandos.md` — cada `Command`: handler no daemon + quem chama na GUI e na webui, e a paridade
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.192.1 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.192.1/`:
+`glacier-ui` 0.193.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.193.0/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -1020,6 +1021,7 @@
 - glacier.jsonc
 - rust-toolchain.toml
 - stylua.toml
+- .glacier/ — cópia da `rustploy-ui` feita pelo `glacier add`, com o commit em `glacier.lock`: não edite; ver `ui.md` (15 arquivos, não indexados)
 
 ### rustploy-gui/.vscode/
 - settings.json
@@ -1252,9 +1254,6 @@
 - add_secret_form.component.gv — "Novo secret" do projeto, do serviço ou do job.
 - add_secret_form.vm.luau
 
-### rustploy-gui/views/components/badge/ → gui-views.md
-- badge.component.gv — Variante "badge" da célula de estado (mesmo ponto + rótulo, mas com o espaçamento/estilo de crachá…
-
 ### rustploy-gui/views/components/deploy_plan/ → gui-views.md
 - deploy_plan.component.gv — O plano de "Deploy com dependências": aberto por start_deploy, devolve `so` ou `aceitar`; o…
 
@@ -1301,9 +1300,6 @@
 - list_filter.component.gv — O filtro de uma lista (Em execução, Deployments, Runtime, Infra).
 - list_filter.vm.luau — guarda o termo e refaz as listas da janela com ele.
 
-### rustploy-gui/views/components/loading_row/ → gui-views.md
-- loading_row.component.gv — Linha "Carregando dados…" com spinner.
-
 ### rustploy-gui/views/components/manual_command/ → gui-views.md
 - manual_command.component.gv — O comando de atualização manual: campo só de leitura com o Copiar colado.
 - manual_command.vm.luau
@@ -1319,9 +1315,6 @@
 ### rustploy-gui/views/components/new_job_env_row/ → gui-views.md
 - new_job_env_row.component.gv — Uma variável do job novo, editável no lugar.
 - new_job_env_row.vm.luau
-
-### rustploy-gui/views/components/picker_row/ → gui-views.md
-- picker_row.component.gv — Linha de escolha do wizard "Novo serviço": título + subtítulo à esquerda e um botão de ação à…
 
 ### rustploy-gui/views/components/project_description/ → gui-views.md
 - project_description.component.gv — Descrição do projeto, no cabeçalho.
@@ -1355,15 +1348,6 @@
 - service_description.component.gv — Descrição no cabeçalho do serviço.
 - service_description.vm.luau
 
-### rustploy-gui/views/components/stat_card/ → gui-views.md
-- stat_card.component.gv — Tile de KPI do cabeçalho (STATUS/UPTIME/SERVICES/CPU/…).
-
-### rustploy-gui/views/components/state_cell/ → gui-views.md
-- state_cell.component.gv — Célula de estado das tabelas: o ponto colorido "●" + o rótulo, ambos na mesma cor.
-
-### rustploy-gui/views/components/tab_button/ → gui-views.md
-- tab_button.component.gv — Botão de aba genérico.
-
 ### rustploy-gui/views/components/table_link/ → gui-views.md
 - table_link.component.gv — Hiperlink de célula de tabela: o nome de um serviço ou de um projeto que abre a tela dele (os…
 - table_link.vm.luau — os botões da tela; a lógica está nos handlers.
@@ -1382,9 +1366,6 @@
 ### rustploy-gui/views/components/webhook_url/ → gui-views.md
 - webhook_url.component.gv — A URL do webhook num campo só de leitura, com o Copiar colado.
 - webhook_url.vm.luau
-
-### rustploy-gui/views/components/window_frame/ → gui-views.md
-- window_frame.component.gv — A moldura das janelas sem decoração: bordas e cantos que redimensionam, com o conteúdo dentro.
 
 ### rustploy-gui/views/home/adopt_volume/ → gui-views.md
 - adopt_volume.component.gv — Adotar um volume sem dono: o serviço (Application) e o caminho no container.
@@ -2080,6 +2061,27 @@
 - erros-comuns.md — Erros que acontecem (e como evitar)
 - frontend-vue.md — Frontend: Vue 3 + Vite + TypeScript, servido por nginx
 - rustploy-mcp.md — Operar o rustploy-ms pelo MCP
+
+### rustploy-ui/
+- LICENSE
+- README.md — rustploy-ui
+- glacier-lib.toml
+
+### rustploy-ui/components/ → ui.md
+- badge.gv — Ponto e rótulo na cor que o app manda.
+- loading_row.gv — Um spinner e "Carregando dados…", ou o texto de `note`.
+- picker_row.gv — Linha de escolha: título e subtítulo à esquerda, um botão à direita.
+- stat_card.gv — Um número com o rótulo em cima.
+- state_cell.gv — Estado numa tabela: ponto e rótulo na cor de `kind` (ok, bad, info, warn ou muted).
+- tab_button.gv — Uma aba, acesa quando `current` é `target`.
+- window_frame.gv — Moldura de uma janela sem decoração: as bordas e os cantos redimensionam, e o conteúdo vai no meio.
+
+### rustploy-ui/locales/
+- en.json
+- pt-BR.json
+
+### rustploy-ui/styles/ → ui.md
+- colors.gss — As cores padrão.
 
 ### tools/
 - check-gui.sh

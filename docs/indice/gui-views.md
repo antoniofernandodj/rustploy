@@ -43,12 +43,6 @@ handlers: submit
 ### add_secret_form.vm.luau
 comandos: submit
 
-## rustploy-gui/views/components/badge/
-
-### badge.component.gv — Variante "badge" da célula de estado (mesmo ponto + rótulo, mas com o espaçamento/estilo de crachá…
-<component>
-props: color, label
-
 ## rustploy-gui/views/components/deploy_plan/
 
 ### deploy_plan.component.gv — O plano de "Deploy com dependências": aberto por start_deploy, devolve `so` ou `aceitar`; o…
@@ -185,12 +179,6 @@ handlers: type_query
 ### list_filter.vm.luau — guarda o termo e refaz as listas da janela com ele.
 comandos: type_query
 
-## rustploy-gui/views/components/loading_row/
-
-### loading_row.component.gv — Linha "Carregando dados…" com spinner.
-<component>
-props: note
-
 ## rustploy-gui/views/components/manual_command/
 
 ### manual_command.component.gv — O comando de atualização manual: campo só de leitura com o Copiar colado.
@@ -230,12 +218,6 @@ handlers: type_key, type_value
 
 ### new_job_env_row.vm.luau
 comandos: type_key, type_value
-
-## rustploy-gui/views/components/picker_row/
-
-### picker_row.component.gv — Linha de escolha do wizard "Novo serviço": título + subtítulo à esquerda e um botão de ação à…
-<component>
-props: title, subtitle, button_label, action
 
 ## rustploy-gui/views/components/project_description/
 
@@ -282,7 +264,6 @@ local whole_option()
 local service_or_nil(id)
 local local_projects() — Projeto e serviços daqui, do snapshot (o hospedeiro da Infra já não vem).
 local local_services(project_id)
-local project_of_service(service_id)
 local reset(vm)
 local load_servers(vm)
 local refresh_screens(vm) — A tela de onde o assistente foi aberto volta a ler o que mudou.
@@ -347,24 +328,6 @@ handlers: change
 function H.change(value)
 comandos: change
 
-## rustploy-gui/views/components/stat_card/
-
-### stat_card.component.gv — Tile de KPI do cabeçalho (STATUS/UPTIME/SERVICES/CPU/…).
-<component>
-props: label, value, accent
-
-## rustploy-gui/views/components/state_cell/
-
-### state_cell.component.gv — Célula de estado das tabelas: o ponto colorido "●" + o rótulo, ambos na mesma cor.
-<component>
-props: kind, label
-
-## rustploy-gui/views/components/tab_button/
-
-### tab_button.component.gv — Botão de aba genérico.
-<component>
-props: label, current, target, action
-
 ## rustploy-gui/views/components/table_link/
 
 ### table_link.component.gv — Hiperlink de célula de tabela: o nome de um serviço ou de um projeto que abre a tela dele (os…
@@ -414,12 +377,6 @@ handlers: copy_url
 
 ### webhook_url.vm.luau
 comandos: copy_url
-
-## rustploy-gui/views/components/window_frame/
-
-### window_frame.component.gv — A moldura das janelas sem decoração: bordas e cantos que redimensionam, com o conteúdo dentro.
-<component>
-motor: window.resize
 
 ## rustploy-gui/views/home/adopt_volume/
 

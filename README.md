@@ -1,12 +1,13 @@
 # Rustploy
 
 PaaS single-node em Rust (alternativa ao Dokploy). Este repositório é o
-**agregador**: três repositórios reunidos por git submodules.
+**agregador**: os repositórios abaixo reunidos por git submodules.
 
 | Submodule | O quê |
 |---|---|
 | [`rustploy-daemon`](https://github.com/antoniofernandodj/rustploy-daemon) | daemon (`rustployd`), importer, webui — **leia o README dele** |
 | [`rustploy-gui`](https://github.com/antoniofernandodj/rustploy-gui) | cliente desktop (glacier-ui) |
+| [`rustploy-ui`](https://github.com/antoniofernandodj/rustploy-ui) | componentes de tela genéricos (só markup), que o cliente desktop consome com `glacier add` |
 | [`rustploy-shared`](https://github.com/antoniofernandodj/rustploy-shared) | `rustploy-update-core`: atualização comum ao daemon e ao app ([crates.io](https://crates.io/crates/rustploy-update-core)) |
 
 ## Instalar
@@ -34,4 +35,4 @@ git submodule update --init --recursive
 
 `docs/` guarda os planos, relatórios e o índice de código (`docs/indice/`).
 Cada submodule compila sozinho; o `Makefile` do `rustploy-daemon` roda
-build/test/fmt/clippy nos três (`make -C rustploy-daemon check`).
+build/test/fmt/clippy no daemon, na gui e no shared (`make -C rustploy-daemon check`).

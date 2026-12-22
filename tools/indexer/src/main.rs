@@ -106,6 +106,11 @@ const AREAS: &[(&str, &str, &[&str])] = &[
         &["rustploy-gui/views/"],
     ),
     ("gui.md", "rustploy-gui (Rust)", &["rustploy-gui/"]),
+    (
+        "ui.md",
+        "rustploy-ui: componentes .gv genéricos (props, slots) que a gui importa como @rustploy-ui/…",
+        &["rustploy-ui/"],
+    ),
     ("importer.md", "importer", &["rustploy-daemon/crates/importer/"]),
     ("tools.md", "ferramentas do repositório", &["tools/"]),
 ];
@@ -114,6 +119,10 @@ const AREAS: &[(&str, &str, &[&str])] = &[
 /// Cada um listado arquivo por arquivo só gastaria token: as páginas de template
 /// do site eram ~40% do INDEX.md, um nome por app e repetido nas duas línguas.
 const COLLAPSE: &[(&str, &str)] = &[
+    (
+        "rustploy-gui/.glacier/",
+        "cópia da `rustploy-ui` feita pelo `glacier add`, com o commit em `glacier.lock`: não edite; ver `ui.md`",
+    ),
     (
         "rustploy-daemon/crates/daemon/templates/blueprints/",
         "catálogo de templates de app (formato Dokploy), compilado pelo build.rs do daemon",
@@ -469,6 +478,10 @@ fn is_indexed(path: &str) -> bool {
 }
 
 fn area_of(path: &str) -> Option<usize> {
+    // Cópia da `rustploy-ui`: o original já é a área `ui.md`.
+    if path.starts_with("rustploy-gui/.glacier/") {
+        return None;
+    }
     AREAS
         .iter()
         .position(|(_, _, prefixes)| prefixes.iter().any(|p| path.starts_with(p)))

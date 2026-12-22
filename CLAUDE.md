@@ -9,7 +9,7 @@ desatualizado, e por um bom tempo estiveram os dois, cada um de um jeito. Em
 Não volte a documentar arquitetura aqui.
 
 Este repo é o **agregador**: reúne por git submodules `rustploy-daemon`,
-`rustploy-gui` e `rustploy-shared`. Veja "Os três repos" na Parte 2 do `AGENTS.md`
+`rustploy-gui`, `rustploy-shared` e `rustploy-ui` (entre outros). Veja "Os três repos" na Parte 2 do `AGENTS.md`
 (clone com `--recurse-submodules`; mudou um submodule → commit lá e depois o novo
 ponteiro aqui).
 
@@ -21,6 +21,7 @@ O que procurar lá:
 | Os três repos, publicar o `rustploy-shared`, ponteiros dos submodules | Parte 2 — Os três repos |
 | Operar um rustploy por HTTP (a API de agente) | Parte 1 — Manual de Controle por Agente |
 | Conectar o Claude Code de outra máquina ao MCP de um rustploy | `docs/conectar-agente-mcp.md` |
+| Mudar um componente da `rustploy-ui` e trazê-lo para a gui | Parte 2 — Convenções |
 | Regra do `glacier-ui` (nunca `path`/`[patch]`, sempre publicar) | Parte 2 — Convenções |
 | GUI e webui são **dois** clientes; feature de UI entra nos dois | Parte 2 — Convenções |
 | Ferramental e convenções de Luau, armadilhas de `.gv`/GSS | Parte 2 — Convenções |
