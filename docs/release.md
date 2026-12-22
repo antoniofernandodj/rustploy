@@ -2829,3 +2829,23 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   `rustployd 0.1.110-1` e `rustploy-gui 0.2.6-1`. `install.ps1` não repetido (instalador inalterado). Esta
   máquina não foi atualizada.
 
+
+## v0.1.149 (2026-12-22): repositórios Git por ID (daemon 0.1.111, app 0.2.8)
+
+- **Entrou** (`docs/plano-referencia-de-repo-por-id.md`): serviços e jobs passam a guardar o ID do repositório no
+  provedor. Antes de cada clone o daemon acha o repositório pelo ID e atualiza a URL se ele foi renomeado; se o nome
+  antigo passou a ser de outro repositório, o deploy para com erro. `rustploy-cli repos check` lista e
+  `rustploy-cli repos fix` grava os IDs do que já existia. No app, os componentes genéricos vêm da `rustploy-ui`.
+- **Ordem em cada servidor:** atualizar o daemon → `sudo rustploy-cli repos check` → conferir →
+  `sudo rustploy-cli repos fix` → só então renomear. **O repositório `rustploy` ainda não pode ser renomeado**: o
+  updater e os instaladores o procuram pelo nome.
+- **Atualizar com dados:** seguro. Atualizar não regrava nada (arquivos da infra idênticos, com um daemon 0.1.110
+  publicado criando os dados e o novo assumindo a pasta) e não muda nome de container, rede, volume ou stack. A
+  0.1.110 abre a infra com os IDs; se a regravar, os IDs se perdem e basta repetir o `repos fix`.
+- **Verificado:** `make lint`; suítes do daemon (790, mais 37 da webui), do shared e da GUI; `glacier test` 749/0 e
+  layout 12/0. Num daemon isolado, um deploy de um serviço com o nome antigo gravado achou o repositório pelo ID e
+  corrigiu a URL.
+- **Não verificado:** um Gitea real; o deploy de ponta a ponta com container depois do rename (foi conferido até o
+  clone); os formulários abertos na tela; a fonte Git dos jobs nos servidores de produção.
+- **Armadilha:** sem conta Git conectada, o GitHub só aceita 60 consultas por hora por IP, e os testes repetidos
+  acabam com elas. Nesse caso o `repos fix` não grava, avisa e sai com erro; repita mais tarde.
