@@ -218,6 +218,9 @@ fn deployment_source(db, deployment_id) -> Result<Option<String>> — A release 
 const SELECT_COLS
 (2 testes)
 
+### repo_refs.rs — Gravação da referência de um repositório (`url` + `repo_id`) num serviço ou job, sem mexer no resto.
+fn set(db, owner, expected_url, new_url, repo_id) -> Result<bool> — Grava `new_url` e `repo_id`, **só se** a URL gravada ainda for `expected_url`: uma edição feita…
+
 ### services.rs — Serviços: o `ServiceSpec` e o nome da stack Compose moram no **YAML de infra** (`store::infra`); o…
 type Runtime = (String, Option<String>, String, DateTime<Utc>) — Linha de `service_runtime`: `(status, live_container_id, desired_state, updated_at)`.
 type RuntimeRow = (String, String, Option<String>, String…

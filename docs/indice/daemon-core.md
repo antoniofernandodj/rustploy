@@ -40,7 +40,7 @@ const GLOBAL
 
 ## rustploy-daemon/crates/daemon/src/bin/
 
-### rustploy-cli.rs — `rustploy-cli`: ferramentas de linha de comando que **não precisam do daemon rodando**.
+### rustploy-cli.rs — `rustploy-cli`: ferramentas de linha de comando do servidor.
 fn main()
 fn run(args) -> Result<String>
 fn keygen() -> String
@@ -73,6 +73,25 @@ fn handle_request(req, range) -> Response
 fn ufw_active() -> Option<bool> — `Some(true)` = ufw instalado e ativo; `Some(false)` = instalado e inativo; `None` = não instalado.
 fn apply_ufw(port, allow) -> Response
 impl Default for PortRange
+
+## rustploy-daemon/crates/daemon/src/bin/rustploy_cli/
+
+### repos.rs — `rustploy-cli repos check|fix`: troca a referência dos repositórios em uso, de nome para ID.
+const TIMEOUT — O daemon consulta o provedor uma vez por repositório.
+struct Opts { server, config, yes, only }
+fn parse(args) -> Result<Opts>
+struct Target { server, token }
+fn target_from_config(text) -> Result<Target> — Endereço e chave a partir do `[api]` do config.toml.
+fn target(opts) -> Result<Target>
+fn read(path) -> Result<String>
+fn rpc(target, command) -> Result<Value>
+fn text(row, key) -> &'a str
+fn render(rows) -> String
+fn pins(rows, only) -> Result<Vec<Value>> — O que gravar: o ID de quem está só por URL e o nome de quem foi renomeado, limitados a `only` se…
+fn confirm(count) -> Result<bool>
+fn run(args) -> Result<String>
+fn execute(target, opts, fix) -> Result<String>
+(3 testes)
 
 ## rustploy-daemon/crates/daemon/src/bin/rustployd-update/
 

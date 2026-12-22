@@ -674,9 +674,11 @@ fn plan_links(spec, self_id, all, access, stored_links) -> Result<LinkPlan, RpRe
 ### mod.rs — Ciclo de vida de um serviço: criar, atualizar (com a sincronização do firewall) e remover.
 fn project_deps(db, project_id) — `(id, nome, depends_on)` de todos os serviços do projeto, para a validação de dependências.
 fn check_depends_on(db, spec, self_id) -> Result<(), crate::protocol::Response> — Valida o `depends_on` de um spec que vai ser gravado (`self_id`: `None` na criação).
+fn adopt_repo_id(state, stored, saved) — Referencia por ID o repositório que acabou de ser escolhido: serviço novo, ou URL trocada.
 
 ### update.rs — `Command::ServiceUpdate`: grava um ServiceSpec novo (porta externa, TLS dos domínios, firewall) sem…
 fn handle(state, id, spec) -> RpResponse
+fn keep_renamed_repo(state, stored, incoming) — Formulário aberto antes de um rename: a URL que chega é o nome antigo do mesmo repositório.
 fn merge_description(stored, incoming) -> Result<Option<String>, String> — A descrição que fica gravada depois de um `ServiceUpdate`.
 fn merge_tcp_tls(stored, incoming) — Porta TCP que chega sem `tls` (cliente de antes do campo, que não o conhece): fica com o que estava…
 fn routes_changed(old, new) -> bool — As rotas que o proxy precisa (portas TCP com a porta do container e o TLS, e domínios) mudaram?

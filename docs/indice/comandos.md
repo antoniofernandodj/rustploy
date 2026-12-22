@@ -204,6 +204,8 @@ GitProviderDelete — Remove uma conta git. | daemon: git/git_provider_delete | 
 GitOAuthStart — Returns the Gitea authorization URL for the client to open in a… | daemon: git/git_oauth_start | gui: domain/git_provider | web: app
 GitRepoList | daemon: git/git_repo_list | gui: — | web: app, screens/service_detail
 GitBranchList | daemon: git/git_branch_list | gui: — | web: app, screens/service_detail
+GitRepoRefList — Os repositórios em uso por serviços e jobs e se cada um está… | daemon: git/git_repo_refs::list | gui: types/protocol | web: —
+GitRepoRefPin — Grava os IDs conferidos. | daemon: git/git_repo_refs::pin | gui: — | web: —
 
 ## Wizard "Novo serviço"
 WizardCatalog | daemon: services/wizard::catalog | gui: handlers/services/wizard | web: app
@@ -244,6 +246,6 @@ RemoteLinkDelete — Tira o remote link para `remote_service_id` do serviço loc
 
 ## Paridade
 
-- Só GUI (19): InfraAudit, StateGitStatus, JobList, JobListAll, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, IngressRoutes, EnvBackupList, Ping, DeployEngineStatus, ApplyAppUpdate, RegistryStatus, RegistryRepoList, SecretsPublicKey
+- Só GUI (20): InfraAudit, StateGitStatus, JobList, JobListAll, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, IngressRoutes, EnvBackupList, Ping, DeployEngineStatus, ApplyAppUpdate, GitRepoRefList, RegistryStatus, RegistryRepoList, SecretsPublicKey
 - Só webui (27): EnvironmentList, EnvironmentDestroy, ServiceCreate, GetBuildLogs, ServiceConnectionInfo, MigrationRollback, MigrationDiscard, RegenerateWebhookToken, SetDaemonSettings, StateGitConfigure, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServicePortSuggestions, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, RecoveryKeyGenerate, ServiceWarm, ComposeInsertExternalVolume, ApplyUpdate, GitProviderDelete, GitRepoList, GitBranchList, RemoteEnvImport
-- Nem GUI nem webui (14): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, IngressReconcile, EnvBackupRestore, SecretSealedExport, SecretSealedSet
+- Nem GUI nem webui (15): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, IngressReconcile, EnvBackupRestore, GitRepoRefPin, SecretSealedExport, SecretSealedSet

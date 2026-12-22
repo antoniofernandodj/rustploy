@@ -308,6 +308,10 @@ fn handle(state) -> Response
 ### git_repo_list.rs — `Command::GitRepoList`: repositórios de um provedor git, com um refresh OAuth e nova tentativa se o…
 fn handle(state, provider_id) -> Response
 
+### git_repo_refs.rs — `Command::GitRepoRefList` e `Command::GitRepoRefPin`: conferir e gravar o ID dos repositórios que…
+fn list(state) -> Response
+fn pin(state, pins) -> Response
+
 ### mod.rs — Handlers de git: o `dispatch` recebe os `Command` da seção e chama o handler certo.
 fn dispatch(state, cmd) -> RpResponse
 
@@ -360,6 +364,7 @@ fn handle(state, job_id) -> RpResponse
 
 ### mod.rs — Handlers de jobs: o `dispatch` recebe os `Command` da seção e chama o handler certo.
 fn dispatch(state, cmd) -> RpResponse
+fn adopt_repo_id(state, stored, saved) — Referencia por ID o repositório que acabou de ser escolhido (job novo, ou URL trocada).
 
 ## rustploy-daemon/crates/daemon/src/api/handlers/observability/
 

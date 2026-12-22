@@ -11,7 +11,7 @@
 struct OAuthTokens { access_token, refresh_token } — Tokens returned by the OAuth token endpoint.
 struct TokenResponse { access_token, refresh_token }
 struct UserResponse { login, avatar_url }
-struct RepoResponse { full_name, clone_url, default_branch, private }
+struct RepoResponse { id, full_name, clone_url, default_branch, private }
 struct BranchResponse { name }
 fn client() -> Result<reqwest::Client>
 fn base(base_url) -> &str
@@ -28,7 +28,7 @@ fn error_for_status(resp) -> Result<reqwest::Response> — Turns a non-2xx respo
 struct OAuthTokens { access_token, refresh_token } — Tokens returned by the OAuth token endpoint.
 struct TokenResponse { access_token, refresh_token, error, error_description } — Token endpoint reply.
 struct UserResponse { login, avatar_url }
-struct RepoResponse { full_name, clone_url, default_branch, private }
+struct RepoResponse { id, full_name, clone_url, default_branch, private }
 struct BranchResponse { name }
 fn client() -> Result<reqwest::Client>
 fn trim(base_url) -> &str
@@ -58,11 +58,65 @@ fn authorize_url(kind, base_url, client_id_enc, redirect_uri_enc, state_enc) -> 
 fn callback_path_segment(kind) -> &'static str — Path segment of the OAuth callback for a provider kind — `gitea` or `github`.
 fn usable_token(secrets, p) -> Result<String> — Decrypts the access token (OAuth) or PAT a provider authenticates with.
 fn https_authority(url) -> Option<(String, u16)> — Host e porta de uma URL `https://` (sem usuário/senha, em minúsculas, porta 443 por padrão).
+fn without_userinfo(url) -> String — A URL sem usuário/senha embutidos: uma URL digitada como `https://user:token@host/…` não pode sair…
 fn provider_authority(p) -> Option<(String, u16)> — O endereço (host e porta) a que a credencial deste provider pertence: o do `base_url`, e…
 fn credential_matches_url(p, url) -> bool — A credencial deste provider pode ser enviada a `url`? Só se o host (e a porta) forem os do próprio…
 fn usable_token_for_url(secrets, p, url) -> Result<String> — [`usable_token`], mas só se `url` for do provider (ver [`credential_matches_url`]).
 fn refresh_access_token(db, secrets, p) -> Option<String> — Attempts to refresh an expired OAuth access token, persisting the new pair.
 (4 testes)
+
+### repo_ref.rs — Referência forte a um repositório: o **ID** no provedor, e não o nome.
+enum RepoOwner { Service, Job } — Quem guarda a referência.
+struct RepoOrigin { url, repo_id, provider_id, credentials, project_id } — O que se sabe da origem Git na hora de resolver.
+impl RepoOrigin
+  fn of_service(source, project_id) -> Self
+  fn of_job(source, project_id) -> Self
+struct ResolvedUrl { url, notice } — A URL a clonar agora e, se houver, o que contar no log.
+struct Found { id, full_name }
+enum Lookup { Found, NotFound, Unauthorized, Unavailable }
+struct RepoApi { kind, api_base, token } — A API do provedor que hospeda uma URL, com a credencial da própria origem (ou anônima).
+impl RepoApi
+  fn by_id(id) -> Lookup
+  fn by_name(full_name) -> Lookup
+  fn get(url) -> Lookup
+fn quota_is_over(response) -> bool
+fn is_segment(segment) -> bool
+fn is_full_name(name) -> bool
+fn full_name_of(url) -> Option<String> — `dono/nome` de uma URL `https://`: os dois últimos segmentos (um Gitea pode viver num subcaminho).
+fn split_url(url) -> Option<(String, String, &'static str)> — `(prefixo até a última barra antes do dono, dono/nome, sufixo)`.
+fn with_full_name(url, full_name) -> Option<String> — A mesma URL com o nome atual.
+fn current_url(url, full_name) -> String — A URL a gravar para um repositório que hoje se chama `full_name`: a mesma, se o nome não mudou.
+struct Access { api, provider } — O que ficou descoberto ao montar a API de uma origem.
+fn access_for(db, secrets, origin) -> Option<Access> — A API que hospeda `origin.url`.
+fn api_base(kind, base_url) -> String
+impl Access
+  fn refresh(db, secrets) -> bool — Renova o token OAuth vencido.
+  fn by_id(db, secrets, id) -> Lookup
+  fn by_name(db, secrets, name) -> Lookup
+fn decide(url, id, by_id, by_name) -> Result<ResolvedUrl> — O que fazer com um clone, dadas as respostas do provedor.
+fn resolve_for_clone(db, secrets, owner, origin) -> Result<ResolvedUrl> — A URL a clonar.
+fn adopt_in_background(db, secrets, owner, origin) — Grava o ID de uma origem que **acabou de ser escolhida** (serviço/job criado, ou URL trocada).
+fn origins(db) -> Vec<(RepoOwner, String, RepoOrigin)> — Todas as origens Git do servidor (serviços e jobs), com o rótulo `projeto/nome`.
+fn describe(stored, url, lookup) — Traduz as respostas do provedor para a linha do `repos check`.
+fn check_all(db, secrets) -> Vec<GitRepoRef> — A situação de cada origem Git.
+fn pin_reviewed(db, secrets, pins) -> Vec<(GitRepoPin, Result<()>)> — Grava os IDs que a pessoa conferiu.
+fn pin_one(db, secrets, known, pin) -> Result<()>
+fn update_name(db, secrets, owner, origin, id) -> Result<()> — Atualiza a URL gravada de uma origem que já é por ID, se o repositório mudou de nome.
+fn store_name(db, owner, origin, full_name) -> Result<bool> — Grava o nome atual de uma origem por ID.
+fn sync_names(db, provider, repos) — O provedor acabou de listar os repositórios da conta: quem já é por ID e mudou de nome tem a URL…
+fn sync_named(db, secrets, provider, full_name) — Alguém leu `full_name` no provedor: confere pelo ID se as origens que usam esse nome continuam nele.
+fn is_former_address(db, secrets, stored, incoming) -> bool — A URL que chega num salvamento é só um **nome antigo** do repositório já gravado por ID (o…
+const LOOKUP_TIMEOUT
+
+### repo_ref_tests.rs
+fn found(id, name) -> Lookup
+fn fake(routes) -> (String, Arc<Mutex<Vec<String>>>) — Provedor de mentira: caminho → (status, corpo).
+fn api(base, kind) -> RepoApi
+fn db_with(url, repo_id) -> Arc<Db>
+fn stored(db) -> Vec<(String, Option<String>)>
+fn conta() -> StoredProvider
+const URL
+testes: separa_e_troca_o_nome_na_url, usuario_e_senha_nao_saem_na_listagem, decide_o_que_clonar, regravar_mantem_ou_descarta_o_id, fonte_antiga_abre_e_nao_ganha_campo, le_as_respostas_do_provedor, grava_a_referencia_sem_atropelar_uma_edicao, cliente_antigo_nao_apaga_o_id, sem_id_o_clone_e_o_de_sempre, listagem_e_gravacao_do_que_nao_tem_suporte, listar_repositorios_atualiza_os_nomes, situacao_na_listagem, github_de_verdade_acompanha_o_nome, github_de_verdade_acha_o_repositorio_pelo_id
 
 ## rustploy-daemon/crates/daemon/src/features/registry/
 

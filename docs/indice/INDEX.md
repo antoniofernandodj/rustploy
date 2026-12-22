@@ -115,6 +115,7 @@
 - plano-porta-tcp-com-https.md — Plano: HTTPS numa porta TCP do host (sem domínio próprio)
 - plano-recursos-e-vinculos.md — Plano: vínculos entre serviços (e confirmação em toda ação destrutiva)
 - plano-rede-entre-servidores.md — Plano: Rede entre servidores Rustploy
+- plano-referencia-de-repo-por-id.md — Plano: referenciar repositórios Git por ID
 - plano-roteiro-de-deploy-para-o-agente.md — Plano: o agente orienta como subir um projeto (roteiro de deploy)
 - plano-settings-responsivo.md — Settings responsivo: menu vertical na janela larga, abas na estreita
 - plano-tela-ingress-em-abas.md — Plano: tela de Ingress em abas, com a coluna TLS das portas TCP
@@ -280,6 +281,7 @@
 - git_provider_delete.rs — `Command::GitProviderDelete`: desconecta (apaga) um provedor git.
 - git_provider_list.rs — `Command::GitProviderList`: provedores git conectados, sem os tokens.
 - git_repo_list.rs — `Command::GitRepoList`: repositórios de um provedor git, com um refresh OAuth e nova tentativa se o…
+- git_repo_refs.rs — `Command::GitRepoRefList` e `Command::GitRepoRefPin`: conferir e gravar o ID dos repositórios que…
 - mod.rs — Handlers de git: o `dispatch` recebe os `Command` da seção e chama o handler certo.
 
 ### rustploy-daemon/crates/daemon/src/api/handlers/iac/ → daemon-api.md
@@ -385,8 +387,11 @@
 - mod.rs — Servidor de estáticos da web UI/PWA (`crates/daemon/webui/`) — alternativa ao client iced…
 
 ### rustploy-daemon/crates/daemon/src/bin/ → daemon-core.md
-- rustploy-cli.rs — `rustploy-cli`: ferramentas de linha de comando que **não precisam do daemon rodando**.
+- rustploy-cli.rs — `rustploy-cli`: ferramentas de linha de comando do servidor.
 - rustployd-fw.rs — `rustployd-fw` — helper privilegiado de firewall do rustploy.
+
+### rustploy-daemon/crates/daemon/src/bin/rustploy_cli/ → daemon-core.md
+- repos.rs — `rustploy-cli repos check|fix`: troca a referência dos repositórios em uso, de nome para ID.
 
 ### rustploy-daemon/crates/daemon/src/bin/rustployd-update/ → daemon-core.md
 - main.rs — `rustployd-update` — o helper root que instala pacotes **assinados** do rustploy.
@@ -509,6 +514,8 @@
 - gitea.rs — Minimal Gitea API client: OAuth2 token exchange/refresh plus the few REST endpoints the UI needs…
 - github.rs — Minimal GitHub API client: OAuth2 token exchange/refresh plus the few REST endpoints the UI needs…
 - mod.rs — Clients for hosted Git providers.
+- repo_ref.rs — Referência forte a um repositório: o **ID** no provedor, e não o nome.
+- repo_ref_tests.rs
 
 ### rustploy-daemon/crates/daemon/src/features/iac/ → daemon-features.md
 - context.rs — O que o manifesto e o pacote de serviço (export/import) precisam do resto do daemon.
@@ -650,6 +657,7 @@
 - registry.rs — Wrappers SQL do registry OCI embutido (metadados; os bytes de blob/manifest vivem no CAS em disco…
 - registry_tokens.rs — Tokens de acesso do registry OCI embutido (Basic auth — ver `crate::features::registry::auth`).
 - releases.rs — Tabela `release`: o que rodou em cada deploy que chegou a Live (imagem fixada + configuração…
+- repo_refs.rs — Gravação da referência de um repositório (`url` + `repo_id`) num serviço ou job, sem mexer no resto.
 - services.rs — Serviços: o `ServiceSpec` e o nome da stack Compose moram no **YAML de infra** (`store::infra`); o…
 - shared_access.rs — Tabela `shared_access`: quais projetos podem alcançar cada servidor de banco compartilhado.
 - state_git_marks.rs — Marcas de runtime da sincronização com o git (Fase 7): o que o `pull` deixou **pendente de decisão…

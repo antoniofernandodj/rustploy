@@ -276,6 +276,7 @@ function test_provedor_sem_conta_diz_que_nao_esta_conectado() — - provedor sem
 function test_tipo_desconhecido_aparece_como_veio_e_ausente_como_git() — - tipo desconhecido aparece como veio, e ausente como Git
 function test_listas_vazias_viram_e_nao() — - listas vazias viram [] e não {}
 function test_repositorios_marcam_private_public_e_branches_so_carregam_o() — - repositórios marcam private/public e branches só carregam o nome
+function test_repositorio_renomeado_e_reconhecido_pelo_id() — - repositório renomeado é reconhecido pelo ID, e sem ID vale a URL
 function test_format_registry__repos_filtra_pelo_termo_e_formata_contagem_e() — - repos filtra pelo termo e formata contagem e tamanho
 function test_format_registry__repos_sem_termo_traz_todos_com_defaults() — - repos sem termo traz todos, com defaults seguros
 function test_format_registry__tags_encurtam_o_digest_para_12_e_guardam_o() — - tags encurtam o digest para 12 e guardam o completo
