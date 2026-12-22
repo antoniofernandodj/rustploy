@@ -13,3 +13,6 @@
 [submodule "rustploy-skills"]
 	path = rustploy-skills
 	url = https://github.com/antoniofernandodj/rustploy-skills.git
+[submodule "rustploy-ui"]
+	path = rustploy-ui
+	url = https://github.com/antoniofernandodj/rustploy-ui.git
