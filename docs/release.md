@@ -2875,3 +2875,8 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Achado no caminho:** na lista de notificações da GUI, um texto longo espremia o título. Corrigido.
 - **Armadilha:** as suítes do daemon e da GUI rodando juntas deixam o Chrome dos `headless_tests` lento, e um teste
   de tela falha por tempo. Rode os `headless_tests` sozinhos.
+- **Teste lento resolvido:** `sse_de_job_repoe_pelo_banco_o_que_o_canal_descartou` gravava 5 mil linhas uma a uma e
+  levava de 5 a 12 minutos num HD. O preparo agora usa uma transação só (`job_log::append_all`).
+- **Publish:** CI e ensaio sem tag verdes antes da tag; release com os 4 pacotes assinados. `install.sh` (daemon e
+  `gui`) testado pela URL pública em `debian:12`; `install.ps1` até o SHA-256. Docs pt e en no ar.
+- **Atualização por comando do agente:** `ApplyUpdate` foi recusado (`allow_agent_apply` desligado), como previsto.
