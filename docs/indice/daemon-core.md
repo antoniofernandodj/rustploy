@@ -88,10 +88,11 @@ fn rpc(target, command) -> Result<Value>
 fn text(row, key) -> &'a str
 fn render(rows) -> String
 fn pins(rows, only) -> Result<Vec<Value>> — O que gravar: o ID de quem está só por URL e o nome de quem foi renomeado, limitados a `only` se…
+fn unchecked_warning(rows, only) -> Option<String> — Aviso final quando o provedor não respondeu por alguma referência: sem ele, "nada a gravar"…
 fn confirm(count) -> Result<bool>
 fn run(args) -> Result<String>
 fn execute(target, opts, fix) -> Result<String>
-(3 testes)
+(4 testes)
 
 ## rustploy-daemon/crates/daemon/src/bin/rustployd-update/
 

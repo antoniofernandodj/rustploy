@@ -1,6 +1,6 @@
 # Plano: referenciar repositórios Git por ID
 
-**Status (2026-12-22):** etapas 1 e 2 implementadas (daemon e `rustploy-cli repos check|fix`), sem release. As duas
+**Status (2026-12-22):** etapas 1 e 2 implementadas (daemon e `rustploy-cli repos check|fix`), entregues na v0.1.149. As duas
 interfaces já reconhecem o repositório pelo ID. Faltam a indicação "por ID / só por URL" nas telas (etapa 3) e a
 atualização automática do próprio rustploy (etapa 4).
 
@@ -99,6 +99,19 @@ na edição direta do arquivo, o ID vence. Pelas telas e pela API ele é descart
 Ficam por URL, sem ID: SSH, `file://` e hosts que não são GitHub nem um Gitea conectado.
 Repositório com credencial manual (sem conta conectada) usa o próprio token na consulta; repositório
 público do GitHub usa consulta anônima, limitada a 60 por hora por IP.
+
+## Atualizar um servidor em produção
+
+- **Conferido pelo MCP em 2026-12-22, só leitura:** os três servidores estão no daemon 0.1.110. Chiquitos tem 7
+  serviços com fonte Git e Itemize, 25, todos com URL `https://github.com/…`, nenhum por SSH; o servidor de
+  desenvolvimento não tem nenhum. A fonte Git dos **jobs** não aparece no índice e não foi conferida: o
+  `repos check` a mostra.
+- **Por que é segura:** atualizar não regrava nada. O ID só entra com o `repos fix`, ou sozinho num serviço criado
+  ou com a URL trocada depois. Nada muda em nomes de container, rede, volume ou stack, e nenhum deploy é disparado.
+  Por isso o teste de atualização não incluiu containers nem volumes com dados: ele partiu do daemon 0.1.110
+  publicado, com serviços e job Git, e os arquivos da infra ficaram idênticos depois da troca.
+- **Voltar de versão:** a versão anterior abre a infra com o `repo_id` e o ignora. Se ela regravar a infra, os IDs
+  se perdem; a URL fica, e basta rodar o `repos fix` de novo depois de atualizar.
 
 ## Etapas
 
