@@ -14,8 +14,6 @@ Em `docs/` ficaram só os guias de referência e os planos que ainda não termin
 
 - [ ] **Atualização do próprio rustploy por ID** (`docs/plano-referencia-de-repo-por-id.md`, etapa 4): o updater e os
   instaladores ainda procuram a release pelo nome do repositório. Até lá, **não renomear o repositório `rustploy`**.
-- [ ] **GUI: selos sem cor.** O `rp-badge` espera uma cor (`#3FB950`), mas o selo quente/frio e o da última execução dos
-  jobs passam o nome do estado (`ok`, `muted`…) e saem brancos. Visto em 2026-12-22 na tela do serviço.
 - [ ] **Provar a consulta de repositório por ID num Gitea de verdade** (`docs/plano-referencia-de-repo-por-id.md`):
   até hoje só foi testada contra o GitHub e um servidor falso.
 - [ ] **GUI: o resto do `any` (handlers e apresentação) e o `rpc` cru.** `domain/` e ViewModels estão sem `any` desde

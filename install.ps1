@@ -2,12 +2,13 @@
 #
 #   irm https://raw.githubusercontent.com/antoniofernandodj/rustploy/main/install.ps1 | iex
 #
-# Instala por usuário (não precisa de administrador) em %LOCALAPPDATA%\Rustploy e cria um
-# atalho no Menu Iniciar. Rodar de novo atualiza.
+# Instala por usuário (não precisa de administrador) em %LOCALAPPDATA%\Rustploy e cria atalhos
+# no Menu Iniciar e na Área de Trabalho. Rodar de novo atualiza.
 #
 # Variáveis de ambiente (opcionais, defina antes do comando):
 #   $env:RUSTPLOY_VERSION = 'v0.1.1'   uma release específica (padrão: a última)
 #   $env:RUSTPLOY_DRY_RUN = '1'        só mostra o que baixaria e instalaria
+#   $env:RUSTPLOY_NO_DESKTOP = '1'     não cria o atalho na Área de Trabalho
 #   $env:RUSTPLOY_NO_VERIFY = '1'      instala SEM conferir a assinatura minisign (não recomendado)
 #
 # Linux/Debian/Ubuntu: veja install.sh.
@@ -39,6 +40,7 @@ function Warn($msg) { Write-Host "aviso: $msg" -ForegroundColor Yellow }
 function Fail($msg) { Write-Host "erro: $msg" -ForegroundColor Red; throw $msg }
 
 if (-not [Environment]::Is64BitOperatingSystem) { Fail 'o app desktop só tem versão para Windows 64 bits.' }
+if ([Environment]::OSVersion.Version.Major -lt 10) { Fail 'o app desktop precisa do Windows 10 ou mais novo.' }
 if ($PSVersionTable.PSVersion.Major -lt 5) { Fail 'precisa do PowerShell 5 ou mais novo.' }
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
@@ -73,7 +75,7 @@ Say "Release $($Release.tag_name): $($Zip.name)"
 $Dest = Join-Path $env:LOCALAPPDATA 'Rustploy'
 if ($Dry) {
     Say "--dry-run: baixaria $($Zip.browser_download_url)"
-    Say "--dry-run: e instalaria em $Dest (com atalho no Menu Iniciar)"
+    Say "--dry-run: e instalaria em $Dest (com atalhos no Menu Iniciar e na Área de Trabalho)"
     return
 }
 
@@ -136,27 +138,65 @@ try {
     Get-Process -Name 'rustploy-gui' -ErrorAction SilentlyContinue | ForEach-Object {
         Warn 'o Rustploy está aberto; fechando para atualizar.'
         $_ | Stop-Process -Force
+        $_ | Wait-Process -Timeout 15 -ErrorAction SilentlyContinue
     }
 
     Say "Instalando em $Dest..."
     Expand-Archive -Path $ZipPath -DestinationPath $Tmp -Force
     $Src = Get-ChildItem -Path $Tmp -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'rustploy-gui.exe') } | Select-Object -First 1
     if (-not $Src) { Fail 'o zip não tem rustploy-gui.exe.' }
-    if (Test-Path $Dest) { Remove-Item -Recurse -Force $Dest }
-    New-Item -ItemType Directory -Path $Dest | Out-Null
-    Copy-Item -Path (Join-Path $Src.FullName '*') -Destination $Dest -Recurse -Force
+    # A pasta antiga só sai depois que a nova está inteira: uma falha no meio não deixa o app pela metade.
+    $Old = "$Dest-old"
+    if (Test-Path $Old) { Remove-Item -Recurse -Force $Old }
+    if (Test-Path $Dest) {
+        try { Move-Item -Path $Dest -Destination $Old } catch {
+            Fail "outro programa está usando $Dest. Feche o Rustploy (veja também o ícone perto do relógio) e rode de novo. Não mudei nada."
+        }
+    }
+    try {
+        New-Item -ItemType Directory -Path $Dest | Out-Null
+        Copy-Item -Path (Join-Path $Src.FullName '*') -Destination $Dest -Recurse -Force
+    } catch {
+        $Reason = $_.Exception.Message
+        Remove-Item -Recurse -Force $Dest -ErrorAction SilentlyContinue
+        if (Test-Path $Old) { Move-Item -Path $Old -Destination $Dest }
+        Fail "não consegui copiar o app para $Dest ($Reason). A versão anterior, se havia, foi mantida."
+    }
+    Remove-Item -Recurse -Force $Old -ErrorAction SilentlyContinue
 
-    $Menu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+    # GetFolderPath, e não %USERPROFILE%\Desktop: a Área de Trabalho costuma estar no OneDrive.
+    $Folders = @([Environment]::GetFolderPath('Programs'))
+    if ($env:RUSTPLOY_NO_DESKTOP -ne '1') { $Folders += [Environment]::GetFolderPath('Desktop') }
     $Shell = New-Object -ComObject WScript.Shell
-    $Link = $Shell.CreateShortcut((Join-Path $Menu 'Rustploy.lnk'))
-    $Link.TargetPath = Join-Path $Dest 'rustploy-gui.exe'
-    $Link.WorkingDirectory = $Dest
-    $Link.Description = 'Rustploy: cliente desktop do PaaS'
-    $Link.Save()
+    foreach ($Folder in $Folders) {
+        try {
+            if (-not $Folder) { throw 'o Windows não informou a pasta' }
+            $Link = $Shell.CreateShortcut((Join-Path $Folder 'Rustploy.lnk'))
+            $Link.TargetPath = Join-Path $Dest 'rustploy-gui.exe'
+            $Link.WorkingDirectory = $Dest
+            $Link.Description = 'Rustploy: cliente desktop do PaaS'
+            $Link.Save()
+        } catch {
+            Warn "não consegui criar o atalho em '$Folder' ($($_.Exception.Message))."
+        }
+    }
 } finally {
     Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 }
 
-Say "Pronto. Abra o Rustploy pelo Menu Iniciar, ou execute $Dest\rustploy-gui.exe"
+# O que impede o app de abrir sem dizer nada: melhor avisar agora.
+$Exe = Join-Path $Dest 'rustploy-gui.exe'
+if (-not (Test-Path $Exe)) {
+    Fail "o antivírus removeu $Exe logo depois da instalação. Libere essa pasta no antivírus e rode de novo."
+}
+# 1 = ligado. Ele barra qualquer programa sem certificado pago, sem opção de "executar assim mesmo".
+$Policy = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -ErrorAction SilentlyContinue
+if ($Policy -and $Policy.VerifiedAndReputablePolicyState -eq 1) {
+    Warn 'o Controle Inteligente de Aplicativos (Smart App Control) está LIGADO neste Windows e vai impedir o Rustploy de abrir.'
+    Warn "Use a web UI do seu servidor pelo navegador, ou veja as opções em $Docs/instalar-clientes/"
+}
+
+Say "Pronto. Abra o Rustploy pelo atalho da Área de Trabalho ou pelo Menu Iniciar ($Exe)."
 Say "Na tela de login, cole o token de conexão do seu servidor (veja $Docs/primeiro-acesso/)."
 Warn 'o executável ainda não tem assinatura que o SmartScreen reconheça. Se aparecer o aviso: Mais informações > Executar assim mesmo.'
+Say "Se o app não abrir, mande o arquivo $env:APPDATA\rustploy\rustploy-gui.log para quem cuida do servidor."

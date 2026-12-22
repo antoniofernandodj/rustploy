@@ -2880,3 +2880,21 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Publish:** CI e ensaio sem tag verdes antes da tag; release com os 4 pacotes assinados. `install.sh` (daemon e
   `gui`) testado pela URL pública em `debian:12`; `install.ps1` até o SHA-256. Docs pt e en no ar.
 - **Atualização por comando do agente:** `ApplyUpdate` foi recusado (`allow_agent_apply` desligado), como previsto.
+
+## v0.1.151 (2026-12-22): menu Iniciar, app no Windows e cores de quente e frio (daemon 0.1.113, app 0.2.10)
+
+- **Menu Iniciar que não abria mais:** bastava **maximizar** a janela uma vez. Ele seguia sem abrir depois de restaurar ou
+  de reabrir pela bandeja, no Linux e no Windows. A causa estava no motor: um ViewModel dentro de uma subárvore
+  reaproveitada do cache parava de acompanhar os stores. Corrigido no glacier-ui 0.193.1. Pelo mesmo motivo, outras
+  partes da área de trabalho podiam congelar depois de maximizar.
+- **Windows, atalho:** o `install.ps1` cria também o atalho na Área de Trabalho (`RUSTPLOY_NO_DESKTOP=1` desliga).
+- **Windows, app que não abre:** se a partida cair com a placa de vídeo, o app se reabre sozinho desenhando por software
+  e fica assim até a versão seguinte. O motivo vai para `%APPDATA%\rustploy\rustploy-gui.log`, com uma mensagem na tela.
+  O instalador troca a pasta inteira ou nada, e avisa do Smart App Control ligado e do antivírus que apagou o executável.
+- **Cores:** quente e aquecimento em laranja, frio em azul-claro, na GUI e na webui. Os selos brancos da GUI recebiam o
+  nome do estado (`ok`) onde o `rp-badge` espera uma cor.
+- **CI:** a release só sai depois de o app abrir num Windows de verdade, inclusive com três quedas simuladas, e de o menu
+  Iniciar abrir na janela normal, maximizada, restaurada e reaberta (`tools/smoke/`).
+- **Atualizar com dados:** seguro, e sem ação manual. No daemon só mudaram as cores da webui; nada no protocolo, no banco,
+  na infra, nas redes ou nos volumes. Por isso o teste de atualização com dados não se aplica, e voltar para a 0.1.112
+  não tem efeito colateral.

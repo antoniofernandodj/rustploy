@@ -293,11 +293,47 @@ jobs:
           name: rustploy-gui-windows-zip
           path: dist/rustploy-gui-windows-*.zip
 
+  # Abre o app do zip num Windows de verdade, inclusive depois de uma queda simulada do driver de vídeo.
+  # Sem isto, "o app não abriu" só aparece na máquina de alguém.
+  smoke-gui-windows:
+    name: Open rustploy-gui on Windows
+    needs: package-gui-windows
+    if: ${{ always() && needs.package-gui-windows.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        crash: ['', panic, fault, abort]
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rustploy-gui-windows-zip
+          path: zip
+      - name: Abrir
+        shell: powershell
+        run: |
+          Expand-Archive (Get-ChildItem zip\*.zip | Select-Object -First 1).FullName app
+          .\tools\smoke\windows.ps1 -Exe (Resolve-Path app\rustploy-gui-windows\rustploy-gui.exe).Path -Out smoke -Crash '${{ matrix.crash }}'
+      - name: Menu Iniciar
+        if: ${{ matrix.crash == '' }}
+        shell: pwsh
+        env:
+          PYTHONUTF8: 1
+        run: |
+          pip install pillow
+          python tools\smoke\windows_menu.py app\rustploy-gui-windows\rustploy-gui.exe smoke\menu
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: smoke-windows-${{ matrix.crash || 'normal' }}
+          path: smoke
+
   release:
-    needs: [build-daemon-deb, build-gui-linux, package-gui-windows]
+    needs: [build-daemon-deb, build-gui-linux, package-gui-windows, smoke-gui-windows]
     # `always()` porque o job de assinatura (opcional) é pulado quando o SignPath não está configurado, e um
     # ancestral pulado faz o `if` padrão (success()) pular este job. As condições abaixo fazem a checagem certa.
-    if: ${{ always() && startsWith(github.ref, 'refs/tags/') && needs.build-daemon-deb.result == 'success' && needs.build-gui-linux.result == 'success' && needs.package-gui-windows.result == 'success' }}
+    if: ${{ always() && startsWith(github.ref, 'refs/tags/') && needs.build-daemon-deb.result == 'success' && needs.build-gui-linux.result == 'success' && needs.package-gui-windows.result == 'success' && needs.smoke-gui-windows.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -307,6 +343,7 @@ jobs:
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
+          pattern: '!smoke-*'
           merge-multiple: true
 
       - name: List artifacts
