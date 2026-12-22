@@ -2849,3 +2849,8 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   clone); os formulários abertos na tela; a fonte Git dos jobs nos servidores de produção.
 - **Armadilha:** sem conta Git conectada, o GitHub só aceita 60 consultas por hora por IP, e os testes repetidos
   acabam com elas. Nesse caso o `repos fix` não grava, avisa e sai com erro; repita mais tarde.
+- **Publish:** `rustploy` 0.1.111 e `rustploy-gui` 0.2.8 no crates.io; CI e ensaio da release verdes antes da tag;
+  assinada com a chave da máquina 1 (shim só para `-S`, `--dry-run` antes, shim apagado) e com as 4 assinaturas
+  conferidas depois de publicada. `install.sh` e `install.sh -s -- gui` num `debian:12` limpo instalaram
+  `rustployd 0.1.111-1` e `rustploy-gui 0.2.8-1`; `install.ps1` conferido até o SHA-256. Esta máquina não foi
+  atualizada: `allow_agent_apply` está desligado.
