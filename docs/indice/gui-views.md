@@ -392,20 +392,25 @@ comandos: volumes_adopt_cancel, mount
 
 ## rustploy-gui/views/home/dependencies/
 
-### dependencies.component.gv — Mapa de dependências entre os projetos: um cartão por projeto, os usados à esquerda de quem os usa…
+### dependencies.component.gv — Dependências, em três exibições: plana (um cartão por projeto, os usados à esquerda de quem os…
 <component>
 props: rev, title, detail, icon, from, to, reason
 usa: ProjectCard, Relation
-handlers: clear_selection, open_project, pick_project, refresh
+handlers: clear_selection, filter_project, open_selected, pick_branch, pick_card, pick_project, refresh, show, toggle_branch
 
-### dependencies.vm.luau — o mapa de quem depende de quem entre os projetos.
+### dependencies.vm.luau — quem depende de quem, em três exibições: a plana (um cartão por projeto…
 local reason(kind)
 local services_label(project)
 local icon(project)
 local join(paths)
-function H.draw(vm) — - Refaz o desenho com o projeto escolhido em destaque.
+local draw_flat(vm, current) — A plana: um cartão por projeto.
+local node_icon(node)
+local reasons(kinds)
+local node_detail(node)
+local draw_tree(vm, model) — A árvore: as pastas dos projetos e, em cada uma, do serviço que ninguém usa até o mais usado.
+function H.draw(vm) — - Refaz a exibição aberta, com o escolhido em destaque.
 function H.load(vm)
-comandos: refresh, pick_project, clear_selection, open_project
+comandos: refresh, pick_project, show, filter_project, pick_card, pick_branch, toggle_branch, clear_selection, open_selected
 
 ## rustploy-gui/views/home/deploy_engine/
 

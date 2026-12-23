@@ -97,6 +97,7 @@
 - plano-completar-viewmodel.md — Plano: completar a migração da rustploy-gui para ViewModel
 - plano-convergencia-templates-gui-webui.md — Plano: convergência dos templates (GUI iced ↔ web UI)
 - plano-dependencias-e-ajustes-v0.1.152.md — Mapa de dependências, pular serviços no deploy e ajustes de tela
+- plano-dependencias-tres-exibicoes.md — Dependências em três exibições: plana, árvore e grafo
 - plano-descricao-do-job-e-nome-jobs.md — Descrição do job e o nome "Jobs" na interface
 - plano-doze-fatores-e-explorador.md — Doze fatores, horário do servidor, visual novo e arraste em grupo
 - plano-entrega-v0.1.143.md — Entrega v0.1.143: Explorador, área de trabalho e rede de servidores
@@ -706,6 +707,7 @@
 - manifest.webmanifest
 - recovery_kit.js — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
 - repo_picker.js — escolher um repositório digitando: o campo filtra os repositórios da conta conectada, e só vale o…
+- service_graph.js — as dependências serviço por serviço: a árvore e o grafo da tela Dependências.
 - sw.js — service worker do PWA Rustploy.
 - wm.js
 - zip.js — monta um `.zip` no navegador, sem biblioteca.
@@ -720,7 +722,7 @@
 
 ### rustploy-daemon/crates/daemon/webui/screens/ → webui.md
 - dashboard.js — tela "Deployments" (view padrão do shell).
-- dependencies.js — o mapa de quem depende de quem entre os projetos (na GUI, o mini-app "Dependências").
+- dependencies.js — quem depende de quem (na GUI, o mini-app "Dependências"), em três exibições: a plana (um cartão por…
 - deploy_engine.js — tela "Deploy Engine": fila global (um deploy por vez), execução em andamento e histórico das…
 - infra.js — seção "Infra": bancos, brokers e armazenamentos que o servidor oferece aos projetos.
 - ingress.js — tela "Ingress": rotas ativas no reverse proxy (por domínio) e portas TCP de host expostas…
@@ -1212,6 +1214,7 @@
 - helpers.test.luau
 - remote_env_import.test.luau — As contas do "Importar de outro servidor" (domain/remote_env_import).
 - save_dotenv.test.luau — O botão ".env": pergunta onde salvar e grava o texto, sem abrir o editor.
+- service_graph.test.luau — As dependências serviço por serviço: a árvore e o grafo.
 
 ### rustploy-gui/tests/models/ → gui.md
 - explorer_selection.test.luau — As regras da seleção múltipla do Explorador: o que cada gesto escolhe e o que o menu de um grupo…
@@ -1401,8 +1404,8 @@
 - adopt_volume.vm.luau
 
 ### rustploy-gui/views/home/dependencies/ → gui-views.md
-- dependencies.component.gv — Mapa de dependências entre os projetos: um cartão por projeto, os usados à esquerda de quem os usa…
-- dependencies.vm.luau — o mapa de quem depende de quem entre os projetos.
+- dependencies.component.gv — Dependências, em três exibições: plana (um cartão por projeto, os usados à esquerda de quem os…
+- dependencies.vm.luau — quem depende de quem, em três exibições: a plana (um cartão por projeto…
 
 ### rustploy-gui/views/home/deploy_engine/ → gui-views.md
 - deploy_engine.component.gv — Seção `deploy_engine` (view = deploy_engine) das telas globais; importada por home.component.gv.
@@ -1676,6 +1679,7 @@
 - runtime_api.luau — a conversa com a API do runtime (containers, imagens, volumes e redes do host): limpeza em lote e…
 - runtime_cleanup.luau — a configuração da limpeza automática do Docker: da `RuntimeCleanupConfig` do daemon para os campos…
 - saved_servers.luau — Model dos servidores lembrados no login: a lista de `{url, token}` guardada no `storage` do glacier…
+- service_graph.luau — as dependências serviço por serviço: a árvore e o grafo da tela Dependências.
 - service_runtime.luau — o que a aba Avançado edita no serviço: réplicas, comando de execução, autostart e auto-deploy pelo…
 - service_spec.luau — o spec de um serviço: o que fala com a API (ServiceGet → muta → ServiceUpdate) e o que transforma…
 - service_volume.luau — montar um volume num serviço: valida o que se digitou e fala com a API.

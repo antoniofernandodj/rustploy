@@ -192,6 +192,23 @@ function M.remember(url, token) — - Salva/atualiza um par e o move para o topo
 function M.forget(access_key) — - Remove o servidor do token dado.
 types: Saved
 
+### service_graph.luau — as dependências serviço por serviço: a árvore e o grafo da tela Dependências.
+function M.build(graph) — - Os serviços com alguma ligação e as ligações entre eles, uma por par e - sentido.
+function M.only_project(model, project_id) — - Só o que toca o projeto: os serviços dele e os vizinhos diretos.
+local targets_of(model)
+local levels_of(order, targets) — Quantas ligações há até o fim da cadeia mais comprida.
+local reach_of(targets, start)
+function M.tree(model, project_id, toggled) — - As linhas visíveis da árvore, na ordem.
+local groups_of(model) — Os grupos de serviços ligados entre si, do maior para o menor.
+local crossings(segments, column)
+local copy_layers(layers)
+local mean(list, values)
+function M.layout(model) — - O grafo: o canto de cima à esquerda de cada serviço e as curvas de cada - ligação.
+local at(curve, t)
+function M.line_path(link) — - O traço de uma ligação (`d` de um `path`): contínuo quando há uso, - tracejado quando há só…
+function M.arrow_path(link) — - A ponta da seta, encostada no serviço usado.
+types: Point, Curve, Node, Link, Model, Row, DrawnLink, Layout
+
 ### service_runtime.luau — o que a aba Avançado edita no serviço: réplicas, comando de execução, autostart e auto-deploy pelo…
 function M.form(spec)
 function M.apply(spec, form)

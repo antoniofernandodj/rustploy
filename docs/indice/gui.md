@@ -1017,6 +1017,18 @@ function test_sem_variaveis_nao_pergunta_nada()
 local click(vm_name, state) — O clique em cada tela: o nome do dono e o texto que chegam a quem grava.
 function test_o_botao_do_projeto_salva_as_variaveis_dele()
 
+### service_graph.test.luau — As dependências serviço por serviço: a árvore e o grafo.
+local model(edges, extra) — `edges`: { de, para, tipo }; "projeto/serviço", ou só "projeto" no acesso.
+local drawn(rows)
+function test_arvore() — - web é a raiz, cai para api e depois para db; a ligação direta continua, com - o aviso
+function test_fechar_um_ramo() — - fechar um ramo esconde o que está embaixo, e só naquele lugar
+function test_ramo_repetido_nasce_fechado() — - um ramo que já apareceu aberto na pasta nasce fechado
+function test_ciclo() — - um ciclo não tem raiz: começa no primeiro e para na volta
+function test_entre_projetos() — - o serviço de outro projeto diz de qual é, e quem só tem acesso mostra o - servidor direto na pasta
+function test_grafo() — - no grafo cada serviço aparece uma vez, e quem usa fica acima do usado
+function test_sem_sobreposicao() — - nenhum cartão cai em cima de outro, mesmo com muitos serviços
+function test_vazio() — - sem ligação nenhuma não há o que desenhar
+
 ## rustploy-gui/tests/models/
 
 ### explorer_selection.test.luau — As regras da seleção múltipla do Explorador: o que cada gesto escolhe e o que o menu de um grupo…
@@ -1207,6 +1219,10 @@ local lista(vm, chave)
 function test_mapa() — - os ligados viram cartões no mapa; o solto vai para a lista de baixo
 function test_escolher() — - escolher um projeto mostra de que ele depende, serviço por serviço, e - escolher de novo solta
 function test_daemon_antigo() — - um daemon anterior não conhece o comando: a tela diz o que fazer
+local nomes(linhas)
+function test_arvore() — - a tela abre na plana; a árvore mostra web, api e db um abaixo do outro
+function test_grafo() — - no grafo db aparece uma vez, com as duas setas chegando nele; o filtro de - um projeto sem…
+function test_exibicao_continua() — - a exibição escolhida continua depois de os dados mudarem
 
 ### domains.test.luau — A aba Domains pelo ViewModel (views/service/domains/domains.vm.luau): o que se digita é da aba, os…
 local tela_domains()
