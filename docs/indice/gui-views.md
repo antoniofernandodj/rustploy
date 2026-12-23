@@ -9,7 +9,7 @@
 
 ### app.gv — Raiz do app: a janela (tamanho, decorações), tema, fontes, bandeja e as telas, uma por arquivo…
 <app>
-telas: app, log, new_job, new_service, new_registry_token, service_export, mini_explorer, mini_environment_compare, mini_running, mini_deployments, mini_deploy_engine, mini_monitoring, mini_schedules, mini_ingress, mini_runtime, mini_volumes, mini_infra, mini_settings, mini_support, mini_widgets
+telas: app, log, new_job, new_service, new_registry_token, service_export, mini_explorer, mini_environment_compare, mini_running, mini_deployments, mini_deploy_engine, mini_monitoring, mini_schedules, mini_ingress, mini_runtime, mini_volumes, mini_dependencies, mini_infra, mini_settings, mini_support, mini_widgets
 motor: notifications.toggle, tray.open, tray.quit
 
 ## rustploy-gui/views/components/accept_links_toggle/
@@ -45,7 +45,7 @@ comandos: submit
 
 ## rustploy-gui/views/components/deploy_plan/
 
-### deploy_plan.component.gv — O plano de "Deploy com dependências": aberto por start_deploy, devolve `so` ou `aceitar`; o…
+### deploy_plan.component.gv — O plano de um deploy, com a caixa "Pular" ao lado de cada serviço…
 <component>
 
 ## rustploy-gui/views/components/dotenv_editor/
@@ -390,6 +390,23 @@ function H.volumes_adopt_cancel()
 function H.adopt(service_id, typed_target)
 comandos: volumes_adopt_cancel, mount
 
+## rustploy-gui/views/home/dependencies/
+
+### dependencies.component.gv — Mapa de dependências entre os projetos: um cartão por projeto, os usados à esquerda de quem os usa…
+<component>
+props: rev, title, detail, icon, from, to, reason
+usa: ProjectCard, Relation
+handlers: clear_selection, open_project, pick_project, refresh
+
+### dependencies.vm.luau — o mapa de quem depende de quem entre os projetos.
+local reason(kind)
+local services_label(project)
+local icon(project)
+local join(paths)
+function H.draw(vm) — - Refaz o desenho com o projeto escolhido em destaque.
+function H.load(vm)
+comandos: refresh, pick_project, clear_selection, open_project
+
 ## rustploy-gui/views/home/deploy_engine/
 
 ### deploy_engine.component.gv — Seção `deploy_engine` (view = deploy_engine) das telas globais; importada por home.component.gv.
@@ -587,14 +604,15 @@ comandos: runtime_prune_containers, runtime_remove_container, runtime_stop_conta
 props: rev
 imports: FilterFlag, LoadingRow, PruneBar, StateCell
 usa: FilterFlag, PruneBar, StateCell
-handlers: runtime_remove_image
+handlers: clean_build_cache, runtime_remove_image
 
 ### images.vm.luau — Runtime > Imagens: remover uma imagem (a limpeza em lote é do prune_bar).
 local api()
 local runtime_api()
 local removed(response, problem) — Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s.
+local clean_build_cache() — O cache de build inteiro que nenhum build em andamento usa: imagens e containers ficam.
 local rows() — A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
-comandos: runtime_remove_image
+comandos: clean_build_cache, runtime_remove_image
 
 ## rustploy-gui/views/home/runtime/networks/
 
@@ -733,13 +751,15 @@ comandos: recovery_key_open, infra_download, state_git_resume, state_git_resolve
 ### gitsync_form.component.gv — Configuração do Git Sync: modo, repositório, conta e branch.
 <component>
 props: saved_mode, saved_remote, saved_branch, saved_provider_id
-handlers: save, state_git_clear, state_git_sync_now
+handlers: pick_account, pick_repo, save, state_git_clear, state_git_sync_now
 
 ### gitsync_form.vm.luau
 function H.save(form)
 function H.state_git_clear() — Limpa a configuração do sync: modo `off` e sem repositório, branch nem conta.
 function H.state_git_sync_now() — "Sincronizar agora": commit pendente, fetch, aplicação do que veio de fora e push.
-comandos: state_git_clear, state_git_sync_now, save
+function H.load_repos(vm) — Os repositórios da conta escolhida.
+function H.pick_repo(vm, full_name)
+comandos: state_git_clear, state_git_sync_now, pick_account, pick_repo, save
 
 ## rustploy-gui/views/home/settings/language/
 
@@ -940,6 +960,13 @@ comandos: close_mini_app
 
 ## rustploy-gui/views/mini_app_window/apps/
 
+### dependencies.component.gv — Janela individual do mini-app dependencies.
+<component>
+imports: DependenciesView, WindowFrame
+usa: DependenciesView, WindowFrame
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize
+
 ### deploy_engine.component.gv — Janela individual do mini-app deploy_engine.
 <component>
 imports: DeployEngineView, DeployPlan, WindowFrame
@@ -1039,6 +1066,10 @@ handlers: close_mini_app
 motor: window.drag, window.maximize, window.minimize
 
 ## rustploy-gui/views/mini_app_window/screens/
+
+### dependencies.screen.gv — Tela filha dependencies; carrega os recursos globais do app e o mini-app correto.
+<screen "Rustploy">
+imports: MiniApp
 
 ### deploy_engine.screen.gv — Tela filha deploy_engine; carrega os recursos globais do app e o mini-app correto.
 <screen "Rustploy">

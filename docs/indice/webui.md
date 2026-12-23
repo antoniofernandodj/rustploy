@@ -75,6 +75,7 @@ function savePrefs(preferences)
     saveServicesReorder() — "Reordenar": grava no daemon (vai para o project.yml) e os cards se reordenam.
     closeDeployPlan()
     confirmDeployPlan() — "Confirmar"/"Aceitar": enfileira o lote na ordem do plano.
+    deployPlanCanSkip(plan, skip) — Um daemon antigo ignora `skip` e faria deploy do que se mandou pular (esta página pode estar aberta…
     deployPlanOnlyService() — "Só o serviço": ignora as dependências.
     deployPlanLine(item, index) — Texto de uma linha do plano: "1.
     deploySingle(serviceId, fromDetail)
@@ -90,6 +91,7 @@ function savePrefs(preferences)
     toastPrune(result) — Toast de um prune, com o Response::PruneResult{count,reclaimed_bytes} quando o daemon o devolve…
     runtimePruneContainers()
     runtimePruneImages()
+    runtimePruneBuildCache()
     runtimePruneVolumes()
     runtimePruneNetworks()
     runtimeStopContainer(containerId) — Para um container órfão ("removido no git").
@@ -144,7 +146,8 @@ function savePrefs(preferences)
     updateProgressText(updateProgress) — Texto do que o daemon sabe sobre a atualização em curso ou a última tentativa…
     updateLoadProgress() — Busca o estado da atualização; devolve o `stage` (ou `null` se o daemon não respondeu, por exemplo…
     updateApply() — Atualiza o daemon pelo app (Command::ApplyUpdate).
-    updateFollowProgress() — Acompanha a atualização até um estado final.
+    updateFollowProgress() — Acompanha a atualização a cada 5 s, até um estado final.
+    updateShowRunningVersion() — A versão que o daemon diz ter agora.
     updateRollback() — Volta os binários para os do backup da última atualização (Command::UpdateRollback).
     updateCheckNow()
     repoRef(id) — A situação do repositório de um serviço ou job, pronta para a tela.
@@ -172,6 +175,10 @@ function savePrefs(preferences)
     backupDestinationTest() — Grava, lê e apaga um objeto pequeno no S3, com o que está na tela (não precisa salvar antes).
     backupDestinationClear()
     stateGitFormLoad()
+    stateGitProviderPick(providerId)
+    stateGitLoadRepos() — Os repositórios da conta.
+    stateGitRepoPick(fullName)
+    stateGitLoadBranches(chosen)
     stateGitAuditRefresh() — A auditoria vem no snapshot: atualizar é reler o snapshot.
     stateGitConfigure()
     stateGitClear() — Limpa a configuração do sync (modo off, sem repositório/branch/conta).
@@ -225,6 +232,13 @@ function wrapToast(originalFunction) — Toast de resposta: libera os botões oc
 function wrapStream(originalFunction) — Evento SSE: os toasts de dentro não são resposta a um clique.
 function track(obj)
 function registerBusy(Alpine)
+
+### dependency_layout.js — onde fica cada projeto no mapa de dependências, e por onde passam as linhas.
+function projectLinks(edges) — As ligações entre projetos diferentes, uma por par e sentido: `from` depende de `to`.
+function columnOf(ids, links) — A coluna de cada projeto.
+function sortColumns(columns, links) — Cada projeto perto dos de que depende: menos linhas se cruzam.
+function layoutDependencies(graph)
+function linkPath(layout, link) — O `d` do traço de uma ligação, do projeto que depende ao usado.
 
 ### directives.js — diretivas Alpine próprias da webui.
 function registerDirectives(Alpine) — directives.js — diretivas Alpine próprias da webui.
@@ -312,8 +326,10 @@ function runtimeCleanupResourceLabel(name)
 function runtimeCleanupLastRunSummary(lastRun) — `lr`: `RuntimeCleanupLastRun?` (`{ at, results: [{ resource, count, reclaimed_bytes, error }] }`).
 function deployEngineRecentRows(recent) — Deploy Engine: "Histórico 24h".
 function jobRunRows(runs) — Histórico de execuções de um job (`JobRunHistory`).
-function isReservedProjectName(name) — "Infra" é do sistema (a seção e o projeto que a hospeda): nenhum projeto da pessoa usa o nome, em…
-function reservedProjectNameError()
+function reservedProjectName(name)
+function isReservedProjectName(name)
+function reservedProjectNameError(name)
+function withBranch(branches, chosen) — As branches com a que já está escolhida no meio, mesmo que a conta não a devolva: senão o select a…
 
 ### i18n.js — idioma da webui: inglês por padrão, português (pt-BR) a um clique, escolha lembrada.
 function storedLanguage()
@@ -331,9 +347,9 @@ function iconSvg(name, size)
 function registerIcons(Alpine)
 
 ### index.html — Casca única da webui (Alpine.js): login, shell e todas as telas, uma seção por view, cada uma com o…
-seções: Login, Shell (sidebar + topbar + conteúdo), Deploy Engine, Monitoring, Ingress, Docker, Jobs, Tela de um job, Modais globais de Jobs, Settings, Projects, Projeto aberto, Novo serviço (wizard por passos, porta de new_service.gv), Janela: novo/editar projeto (wm.js), Janela: importar variáveis e secrets de outro servidor (screens/network.js), Janela: conectar serviço remoto (screens/network.js), Janela: exportar serviço (screens/service_bundle.js), Janela: logs ao vivo do serviço (destacável da aba Logs), Janela: log de uma execução passada (histórico, sem ao vivo), Detalhe de serviço
-x-data: dashboard, deployEngine, infraAccess, infraScreen, ingress, jobDetail, jobEnv, login, monitoring, networkScreen, newService, projectDetail, projectWin, projects, remoteEnvImport, remoteLinkWindow, remoteServersSettings, running, runtime, schedules, serviceDetail, serviceExport, serviceImport, settings, volumesScreen
-chama: String, abortDeployment, addDomain, addEnvVar, addRouteRule, addSecret, addServiceSecret, addTcpPort, analyze, attachVolume, backupDestinationClear, backupDestinationLoad, backupDestinationSave, backupDestinationTest, backupNow, blur, cancel, cancelAdopt, cancelCompose, cancelProjectDatabaseEdit, cancelSharedDatabaseEdit, chooseAllImport, chooseAllRemoteEnv, chooseEnv, clear, clearFinished, close, closeBuildLog, closeDeployPlan, closeDetail, closeEnvText, closeImport, closeJobLogs, closeNewJob, closeNewService, closeProjectWin, closeReleaseDiff, closeRouteEditor, closeServicesReorder, closeTokenModal, compareRelease, confirmAdopt, confirmDeployPlan, confirmDestroyEnvironment, confirmImportData, connectToLocal, consumerAdd, consumerDelete, copy, copyProjectDatabaseUrl, copySecret, copyServiceSecret, copyText, copyToClipboard, create, createEnvironment, createSharedDatabase, deleteBackup, deleteDomain, deleteEnvVar, deleteProject, deleteProjectDatabase, deleteRoute, deleteSecret, deleteService, deleteServiceSecret, deleteSharedDatabase, deleteTcpPort, dependencyAdd, dependencyDelete, deployLocal, deployPlanOnlyService, deployRemote, deployRollback, deployServiceFromList, deployStart, deployThere, describeJob, descriptionBlur, descriptionInput, detachVolume, discardOldDatabase, disconnect, dismissToast, download, dragEnd, dragStart, dropOn, editProjectDatabase, editSharedDatabase, envToProject, envToSecret, exportData, exportHere, gitProviderConnect, gitProviderDelete, gitProviderRefresh, giteaProviderPick, giteaRepoPick, gotoApp, gotoBroker, gotoCompose, gotoDatabase, gotoImport, gotoStorage, gotoTemplate, gotoType, grant, hideSecret, hideServiceSecret, importBack, importSelected, infraDownload, initAdvancedForm, initGeneralForm, initHealthcheckForm, insertComposeVolume, jobBack, jobDelete, jobRebuild, jobRunCancel, jobRunNow, jobToggle, jobWarm, linkAdd, linkDelete, linkEdit, linkFormReset, linkTargetChanged, load, loadBackups, loadData, loadEnvironments, loadImportPlan, loadJobRuns, loadMigration, nav, newJobBack, newJobCreate, newJobGitProviderPick, newJobGitRepoPick, newJobPickNoService, newJobPickProject, newJobPickService, newJobSetSourceTab, newRegistryTokenCreate, onArchiveFileChange, open, openAdopt, openComposeVolume, openDatabasesTab, openDestroyEnvironment, openDetail, openEnvText, openEnvironmentsTab, openExportWin, openImportWin, openJob, openJobLogs, openNewJob, openNewJobForService, openNewService, openProject, openProjectWin, openRemoteLinkWin, openRouteEditor, openServer, openService, openServicesReorder, openTokenModal, persistPrefs, pickAll, pickBroker, pickDataFile, pickDatabase, pickFile, pickImportDestProject, pickImportServer, pickImportSourceProject, pickNone, pickStorage, pickSuggested, pickSuggestion, pickTemplate, planAdopt, preDeployCheckAdd, preDeployCheckDelete, preDeployCheckMove, preview, previewImportData, projectChanged, projectEnvToSecret, projectEnvToService, projectRename, projectSecretToEnv, projectSecretToService, promoteEnvironment, queueCancel, queuePromote, queueTogglePause, recoverCancel, recoverLoadKit, recoverRun, recoverStart, recoverStatusLoad, recoveryKeyDismiss, recoveryKeyGenerate, recoveryKeyLoad, recoveryKeyOpen, recoveryKeySaveAgain, regenWebhook, registryCloseRepo, registryGc, registryOpenRepo, registryPickerRepoPick, registryRemoveRepo, registryRemoveTag, registryRemoveToken, release, remoteLinkDelete, remove, removeDeployment, removeItem, removeResource, removeRouteRule, rename, renameJob, renameService, requestProjectDeploy, reset, resetEnvRow, restoreBackup, revealSecret, revealServiceSecret, revoke, rollbackMigration, rollbackRelease, runImport, runtimeCleanupRunNow, runtimeCleanupSave, runtimePruneContainers, runtimePruneImages, runtimePruneNetworks, runtimePruneVolumes, runtimeRemoveContainer, runtimeRemoveImage, runtimeRemoveNetwork, runtimeRemoveVolume, runtimeSetTab, runtimeStopContainer, save, saveAdvanced, saveBackupPolicy, saveCompose, saveEnvRow, saveEnvText, saveHealthcheck, saveJobConfig, saveProjectDatabaseEdit, saveRetention, saveRoute, saveServicesReorder, saveSharedDatabaseEdit, saveSource, searchChanged, secretToEnv, secretToProject, select, serverChanged, serviceLogExecutionDelete, serviceLogExecutionLoadOlder, serviceLogExecutionOpen, serviceLogLoadOlder, serviceLogSelectedDelete, serviceLogToggle, serviceLogToggleAll, serviceReload, serviceRename, serviceSecretToEnv, serviceSecretToProject, serviceStop, serviceWarm, servicesReorderMove, servicesReorderStep, set, setData, setEnvDraft, setProviderTab, setServiceTab, setShared, settingsSave, showProjectDatabase, showSharedDatabase, sortBy, startMigration, startRename, stateGitAllowFinding, stateGitClear, stateGitConfigure, stateGitDismissRemoval, stateGitFormLoad, stateGitOpen, stateGitOpenFinding, stateGitResolve, stateGitResume, stateGitSyncNow, stopAll, stopAndDeleteService, stopService, submit, submitApp, submitBroker, submitCompose, submitDatabase, submitSecret, submitStorage, submitTemplate, suggestPorts, test, titleBlur, titleInput, toImportDestination, toggleAcceptLinks, toggleEnvSecretMode, toggleImportVariable, toggleReveal, toggleTcpTls, up, updateApply, updateCheckNow, updateRollback, uploadArchive, useProjectDatabase, viewBuildLog, warmTargetChoiceSet
+seções: Login, Shell (sidebar + topbar + conteúdo), Deploy Engine, Monitoring, Ingress, Docker, Jobs, Tela de um job, Modais globais de Jobs, Dependências, Settings, Projects, Projeto aberto, Novo serviço (wizard por passos, porta de new_service.gv), Janela: novo/editar projeto (wm.js), Janela: importar variáveis e secrets de outro servidor (screens/network.js), Janela: conectar serviço remoto (screens/network.js), Janela: exportar serviço (screens/service_bundle.js), Janela: logs ao vivo do serviço (destacável da aba Logs), Janela: log de uma execução passada (histórico, sem ao vivo), Detalhe de serviço
+x-data: dashboard, dependencies, deployEngine, infraAccess, infraScreen, ingress, jobDetail, jobEnv, login, monitoring, networkScreen, newService, projectDetail, projectWin, projects, remoteEnvImport, remoteLinkWindow, remoteServersSettings, running, runtime, schedules, serviceDetail, serviceExport, serviceImport, settings, volumesScreen
+chama: String, abortDeployment, addDomain, addEnvVar, addRouteRule, addSecret, addServiceSecret, addTcpPort, analyze, attachVolume, backupDestinationClear, backupDestinationLoad, backupDestinationSave, backupDestinationTest, backupNow, blur, cancel, cancelAdopt, cancelCompose, cancelProjectDatabaseEdit, cancelSharedDatabaseEdit, chooseAllImport, chooseAllRemoteEnv, chooseEnv, clear, clearFinished, close, closeBuildLog, closeDeployPlan, closeDetail, closeEnvText, closeImport, closeJobLogs, closeNewJob, closeNewService, closeProjectWin, closeReleaseDiff, closeRouteEditor, closeServicesReorder, closeTokenModal, compareRelease, confirmAdopt, confirmDeployPlan, confirmDestroyEnvironment, confirmImportData, connectToLocal, consumerAdd, consumerDelete, copy, copyProjectDatabaseUrl, copySecret, copyServiceSecret, copyText, copyToClipboard, create, createEnvironment, createSharedDatabase, deleteBackup, deleteDomain, deleteEnvVar, deleteProject, deleteProjectDatabase, deleteRoute, deleteSecret, deleteService, deleteServiceSecret, deleteSharedDatabase, deleteTcpPort, dependencyAdd, dependencyDelete, deployLocal, deployPlanOnlyService, deployRemote, deployRollback, deployServiceFromList, deployStart, deployThere, describeJob, descriptionBlur, descriptionInput, detachVolume, discardOldDatabase, disconnect, dismissToast, download, dragEnd, dragStart, dropOn, editProjectDatabase, editSharedDatabase, envToProject, envToSecret, exportData, exportHere, gitProviderConnect, gitProviderDelete, gitProviderPick, gitProviderRefresh, giteaProviderPick, gotoApp, gotoBroker, gotoCompose, gotoDatabase, gotoImport, gotoStorage, gotoTemplate, gotoType, grant, hideSecret, hideServiceSecret, importBack, importSelected, infraDownload, initAdvancedForm, initGeneralForm, initHealthcheckForm, insertComposeVolume, jobBack, jobDelete, jobRebuild, jobRunCancel, jobRunNow, jobToggle, jobWarm, linkAdd, linkDelete, linkEdit, linkFormReset, linkTargetChanged, load, loadBackups, loadData, loadEnvironments, loadImportPlan, loadJobRuns, loadMigration, nav, newJobBack, newJobCreate, newJobGitProviderPick, newJobPickNoService, newJobPickProject, newJobPickService, newJobSetSourceTab, newRegistryTokenCreate, onArchiveFileChange, open, openAdopt, openComposeVolume, openDatabasesTab, openDestroyEnvironment, openDetail, openEnvText, openEnvironmentsTab, openExportWin, openImportWin, openJob, openJobLogs, openNewJob, openNewJobForService, openNewService, openProject, openProjectWin, openRemoteLinkWin, openRouteEditor, openServer, openService, openServicesReorder, openTokenModal, persistPrefs, pick, pickAll, pickBroker, pickDataFile, pickDatabase, pickFile, pickImportDestProject, pickImportServer, pickImportSourceProject, pickNone, pickStorage, pickSuggested, pickSuggestion, pickTemplate, planAdopt, preDeployCheckAdd, preDeployCheckDelete, preDeployCheckMove, preview, previewImportData, projectChanged, projectEnvToSecret, projectEnvToService, projectRename, projectSecretToEnv, projectSecretToService, promoteEnvironment, queueCancel, queuePromote, queueTogglePause, recoverCancel, recoverLoadKit, recoverRun, recoverStart, recoverStatusLoad, recoveryKeyDismiss, recoveryKeyGenerate, recoveryKeyLoad, recoveryKeyOpen, recoveryKeySaveAgain, regenWebhook, registryCloseRepo, registryGc, registryOpenRepo, registryPickerRepoPick, registryRemoveRepo, registryRemoveTag, registryRemoveToken, release, reload, remoteLinkDelete, remove, removeDeployment, removeItem, removeResource, removeRouteRule, rename, renameJob, renameService, requestProjectDeploy, reset, resetEnvRow, restoreBackup, revealSecret, revealServiceSecret, revoke, rollbackMigration, rollbackRelease, runImport, runtimeCleanupRunNow, runtimeCleanupSave, runtimePruneBuildCache, runtimePruneContainers, runtimePruneImages, runtimePruneNetworks, runtimePruneVolumes, runtimeRemoveContainer, runtimeRemoveImage, runtimeRemoveNetwork, runtimeRemoveVolume, runtimeSetTab, runtimeStopContainer, save, saveAdvanced, saveBackupPolicy, saveCompose, saveEnvRow, saveEnvText, saveHealthcheck, saveJobConfig, saveProjectDatabaseEdit, saveRetention, saveRoute, saveServicesReorder, saveSharedDatabaseEdit, saveSource, searchChanged, secretToEnv, secretToProject, select, serverChanged, serviceLogExecutionDelete, serviceLogExecutionLoadOlder, serviceLogExecutionOpen, serviceLogLoadOlder, serviceLogSelectedDelete, serviceLogToggle, serviceLogToggleAll, serviceReload, serviceRename, serviceSecretToEnv, serviceSecretToProject, serviceStop, serviceWarm, servicesReorderMove, servicesReorderStep, set, setData, setEnvDraft, setProviderTab, setServiceTab, setShared, settingsSave, showProjectDatabase, showSharedDatabase, sortBy, startMigration, startRename, stateGitAllowFinding, stateGitClear, stateGitConfigure, stateGitDismissRemoval, stateGitFormLoad, stateGitOpen, stateGitOpenFinding, stateGitProviderPick, stateGitResolve, stateGitResume, stateGitSyncNow, stopAll, stopAndDeleteService, stopService, submit, submitApp, submitBroker, submitCompose, submitDatabase, submitSecret, submitStorage, submitTemplate, suggestPorts, test, titleBlur, titleInput, toImportDestination, toggleAcceptLinks, toggleEnvSecretMode, toggleImportVariable, toggleReveal, toggleTcpTls, up, updateApply, updateCheckNow, updateRollback, uploadArchive, useProjectDatabase, viewBuildLog, warmTargetChoiceSet
 
 ### recovery_kit.js — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
 function crc32(bytes) — CRC-32 (IEEE), bit a bit — o mesmo do daemon.
@@ -341,6 +357,17 @@ class RecoveryKitError — O arquivo recusado: a mensagem é a mesma do daemon e
 const fail(message)
 function decodeRecoveryKit(bytes) — Lê e confere o arquivo (`Uint8Array`).
 function base64ToBytes(text) — base64 → `Uint8Array` (a resposta JSON do daemon carrega o arquivo assim).
+
+### repo_picker.js — escolher um repositório digitando: o campo filtra os repositórios da conta conectada, e só vale o…
+function filterRepos(repos, typed) — Os repositórios cujo nome tem todas as palavras digitadas.
+function registerRepoPicker(Alpine)
+  Alpine.data("repoPicker")
+    init()
+    open(event)
+    move(delta)
+    choose(repo)
+    close() — Texto que não virou escolha volta ao repositório que está valendo.
+    get: placeholder, nothingFound, matches
 
 ### sw.js — service worker do PWA Rustploy.
 
@@ -390,6 +417,19 @@ function openStream(baseUrl, token, path, handlers) — Abre a stream em `path` 
     sortBy(key)
     sortMark(key)
     get: store, rows
+
+### dependencies.js — o mapa de quem depende de quem entre os projetos (na GUI, o mini-app "Dependências").
+  Alpine.data("dependencies")
+    init()
+    load()
+    project(id)
+    card(id)
+    reason(kind)
+    serviceName(projectId, serviceId)
+    relations(belongs) — As ligações do projeto escolhido, serviço por serviço.
+    pick(id) — Clicar de novo no escolhido solta a escolha.
+    open()
+    get: store, selectedName, layout, lines, cards, isolated, groups
 
 ### deploy_engine.js — tela "Deploy Engine": fila global (um deploy por vez), execução em andamento e histórico das…
   Alpine.data("deployEngine")
@@ -544,6 +584,8 @@ function remoteEndpointLabel(endpoint) — O texto de um endereço de remote lin
     cancel()
     reset(resetEvent) — Janela reaberta: volta ao passo 1 sem lixo do uso anterior (o catálogo dos bancos/brokers/templates…
     baseReq(kind, selectedId) — ── Submissões ────────────────────────────────────────────────────
+    gitProviderPick(providerId)
+    gitRepoPick(fullName)
     submitApp()
     submitCompose()
     submitDatabase()
@@ -712,6 +754,7 @@ function maskWebhook(url) — `https://host/webhook/<id>/<token>` → `https://h
     saveCompose()
     cancelCompose()
     setProviderTab(tab)
+    giteaLoadCurrent(git) — As listas da conta que o serviço já usa, sem mudar o repositório nem a branch gravados.
     giteaProviderPick(providerId)
     giteaRepoPick(fullName)
     saveSource() — Porta de handlers/services.luau::gen_save — mesma heurística looksLikeGitUrl decide Git vs Registry…

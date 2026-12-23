@@ -159,6 +159,11 @@ function M.project_secret_to_env(name)
 ### bundle.luau — copiar um serviço para outro servidor (lado do app principal): o botão "Exportar serviço" da tela…
 function M.open_export_window(requested_service_id) — `id` vem do card de serviço (`open_export_window:@id`); sem ele, é o serviço aberto na tela do…
 
+### deploy_plan.luau — o diálogo com a ordem de um deploy e a caixa "Pular" de cada serviço.
+function M.rows(steps) — - Uma linha por serviço, na ordem da fila.
+local read_choice() — - Os ids marcados para pular, e se ainda sobra algo para deployar.
+types: Step, Row
+
 ### link_form.luau — a lógica do formulário de vínculo (service/links.component.gv).
 function M.remember(spec, typed_origins)
 local target_name(target_id)
@@ -246,7 +251,6 @@ types: ServicesModule
 
 ### lifecycle.luau — ciclo de vida (deploy/reload/stop).
 local deploy_single(requested_service_id) — Deploy de um serviço (a partir de um card / detalhe).
-function M.plan_order_text(items) — Texto da ordem do plano: "1.
 function M.run_batch(command) — Executa um comando em lote (DeployWithDependencies/ProjectDeploy) e avisa quantos serviços entraram…
 function M.start_deploy(requested_service_id)
 
@@ -282,6 +286,15 @@ function M.with_spec(mutate) — `ServiceSpec.update` com o retorno na tela: a m
 function M.set_webhook_url(url) — A URL do webhook é longa (base + service_id + token de 48 hex).
 
 ## rustploy-gui/views/scripts/handlers/settings/
+
+### daemon_restart.luau — acompanha o daemon enquanto ele se atualiza (ou volta de versão) e reinicia.
+local say(message)
+function M.expect() — - O daemon vai cair: até o prazo, a queda da conexão é esperada.
+function M.refresh(version) — - O daemon voltou: a tela mostra a versão nova já, sem esperar a consulta ao - GitHub (que o daemon…
+local running_version()
+local wait_and_poll()
+function M.poll()
+function M.follow() — - Chamado assim que o daemon aceita atualizar ou reverter.
 
 ### language.luau — idioma da interface: restaura o escolhido da última vez, troca ao vivo e lembra.
 local language_apply(locale) — Aplica a locale na tela.
@@ -322,7 +335,7 @@ local update_app_poll(is_zip) — Acompanha a instalação que o Rust faz numa t
 function M.update_app_cancel() — Cancela o download em andamento (depois dele, a senha e a instalação não se cancelam).
 function M.update_app_apply() — Baixa o pacote, pede a senha (pkexec) e instala; ao fim reabre o app.
 local update_progress_text(update_progress) — Texto do que o daemon sabe sobre a atualização em curso ou a última tentativa…
-function M.update_load_progress()
+function M.update_load_progress() — - Mostra o ponto em que a atualização está e o devolve (nil: sem resposta).
 
 ### state_git.luau — Settings → Sync: a sincronização do estado de infra com um repositório git (Fases 6 e 7 de…
 function M.finish(ok, response, success_message)
@@ -332,6 +345,7 @@ function M.finish(ok, response, success_message)
 ### broadcasts.luau — o que cada janela faz com as mensagens das outras.
 local announce(message) — As confirmações só aparecem onde a pessoa está: a janela principal e as do Explorador.
 local refresh_infra()
+local refresh_dependencies()
 local publish_explorer()
 function M.handle(event, payload)
 
@@ -551,7 +565,7 @@ local stop(nodes)
 local triggered_jobs(nodes) — Os jobs disparados por estes serviços: o daemon os remove junto.
 local delete_services(nodes)
 local export(nodes)
-local plan_text(steps)
+local plan_steps(steps)
 local deploy(nodes)
 local run_jobs(nodes)
 local set_enabled(nodes, enabled) — Só os que mudam: pausar um pausado não conta como feito.

@@ -2907,3 +2907,21 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Armadilha:** o Windows solta a trava de um arquivo um instante depois de o processo acabar; quem lê logo em seguida
   recebe erro. E os `headless_tests` estouram o tempo de abrir o Chrome se algo compilar junto.
 - **Atualização por comando do agente:** recusada (`allow_agent_apply` desligado), como previsto.
+
+## v0.1.152 (2026-12-23): mapa de dependências, pular serviços no deploy e ajustes de tela (daemon 0.1.114, app 0.2.11)
+
+- **Mapa de dependências** entre os projetos, no app (Iniciar → Dependências) e na webui: um cartão por projeto, setas de
+  quem usa para quem é usado, e o detalhe serviço por serviço. Comando novo `DependencyGraph`, só leitura.
+- **Pular no deploy:** o diálogo de um deploy com dependências (serviço, projeto e vários itens) tem a caixa "Pular" em cada
+  serviço. Campo opcional `skip` nos comandos de deploy com dependências.
+- **"Projects" e "Projetos"** são nomes reservados, como "Infra".
+- **Runtime → Images:** botão "Limpar cache de build", com confirmação.
+- **Repositório com filtro e branch em lista** na Sincronização, nos serviços e nos jobs.
+- **Atualizar o daemon:** a tela pergunta a cada 5 s até ver a versão nova; o app reconecta sem voltar ao login.
+- **Settings** abre sem seção escolhida, e o ícone do Git abre direto em Sincronização.
+- **Desenho cortado no app:** o renderizador de software (cópia da 0.14.0 em `vendor/`) aplicava a posição de um `canvas`
+  duas vezes e escondia parte dele. Trazida a correção da 0.14.1.
+- **Atualizar com dados:** seguro, e sem ação manual: não há migração nem campo gravado novo. Testado com o daemon publicado
+  0.1.113 e o 0.1.114 no mesmo banco: três serviços no ar, secret, domínio e o dado gravado no volume do Redis continuam, e
+  um redeploy funciona. Nenhum servidor registrado tem projeto com os nomes reservados (conferido pelo MCP em 2026-12-22).
+  Voltar para a 0.1.113 não perde nada.

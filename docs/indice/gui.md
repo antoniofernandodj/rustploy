@@ -206,9 +206,9 @@ testes: start_menu_opens_after_maximizing_and_restoring
 
 ### every_view.component.gv — A tela de cada visão, pela chave `view` do store.
 <component>
-imports: DeploymentsView, Desktop, Explorer, HomeDeployEngine, HomeInfra, HomeIngress, HomeMonitoring, HomeRunning, HomeRuntime, HomeSchedules, HomeSettings, HomeVolumes, JobScreen, Login, ProjectProperties, ServiceDetail
+imports: DeploymentsView, Desktop, Explorer, HomeDependencies, HomeDeployEngine, HomeInfra, HomeIngress, HomeMonitoring, HomeRunning, HomeRuntime, HomeSchedules, HomeSettings, HomeVolumes, JobScreen, Login, ProjectProperties, ServiceDetail
 usa: ServiceDetail
-views: desktop, running, monitoring, ingress, deploy_engine, runtime, volumes, infra, settings, schedules, deployments, explorer, project_services, service, job
+views: desktop, running, monitoring, dependencies, ingress, deploy_engine, runtime, volumes, infra, settings, schedules, deployments, explorer, project_services, service, job
 
 ### stores_de_tela.luau — Os testes semeiam e leem estado de tela por nome.
 local adapta(tela)
@@ -539,10 +539,21 @@ function test_disconnect__o_login_volta_preenchido() — - depois de desconectar
 local nova(ctx_inicial)
 function test_dados_sem_conexao__nada_acontece() — - sem sessão, exportar, conferir e importar não fazem nada
 
+### daemon_restart.test.luau — A atualização do daemon: a janela pergunta a cada 5 s até a versão nova responder, e aí a tela muda…
+local nova()
+local conferir(tela, mudanca)
+local versao(tela)
+local esperando(tela)
+function test_reiniciando() — - enquanto o daemon não responde, a tela diz que ele está reiniciando
+function test_a_versao_nova_aparece_sozinha() — - voltou na versão nova: a tela muda sozinha, sem "Check for updates"
+function test_falhou() — - falhou antes de reiniciar: para de perguntar e avisa
+
 ### deploy_plan.test.luau — "Deploy com dependências": start_deploy pede o plano ao daemon, mostra a ordem num `dialog`…
 local nova()
 local com_api(tela, respostas) — Injeta o api falso.
 local enviados(tela) — Os comandos enviados ao daemon, na ordem, separados por vírgula.
+local linhas(tela) — As linhas do diálogo, "ordem.
+local pular(tela, ids) — Marca "Pular" nas linhas dadas, como a caixa da tela faz.
 function test_deploy_plan__sem_conexao_o_deploy_e_inerte() — - sem conexão, pedir o deploy não prepara dialog nenhum (nem toast)
 function test_deploy_plan__com_dependencias_semeia_o_plano_e_espera_a_escolha() — - com dependências: pede o plano, semeia a ordem no corpo e para no diálogo, - sem deployar nada
 function test_deploy_plan__ordem_indica_o_que_nao_entra_na_fila() — - o plano marca ao lado do nome o que não entra na fila
@@ -550,6 +561,10 @@ function test_deploy_plan__sem_dependencias_vai_direto_ao_deploy_simples() — -
 function test_deploy_plan__plano_com_erro_cai_no_deploy_simples() — - plano indisponível (erro do daemon): também cai no deploy simples
 function test_deploy_plan__aceitar_deploya_com_dependencias() — - Aceitar: deploya com as dependências, na ordem mostrada, para o serviço - pedido
 function test_deploy_plan__so_o_servico_faz_o_deploy_simples() — - Só o serviço: o deploy simples do serviço pedido, sem o lote
+local daemon_que_pula(tela, sabe_pular) — O daemon do teste: `sabe_pular` = devolve os marcados fora da fila.
+function test_deploy_plan__pular_manda_os_marcados() — - marcar "Pular" manda os marcados em `skip` no deploy
+function test_deploy_plan__daemon_antigo_nao_deploya_o_que_se_mandou_pular() — - um daemon antigo ignora `skip`: avisa e não faz deploy de nada
+function test_deploy_plan__pular_todos_nao_deploya() — - pular todos não manda nada
 function test_deploy_plan__rejeitar_nao_deploya_nada() — - Rejeitar (ou fechar o diálogo): nada mais é enviado ao daemon, nem toast
 function test_deploy_plan__sem_dialogo_pendente_answer_lanca() — - sem diálogo aberto não há o que responder
 
@@ -765,7 +780,7 @@ function test_recover__apply_sobe_a_revisao() — - o andamento da recuperação
 local nova()
 local abre(tela, visao)
 function test_visoes__cada_mini_app_mostra_a_sua() — - cada mini-app mostra a própria visão
-function test_visoes__abrem_na_primeira_aba() — - o Deploy Engine, o Ingress e as Configurações abrem na primeira aba
+function test_visoes__abrem_na_primeira_aba() — - o Deploy Engine e o Ingress abrem na primeira aba; as Configurações, sem - seção nenhuma, até a…
 function test_abas_e_campos__cada_aba_grava_a_sua_chave() — - cada aba grava a sua chave
 function test_voltar__fora_do_explorador_nao_faz_nada() — - fora do Explorador, voltar não muda nada (o histórico é das abas dele)
 function test_mini_apps__a_janela_fechada_sai_da_barra() — - o aviso de fechamento de um mini-app tira só a pill dele da barra de - tarefas
@@ -779,7 +794,7 @@ local mensagens(tela)
 function test_exportar__copia_os_secrets_e_avisa_o_conflito() — - copia os secrets e avisa os que ficaram como estavam
 function test_exportar__falha_na_copia_nao_impede_o_import() — - daemon sem o comando: avisa e segue para o import
 
-### project_name.test.luau — "Infra" é do sistema: o projeto que hospeda a seção não aparece em lista nenhuma, e nenhum projeto…
+### project_name.test.luau — "Infra" e "Projects"/"Projetos" são pastas do sistema: nenhum projeto da pessoa pode ter esses…
 local nova()
 local enviados(tela)
 function test_infra__o_hospedeiro_nao_e_listado() — - o hospedeiro sai da lista na entrada; o resto do app só vê os da pessoa
@@ -946,6 +961,15 @@ function test_hint__mostra_o_servidor_e_as_pontas_da_chave() — - mostra o serv
 function test_auth_headers__so_com_token_vira_bearer() — - sem token não há cabeçalho; com token, é Bearer
 function test_failure_text__mensagem_do_motor_ou_status() — - a mensagem do motor vence; sem ela, o status HTTP
 function test_new__guarda_base_e_trata_token_vazio() — - o cliente guarda a base e o token; token vazio vira nil
+
+### dependency_layout.test.luau — A conta do mapa de dependências: colunas, posições e traços.
+local graph(edges, extra)
+local columns(layout)
+function test_o_usado_fica_a_esquerda() — - quem é usado fica à esquerda, e quem não se liga a ninguém sai do mapa
+function test_uma_linha_por_par() — - várias ligações entre os mesmos projetos viram uma linha; basta uma de uso - para ela ser contínua
+function test_ciclo() — - um ciclo não trava, e as duas linhas não ficam uma em cima da outra
+function test_so_acesso_e_tracejado() — - só acesso é tracejado: vários traços no lugar de uma curva
+function test_sem_ligacoes() — - sem ligação nenhuma, o mapa não tem tamanho
 
 ### grid_layout.test.luau
 local blocks(...)
@@ -1177,6 +1201,13 @@ function test_salvar_envia_o_digitado_e_apaga_a_chave_do_campo()
 function test_chave_vazia_nao_vai_no_pedido()
 function test_remover_pede_confirmacao_e_limpa()
 
+### dependencies.test.luau — O mapa de dependências (views/home/dependencies): o grafo do daemon vira cartões e linhas, e…
+local tela_mapa(resposta)
+local lista(vm, chave)
+function test_mapa() — - os ligados viram cartões no mapa; o solto vai para a lista de baixo
+function test_escolher() — - escolher um projeto mostra de que ele depende, serviço por serviço, e - escolher de novo solta
+function test_daemon_antigo() — - um daemon anterior não conhece o comando: a tela diz o que fazer
+
 ### domains.test.luau — A aba Domains pelo ViewModel (views/service/domains/domains.vm.luau): o que se digita é da aba, os…
 local tela_domains()
 local enviados(tela)
@@ -1210,6 +1241,13 @@ function test_oauth_cria_a_conta_guarda_a_url_e_limpa_o_formulario()
 function test_pat_do_github_usa_o_github_com_por_padrao()
 local tem_trecho(tela, trecho)
 function test_o_texto_do_token_segue_o_provedor()
+
+### gitsync_form.test.luau — Settings → Git sync: a conta traz os repositórios, o repositório escolhido traz as branches, e nada…
+local tela_sync(gravado)
+local enviado(tela)
+function test_o_que_estava_gravado_continua() — - o repositório gravado aparece pelo nome, e a branch gravada continua, mesmo - fora da lista da…
+function test_escolher_repositorio_traz_as_branches() — - escolher outro repositório traz as branches dele, na branch padrão
+function test_so_digitar_nao_vale() — - texto digitado que não virou escolha não é gravado
 
 ### healthcheck.test.luau — A aba Healthcheck pelo ViewModel (views/service/healthcheck.vm.luau): os campos nascem do…
 local tela_hc()
@@ -1332,6 +1370,7 @@ function test_novo_job_criar_so_ate_a_validacao_recusar__o_main_service_e() — 
 function test_novo_job_criar_so_ate_a_validacao_recusar__fonte_compose_pede_o() — - fonte compose pede o docker-compose colado
 function test_novo_job_criar_so_ate_a_validacao_recusar__fonte_git_pede() — - fonte git pede repositório e branch
 function test_novo_job_criar_so_ate_a_validacao_recusar__git_com_repositorio() — - git com repositório que não está na lista pede para selecionar de novo
+function test_novo_job_criar_so_ate_a_validacao_recusar__repo_so_digitado() — - texto digitado que não virou escolha não vale como repositório
 function test_novo_job_criar_so_ate_a_validacao_recusar__o_formulario() — - o formulário recusado não deixa o botão travado
 function test_novo_job_envs_na_criacao__o_formulario_tem_o_form_de_variaveis() — - ir ao formulário de um job novo zera a lista de variáveis e mostra o form - de adicionar
 function test_novo_job_envs_na_criacao__escolher_o_servico_zera_a_lista() — - ir ao formulário de um job novo zera a lista de variáveis

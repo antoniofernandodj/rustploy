@@ -65,6 +65,7 @@ SharedAccessList — Projetos autorizados a alcançar um servidor de banco compa
 SharedAccessGrant — Autoriza um projeto: conecta o servidor à rede dele sob o alias… | daemon: databases/shared_access::grant | gui: domain/infra_store | web: screens/infra
 SharedAccessRevoke | daemon: databases/shared_access::revoke | gui: domain/infra_store | web: screens/infra
 InfraList — Seção Infra: itens com seus recursos e projetos autorizados. | daemon: databases/infra::list | gui: domain/remote_network, presentation/infra_view, types/protocol | web: screens/infra, screens/network
+DependencyGraph — Quem depende de quem, para desenhar o mapa: os projetos com seus… | daemon: databases/infra::dependency_graph | gui: types/protocol | web: screens/dependencies
 InfraCreate — Cria um item de infra (o wizard de banco/broker/storage; `project_id`… | daemon: databases/infra::create | gui: handlers/services/wizard | web: app
 InfraAdoptPlan — Prévia de adotar um serviço na Infra. | daemon: databases/infra::plan | gui: domain/infra_store, types/protocol | web: screens/infra
 InfraAdopt — Adota o serviço: só marca; container, dados e variáveis não mudam. | daemon: databases/infra::adopt | gui: domain/infra_store, handlers/services/wizard | web: screens/infra
@@ -151,7 +152,7 @@ ServiceWarm — Aquece o serviço: constrói a imagem dele na vaga única da fil
 PruneContainers | daemon: runtime/runtime_prune::prune_containers | gui: domain/runtime_api, types/protocol | web: app
 PruneVolumes — `all=true` remove volumes mesmo que não sejam anônimos (equivalente… | daemon: runtime/runtime_prune::prune_volumes | gui: domain/runtime_api | web: app
 PruneImages — `all=true` remove toda imagem sem uso, não só as dangling/untagged… | daemon: runtime/runtime_prune::prune_images | gui: domain/runtime_api | web: app
-PruneBuildCache | daemon: runtime/runtime_prune::prune_build_cache | gui: types/protocol | web: —
+PruneBuildCache | daemon: runtime/runtime_prune::prune_build_cache | gui: domain/runtime_api, types/protocol | web: app
 PruneNetworks | daemon: runtime/runtime_prune::prune_networks | gui: domain/runtime_api, types/protocol | web: app
 
 ## Limpeza automática
@@ -189,7 +190,7 @@ EnvBackupRestore — Restaura o snapshot com o nome dado (caminho relativo ao ba
 
 ## Infrastructure
 Ping | daemon: observability/ping | gui: types/protocol | web: —
-DaemonStatus | daemon: observability/daemon_status | gui: handlers/shell/connection, types/protocol | web: app
+DaemonStatus | daemon: observability/daemon_status | gui: handlers/settings/daemon_restart, handlers/shell/connection, types/protocol | web: app
 DeployEngineStatus | daemon: deploys/deploy_engine_status | gui: types/protocol | web: —
 CheckUpdate — Pergunta ao GitHub se há release mais nova que o daemon. | daemon: observability/check_update | gui: handlers/settings/settings | web: app
 ApplyUpdate — Atualiza o daemon para a última release **estável** (a que o… | daemon: observability/apply_update | gui: — | web: app
@@ -202,8 +203,8 @@ GitProviderList | daemon: git/git_provider_list | gui: handlers/services/detail/
 GitProviderCreate | daemon: git/git_provider_create | gui: domain/git_provider | web: app
 GitProviderDelete — Remove uma conta git. | daemon: git/git_provider_delete | gui: — | web: app
 GitOAuthStart — Returns the Gitea authorization URL for the client to open in a… | daemon: git/git_oauth_start | gui: domain/git_provider | web: app
-GitRepoList | daemon: git/git_repo_list | gui: — | web: app, screens/service_detail
-GitBranchList | daemon: git/git_branch_list | gui: — | web: app, screens/service_detail
+GitRepoList | daemon: git/git_repo_list | gui: — | web: app, screens/new_service, screens/service_detail
+GitBranchList | daemon: git/git_branch_list | gui: — | web: app, screens/new_service, screens/service_detail
 GitRepoRefList — Os repositórios em uso por serviços e jobs e se cada um está… | daemon: git/git_repo_refs::list | gui: types/protocol | web: —
 GitRepoRefPin — Grava os IDs conferidos. | daemon: git/git_repo_refs::pin | gui: — | web: —
 
@@ -246,6 +247,6 @@ RemoteLinkDelete — Tira o remote link para `remote_service_id` do serviço loc
 
 ## Paridade
 
-- Só GUI (20): InfraAudit, StateGitStatus, JobList, JobListAll, JobWarmStatus, ServiceWarmStatusList, PruneBuildCache, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, IngressRoutes, EnvBackupList, Ping, DeployEngineStatus, ApplyAppUpdate, GitRepoRefList, RegistryStatus, RegistryRepoList, SecretsPublicKey
+- Só GUI (19): InfraAudit, StateGitStatus, JobList, JobListAll, JobWarmStatus, ServiceWarmStatusList, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, IngressRoutes, EnvBackupList, Ping, DeployEngineStatus, ApplyAppUpdate, GitRepoRefList, RegistryStatus, RegistryRepoList, SecretsPublicKey
 - Só webui (27): EnvironmentList, EnvironmentDestroy, ServiceCreate, GetBuildLogs, ServiceConnectionInfo, MigrationRollback, MigrationDiscard, RegenerateWebhookToken, SetDaemonSettings, StateGitConfigure, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServicePortSuggestions, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, RecoveryKeyGenerate, ServiceWarm, ComposeInsertExternalVolume, ApplyUpdate, GitProviderDelete, GitRepoList, GitBranchList, RemoteEnvImport
 - Nem GUI nem webui (15): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, IngressReconcile, EnvBackupRestore, GitRepoRefPin, SecretSealedExport, SecretSealedSet

@@ -96,6 +96,7 @@
 - plano-capturas-en.md — Capturas em inglês para o site en (levantamento)
 - plano-completar-viewmodel.md — Plano: completar a migração da rustploy-gui para ViewModel
 - plano-convergencia-templates-gui-webui.md — Plano: convergência dos templates (GUI iced ↔ web UI)
+- plano-dependencias-e-ajustes-v0.1.152.md — Mapa de dependências, pular serviços no deploy e ajustes de tela
 - plano-descricao-do-job-e-nome-jobs.md — Descrição do job e o nome "Jobs" na interface
 - plano-doze-fatores-e-explorador.md — Doze fatores, horário do servidor, visual novo e arraste em grupo
 - plano-entrega-v0.1.143.md — Entrega v0.1.143: Explorador, área de trabalho e rede de servidores
@@ -409,6 +410,7 @@
 - audit.rs — Auditoria de valores em claro no estado de infra (plano…
 - data_backup.rs — Backup dos dados dos serviços para um S3.
 - database.rs
+- dependency_graph.rs — Quem depende de quem: a resposta de `Command::DependencyGraph`.
 - deployment.rs
 - env.rs
 - environment.rs — **Ambiente**: o mesmo projeto, outra instância (homologação, preview…).
@@ -454,6 +456,7 @@
 - query.rs — Busca de containers por label, nome e prefixo, e o índice dos gerenciados.
 
 ### rustploy-daemon/crates/daemon/src/features/ → daemon-features.md
+- dependency_graph.rs — Monta o mapa de dependências (`Command::DependencyGraph`): só lê o estado, e nenhum valor de…
 - environments.rs — **Ambientes** (homologação, preview…): criar a partir de um projeto, comparar com a origem e…
 - infra.rs — Seção **Infra**.
 - infra_resources.rs — Recursos dentro de um item de infra além de database: vhost (RabbitMQ) e bucket (S3).
@@ -693,6 +696,7 @@
 - app.css — Rustploy — web UI stylesheet.
 - app.js — único <script type="module"> carregado por index.html.
 - busy.js — feedback imediato e trava de clique para toda ação assíncrona.
+- dependency_layout.js — onde fica cada projeto no mapa de dependências, e por onde passam as linhas.
 - directives.js — diretivas Alpine próprias da webui.
 - env_rows.js — a linha de variável editável no lugar, nas abas Variáveis do projeto e Environment do serviço e na…
 - format.js
@@ -701,6 +705,7 @@
 - index.html — Casca única da webui (Alpine.js): login, shell e todas as telas, uma seção por view, cada uma com o…
 - manifest.webmanifest
 - recovery_kit.js — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
+- repo_picker.js — escolher um repositório digitando: o campo filtra os repositórios da conta conectada, e só vale o…
 - sw.js — service worker do PWA Rustploy.
 - wm.js
 - zip.js — monta um `.zip` no navegador, sem biblioteca.
@@ -715,6 +720,7 @@
 
 ### rustploy-daemon/crates/daemon/webui/screens/ → webui.md
 - dashboard.js — tela "Deployments" (view padrão do shell).
+- dependencies.js — o mapa de quem depende de quem entre os projetos (na GUI, o mini-app "Dependências").
 - deploy_engine.js — tela "Deploy Engine": fila global (um deploy por vez), execução em andamento e histórico das…
 - infra.js — seção "Infra": bancos, brokers e armazenamentos que o servidor oferece aos projetos.
 - ingress.js — tela "Ingress": rotas ativas no reverse proxy (por domínio) e portas TCP de host expostas…
@@ -907,6 +913,7 @@
 
 ### rustploy-docs/src/content/docs/en/interface/
 - configuracoes.mdx
+- dependencias.mdx
 - deploy-engine.mdx
 - docker-e-registry.mdx
 - em-execucao.mdx
@@ -983,6 +990,7 @@
 
 ### rustploy-docs/src/content/docs/interface/
 - configuracoes.mdx
+- dependencias.mdx
 - deploy-engine.mdx
 - docker-e-registry.mdx
 - em-execucao.mdx
@@ -1157,6 +1165,7 @@
 ### rustploy-gui/tests/handlers/ → gui.md
 - connection.test.luau — Sessão e login (handlers/shell/connection.luau).
 - dados.test.luau — Aba Dados: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão cai).
+- daemon_restart.test.luau — A atualização do daemon: a janela pergunta a cada 5 s até a versão nova responder, e aí a tela muda…
 - deploy_plan.test.luau — "Deploy com dependências": start_deploy pede o plano ao daemon, mostra a ordem num `dialog`…
 - desktop_layout.test.luau — A área de trabalho numa grade só: a leitura do layout antigo, o arrasto que empurra e o que fica…
 - desktop_notifications.test.luau — Avisos da área de trabalho (domain/desktop_notifications.luau): quando nascem, quando se repetem e…
@@ -1174,7 +1183,7 @@
 - misc.test.luau — Handlers que só mexem nos stores, ou que não fazem nada sem conexão: deploy_queue, secrets e bundle.
 - nav.test.luau — A visão de cada janela, as abas e o "voltar" (handlers/shell/nav.luau), sem conexão.
 - network_export.test.luau — "Exportar para cá" (handlers/network/network.luau): busca o pacote no remoto, copia os secrets que…
-- project_name.test.luau — "Infra" é do sistema: o projeto que hospeda a seção não aparece em lista nenhuma, e nenhum projeto…
+- project_name.test.luau — "Infra" e "Projects"/"Projetos" são pastas do sistema: nenhum projeto da pessoa pode ter esses…
 - recover.test.luau — Settings → Recuperar: sem conexão os handlers são inertes (o botão pode ser clicado quando a sessão…
 - recovery_key.test.luau — Settings → Chave de recuperação: sem conexão os handlers são inertes, a tela nasce sem chave, e…
 - recovery_kit.test.luau — O arquivo de recuperação (`.rpkit`): o leitor em Luau abre o MESMO vetor de bytes que o teste do…
@@ -1198,6 +1207,7 @@
 ### rustploy-gui/tests/lib/ → gui.md
 - access_key.test.luau
 - api.test.luau
+- dependency_layout.test.luau — A conta do mapa de dependências: colunas, posições e traços.
 - grid_layout.test.luau
 - helpers.test.luau
 - remote_env_import.test.luau — As contas do "Importar de outro servidor" (domain/remote_env_import).
@@ -1218,9 +1228,11 @@
 ### rustploy-gui/tests/viewmodel/ → gui.md
 - add_env.test.luau — AddEnvForm: com on_toggle o motor não grava a caixa; quem grava é o comando.
 - backups.test.luau — Settings → Backups pelo ViewModel (views/home/settings/backups/backups.vm.luau): o formulário nasce…
+- dependencies.test.luau — O mapa de dependências (views/home/dependencies): o grafo do daemon vira cartões e linhas, e…
 - domains.test.luau — A aba Domains pelo ViewModel (views/service/domains/domains.vm.luau): o que se digita é da aba, os…
 - env_reorder.test.luau — Arrastar uma linha: o comando da tela repassa a ordem nova a quem grava.
 - git.test.luau — Settings → Git pelo ViewModel (views/home/settings/git/git.vm.luau): o formulário de conexão é da…
+- gitsync_form.test.luau — Settings → Git sync: a conta traz os repositórios, o repositório escolhido traz as branches, e nada…
 - healthcheck.test.luau — A aba Healthcheck pelo ViewModel (views/service/healthcheck.vm.luau): os campos nascem do…
 - job_card.test.luau — Os botões do cartão de job e da tela do job (job_card.vm.luau, explorer_job.vm.luau): cada comando…
 - job_env_panel.test.luau — Os botões do painel de envs do job (job_env_panel.vm.luau): cada comando chega ao job_env_core.
@@ -1272,7 +1284,7 @@
 - add_secret_form.vm.luau
 
 ### rustploy-gui/views/components/deploy_plan/ → gui-views.md
-- deploy_plan.component.gv — O plano de "Deploy com dependências": aberto por start_deploy, devolve `so` ou `aceitar`; o…
+- deploy_plan.component.gv — O plano de um deploy, com a caixa "Pular" ao lado de cada serviço…
 
 ### rustploy-gui/views/components/dotenv_editor/ → gui-views.md
 - dotenv_editor.component.gv — O editor .env em texto (projeto, serviço e job).
@@ -1387,6 +1399,10 @@
 ### rustploy-gui/views/home/adopt_volume/ → gui-views.md
 - adopt_volume.component.gv — Adotar um volume sem dono: o serviço (Application) e o caminho no container.
 - adopt_volume.vm.luau
+
+### rustploy-gui/views/home/dependencies/ → gui-views.md
+- dependencies.component.gv — Mapa de dependências entre os projetos: um cartão por projeto, os usados à esquerda de quem os usa…
+- dependencies.vm.luau — o mapa de quem depende de quem entre os projetos.
 
 ### rustploy-gui/views/home/deploy_engine/ → gui-views.md
 - deploy_engine.component.gv — Seção `deploy_engine` (view = deploy_engine) das telas globais; importada por home.component.gv.
@@ -1561,6 +1577,7 @@
 - mini_app_window.vm.luau — Inicializa uma janela de aplicativo com sessão própria e tela selecionada.
 
 ### rustploy-gui/views/mini_app_window/apps/ → gui-views.md
+- dependencies.component.gv — Janela individual do mini-app dependencies.
 - deploy_engine.component.gv — Janela individual do mini-app deploy_engine.
 - deployments.component.gv — Janela individual do mini-app deployments.
 - environment_compare.component.gv — Janela individual do mini-app Comparar ambiente.
@@ -1577,6 +1594,7 @@
 - widgets.component.gv
 
 ### rustploy-gui/views/mini_app_window/screens/ → gui-views.md
+- dependencies.screen.gv — Tela filha dependencies; carrega os recursos globais do app e o mini-app correto.
 - deploy_engine.screen.gv — Tela filha deploy_engine; carrega os recursos globais do app e o mini-app correto.
 - deployments.screen.gv — Tela filha deployments; carrega os recursos globais do app e o mini-app correto.
 - environment_compare.screen.gv — Tela filha environment_compare; carrega os recursos globais do app e o mini-app correto.
@@ -1638,6 +1656,7 @@
 ### rustploy-gui/views/scripts/domain/ → gui-scripts.md
 - access_key.luau — o token de conexão: endereço do daemon + token da API numa string só, para o login ter um campo.
 - backup_destination.luau — o destino S3 dos backups de dados: o que se digita vira o `BackupDestination` do protocolo e as…
+- dependency_layout.luau — onde fica cada projeto no mapa de dependências, e por onde passam as linhas.
 - deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (resposta, nil) ou (nil, erro), sem store, toast…
 - desktop_notifications.luau — Notificações visíveis no desktop, persistidas localmente por servidor.
 - git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
@@ -1648,7 +1667,7 @@
 - jobs_api.luau — a conversa com a API dos jobs: devolve (resposta, nil) ou (nil, erro), sem store, toast nem diálogo.
 - managed_database.luau — os databases gerenciados que um projeto usa: monta os comandos de criar e atualizar e fala com a…
 - migration.luau — iniciar a migração de um banco para um servidor compartilhado.
-- project_name.luau — o nome de um projeto: "Infra" é do sistema (a seção e o projeto que a hospeda), em qualquer caixa e…
+- project_name.luau — o nome de um projeto.
 - recovery_kit.luau — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
 - registry_api.luau — a conversa com a API do registry embutido: devolve (resposta, nil) ou (nil, erro), sem store, toast…
 - remote_env_import.luau — "Importar de outro servidor" (docs/plano-importar-env-e-secrets-entre-servidores.md): as contas…
@@ -1687,6 +1706,7 @@
 
 ### rustploy-gui/views/scripts/handlers/services/ → gui-handlers.md
 - bundle.luau — copiar um serviço para outro servidor (lado do app principal): o botão "Exportar serviço" da tela…
+- deploy_plan.luau — o diálogo com a ordem de um deploy e a caixa "Pular" de cada serviço.
 - link_form.luau — a lógica do formulário de vínculo (service/links.component.gv).
 - service_backup.luau — aba Dados → "Backup no S3": os backups dos dados do serviço no S3…
 - service_description.luau — campo "Descrição" do cabeçalho do serviço (service.component.gv): grava só a descrição com…
@@ -1715,6 +1735,7 @@
 - webhook.luau — webhook de deploy.
 
 ### rustploy-gui/views/scripts/handlers/settings/ → gui-handlers.md
+- daemon_restart.luau — acompanha o daemon enquanto ele se atualiza (ou volta de versão) e reinicia.
 - language.luau — idioma da interface: restaura o escolhido da última vez, troca ao vivo e lembra.
 - recover.luau — Settings → Recuperar: recuperar este servidor a partir do git + chave de recuperação + backups no…
 - recovery_key.luau — Settings → Chave de recuperação (docs/arquivo/plano-chave-de-recuperacao.md).

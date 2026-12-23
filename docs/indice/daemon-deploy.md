@@ -152,16 +152,17 @@ fn finish_stop(state, service_id, container_id) -> RpResponse
 struct PlanStep { id, name, wave, depends_on, skip } — Um passo do plano: um serviço, a onda dele na árvore e de quais outros passos ele depende.
 enum PlanError { NotFound, Cycle }
 fn plan(services, implicit, targets, skip_running) -> Result<Vec<PlanStep>, PlanError> — Monta o plano para `targets`: eles e **todas** as suas dependências (diretas e indiretas), em ordem…
+fn skip_chosen(steps, skip) -> Vec<PlanStep> — Tira da fila os serviços que a pessoa mandou pular (inclusive o próprio alvo).
 fn run_plan(ctx, steps) -> Vec<DeployBatchItem> — Enfileira o plano, na ordem.
-fn plan_from_db(ctx, targets, skip_running) -> Result<Vec<PlanStep>, RpResponse> — Carrega o necessário do banco e devolve o plano para `targets`.
+fn plan_from_db(ctx, targets, skip_running, skip) -> Result<Vec<PlanStep>, RpResponse> — Carrega o necessário do banco e devolve o plano para `targets`.
 fn plan_response(steps) -> RpResponse — O plano como a resposta (`DeployBatch`), **sem enfileirar**: `Queued` = entraria na fila.
-fn plan_for_service(ctx, service_id, skip_running) -> RpResponse — `Command::DeployWithDependenciesPlan`: o que o `DeployWithDependencies` faria, sem fazer.
-fn plan_for_project(ctx, project_id, skip_running) -> RpResponse — `Command::ProjectDeployPlan`: o que o `ProjectDeploy` faria, sem fazer.
-fn deploy_with_dependencies(ctx, service_id, skip_running) -> RpResponse — `Command::DeployWithDependencies`.
-fn project_deploy(ctx, project_id, skip_running) -> RpResponse — `Command::ProjectDeploy`.
+fn plan_for_service(ctx, service_id, skip_running, skip) -> RpResponse — `Command::DeployWithDependenciesPlan`: o que o `DeployWithDependencies` faria, sem fazer.
+fn plan_for_project(ctx, project_id, skip_running, skip) -> RpResponse — `Command::ProjectDeployPlan`: o que o `ProjectDeploy` faria, sem fazer.
+fn deploy_with_dependencies(ctx, service_id, skip_running, skip) -> RpResponse — `Command::DeployWithDependencies`.
+fn project_deploy(ctx, project_id, skip_running, skip) -> RpResponse — `Command::ProjectDeploy`.
 fn failed_dependency(db, waits) -> Option<String> — Algum dos deployments de que o deploy depende terminou **mal** (falhou ou foi interrompido)?…
 fn skip_for_dependency(state, dep_id, motivo) — Não roda o deploy `dep_id`: o marca como `Failed` com o `motivo` e devolve o serviço ao estado que…
-(8 testes)
+(9 testes)
 
 ## rustploy-daemon/crates/daemon/src/features/deploy/executor/
 

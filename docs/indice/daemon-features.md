@@ -7,6 +7,12 @@
 
 ## rustploy-daemon/crates/daemon/src/features/
 
+### dependency_graph.rs — Monta o mapa de dependências (`Command::DependencyGraph`): só lê o estado, e nenhum valor de…
+fn build(db, secrets) -> Result<DependencyGraph>
+fn declared_edges(services) -> BTreeSet<DependencyEdge> — O que está escrito no próprio serviço: vínculos e `depends_on`, entre serviços que existem.
+fn edge(from, to, kind) -> DependencyEdge
+(2 testes)
+
 ### environments.rs — **Ambientes** (homologação, preview…): criar a partir de um projeto, comparar com a origem e…
 fn new_secret_copy(secret) -> SecretInfra
 struct CopyNotes { archives } — O que a cópia deixou de fora, para a pessoa saber (vai para o log e a resposta da tela).
