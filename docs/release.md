@@ -2941,3 +2941,23 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   `TMPDIR` em `/dev/shm`: a suíte caiu de mais de 10 minutos para 8 segundos. O `install.ps1` num PowerShell no Linux agora
   para na versão do Windows; para testar, tire essa linha da cópia em memória.
 - **Atualização por comando do agente:** recusada (`allow_agent_apply` desligado), como previsto.
+
+## v0.1.153 (2026-12-23): dependências em árvore e em grafo (daemon 0.1.115, app 0.2.12)
+
+- **Dependências em três abas**, no app e na webui: **Plana** (o mapa de projetos da v0.1.152), **Árvore** e **Grafo**, as
+  duas últimas serviço por serviço. Com `web` usando `api` e `db`, e `api` usando `db`, a árvore desce `web → api → db` e
+  repete `db` embaixo de `web` com o aviso "também via api"; o grafo desenha `db` uma vez, com as duas setas chegando.
+  Filtro por projeto, painel do serviço escolhido e "Abrir" até ele. Plano: `docs/plano-dependencias-tres-exibicoes.md`.
+- **Web UI em tela estreita:** o mapa cobria o título do painel ao lado; corrigido.
+- **Atualizar com dados:** seguro, e sem ação manual. Só telas mudaram: nenhum comando, campo gravado, rede, volume ou
+  configuração, por isso o teste de atualização com dados não se aplica. Voltar para a 0.1.114 não perde nada. O app novo
+  funciona com o daemon 0.1.114.
+- **Verificado:** daemon, 801 testes mais 42 da webui no Chrome; app, 783 testes Luau, 12 de layout estrito e os de Rust;
+  clippy e fmt limpos. No app (Xvfb, daemon isolado): as três abas, seleção, filtro, "Abrir" até o serviço, ligação entre
+  projetos e acesso tracejado, em português, e árvore e grafo também em inglês. Na webui: árvore, grafo, "Abrir" e tela
+  estreita, em inglês. CI verde sem tag e com tag; checksums e as quatro assinaturas; `install.sh` (daemon e `gui`) em
+  `debian:12`; `install.ps1` até o SHA-256. Docs no ar em pt e en.
+- **Não verificado:** a webui em português (só os textos, sem captura); as telas com dados de um servidor de verdade.
+- **Armadilha:** ao conferir a webui à mão depois de mudar o CSS sem mudar a versão, use um perfil novo do Chrome: os
+  arquivos ficam no cache.
+- **Atualização por comando do agente:** recusada (`allow_agent_apply` desligado), como previsto.

@@ -1,6 +1,6 @@
 # Dependências em três exibições: plana, árvore e grafo
 
-> **Status (2026-12-23): implementado, na v0.1.153** (daemon 0.1.115, app 0.2.12).
+> **Status (2026-12-23): implementado e publicado na v0.1.153** (daemon 0.1.115, app 0.2.12).
 > Continua o mapa da v0.1.152 (`docs/plano-dependencias-e-ajustes-v0.1.152.md`, seção 6).
 
 ## O problema
