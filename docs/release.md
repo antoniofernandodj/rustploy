@@ -2898,3 +2898,12 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Atualizar com dados:** seguro, e sem ação manual. No daemon só mudaram as cores da webui; nada no protocolo, no banco,
   na infra, nas redes ou nos volumes. Por isso o teste de atualização com dados não se aplica, e voltar para a 0.1.112
   não tem efeito colateral.
+- **Verificado:** o menu falhava na 0.1.150 depois de maximizar (Windows Server 2025 e Linux) e abre na 0.1.151 nas cinco
+  situações; há teste no motor e no app. Instalação pela release pública em Windows 2022 e 2025: os dois atalhos e o app
+  aberto. `install.sh` (daemon e `gui`) em `debian:12`. As quatro assinaturas conferidas. Cor de "frio" e do botão de
+  aquecer vistas na GUI (Xvfb).
+- **Não verificado:** um driver de vídeo que quebra de verdade (só quedas simuladas); o selo "quente" em laranja visto na
+  tela da GUI (só por teste automático); uma máquina com o Smart App Control ligado.
+- **Armadilha:** o Windows solta a trava de um arquivo um instante depois de o processo acabar; quem lê logo em seguida
+  recebe erro. E os `headless_tests` estouram o tempo de abrir o Chrome se algo compilar junto.
+- **Atualização por comando do agente:** recusada (`allow_agent_apply` desligado), como previsto.
