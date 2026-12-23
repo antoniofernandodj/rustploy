@@ -2925,3 +2925,19 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   0.1.113 e o 0.1.114 no mesmo banco: três serviços no ar, secret, domínio e o dado gravado no volume do Redis continuam, e
   um redeploy funciona. Nenhum servidor registrado tem projeto com os nomes reservados (conferido pelo MCP em 2026-12-22).
   Voltar para a 0.1.113 não perde nada.
+- **Verificado:** daemon, 801 testes mais 41 da webui no Chrome; app, 772 testes Luau, 12 de layout estrito e os de Rust;
+  clippy e fmt limpos. No app (Xvfb, contra um daemon isolado, com Podman): mapa em pt e en, "Abrir" até o projeto, deploy
+  do projeto com dois serviços pulados (só o terceiro foi para deploy), Settings vazio, ícone do Git direto na
+  Sincronização, botão de limpar cache. Na webui: mapa, Settings e Sincronização nos dois idiomas. CI verde sem tag e com
+  tag, inclusive o app aberto num Windows de verdade. Checksums e as quatro assinaturas conferidos na release pública;
+  `install.sh` (daemon e `gui`) em `debian:12`; `install.ps1` até o SHA-256. Docs no ar em pt e en.
+- **Não verificado:** a escolha de repositório e branch com uma conta Git real (só testes com respostas simuladas); a
+  tela acompanhando uma atualização de verdade do daemon (idem); a limpeza do cache com cache para apagar (no teste havia
+  zero bytes); o domínio de teste respondeu só o redirecionamento para HTTPS, sem chegar ao serviço.
+- **Atualizar a partir de um app anterior ao 0.2.11:** nessa vez a janela ainda volta ao login; o acompanhamento vale da
+  próxima atualização em diante.
+- **Armadilhas:** `table.clone` recusa listas do `json.decode`, e um teste com tabelas comuns não pega; use `json.array` no
+  teste. O `style` de um componente não alcança os componentes internos dele. Em HD mecânico, rode os testes do daemon com
+  `TMPDIR` em `/dev/shm`: a suíte caiu de mais de 10 minutos para 8 segundos. O `install.ps1` num PowerShell no Linux agora
+  para na versão do Windows; para testar, tire essa linha da cópia em memória.
+- **Atualização por comando do agente:** recusada (`allow_agent_apply` desligado), como previsto.
