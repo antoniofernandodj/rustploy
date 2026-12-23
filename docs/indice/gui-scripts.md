@@ -332,10 +332,10 @@ function M.load()
 
 ### jobs.luau — formata Job/JobSummary/JobRun (tarefas one-shot via docker-compose) pra exibição: tela global…
 function M.recurrence_label(recurrence) — Resumo textual de uma `Recurrence?` (serde externally-tagged: `nil` = só manual…
-function M.run_status(run) — Rótulo/cor (mesmo esquema de StateCell) da última execução de um job.
+function M.run_status(run) — `run == nil` (nunca rodou) / `run.success == nil` (rodando agora) /`true`/`false` (ok/falhou).
 function M.warm_reason(reason) — O motivo de "frio" vem do daemon em português, com partes variáveis (a imagem, a data da limpeza).
 function M.service_warm_status(warm) — Aquecimento de um serviço com build (`ServiceWarmStatus`); `nil` = sem build, sem selo.
-function M.warm_status(warm) — Rótulo/cor (mesmo esquema de StateCell) do aquecimento de um job.
+function M.warm_status(warm) — Rótulo/cor do aquecimento de um job.
 function M.description_line(description) — Primeira linha não vazia da descrição, para as listas.
 function M.detail(summaries_json, job_id) — A linha do job aberto na tela do job: lista de um item (ou vazia, se sumiu).
 function M.pre_deploy_queue(spec, jobs) — Fila de checks de pré-deploy do serviço (aba Advanced), na ORDEM configurada, com o nome resolvido…

@@ -132,6 +132,37 @@ fn run() -> ExitCode
 const ARCH, BINARY, MAX_ZIP_BYTES, MAX_SIGNATURE_BYTES, RESULT_FILE
 (11 testes)
 
+## rustploy-gui/src/startup/
+
+### mod.rs — A partida do app no Windows, onde não há terminal: sem isto, um driver de vídeo que derruba o…
+fn run(app) -> iced::Result
+enum Renderer { Gpu, Software } — Com o que desenhar nesta partida.
+impl Renderer
+  fn choose(previous_state, version) -> Self — Decide pelo que a partida anterior deixou escrito.
+  fn state(version) -> String — O que fica escrito durante a partida.
+(3 testes)
+
+### windows.rs — A parte do Windows: a trava, o vigia da janela, o filtro de exceções e a mensagem de erro.
+const RETRY — Posta no processo que o app reabre depois de cair: ele espera o anterior sair.
+const SIMULATE — Só para o teste no CI (`windows-smoke.yml`): `panic`, `fault` ou `abort` derrubam a partida com a…
+const STEADY — Janela visível por este tempo: os primeiros quadros saíram e a placa aguentou.
+const CAN_RETRY — Esta partida pode ser refeita por software: está na placa e a janela ainda não firmou.
+const STATE — O `startup-state`, travado até o processo acabar.
+fn run(app) -> iced::Result
+fn choose_renderer(path)
+fn lock_state(path) -> Option<File>
+fn write_state(file, text)
+fn startup_succeeded() — A partida com a placa deu certo: apaga a marca.
+fn watch_window()
+fn has_visible_window() -> bool
+fn install_crash_handlers()
+fn on_fault(information) -> i32 — Queda dentro de código nativo (o driver de vídeo, quase sempre), que o Rust não vê.
+fn retry_or_explain() — Reabre o app por software se a partida ainda não tinha firmado; senão, diz o que houve.
+fn message_box(text)
+fn log(message) — Acrescenta ao log; recomeça o arquivo quando passa de 1 MB.
+fn simulate_crash()
+const VERSION, CREATE_NO_WINDOW, LOG
+
 ## rustploy-gui/tests/
 
 ### app_manifest.rs — O que o Luau não alcança: o manifesto do `app(...)` (título, tamanho e fontes das janelas), a…
@@ -164,6 +195,12 @@ fn view_files(directory, out)
 fn keys_used_in_views() -> BTreeSet<String> — Toda chave de `t("chave"…)` (glacier-ui 0.169) ou `{t('chave'…)}` escrita nas views, e de…
 fn looks_semantic(key) -> bool
 testes: every_key_used_in_the_views_exists_in_both_languages, no_semantic_key_is_left_unused, both_languages_have_the_same_semantic_keys, every_source_text_translated_to_english_also_exists_in_portuguese
+
+### start_menu.rs — O menu Iniciar abre com a janela maximizada e depois de restaurada.
+fn find(node, pick) -> Option<T>
+fn write(engine, key, value)
+fn menu_is_open(engine) -> bool
+testes: start_menu_opens_after_maximizing_and_restoring
 
 ## rustploy-gui/tests/fixtures/
 

@@ -27,7 +27,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.193.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.193.0/`:
+`glacier-ui` 0.193.1 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.193.1/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -67,6 +67,7 @@
 ### .github/workflows/
 - ci.yml
 - release.yml
+- windows-smoke.yml
 
 ### .qwen/
 - settings.json
@@ -1101,11 +1102,16 @@
 - main.rs — `rustploy-gui-update` — o helper root que instala o `.deb` **assinado** do app desktop.
 - portable.rs — O helper no Windows: troca a pasta do app portátil (`%LOCALAPPDATA%\Rustploy`) pela do zip…
 
+### rustploy-gui/src/startup/ → gui.md
+- mod.rs — A partida do app no Windows, onde não há terminal: sem isto, um driver de vídeo que derruba o…
+- windows.rs — A parte do Windows: a trava, o vigia da janela, o filtro de exceções e a mensagem de erro.
+
 ### rustploy-gui/tests/ → gui.md
 - app_manifest.rs — O que o Luau não alcança: o manifesto do `app(...)` (título, tamanho e fontes das janelas), a…
 - columns.rs — Nenhuma linha de `.gv`, `.gss` ou `.luau` passa de 79 colunas.
 - layers.rs — A arquitetura em camadas de `views/scripts/`: cada camada só requer as de baixo.
 - locales.rs — Os catálogos de idioma (`locales/en.json` e `locales/pt-BR.json`) e as views que os usam.
+- start_menu.rs — O menu Iniciar abre com a janela maximizada e depois de restaurada.
 
 ### rustploy-gui/tests/e2e-updater-gui/
 - Containerfile
@@ -2114,7 +2120,11 @@
 - README.md — Bancada de smoke visual da GUI
 - daemon.toml
 - down.sh
+- fake_daemon.json
+- fake_daemon.py
 - gui.sh
 - seed.sh
 - ui.py
 - up.sh
+- windows.ps1
+- windows_menu.py
