@@ -87,10 +87,10 @@ jobs:
         id: glacier-cli
         with:
           path: ~/.cargo/bin/glacier
-          key: glacier-cli-0.42.0-${{ runner.os }}
+          key: glacier-cli-0.43.1-${{ runner.os }}
       - if: steps.glacier-cli.outputs.cache-hit != 'true'
         # `--force`: o rust-cache restaura ~/.cargo/bin com o `glacier` da versão anterior.
-        run: cargo install glacier-cli --locked --force --version 0.42.0
+        run: cargo install glacier-cli --locked --force --version 0.43.1
       - run: glacier test
       # luau-lsp, ctx.d.luau em dia e nenhum achado novo do `glacier check` (tools/check-gui.sh).
       - name: Install luau-lsp

@@ -913,6 +913,7 @@ resolve. O daemon não tem lib target, então seus testes ficam sob `--bins`.
 # em rustploy-gui/:     cargo test --bins
 #                       cargo test --test app_manifest       # manifesto, estrutura dos .gv, widgets do iced
 #                       glacier test                         # testes Luau (tests/**/*.test.luau)
+#                       glacier preview views/….gv -o x.png  # PNG de uma tela ou componente, sem janela (--prop, --state, --size)
 ```
 
 `glacier test` (CLI `glacier-cli` ≥ 0.7.1: `cargo install glacier-cli --locked`; o
