@@ -2971,10 +2971,10 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Atualizar com dados:** seguro, e sem ação manual. Só HTML, CSS e JavaScript mudaram: nenhum comando, campo gravado, rede,
   volume ou configuração, por isso o teste de atualização com dados não se aplica. Voltar para a 0.1.115 não perde nada.
 - **Verificado:** testes do daemon e 44 da webui no Chrome, um deles novo, do desenho de celular; app, 783 testes Luau e os de
-  Rust; clippy e fmt limpos. Telas da webui com dados de exemplo em 320, 360 e 1280px, sem nada vazando da largura. CI verde
+  Rust; clippy e fmt limpos. Telas da webui com dados de exemplo em 320, 360, 390, 768 e 1280px, sem nada vazando da largura. CI verde
   sem tag e com tag; checksums e as quatro assinaturas; `install.sh` (daemon e `gui`) em `debian:12`; `install.ps1` até o
   SHA-256. Docs no ar em pt e en.
-- **Não verificado:** um celular de verdade (só o Chrome sem janela, em larguras de celular), o Safari do iPhone, a webui de
-  celular em português, e a largura de 768px depois dos últimos acertos de CSS.
+- **Não verificado:** um celular de verdade (só o Chrome sem janela, em larguras de celular), o Safari do iPhone, e a webui de
+  celular em português.
 - **Tabela nova na web UI:** ponha `data-label` nas células, ou o cartão do celular sai sem o nome da coluna.
 - **Atualização por comando do agente:** recusada (`allow_agent_apply` desligado), como previsto.
