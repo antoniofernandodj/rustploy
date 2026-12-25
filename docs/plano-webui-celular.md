@@ -1,6 +1,6 @@
 # Web UI no celular
 
-> **Status (2026-12-25): implementado; vai na v0.1.154** (daemon 0.1.116, app 0.2.13).
+> **Status (2026-12-25): implementado e publicado na v0.1.154** (daemon 0.1.116, app 0.2.13).
 
 ## O problema
 
