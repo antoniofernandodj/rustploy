@@ -125,6 +125,7 @@
 - plano-tela-ingress-em-abas.md — Plano: tela de Ingress em abas, com a coluna TLS das portas TCP
 - plano-tipagem-viewmodel-sintaxe.md — Plano: sintaxe estável, tipos de ponta a ponta e ViewModel na GUI
 - plano-viewmodel.md — Plano: ViewModel com escopo (glacier-ui + rustploy-gui)
+- plano-webui-celular.md — Web UI no celular
 - release.md — Como publicar uma release
 - secrets.md — Secrets — Gerenciamento de Credenciais
 - services.md
