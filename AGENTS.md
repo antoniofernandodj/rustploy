@@ -1133,6 +1133,10 @@ A raiz tem só `main.rs` e as pastas.
     "Novo serviço"), `git_providers/`, `registry/` (registry OCI embutido: auth Basic
     por token, ingress, GC) e `ingress/` (proxy, tabela de rotas, TLS, portas
     externas e o cliente do `rustployd-fw`).
+  - `notifications/` — lembretes, e-mail e avisos de certificado. O que a pessoa configura mora em
+    `notifications.yml` (só existe depois do primeiro cadastro); o que acontece (notificações, leitura, fila de
+    e-mail) mora no SQLite. Dois laços de 30 s: `scheduler.rs` (o que venceu, sem repetir, por `dedupe_key`) e
+    `delivery.rs` (a fila do SMTP, com novas tentativas). As datas são funções puras em `domain/notification.rs`.
   - `ingress/proxy.rs` — proxy reverso hyper, HTTP/1.1. A tabela de rotas é um
     `HashMap<domínio, upstream>` protegido por `arc-swap`: leitura lock-free no hot
     path de cada requisição, escrita por swap atômico do ponteiro quando o executor

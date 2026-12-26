@@ -268,6 +268,7 @@ struct SniResolver { certs }
 impl ResolvesServerCert for SniResolver: resolve
 struct PortResolver { inner, fallback_domain } — Resolvedor das **portas TCP com TLS** (`TcpPortRoute.tls`): o mesmo do proxy HTTPS (certificado…
 impl ResolvesServerCert for PortResolver: resolve
+struct RenewalReport { renewed, failures } — O que a verificação periódica fez: os domínios renovados e, dos que falharam, o motivo.
 struct TlsManager { cert_dir, challenges, resolver, server_config, port_resolver, port_server_config, acme_config }
 impl TlsManager
   fn new(cert_dir, acme_config) -> Result<Self>
@@ -277,13 +278,17 @@ impl TlsManager
   fn enable_acme(email) — Ativa ACME dinamicamente — sem precisar reiniciar o daemon.
   fn disable_acme() — Desativa ACME (chamado quando o e-mail é removido).
   fn ensure_cert(domain) -> Result<()> — Garante que exista um certificado válido para `domain`.
-  fn renew_expiring() -> Result<Vec<String>> — Renova certificados que expiram em menos de 30 dias.
+  fn renew_expiring() -> RenewalReport — Renova os certificados que entraram no último terço da validade ([`renewal_due`]).
+  fn validities() -> Vec<(String, i64, i64)> — A validade de cada certificado em uso: `(domínio, início, fim)`, em segundos.
   fn cert_is_valid(domain) -> bool
-  fn cert_file_expires_soon(path) -> bool
+  fn cert_file_expires_soon(path) -> bool — Sem arquivo ou ilegível conta como vencendo: é melhor pedir outro do que servir um quebrado.
   fn load_or_create_account(email, directory) -> Result<Account>
   fn save_cert(domain, cert_pem, key_pem) -> Result<()>
   fn parse_certified_key(cert_pem, key_pem) -> Result<Arc<CertifiedKey>>
   fn load_all_from_disk()
   fn remove_challenges(pending)
+fn cert_validity(cert_pem) -> Result<(i64, i64)> — Início e fim da validade (segundos Unix) do certificado do servidor, o primeiro do PEM.
+fn renewal_due(not_before, not_after, now) -> bool — Está na hora de renovar: falta um terço da validade ou menos (num certificado de 90 dias, 30).
 impl std::fmt::Debug for PortResolver
 impl std::fmt::Debug for SniResolver
+(4 testes)

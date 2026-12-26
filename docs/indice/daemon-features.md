@@ -430,6 +430,121 @@ fn warm_once(state, job, force) -> Result<()> — Aquece com a vaga já em mãos
 fn warm_in_dir(state, job, project_name, network_name, env_vars, build_dir, force) -> Result<ComposeImages>
 (9 testes)
 
+## rustploy-daemon/crates/daemon/src/features/notifications/
+
+### calendar.rs — O lembrete como arquivo de calendário (`.ics`).
+fn to_ics(reminder, now) -> String — Um evento com os mesmos avisos e a mesma repetição.
+fn month_day(day) -> String — O dia 31 num mês curto: o calendário pularia o mês; o Rustploy usa o último dia.
+fn offset_text(at) -> String
+fn escape(text) -> String
+fn fold_line(out, line) — Linhas de até 75 bytes: o resto continua na seguinte, com um espaço na frente (RFC 5545).
+(1 testes)
+
+### certificates.rs — Aviso de certificado TLS que não se renovou.
+fn severity(not_before, not_after, renewal_failed, now) -> Option<NotificationSeverity> — `None`: está tudo bem, ou ainda há folga para as próximas tentativas.
+fn report(ctx, certificates, failures, now) -> Result<()> — `certificates`: `(domínio, início, fim)` dos que estão em uso.
+const DAY
+(1 testes)
+
+### context.rs — O que as notificações precisam do resto do daemon.
+struct NotificationsContext { db, secrets, server_name }
+impl NotificationsContext
+  fn server_name(api_domain) -> String — O domínio da API ou, sem ele, o nome da máquina.
+  fn language() -> NotificationLanguage — O idioma dos textos que o daemon escreve.
+  fn smtp_server(email) -> Result<SmtpServer> — O servidor de e-mail gravado, com a senha aberta.
+
+### delivery.rs — O carteiro: envia os e-mails da fila, um por destinatário, para um endereço errado não derrubar os…
+fn retry_delay(attempts) -> Option<Duration> — Quanto esperar depois da tentativa de número `attempts` (a primeira é 1).
+fn tick(ctx, now) -> Result<()> — Envia o que está na hora.
+fn gave_up(ctx, delivery, reason, language, now) -> Result<()>
+(1 testes)
+
+### email_check.rs — O teste automático do e-mail: descobre hoje que a senha mudou, e não em novembro, quando o aviso…
+const STATE_KEY — Chave de runtime (SQLite) em `daemon_settings`.
+struct CheckState { last, counted_from, retry_at, alerted }
+impl CheckState
+  fn next_at(email) -> Option<DateTime<Utc>> — `None`: teste desligado ou ainda sem ponto de partida.
+fn state(db) -> Result<CheckState>
+fn save_state(db, state) -> Result<()>
+fn restart(ctx, now) -> Result<()> — A configuração mudou: esquece o resultado anterior e conta a partir de agora.
+fn record_manual(ctx, result, now) -> Result<()> — "Testar agora" na configuração gravada: vira o último resultado.
+fn outcome(result, now) -> EmailCheckResult
+fn tick(ctx, now) -> Result<()> — Roda o teste se chegou a hora.
+fn alert(ctx, error, language, now) -> Result<()>
+const SOURCE_ID
+
+### email_settings.rs — O servidor de e-mail e os destinatários.
+fn view(ctx) -> Result<EmailSettingsView>
+fn to_infra(ctx, settings) -> Result<EmailInfra> — Une o que veio da tela ao gravado: senha ausente ou vazia mantém a gravada; sem usuário, sem senha.
+fn save(ctx, settings, now) -> Result<EmailSettingsView>
+fn clear(ctx, now) -> Result<EmailSettingsView>
+fn test(ctx, draft, recipient_id, now) -> Result<()> — **Enviar teste**: com destinatário, manda um e-mail; sem, só conecta e faz login.
+fn saved(ctx) -> Result<EmailInfra>
+fn probe(ctx, email, recipient_id) -> Result<(), smtp::SmtpError> — O teste em si, usado pelo botão e pelo teste automático.
+fn save_recipient(ctx, recipient) -> Result<EmailRecipient> — Cria (id vazio) ou altera um destinatário.
+fn delete_recipient(ctx, id) -> Result<()> — Apaga o destinatário.
+
+### mod.rs — Notificações: lembretes com data, avisos do próprio servidor e o e-mail que os leva.
+
+### reminders.rs — Cadastro dos lembretes: criar, editar, apagar, "Resolvido" e a prévia.
+fn list(ctx, now) -> Vec<ReminderView>
+fn normalize(input) -> ReminderInput
+fn find_template(infra, id, language) -> Option<NotificationTemplate>
+fn template_of(infra, input, language) -> NotificationTemplate — O modelo do lembrete; um que sumiu por um commit externo cai no padrão, e o aviso sai mesmo assim.
+fn check(ctx, input) -> Result<()> — Confere o cadastro inteiro, inclusive o que ele aponta.
+fn check_future(reminder, now) -> Result<()> — Um cadastro cujos avisos já passaram todos nunca avisaria: melhor dizer agora.
+fn create(ctx, input, now) -> Result<ReminderView>
+fn update(ctx, id, input, now) -> Result<ReminderView>
+fn calendar(ctx, id, now) -> Result<(String, String)> — O lembrete como `.ics`: o nome do arquivo e o conteúdo.
+fn find_mut(infra, id) -> Result<&'a mut Reminder>
+fn delete(ctx, id, now) -> Result<()>
+fn mark_handled(ctx, id, due_at, now) -> Result<ReminderView> — "Resolvido": encerra o vencimento `due_at`.
+fn preview(ctx, input, draft, now) -> Result<ReminderPreview> — As datas e o e-mail do **próximo aviso**, sem gravar.
+
+### scheduler.rs — O laço das notificações: a cada 30 segundos vê os lembretes, o teste do e-mail e a fila.
+const HISTORY_DAYS — Quanto tempo uma notificação já lida fica no histórico.
+fn run(ctx)
+fn mail_loop(ctx)
+fn ticker() -> tokio::time::Interval
+fn tick(ctx, now) -> Result<()> — Gera os avisos devidos.
+fn fire(ctx, infra, reminder, alert, now) -> Result<()>
+fn emails(ctx, infra, reminder, alert, now) -> Vec<NewDelivery> — Um e-mail por destinatário, já montado.
+const TICK_SECS
+
+### template.rs — Monta o e-mail a partir de um modelo com `{{variavel}}`.
+fn default_template(language) -> NotificationTemplate — O modelo que vem no binário.
+fn pieces(text) -> Vec<Result<&str, &str>> — Percorre o texto e entrega cada pedaço: `Ok(literal)` ou `Err(nome da variável)`.
+fn used_variables(template) -> Vec<&str> — As variáveis usadas no assunto e no corpo.
+fn validate(template) -> Result<(), String> — Confere o modelo antes de gravar.
+fn missing_variables(template, reminder) -> Vec<String> — As variáveis do modelo que o lembrete não preenche.
+fn fill(text, values) -> String
+fn days_left_text(due, now, language) -> String — "faltam 30 dias", "faltam 2 horas", "vence hoje", "venceu há 2 dias".
+fn days_left(due, now) -> i64
+fn date_text(due, language) -> String
+fn capitalized(text) -> String
+fn escape(text) -> String
+fn render(template, reminder, due, now, server_name, language) -> NewDelivery — O e-mail de um aviso, exatamente como será enviado (`recipient` fica para quem chama).
+fn test_message(server_name, language) -> NewDelivery — O e-mail de teste de Settings → E-mail.
+struct Message { title, deadline, body, link, open_link, footer } — A moldura comum às duas versões.
+impl Message<'_>
+  fn text() -> String
+  fn html() -> String — Estilo embutido em cada elemento: programas de e-mail descartam `<style>`.
+(4 testes)
+
+### templates.rs — Cadastro dos modelos de e-mail.
+fn list(ctx) -> Vec<NotificationTemplate>
+fn save(ctx, template) -> Result<NotificationTemplate> — Cria (id vazio) ou altera um modelo.
+fn delete(ctx, id) -> Result<()>
+
+### tests.rs — O caminho inteiro sem rede de verdade e sem esperar 11 meses: o "agora" é passado a cada passo e o…
+fn context() -> NotificationsContext
+fn utc(text) -> DateTime<Utc>
+fn vps(recipients) -> ReminderInput
+fn configure_email(ctx, port) — Grava direto na infra: o cadastro recusa usuário e senha sem TLS, e o servidor de mentira não tem…
+fn recipient(ctx, address) -> String
+fn all(ctx) -> Vec<Notification>
+testes: servidor_sem_cadastro_nao_ganha_nada, aviso_sai_uma_vez_e_some_quando_lido, ja_renovei_cancela_o_email_que_esperava_e_vale_o_proximo_ano, servidor_de_email_fora_do_ar_chega_um_e_so_um, recusa_definitiva_para_na_hora_avisa_no_app_e_da_para_reenviar, teste_automatico_avisa_da_senha_uma_vez_e_some_quando_volta, teste_automatico_sem_resposta_tenta_de_novo_antes_de_avisar, certificado_avisa_uma_vez_e_some_ao_renovar, cadastro_recusa_o_que_falharia_no_dia, editar_a_data_recomeca_e_editar_o_texto_nao, senha_cifrada_mantida_e_nunca_devolvida, historico_lido_e_podado_e_o_nao_lido_fica
+
 ## rustploy-daemon/crates/daemon/src/features/observability/
 
 ### container_logs.rs — Streaming dos logs dos containers gerenciados para o event bus, reconectando e encerrando streams…
@@ -747,6 +862,7 @@ fn decifra_provider(secrets, name, v) -> anyhow::Result<()>
 struct RemovedItem { id, kind, name, project, compose_project }
 struct StateDiff { removed, spec_changed }
 fn diff_states(old, new) -> StateDiff — O que um `pull` mudou de relevante para quem opera: o que sumiu e o que precisa de redeploy.
+fn has_user_data(state) -> bool — Há algo que a pessoa cadastrou aqui? Só um servidor sem nada pode ser coberto pelo repositório.
 fn subject(paths, state) -> String — Assunto do commit a partir dos arquivos alterados (nomes legíveis, não ids).
 impl StateGit
   fn new(db, secrets) -> Arc<Self>

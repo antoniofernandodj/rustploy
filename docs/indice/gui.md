@@ -206,9 +206,9 @@ testes: start_menu_opens_after_maximizing_and_restoring
 
 ### every_view.component.gv — A tela de cada visão, pela chave `view` do store.
 <component>
-imports: DeploymentsView, Desktop, Explorer, HomeDependencies, HomeDeployEngine, HomeInfra, HomeIngress, HomeMonitoring, HomeRunning, HomeRuntime, HomeSchedules, HomeSettings, HomeVolumes, JobScreen, Login, ProjectProperties, ServiceDetail
+imports: DeploymentsView, Desktop, Explorer, HomeDependencies, HomeDeployEngine, HomeInfra, HomeIngress, HomeMonitoring, HomeNotifications, HomeRunning, HomeRuntime, HomeSchedules, HomeSettings, HomeVolumes, JobScreen, Login, ProjectProperties, ServiceDetail
 usa: ServiceDetail
-views: desktop, running, monitoring, dependencies, ingress, deploy_engine, runtime, volumes, infra, settings, schedules, deployments, explorer, project_services, service, job
+views: desktop, running, notifications, monitoring, dependencies, ingress, deploy_engine, runtime, volumes, infra, settings, schedules, deployments, explorer, project_services, service, job
 
 ### stores_de_tela.luau — Os testes semeiam e leem estado de tela por nome.
 local adapta(tela)
@@ -593,6 +593,13 @@ function test_abrir__sem_destino() — - as antigas, sem destino, só são marca
 function test_reabrir__so_traz_as_nao_lidas() — - ao abrir, só as não lidas vêm do armazenamento; a lida não volta
 function test_reabrir__lida_nao_e_avisada_outra_vez() — - a lida continua gravada: o mesmo evento não avisa de novo
 function test_repositorio__avisa_uma_vez_e_esquece_quando_resolve() — - repositório inacessível avisa uma vez, a lista vazia de um daemon recém - iniciado não apaga…
+function test_daemon__avisa_uma_vez() — - a do daemon entra no sininho e avisa uma vez, mesmo reabrindo o app
+function test_daemon__resume_quando_sao_muitas() — - muitas de uma vez viram um aviso só do sistema
+function test_daemon__bolinha_marca_sem_abrir() — - a bolinha marca como lida no daemon e não abre janela nenhuma
+function test_daemon__card_marca_e_abre() — - o card marca como lida e abre a janela do assunto
+function test_daemon__recusa_devolve_a_notificacao() — - se o daemon recusa, a notificação volta
+function test_daemon__marcar_todas() — - "marcar todas" limpa as locais e as do daemon
+function test_daemon__antigo_nao_quebra() — - um daemon antigo não manda a seção: nada muda
 
 ### env_rows.test.luau — Linha de variável editável no lugar (handlers/projects/env_rows.luau + o ViewModel…
 local nova()
@@ -1241,6 +1248,15 @@ function test_sugestao_preenche_porta_e_rotulo()
 function test_trocar_de_aba_preserva_e_trocar_de_servico_limpa()
 function test_trocar_de_servico_com_a_aba_fechada_tambem_limpa()
 
+### email.test.luau — Settings → E-mail pelo ViewModel (views/home/settings/email/): a senha nunca volta nem é apagada…
+local tela_email(configurado)
+local enviados(tela)
+function test_salvar_mantem_a_senha_e_o_que_a_tela_nao_mostra()
+function test_trocar_a_seguranca_troca_a_porta_padrao_e_so_ela()
+function test_testar_usa_o_que_esta_na_tela_sem_gravar()
+function test_o_motivo_da_recusa_aparece()
+function test_remover_o_servidor_confirma()
+
 ### env_reorder.test.luau — Arrastar uma linha: o comando da tela repassa a ordem nova a quem grava.
 function test_reordenar_variaveis_do_servico_chega_ao_daemon()
 
@@ -1310,6 +1326,19 @@ local tela_migrar()
 function test_o_banco_de_origem_comeca_preenchido()
 function test_sem_destino_nao_envia()
 function test_trocar_de_servico_volta_ao_padrao()
+
+### notifications.test.luau — A tela Notificações pelos ViewModels: a caixa de entrada, a lista de lembretes e o formulário…
+local tela_notificacoes(aba, editando)
+local enviado(tela, nome) — O último pedido `nome` enviado, ou nil.
+function test_a_caixa_mostra_o_que_o_daemon_avisou()
+function test_a_bolinha_da_caixa_marca_como_lida()
+function test_ja_renovei_confirma_e_encerra_o_vencimento()
+function test_criar_nasce_com_tres_antecedencias_e_um_ano_a_frente()
+function test_um_dia_no_calendario_vira_dias_antes()
+function test_remover_uma_antecedencia()
+function test_editar_sem_mexer_na_data_mantem_o_fuso_gravado()
+function test_variavel_que_falta_e_sugerida()
+function test_recusa_do_daemon_fica_no_formulario()
 
 ### project_databases.test.luau — A aba "Bancos compartilhados" do projeto pelo ViewModel…
 local tela_bancos()

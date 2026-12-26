@@ -1,9 +1,8 @@
 # Plano: notificações, lembretes e e-mail
 
-> **Status (2026-12-26): proposta.** Só a Fase 0 (o bug da validade do certificado) está escrita, na branch
-> `claude/wonderful-feynman-dzobjc` do `rustploy-daemon`, sem release. Revisado no mesmo dia com os pedidos do dono: várias
-> antecedências por lembrete, avisos pelo sistema de notificações que o app já tem, espelho dele na web UI e teste do e-mail
-> com intervalo configurável. As decisões ainda abertas estão na §11.
+> **Status (2026-12-26): implementado, falta publicar.** As fases 0 a 5 estão na branch `claude/notificacoes-e-lembretes`
+> dos três repositórios (`rustploy-daemon`, `rustploy-gui` e este), sem merge nem release. O que ainda falta provar ou fazer
+> está no fim da §10. As decisões tomadas e as duas abertas estão na §11.
 
 ## 1. O problema
 
@@ -71,12 +70,20 @@ frágil: um e-mail perdido e acabou. Com o vencimento, o mesmo cadastro gera tod
 aparece em até uns 30 segundos; no desktop, como notificação nativa do sistema operacional, mesmo com o app recolhido na
 bandeja. Sem ninguém conectado, fica guardada e aparece no próximo acesso.
 
-A notificação tem dois botões:
+**No sininho, cada notificação tem dois lugares para clicar**, no desktop e na web UI:
 
-| Botão | O que faz |
+| Onde clicar | O que faz |
 |---|---|
-| **Entendi** | tira do sininho. Os próximos avisos (7 dias, 2 horas, na hora) continuam |
-| **Já renovei** | encerra este vencimento: cancela os avisos que faltavam. Se repete todo ano, passa a valer o de 2028 |
+| **a bolinha** | marca como lida, **sem abrir nada**. Os próximos avisos (7 dias, 2 horas, na hora) continuam |
+| **o card** | abre a janela do assunto (Notificações, o serviço, as Configurações) e também marca como lida |
+
+Antes, o card era o único alvo: para limpar o sininho, a pessoa era obrigada a abrir uma janela por aviso. No rodapé ficam
+"Ver todas" e "Marcar todas como lidas".
+
+**Na tela Notificações** há ainda o botão **Resolvido**, que encerra o vencimento: cancela os avisos que faltavam e, se repete
+todo ano, passa a valer o de 2028. O nome é genérico de propósito: nem todo lembrete é uma renovação (pode ser trocar uma
+senha ou ligar para alguém). Ele pede confirmação e continua disponível depois de lida, enquanto o vencimento estiver aberto,
+porque ler o aviso não é o mesmo que ter resolvido o assunto.
 
 ## 3. O que "consumir" quer dizer aqui
 
@@ -84,7 +91,7 @@ Se a notificação fosse apagada do backend no instante em que um cliente a rece
 teria sumido para sempre. Por isso são dois momentos separados:
 
 - **mostrada**: o cliente exibiu o aviso. Cada cliente lembra do que já exibiu, só para não repetir o pop-up;
-- **lida**: alguém clicou em "Entendi" ou "Já renovei". Só aqui ela é consumida, **no daemon**, e some de todos os
+- **lida**: alguém clicou na bolinha, no card ou em "Resolvido". Só aqui ela é consumida, **no daemon**, e some de todos os
   clientes de uma vez. Leu no desktop, não aparece mais na web UI.
 
 A leitura é por servidor, não por pessoa, porque o Rustploy não tem usuários: quem entra usa a mesma chave.
@@ -98,7 +105,7 @@ todo mora no SQLite (geraria um commit a cada evento).
 | Dado | Onde | Por quê |
 |---|---|---|
 | Servidor de e-mail, destinatários, modelos, lembretes | **`notifications.yml`**, no estado da infra | se a VPS morrer, os lembretes voltam junto com a infra |
-| "Já renovei até tal vencimento" | **`notifications.yml`**, no lembrete | é uma decisão da pessoa, rara; sem ela, um servidor recuperado cobraria o que já foi pago |
+| "Resolvido até tal vencimento" | **`notifications.yml`**, no lembrete | é uma decisão da pessoa, rara; sem ela, um servidor recuperado cobraria o que já foi pago |
 | Notificações geradas e se foram lidas | **SQLite** | histórico, muda sozinho |
 | Fila de e-mails: tentativas, erros, próximo envio | **SQLite** | muda a cada tentativa |
 | Resultado do último teste do e-mail | **SQLite** | muda a cada teste |
@@ -156,7 +163,7 @@ reminders:
   variables: { provedor: Exemplo, valor: "R$ 480,00" }
   enabled: true
   since: 2026-12-26T12:00:00Z   # avisos anteriores ao cadastro não disparam
-  # handled_through: …          # gravado pelo "Já renovei"
+  # handled_through: …          # gravado pelo "Resolvido"
 ```
 
 ```sql
@@ -180,7 +187,7 @@ CREATE TABLE IF NOT EXISTS notification_delivery (
   subject TEXT NOT NULL,          -- já montado: toda tentativa envia o mesmo texto
   body_text TEXT NOT NULL,
   body_html TEXT NOT NULL,
-  status TEXT NOT NULL,           -- pending | sent | failed
+  status TEXT NOT NULL,           -- pending | sent | failed | canceled
   attempts INTEGER NOT NULL DEFAULT 0,
   next_attempt_at TEXT,
   last_error TEXT,
@@ -333,8 +340,9 @@ Assunto:  Renovar a VPS: faltam 30 dias
 | `NotificationMarkRead { ids }` · `NotificationMarkAllRead` | Operator | consome |
 | `NotificationEmailRetry { id }` | Operator | "Reenviar": devolve à fila os e-mails que falharam |
 | `ReminderList` | Observer | lembretes com o próximo aviso já calculado |
-| `ReminderPreview { reminder }` | Observer | datas dos avisos e o e-mail montado, sem gravar |
-| `ReminderMarkHandled { id, due_at }` | Operator | "Já renovei" |
+| `ReminderPreview { reminder, template? }` | Observer | datas dos avisos e o e-mail montado, sem gravar. `template` é o modelo ainda em edição |
+| `ReminderCalendar { id }` | Observer | o lembrete como arquivo `.ics` |
+| `ReminderMarkHandled { id, due_at }` | Operator | "Resolvido": encerra o vencimento |
 | `ReminderCreate` · `ReminderUpdate` · `ReminderDelete` | Admin | |
 | `NotificationTemplateList` | Observer | |
 | `NotificationTemplateSave` · `NotificationTemplateDelete` | Admin | |
@@ -374,7 +382,7 @@ desktop continuaria mostrando. Então o app guarda só **o id do que já exibiu*
 | **Chegar** | a seção `notifications` do snapshot traz as não lidas: ao conectar e a cada mudança |
 | **Exibir** | id que este app ainda não mostrou → `notify{…}` e entra na lista de exibidos, gravada no `storage` por servidor |
 | **Listar** | o sininho soma as locais não lidas e as do snapshot, da mais nova para a mais antiga |
-| **Consumir** | clicar chama `NotificationMarkRead` no daemon e abre a tela **Notificações** naquele item |
+| **Consumir** | a **bolinha** chama `NotificationMarkRead` no daemon e não abre nada; o **card** faz o mesmo e abre a tela do assunto. Se o daemon recusar, a notificação volta |
 | **Sumir** | na próxima mudança do snapshot ela já não vem, neste app e em todos os outros |
 | **Esquecer** | um id que saiu do snapshot sai também da lista de exibidos, que assim não cresce |
 
@@ -394,20 +402,21 @@ O que a leitura do código mostrou, e o plano respeita:
 
 ### 9.2 Web UI: o espelho
 
-A web UI hoje só tem toasts, que somem em 4 segundos. Ela ganha um `webui/notifications.js` com **as mesmas funções e regras**
+A web UI só tinha toasts, que somem em 4 segundos. Ela ganha um `webui/notifications.js` com **as mesmas funções e regras**
 do módulo do desktop, e com nomes equivalentes em camelCase, como manda a convenção:
 
 | Desktop | Web UI |
 |---|---|
-| `notify{…}` (sistema operacional) | notificação do navegador, se a pessoa permitiu, **e** toast |
+| `notify{…}` (sistema operacional) | notificação do navegador, se a pessoa permitiu; senão, toast |
 | `storage`, por servidor | `localStorage`, que já é por endereço |
 | sininho na barra de tarefas | sininho na barra do topo, com contador, também no celular |
-| `track_server`, `notify_deploy`, `track_git_problem`, `track_repo_problems`, `track_update` | `trackServer`, `notifyDeploy`, `trackGitProblem`, `trackRepoProblems`, `trackUpdate` |
+| bolinha e card no sininho | os mesmos dois alvos |
+| `track_server`, `notify_deploy`, `track_git_problem`, `track_repo_problems`, `track_update` | `trackServer`, `trackDeploy`, `trackGitProblem`, `trackRepoProblems`, `trackUpdate` |
 
 Assim a web UI ganha de uma vez os avisos novos **e** os que só o desktop tinha.
 
-- **Permissão:** o navegador só mostra notificação nativa se a pessoa aceitar. O pedido sai de um botão no sininho ("Ativar
-  avisos do navegador"), nunca ao abrir a página. Sem permissão, ficam o toast e o sininho.
+- **Permissão:** o navegador só mostra notificação nativa se a pessoa aceitar. O pedido sai de um botão na tela Notificações
+  ("Ativar avisos do navegador"), nunca ao abrir a página. Sem permissão, ficam o toast e o sininho.
 - **Exige HTTPS** (ou `localhost`), regra dos navegadores. Num painel aberto por `http://ip:porta`, o botão explica isso.
 - Usa o service worker que a web UI já tem (`sw.js`), que é a forma aceita no Android e permite que o clique traga a aba para
   a frente.
@@ -419,7 +428,7 @@ Assim a web UI ganha de uma vez os avisos novos **e** os que só o desktop tinha
 
 | Tela | O que tem |
 |---|---|
-| **Notificações → Caixa de entrada** | as do daemon, lidas e não lidas, com "Entendi" e "Já renovei" e a situação do e-mail: "enviado", "tentando de novo às 10:15" ou "falhou: login recusado", com **Reenviar** |
+| **Notificações → Caixa de entrada** | as do daemon, lidas e não lidas, com a bolinha, "Resolvido" e a situação do e-mail: "enviado", "tentando de novo às 10:15" ou "falhou: login recusado", com **Reenviar** |
 | **Notificações → Lembretes** | a lista, com o próximo aviso de cada um, e o formulário da §2 |
 | **Settings → E-mail** | servidor, teste automático, destinatários e modelos |
 
@@ -432,8 +441,7 @@ Assim a web UI ganha de uma vez os avisos novos **e** os que só o desktop tinha
 
 Cada fase é útil sozinha e termina com o critério provado.
 
-**Fase 0, o bug da validade do certificado.** Escrita, com testes, na branch do daemon. Não depende do resto e pode sair numa
-release própria.
+**Fase 0, o bug da validade do certificado.** Escrita, com testes. Não depende do resto e pode sair numa release própria.
 *Pronto quando:* estiver na `main` do daemon e numa versão publicada.
 
 **Fase 1, lembrete com aviso no app.** `notifications.yml`, tabelas, agendador com várias antecedências, comandos, seção do
@@ -455,7 +463,21 @@ e só um; trocar a senha no servidor de e-mail gera um aviso no teste seguinte, 
 
 **Fase 5, acabamento.** Botão "Adicionar ao calendário" (arquivo `.ics`), manual do agente, página nas docs (pt e en).
 
-As fases 1 e 2 já resolvem o caso da VPS. Recomendo publicar as duas juntas.
+### O que já foi provado, e o que falta
+
+**Provado (2026-12-26), num daemon de teste:** lembrete disparando na hora e chegando ao sininho do desktop e da web UI; a
+bolinha marca como lida sem abrir nada e o card abre a janela, nos dois; "Resolvido" encerra o vencimento; e-mail saindo por
+um servidor SMTP local, com o modelo e as variáveis; teste automático; a web UI no tamanho de celular; e a atualização: um
+servidor com dados da 0.1.116 não ganha `notifications.yml` até alguém cadastrar algo, e o daemon antigo, ao voltar, não
+apaga os lembretes.
+
+**Falta:**
+
+- um e-mail por um provedor de verdade (com senha e TLS), até uma caixa de verdade;
+- a notificação nativa num desktop de verdade, inclusive com o app na bandeja (o ambiente de teste não tinha o serviço do
+  sistema que as mostra; o app tentou emitir), e a do navegador com a permissão aceita;
+- um certificado de verdade perto de vencer com a renovação falhando (hoje só coberto por teste automático);
+- a página nas docs (pt e en), o merge e a release do daemon e da GUI, juntos.
 
 ### Por que o `.ics` está na lista
 
@@ -485,7 +507,7 @@ calendário do celular não depende do servidor, e custa um arquivo de dez linha
 
 - **Datas, sem esperar 11 meses:** o cálculo recebe `now`, então o teste "anda" no tempo. Casos: o exemplo da VPS, dia 31,
   29 de fevereiro, daemon desligado na hora, três avisos atrasados, antecedências em unidades
-  diferentes que caem no mesmo instante, "1 mês antes" de 31/03, cadastro com antecedência já passada, "Já renovei" antes
+  diferentes que caem no mesmo instante, "1 mês antes" de 31/03, cadastro com antecedência já passada, "Resolvido" antes
   do vencimento, edição da data.
 - **Clientes:** o mesmo roteiro nos dois (`tests/handlers/desktop_notifications.test.luau` e o Chrome headless da web UI):
   avisa uma vez por id, não avisa de novo ao reabrir, some quando outro cliente leu, resume quando chegam muitas, ignora
@@ -501,8 +523,11 @@ calendário do celular não depende do servidor, e custa um arquivo de dez linha
 **Já tomadas (2026-12-26):** cadastrar o vencimento com várias antecedências; avisar no desktop pelo sistema nativo que já
 existe; espelhar esse sistema na web UI; teste do e-mail recorrente, com intervalo configurável; corrigir o bug da validade.
 
-**Ainda abertas:**
+**Também decididas (2026-12-26):** no sininho, a bolinha marca como lida sem abrir nada e o card abre a janela; o botão que
+encerra um vencimento se chama "Resolvido", e não "Já renovei".
 
-1. **Só e-mail na primeira entrega?** O plano assume que sim. Telegram, Discord e webhook ficam para depois.
-2. **O e-mail repete até alguém clicar em "Já renovei"?** O plano assume que não: saem só os avisos das antecedências
+**Ainda abertas** (implementadas com o padrão abaixo, fácil de mudar):
+
+1. **Só e-mail na primeira entrega?** Está assim. Telegram, Discord e webhook ficam para depois.
+2. **O e-mail repete até alguém clicar em "Resolvido"?** Está que não: saem só os avisos das antecedências
    marcadas. Com a lista livre, quem quiser insistência cadastra mais antecedências.

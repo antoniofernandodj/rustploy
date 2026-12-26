@@ -141,6 +141,7 @@ struct AppState { db, docker, ingress, bus, secrets, tls, db_path, backup_dir, d
 impl AppState
   fn new(db, docker, ingress, bus, secrets, tls, db_path, backup_dir, drain_secs, api, update, registry_storage, registry_internal_token) -> Self
   fn deploy_ctx() -> DeployContext
+  fn notifications_ctx() -> NotificationsContext
   fn jobs_ctx() -> JobsContext
   fn maintenance_ctx() -> MaintenanceContext
   fn watchdog_ctx() -> WatchdogContext
@@ -488,6 +489,26 @@ impl StopSignals
   fn listen() -> std::io::Result<Self>
   fn recv() -> &'static str
 (2 testes)
+
+### smtp.rs — Envio de e-mail por SMTP (crate `lettre`) e a tradução dos erros para algo que uma pessoa resolve.
+struct SmtpServer { host, port, security, username, password, from_name, from_address } — Um servidor de e-mail pronto para usar (senha já aberta).
+struct Email { message_id, to, subject, text, html } — Uma mensagem já montada, nas duas versões.
+enum SmtpFailure { HostNotFound, Unreachable, Tls, Login, Rejected, Temporary, Invalid } — Onde o envio parou.
+struct SmtpError { failure, detail }
+impl SmtpError
+  fn new(failure, detail) -> Self
+  fn is_definitive() -> bool — Tentar de novo daqui a pouco não adianta: alguém precisa mudar algo.
+  fn explain() -> String
+fn is_address(address) -> bool — O endereço tem a forma `nome@dominio`?
+impl SmtpServer
+  fn transport()
+  fn resolve() -> Result<(), SmtpError> — Endereço inexistente e porta fechada dão o mesmo erro na conexão; a consulta antes separa os dois.
+  fn check() -> Result<(), SmtpError> — Conecta e faz login, sem enviar nada.
+  fn send(email) -> Result<(), SmtpError>
+  fn message(email) -> Result<Message, SmtpError>
+fn translate(error) -> SmtpError
+const TIMEOUT
+(4 testes)
 
 ### ttl_cache.rs — Cache de um valor só, com TTL, que junta chamadas concorrentes numa só ida à fonte lenta.
 struct TtlCache { ttl, slot } — Single-slot value cache with a TTL.

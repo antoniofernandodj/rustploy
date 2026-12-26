@@ -12,10 +12,11 @@ servidores provaram na prática desde então (Chiquitos, Itemize e Itemize dev r
 Os planos concluídos foram para `docs/arquivo/`; o que eles ainda tinham por fazer e fazia sentido entrou aqui.
 Em `docs/` ficaram só os guias de referência e os planos que ainda não terminaram.
 
-- [ ] **Notificações, lembretes e e-mail** (`docs/plano-notificacoes-e-lembretes.md`): plano escrito em 2026-12-26, nada
-  implementado além da Fase 0; restam duas decisões do dono na §11.
+- [ ] **Notificações, lembretes e e-mail** (`docs/plano-notificacoes-e-lembretes.md`): implementado na branch
+  `claude/notificacoes-e-lembretes` do daemon, da GUI e deste repositório. Falta: merge e release (daemon e GUI juntos);
+  provar um e-mail num provedor de verdade e o aviso nativo num desktop de verdade; a página nas docs (pt e en).
 - [ ] **Levar para a `main` e publicar a correção da validade do certificado TLS** (o daemon julgava pela data do arquivo):
-  pronta na branch `claude/wonderful-feynman-dzobjc` do `rustploy-daemon`, com testes; falta o merge e a release.
+  pronta e com testes, sozinha em `claude/wonderful-feynman-dzobjc` do `rustploy-daemon` e também dentro da branch acima.
 - [ ] **O instalador pergunta o domínio na primeira instalação**: pronto na branch `claude/wonderful-feynman-dzobjc` deste
   repositório. Falta provar numa VPS limpa com um domínio real (o certificado do Let's Encrypt só sai lá), atualizar a
   página "Instalação rápida" do site (pt e en) e só então levar para a `main`, de onde o `curl | sh` baixa.

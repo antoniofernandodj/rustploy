@@ -118,6 +118,28 @@ BackupDestinationGet — O destino S3 dos backups de dados (sem a chave secreta)
 BackupDestinationSet — Grava o destino S3. | daemon: data_backup/backup_destination_set | gui: domain/backup_destination | web: app
 BackupDestinationClear — Apaga o destino gravado (os backups já enviados ficam no S3). | daemon: data_backup/backup_destination_clear | gui: domain/backup_destination, types/protocol | web: app
 BackupDestinationTest — Testa a conexão: grava, lê e apaga um objeto pequeno. | daemon: data_backup/backup_destination_test | gui: domain/backup_destination | web: app
+
+## Notificações, lembretes e e-mail
+NotificationList — As notificações, da mais nova para a mais antiga, com a situação de… | daemon: notifications/inbox::list | gui: handlers/notifications/notifications | web: screens/notifications
+NotificationMarkRead — "Entendi": marca como lidas, para todos os clientes. | daemon: notifications/inbox::mark_read | gui: domain/desktop_notifications | web: notifications, screens/notifications
+NotificationMarkAllRead — Marca todas como lidas. | daemon: notifications/inbox::mark_all_read | gui: domain/desktop_notifications, types/protocol | web: notifications, screens/notifications
+NotificationEmailRetry — "Reenviar": devolve à fila os e-mails da notificação que falharam. | daemon: notifications/inbox::retry_email | gui: — | web: screens/notifications
+ReminderList — Os lembretes com o próximo vencimento e os próximos avisos já… | daemon: notifications/reminders::list | gui: handlers/notifications/notifications, types/protocol | web: screens/notifications, screens/reminder_form
+ReminderPreview — As datas dos avisos e o e-mail montado, sem gravar. | daemon: notifications/reminders::preview | gui: types/protocol | web: screens/email_settings, screens/reminder_form
+ReminderCalendar — O lembrete como arquivo de calendário (`.ics`). | daemon: notifications/reminders::calendar | gui: handlers/notifications/notifications | web: screens/notifications
+ReminderCreate — Cria um lembrete. | daemon: notifications/reminders::create | gui: — | web: screens/reminder_form
+ReminderUpdate — Troca o cadastro inteiro do lembrete. | daemon: notifications/reminders::update | gui: — | web: screens/reminder_form
+ReminderDelete — Apaga o lembrete e cancela os avisos dele. | daemon: notifications/reminders::delete | gui: — | web: screens/notifications
+ReminderMarkHandled — "Resolvido": encerra o vencimento `due_at` e cancela os avisos que… | daemon: notifications/reminders::mark_handled | gui: handlers/notifications/notifications | web: screens/notifications
+NotificationTemplateList — Os modelos de e-mail; o primeiro é o padrão, com id vazio. | daemon: notifications/templates::list | gui: types/protocol | web: screens/email_settings, screens/reminder_form
+NotificationTemplateSave — Cria (id vazio) ou altera um modelo. | daemon: notifications/templates::save | gui: — | web: screens/email_settings
+NotificationTemplateDelete — Recusa um modelo em uso. | daemon: notifications/templates::delete | gui: — | web: screens/email_settings
+EmailSettingsGet — O servidor de e-mail (**sem** a senha), os destinatários e o último… | daemon: notifications/email::get | gui: types/protocol | web: screens/email_settings, screens/reminder_form
+EmailSettingsSet — Grava o servidor de e-mail. | daemon: notifications/email::set | gui: — | web: screens/email_settings
+EmailSettingsTest — Conecta e faz login; com `recipient_id`, manda um e-mail de teste. | daemon: notifications/email::test | gui: — | web: screens/email_settings
+EmailSettingsClear — Apaga o servidor de e-mail (destinatários e lembretes ficam). | daemon: notifications/email::clear | gui: types/protocol | web: screens/email_settings
+EmailRecipientSave — Cria (id vazio) ou altera um destinatário. | daemon: notifications/email::save_recipient | gui: — | web: screens/email_settings
+EmailRecipientDelete — Recusa um destinatário em uso por um lembrete. | daemon: notifications/email::delete_recipient | gui: — | web: screens/email_settings
 ServiceBackupList — Os backups de dados de um serviço no S3 e a última operação. | daemon: data_backup/service_backup_list | gui: handlers/services/service_backup | web: screens/service_detail
 ServiceBackupNow — Faz o backup dos dados do serviço para o S3 **em segundo plano**… | daemon: data_backup/service_backup_now | gui: — | web: screens/service_detail
 ServiceBackupRestore — Restaura um backup do S3 **substituindo** os dados atuais do serviço… | daemon: data_backup/service_backup_restore | gui: — | web: screens/service_detail
@@ -248,5 +270,5 @@ RemoteLinkDelete — Tira o remote link para `remote_service_id` do serviço loc
 ## Paridade
 
 - Só GUI (19): InfraAudit, StateGitStatus, JobList, JobListAll, JobWarmStatus, ServiceWarmStatusList, RuntimeImages, RuntimeVolumes, RuntimeNetworks, RuntimeContainers, IngressRoutes, EnvBackupList, Ping, DeployEngineStatus, ApplyAppUpdate, GitRepoRefList, RegistryStatus, RegistryRepoList, SecretsPublicKey
-- Só webui (27): EnvironmentList, EnvironmentDestroy, ServiceCreate, GetBuildLogs, ServiceConnectionInfo, MigrationRollback, MigrationDiscard, RegenerateWebhookToken, SetDaemonSettings, StateGitConfigure, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServicePortSuggestions, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, RecoveryKeyGenerate, ServiceWarm, ComposeInsertExternalVolume, ApplyUpdate, GitProviderDelete, GitRepoList, GitBranchList, RemoteEnvImport
+- Só webui (37): EnvironmentList, EnvironmentDestroy, ServiceCreate, GetBuildLogs, ServiceConnectionInfo, MigrationRollback, MigrationDiscard, RegenerateWebhookToken, SetDaemonSettings, StateGitConfigure, StateGitResolve, StateGitDismissRemoval, InfraAuditAllow, ServicePortSuggestions, NotificationEmailRetry, ReminderCreate, ReminderUpdate, ReminderDelete, NotificationTemplateSave, NotificationTemplateDelete, EmailSettingsSet, EmailSettingsTest, EmailRecipientSave, EmailRecipientDelete, ServiceBackupNow, ServiceBackupRestore, ServiceBackupDelete, ServiceBackupPolicySet, ServerRecoverStart, RecoveryKeyGenerate, ServiceWarm, ComposeInsertExternalVolume, ApplyUpdate, GitProviderDelete, GitRepoList, GitBranchList, RemoteEnvImport
 - Nem GUI nem webui (15): DeployRollback, RecentDeployments, LogsSubscribe, LogsUnsubscribe, MetricsSubscribe, MetricsUnsubscribe, SharedAccessList, InfraProjectEnv, MigrationGet, SecretGenerate, IngressReconcile, EnvBackupRestore, GitRepoRefPin, SecretSealedExport, SecretSealedSet

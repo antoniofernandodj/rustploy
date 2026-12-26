@@ -9,7 +9,7 @@
 
 ### app.gv — Raiz do app: a janela (tamanho, decorações), tema, fontes, bandeja e as telas, uma por arquivo…
 <app>
-telas: app, log, new_job, new_service, new_registry_token, service_export, mini_explorer, mini_environment_compare, mini_running, mini_deployments, mini_deploy_engine, mini_monitoring, mini_schedules, mini_ingress, mini_runtime, mini_volumes, mini_dependencies, mini_infra, mini_settings, mini_support, mini_widgets
+telas: app, log, new_job, new_service, new_registry_token, service_export, mini_explorer, mini_environment_compare, mini_running, mini_deployments, mini_deploy_engine, mini_monitoring, mini_schedules, mini_ingress, mini_runtime, mini_volumes, mini_dependencies, mini_infra, mini_settings, mini_notifications, mini_support, mini_widgets
 motor: notifications.toggle, tray.open, tray.quit
 
 ## rustploy-gui/views/components/accept_links_toggle/
@@ -464,10 +464,11 @@ usa: StateCell, TableLink
 <component>
 imports: DesktopContext, ShortcutContext, StartMenu
 usa: DesktopContext, ShortcutContext, StartMenu
-handlers: close_mini_app, close_start_menu, move_item, noop, open_app, open_git_settings, open_notification, open_shortcut, open_start_menu, toggle_mini_app
+handlers: close_mini_app, close_start_menu, mark_all_notifications_read, mark_notification_read, move_item, noop, open_app, open_git_settings, open_notification, open_shortcut, open_start_menu, toggle_mini_app
 
 ### desktop.vm.luau — Lançadores da área de trabalho.
-comandos: noop, open_shortcut, remove_shortcut, move_shortcut, set_shortcut_sort, move_item, toggle_mini_app, close_mini_app, open_notification, open_app, open_start_menu, close_start_menu, open_git_settings
+local title_of(view) — O título da janela que cada notificação abre.
+comandos: noop, open_shortcut, remove_shortcut, move_shortcut, set_shortcut_sort, move_item, toggle_mini_app, close_mini_app, open_notification, mark_notification_read, mark_all_notifications_read, open_app, open_start_menu, close_start_menu, open_git_settings
 
 ### widgets.component.gv
 <component>
@@ -536,6 +537,56 @@ imports: LoadingRow, StatCard, TableLink
 usa: StatCard, TableLink
 
 ### monitoring.vm.luau — a tela só lê o que o app publica no(s) store(s).
+
+## rustploy-gui/views/home/notifications/
+
+### notifications.component.gv — Notificações: a caixa de entrada do daemon e os lembretes com data.
+<component>
+imports: NotificationsInbox, ReminderForm, Reminders, TabButton
+usa: ReminderForm, TabButton
+abas: inbox, reminders
+handlers: pick_tab
+
+### notifications.vm.luau — as abas da tela Notificações.
+comandos: pick_tab
+
+## rustploy-gui/views/home/notifications/notifications_inbox/
+
+### notifications_inbox.component.gv — A caixa de entrada: o que o daemon avisou, lido e não lido, com a situação de cada e-mail.
+<component>
+handlers: copy_link, filter_unread, load_more, mark_all_read, mark_handled, mark_read, send_again
+
+### notifications_inbox.vm.luau — os botões da caixa de entrada; a lógica está em handlers/notifications/notifications.luau.
+comandos: filter_unread, load_more, mark_read, mark_all_read, mark_handled, send_again, copy_link
+
+## rustploy-gui/views/home/notifications/reminder_form/
+
+### reminder_form.component.gv — O formulário de um lembrete (`reminder_id = "new"` cria): vencimento, repetição, antecedências…
+<component>
+props: reminder_id
+handlers: add_advance, add_advance_day, add_variable, cancel, due_in, pick_clock, pick_day, pick_template, remove_advance, remove_variable, save, show_email, toggle_recipient, toggle_recurring
+
+### reminder_form.vm.luau — cria ou edita um lembrete.
+function H.advances(vm)
+function H.recipients(vm)
+function H.variables(vm)
+function H.input(vm)
+function H.preview(vm) — - Confere com o daemon quando os avisos saem e como fica o e-mail.
+function H.set_advances(vm, advances)
+function H.add_advance(vm, amount, unit)
+function H.load_reminder(vm, id) — - O que a tela já tem gravado, no caso de editar.
+function H.fill(vm, reminder)
+function H.load_email(vm, chosen) — - Os destinatários e os modelos cadastrados em Settings → E-mail.
+comandos: pick_day, pick_clock, due_in, toggle_recurring, add_advance, add_advance_day, remove_advance, toggle_recipient, pick_template, add_variable, remove_variable, show_email, cancel, save
+
+## rustploy-gui/views/home/notifications/reminders/
+
+### reminders.component.gv — Os lembretes cadastrados: o vencimento, o próximo aviso e "Resolvido".
+<component>
+handlers: edit, mark_handled, remove, save_calendar
+
+### reminders.vm.luau — os botões da lista de lembretes; a lógica está em handlers/notifications/notifications.luau.
+comandos: edit, mark_handled, save_calendar, remove
 
 ## rustploy-gui/views/home/route_editor/
 
@@ -693,9 +744,9 @@ comandos: new_job
 
 ### settings.component.gv — Seção `settings` (view = settings) das telas globais; importada por home.component.gv.
 <component>
-imports: SettingsBackupsTab, SettingsGitSyncTab, SettingsGitTab, SettingsLanguageTab, SettingsMaintenanceTab, SettingsRecoverTab, SettingsRecoveryKeyTab, SettingsServersTab, SettingsUpdatesTab, SettingsWebTab
+imports: SettingsBackupsTab, SettingsEmailTab, SettingsGitSyncTab, SettingsGitTab, SettingsLanguageTab, SettingsMaintenanceTab, SettingsRecoverTab, SettingsRecoveryKeyTab, SettingsServersTab, SettingsUpdatesTab, SettingsWebTab
 usa: SettingsGitTab, SettingsMaintenanceTab, SettingsRecoverTab
-abas: web, git, maintenance, gitsync, backups, recoverykey, recover, servers, updates, language
+abas: web, git, maintenance, gitsync, email, backups, recoverykey, recover, servers, updates, language
 handlers: settings_tab_pick
 
 ### settings.vm.luau — os botões da tela; a lógica está nos handlers.
@@ -714,6 +765,44 @@ local form(vm)
 local failed(vm, problem)
 local recovery_key()
 comandos: recovery_key_open, save, test_connection, clear
+
+## rustploy-gui/views/home/settings/email/
+
+### email.component.gv — Settings → E-mail: o servidor que envia os avisos, o teste automático, os destinatários e os…
+<component>
+imports: EmailRecipients, EmailTemplates
+usa: EmailRecipients
+handlers: check_now, clear, pick_security, save, try_connection
+
+### email.vm.luau — Settings → E-mail: o servidor SMTP e o teste automático.
+function H.settings(vm)
+function H.check_result(vm, view)
+function H.apply(vm, view)
+function H.load(vm)
+function H.fail(vm, problem)
+comandos: pick_security, save, try_connection, check_now, clear
+
+## rustploy-gui/views/home/settings/email_recipients/
+
+### email_recipients.component.gv — Quem recebe os e-mails.
+<component>
+props: server_ready
+handlers: add, remove, send_test
+
+### email_recipients.vm.luau — cadastro dos destinatários dos e-mails.
+function H.load(vm)
+comandos: add, send_test, remove
+
+## rustploy-gui/views/home/settings/email_templates/
+
+### email_templates.component.gv — Os modelos de e-mail, com a prévia montada pelo daemon.
+<component>
+handlers: cancel, create, edit, preview, remove, save
+
+### email_templates.vm.luau — os modelos de e-mail: assunto e corpo em texto com `{{variavel}}`.
+function H.load(vm)
+function H.draft(vm)
+comandos: create, edit, cancel, preview, save, remove
 
 ## rustploy-gui/views/home/settings/git/
 
@@ -1021,6 +1110,13 @@ usa: WindowFrame
 handlers: close_mini_app
 motor: window.drag, window.maximize, window.minimize
 
+### notifications.component.gv — Janela individual do mini-app notifications.
+<component>
+imports: NotificationsView, WindowFrame
+usa: WindowFrame
+handlers: close_mini_app
+motor: window.drag, window.maximize, window.minimize
+
 ### running.component.gv — Janela individual do mini-app running.
 <component>
 imports: DeployPlan, RunningView, WindowFrame
@@ -1101,6 +1197,10 @@ imports: MiniApp
 imports: MiniApp
 
 ### monitoring.screen.gv — Tela filha monitoring; carrega os recursos globais do app e o mini-app correto.
+<screen "Rustploy">
+imports: MiniApp
+
+### notifications.screen.gv — Tela filha notifications; carrega os recursos globais do app e o mini-app correto.
 <screen "Rustploy">
 imports: MiniApp
 

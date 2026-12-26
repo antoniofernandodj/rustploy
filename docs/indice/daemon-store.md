@@ -147,6 +147,33 @@ fn ensure_unique_index(pool, name, target, why) — Cria um índice `UNIQUE` sem
 fn add_column_if_missing(pool, sql) -> Result<()> — Executa um `ALTER TABLE ...
 impl std::ops::Deref for Db
 
+### notifications.rs — As notificações geradas e a fila de e-mails de cada uma (runtime, no SQLite).
+const INBOX_LIMIT — Quantas não lidas vão no snapshot.
+struct NewNotification { dedupe_key, source, source_id, severity, title, body, link, due_at }
+struct NewDelivery { recipient, subject, text, html } — Um e-mail já montado: toda tentativa envia o mesmo texto.
+struct QueuedDelivery { id, title, attempts, email } — Um e-mail da fila, pronto para enviar.
+fn stamp(at) -> String
+fn new_id(prefix) -> String
+fn enum_text(value) -> String — O nome que o serde dá a um enum de unidades (`reminder`, `sent`…).
+fn enum_from(text) -> Result<T>
+fn time_from(text) -> Result<Option<T>>
+fn exists(db, dedupe_key) -> Result<bool>
+fn insert(db, new, deliveries, now) -> Result<Option<String>> — Grava a notificação e os e-mails dela **na mesma transação**.
+fn notification_from(row) -> Result<Notification>
+fn list(db, unread_only, before, limit) -> Result<Vec<Notification>> — Da mais nova para a mais antiga.
+fn deliveries_of(db, notification_id) -> Result<Vec<NotificationDelivery>>
+fn inbox(db) -> Result<NotificationInbox>
+fn mark_read(db, ids, now) -> Result<()>
+fn mark_all_read(db, now) -> Result<()> — Só as criadas até `now`: a que chegou enquanto a pessoa clicava continua não lida.
+fn resolve(db, source, source_id, now) -> Result<()> — O assunto se resolveu: marca lido o que veio de `source`/`source_id`.
+fn resolve_reminder(db, reminder_id, through, now) -> Result<()> — "Resolvido" (ou lembrete apagado, com `through: None`): marca lidas as notificações do lembrete até…
+fn due_deliveries(db, now) -> Result<Vec<QueuedDelivery>> — Os e-mails cuja vez chegou.
+fn is_pending(db, delivery_id) -> Result<bool> — Ainda está na fila? Alguém pode ter clicado em "Resolvido" enquanto os anteriores saíam.
+fn delivery_sent(db, delivery_id, now) -> Result<()>
+fn delivery_failed(db, delivery_id, error, retry_at) -> Result<()> — Registra a falha: com `retry_at` volta para a fila; sem, desistiu.
+fn retry_deliveries(db, notification_id, now) -> Result<u64> — "Reenviar": devolve à fila os e-mails que falharam.
+fn prune(db, history, stale) -> Result<()> — Apaga o histórico **lido** anterior a `history` e tira da fila o e-mail que ficou velho demais.
+
 ### orphan_volumes.rs — Tabela `orphan_volume`: os volumes que ficaram para trás quando um serviço foi apagado sem "apagar…
 struct OrphanVolume { service_name, project_name, deleted_at }
 fn record(db, name, service_name, project_name) -> Result<()>
@@ -296,7 +323,7 @@ fn check_env(out, project, scope, vars)
 fn compose_suspect_lines(content) -> Vec<String> — Linhas de compose do tipo `POSTGRES_PASSWORD: valor` / `- API_TOKEN=valor` com valor literal.
 fn audit_project(out, p)
 fn plaintext_findings(st) -> Vec<Finding> — Tudo o que está em claro (ou parece estar), em ordem estável.
-(7 testes)
+(8 testes)
 
 ### migrate.rs — A migração **única** SQL → YAML (Fase 4 do plano, seção R4).
 const MARK_KEY — Chave em `daemon_settings` que marca a migração como concluída.
@@ -315,7 +342,12 @@ fn first_difference(a, b) -> String — Mensagem útil quando a ida e volta dive
 
 ### model.rs — O **estado de infra tipado** (Fase 4 do plano `docs/arquivo/plano-backup-estado-em-git.md`, R2/R3)…
 const SCHEMA — Versão do formato dos arquivos.
-struct InfraState { settings, providers, projects, remotes }
+struct InfraState { settings, providers, projects, remotes, notifications }
+struct NotificationsInfra { email, recipients, templates, reminders } — O cadastro das notificações.
+impl NotificationsInfra
+  fn is_empty() -> bool
+  fn validate() -> Result<()>
+struct EmailInfra { enabled, host, port, security, username, password_enc, from_name, from_address, language, check } — O servidor SMTP.
 struct RemoteServerInfra { server, api_token_enc } — Um servidor remoto da rede de servidores: o que os clientes veem ([`RemoteServer`]) mais o token da…
 struct RemotesFile { remotes }
 struct SettingsInfra { acme_email, registry_domain, docker_cleanup_config, registry_retention, backup_destination } — As chaves de configuração do `daemon_settings` (R2.1).
@@ -332,6 +364,7 @@ struct SharedAccessInfra { server_service_id, deliver, created_at }
 struct ProvidersFile { providers }
 struct ManifestFile { schema }
 fn disk_schema(tree) -> Result<Option<u32>> — Versão do formato gravada na pasta (`None` = sem `MANIFEST.json`).
+fn is_optional_file(rel) -> bool — Arquivos que só existem quando há o que guardar: sumiram do estado, somem do disco.
 fn is_state_file(rel) -> bool — O caminho é um arquivo do estado (e não um `README`, `.gitignore`…)?
 fn project_path(id) -> String
 impl InfraState
@@ -342,8 +375,8 @@ impl InfraState
   fn from_files(files) -> Result<Option<InfraState>> — Monta o estado a partir de `caminho → bytes` (de um disco **ou de uma árvore do git**, sem…
   fn write(tree) -> Result<()> — Grava o estado inteiro numa transação: escreve o que mudou e **apaga** os projetos que deixaram de…
 fn upgrade_project_v1(bytes) -> Result<ProjectInfra> — Lê um `project.yml` do schema 1: renomeia `db_kind` → `product` em cada `services[].spec` antes de…
-const MANIFEST, SETTINGS, PROVIDERS, REMOTES
-(8 testes)
+const MANIFEST, SETTINGS, PROVIDERS, REMOTES, NOTIFICATIONS
+(9 testes)
 
 ### rekey.rs — Recifra **tudo** o que está cifrado (`ENC[age:…]`) na infra para a identidade deste servidor e a…
 fn walk(v, path, f) -> Result<usize> — Recifra o que `f` conseguir; devolve quantos valores trocou.

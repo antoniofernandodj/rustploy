@@ -367,6 +367,44 @@ fn handle(state, job_id) -> RpResponse
 fn dispatch(state, cmd) -> RpResponse
 fn adopt_repo_id(state, stored, saved) — Referencia por ID o repositório que acabou de ser escolhido (job novo, ou URL trocada).
 
+## rustploy-daemon/crates/daemon/src/api/handlers/notifications/
+
+### email.rs — `EmailSettings*` e `EmailRecipient*`: o servidor de e-mail e quem recebe.
+fn settings_reply(result) -> Response
+fn get(ctx) -> Response
+fn set(ctx, settings) -> Response
+fn test(ctx, settings, recipient_id) -> Response
+fn clear(ctx) -> Response
+fn save_recipient(ctx, recipient) -> Response
+fn delete_recipient(ctx, id) -> Response
+const INVALID
+
+### inbox.rs — `Notification*`: a caixa de entrada.
+fn list(ctx, unread_only, before, limit) -> Response
+fn mark_read(ctx, ids) -> Response
+fn mark_all_read(ctx) -> Response
+fn retry_email(ctx, id) -> Response
+
+### mod.rs — Handlers das notificações, dos lembretes e do e-mail: traduzem o `Command` para…
+fn dispatch(state, cmd) -> RpResponse
+fn reply(code, result, respond) -> RpResponse — O sucesso como resposta, ou o erro com a causa inteira.
+
+### reminders.rs — `Reminder*`: o cadastro dos lembretes.
+fn list(ctx) -> Response
+fn preview(ctx, reminder, template) -> Response
+fn calendar(ctx, id) -> Response
+fn create(ctx, reminder) -> Response
+fn update(ctx, id, reminder) -> Response
+fn delete(ctx, id) -> Response
+fn mark_handled(ctx, id, due_at) -> Response
+const INVALID
+
+### templates.rs — `NotificationTemplate*`: os modelos de e-mail.
+fn list(ctx) -> Response
+fn save(ctx, template) -> Response
+fn delete(ctx, id) -> Response
+const INVALID
+
 ## rustploy-daemon/crates/daemon/src/api/handlers/observability/
 
 ### apply_update.rs — `Command::ApplyUpdate`: atualiza o daemon para a última release estável.
@@ -752,7 +790,7 @@ fn seed_connected(page) — Semeia a sessão (bypassa login/SSE, mesma ideia de 
 fn eval_str(page, js) -> String — Avalia `js` (uma expressão, possivelmente uma Promise) e devolve o resultado como `String` — os…
 fn visible(page, selector) -> bool — `true` se o elemento existir e estiver de fato visível (`x-show` escreve `display:none` inline…
 fn errors(page) -> Vec<String>
-testes: login_with_access_key, all_main_screens_render, project_detail_renders, long_project_description_truncates_with_popover, project_title_and_env_secret_reference, job_env_editable_row, deploy_plan_modal_lists_order_and_buttons, deploy_plan_skips_the_checked_services, settings_opens_empty_and_git_sync_picks_repo_and_branch, update_shows_the_new_version_by_itself, dependency_map_draws_projects_and_explains_the_selection, dependency_tree_and_graph_show_each_service, deploy_engine_details_button_opens_and_closes, services_reorder_modal_moves_and_cancels, service_detail_and_general_tab_render, rename_service_in_title, service_description_autosaves_in_the_header, service_card_description_opens_popover, toasts_appear_stack_and_expire, shared_server_databases_tab, project_side_shared_database, migrate_old_database_tab, job_card_shows_actions_and_warm_status, settings_menu_becomes_tabs_when_narrow, infra_download_zip, service_logs_start_from_history_and_load_older, service_log_executions_list_open_and_delete, running_screen_lists_running_services, update_badge_lights_up_from_the_snapshot, opening_settings_loads_the_git_provider_list, git_sync_screens_render_from_the_snapshot, backups_tab_loads_and_saves_the_s3_destination, data_tab_shows_s3_backups_and_sends_the_commands, data_tab_backup_policy_form_roundtrips, recovery_kit_generate_sends_the_fields_and_recover_loads_the_file, recover_tab_sends_the_fields_and_forgets_the_secrets, tcp_ports_editor_lists_adds_deletes_and_suggests, links_section_lists_options_saves_and_confirms, infra_screen_lists_previews_and_grants, job_screen_and_service_jobs_tab, plaintext_finding_opens_the_editing_tab, unreachable_repository_is_announced, phone_layout_fits_the_screen_and_uses_a_drawer
+testes: login_with_access_key, all_main_screens_render, project_detail_renders, long_project_description_truncates_with_popover, project_title_and_env_secret_reference, job_env_editable_row, deploy_plan_modal_lists_order_and_buttons, deploy_plan_skips_the_checked_services, settings_opens_empty_and_git_sync_picks_repo_and_branch, update_shows_the_new_version_by_itself, dependency_map_draws_projects_and_explains_the_selection, dependency_tree_and_graph_show_each_service, deploy_engine_details_button_opens_and_closes, services_reorder_modal_moves_and_cancels, service_detail_and_general_tab_render, rename_service_in_title, service_description_autosaves_in_the_header, service_card_description_opens_popover, toasts_appear_stack_and_expire, shared_server_databases_tab, project_side_shared_database, migrate_old_database_tab, job_card_shows_actions_and_warm_status, settings_menu_becomes_tabs_when_narrow, infra_download_zip, service_logs_start_from_history_and_load_older, service_log_executions_list_open_and_delete, running_screen_lists_running_services, update_badge_lights_up_from_the_snapshot, opening_settings_loads_the_git_provider_list, git_sync_screens_render_from_the_snapshot, backups_tab_loads_and_saves_the_s3_destination, bell_dot_only_marks_as_read_and_card_opens_the_screen, notifications_screen_offers_handled_only_for_the_open_due_date, email_tab_loads_and_saves_without_exposing_the_password, data_tab_shows_s3_backups_and_sends_the_commands, data_tab_backup_policy_form_roundtrips, recovery_kit_generate_sends_the_fields_and_recover_loads_the_file, recover_tab_sends_the_fields_and_forgets_the_secrets, tcp_ports_editor_lists_adds_deletes_and_suggests, links_section_lists_options_saves_and_confirms, infra_screen_lists_previews_and_grants, job_screen_and_service_jobs_tab, plaintext_finding_opens_the_editing_tab, unreachable_repository_is_announced, phone_layout_fits_the_screen_and_uses_a_drawer
 
 ### mod.rs — Servidor de estáticos da web UI/PWA (`crates/daemon/webui/`) — alternativa ao client iced…
 type ApiBody = BoxBody<Bytes, std::convert::Infallible>

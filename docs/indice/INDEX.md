@@ -309,6 +309,13 @@
 - job_warm_status.rs — `Command::JobWarmStatus`: se as imagens e o cache de build de um job já estão no host — a fonte…
 - mod.rs — Handlers de jobs: o `dispatch` recebe os `Command` da seção e chama o handler certo.
 
+### rustploy-daemon/crates/daemon/src/api/handlers/notifications/ → daemon-api.md
+- email.rs — `EmailSettings*` e `EmailRecipient*`: o servidor de e-mail e quem recebe.
+- inbox.rs — `Notification*`: a caixa de entrada.
+- mod.rs — Handlers das notificações, dos lembretes e do e-mail: traduzem o `Command` para…
+- reminders.rs — `Reminder*`: o cadastro dos lembretes.
+- templates.rs — `NotificationTemplate*`: os modelos de e-mail.
+
 ### rustploy-daemon/crates/daemon/src/api/handlers/observability/ → daemon-api.md
 - apply_update.rs — `Command::ApplyUpdate`: atualiza o daemon para a última release estável.
 - check_update.rs — `Command::CheckUpdate`: há release mais nova que este daemon? Só consulta, nunca instala.
@@ -425,6 +432,7 @@
 - metrics.rs
 - mod.rs — Modelos de domínio: projeto, serviço e suas fontes, deployment, jobs, bancos, registry e inventário…
 - naming.rs — Nomes derivados de um projeto ou serviço: containers, redes, stacks Compose e aliases DNS.
+- notification.rs — Notificações, lembretes com data e o e-mail que os leva.
 - project.rs
 - registry.rs
 - release.rs — **Release**: o que rodou num deploy que chegou a Live — a imagem fixada e a configuração congelada…
@@ -562,6 +570,20 @@
 - service_warm.rs — Aquecimento de serviços: deixar no host o cache de build da imagem de um serviço com fonte Git ou…
 - warm_targets.rs — Quem a limpeza aquece em seguida: a lista de serviços (com build) e jobs, com a escolha de cada um.
 
+### rustploy-daemon/crates/daemon/src/features/notifications/ → daemon-features.md
+- calendar.rs — O lembrete como arquivo de calendário (`.ics`).
+- certificates.rs — Aviso de certificado TLS que não se renovou.
+- context.rs — O que as notificações precisam do resto do daemon.
+- delivery.rs — O carteiro: envia os e-mails da fila, um por destinatário, para um endereço errado não derrubar os…
+- email_check.rs — O teste automático do e-mail: descobre hoje que a senha mudou, e não em novembro, quando o aviso…
+- email_settings.rs — O servidor de e-mail e os destinatários.
+- mod.rs — Notificações: lembretes com data, avisos do próprio servidor e o e-mail que os leva.
+- reminders.rs — Cadastro dos lembretes: criar, editar, apagar, "Resolvido" e a prévia.
+- scheduler.rs — O laço das notificações: a cada 30 segundos vê os lembretes, o teste do e-mail e a fila.
+- template.rs — Monta o e-mail a partir de um modelo com `{{variavel}}`.
+- templates.rs — Cadastro dos modelos de e-mail.
+- tests.rs — O caminho inteiro sem rede de verdade e sem esperar 11 meses: o "agora" é passado a cada passo e o…
+
 ### rustploy-daemon/crates/daemon/src/features/observability/ → daemon-features.md
 - container_logs.rs — Streaming dos logs dos containers gerenciados para o event bus, reconectando e encerrando streams…
 - context.rs — O que o watchdog precisa do resto do daemon.
@@ -639,6 +661,7 @@
 - s3.rs — Cliente S3 mínimo, em hyper cru (o daemon não usa `reqwest`), para o backup dos dados dos serviços…
 - secrets.rs — `SecretsManager`: cifra e decifra os segredos do daemon.
 - shutdown.rs — Encerramento gracioso: no SIGTERM os listeners param de aceitar, as conexões HTTP terminam o pedido…
+- smtp.rs — Envio de e-mail por SMTP (crate `lettre`) e a tradução dos erros para algo que uma pessoa resolve.
 - ttl_cache.rs — Cache de um valor só, com TTL, que junta chamadas concorrentes numa só ida à fonte lenta.
 
 ### rustploy-daemon/crates/daemon/src/protocol/ → daemon-domain.md
@@ -662,6 +685,7 @@
 - managed_database.rs — Tabela `managed_database`: databases criados em servidores compartilhados.
 - migration.rs — Tabela `migration`: estado do assistente de migração (passos, log, o que foi parado e as env vars…
 - mod.rs — Conexão SQLite (`Db`) e as migrações do schema, feitas à mão com `add_column_if_missing`.
+- notifications.rs — As notificações geradas e a fila de e-mails de cada uma (runtime, no SQLite).
 - orphan_volumes.rs — Tabela `orphan_volume`: os volumes que ficaram para trás quando um serviço foi apagado sem "apagar…
 - projects.rs — Tabela `project`: CRUD de projetos e suas env vars de nível de projeto.
 - registry.rs — Wrappers SQL do registry OCI embutido (metadados; os bytes de blob/manifest vivem no CAS em disco…
@@ -708,6 +732,7 @@
 - icons.js — conjunto de ícones SVG inline (traço 1.75, estilo Lucide) e a diretiva `x-icon="'nome'"`.
 - index.html — Casca única da webui (Alpine.js): login, shell e todas as telas, uma seção por view, cada uma com o…
 - manifest.webmanifest
+- notifications.js — o sininho da webui: `Alpine.store("notifications")`.
 - recovery_kit.js — lê o arquivo de recuperação (`.rpkit`) que o daemon gera junto com a chave (Settings → Chave de…
 - repo_picker.js — escolher um repositório digitando: o campo filtra os repositórios da conta conectada, e só vale o…
 - service_graph.js — as dependências serviço por serviço: a árvore e o grafo da tela Dependências.
@@ -727,6 +752,7 @@
 - dashboard.js — tela "Deployments" (view padrão do shell).
 - dependencies.js — quem depende de quem (na GUI, o mini-app "Dependências"), em três exibições: a plana (um cartão por…
 - deploy_engine.js — tela "Deploy Engine": fila global (um deploy por vez), execução em andamento e histórico das…
+- email_settings.js — Settings → E-mail: o servidor SMTP, os destinatários, o teste automático e os modelos.
 - infra.js — seção "Infra": bancos, brokers e armazenamentos que o servidor oferece aos projetos.
 - ingress.js — tela "Ingress": rotas ativas no reverse proxy (por domínio) e portas TCP de host expostas…
 - job_env.js — aba "Variáveis e secrets" da tela do job: as envs e os secrets de UM job, com os mesmos botões da…
@@ -734,8 +760,10 @@
 - monitoring.js — tela "Monitoring": uso de CPU/memória do host e por container.
 - network.js — a rede de servidores (docs/plano-rede-entre-servidores.md).
 - new_service.js
+- notifications.js — tela "Notificações": a caixa de entrada do daemon (com a situação de cada e-mail) e a lista de…
 - project_detail.js — projeto aberto (view=project_services no client iced): sub-abas Serviços/Variáveis/Secrets/Jobs.
 - projects.js
+- reminder_form.js — o formulário de um lembrete, dentro da tela "Notificações".
 - running.js — tela "Em execução": só os projetos com serviço rodando e, dentro de cada um, só os serviços rodando.
 - runtime.js — tela "Docker": containers/imagens/volumes/networks do host inteiro (não só recursos geridos pelo…
 - schedules.js — tela "Schedules": jobs one-shot (docker-compose) agendados ou manuais, de todos os projetos.
@@ -1236,6 +1264,7 @@
 - backups.test.luau — Settings → Backups pelo ViewModel (views/home/settings/backups/backups.vm.luau): o formulário nasce…
 - dependencies.test.luau — O mapa de dependências (views/home/dependencies): o grafo do daemon vira cartões e linhas, e…
 - domains.test.luau — A aba Domains pelo ViewModel (views/service/domains/domains.vm.luau): o que se digita é da aba, os…
+- email.test.luau — Settings → E-mail pelo ViewModel (views/home/settings/email/): a senha nunca volta nem é apagada…
 - env_reorder.test.luau — Arrastar uma linha: o comando da tela repassa a ordem nova a quem grava.
 - git.test.luau — Settings → Git pelo ViewModel (views/home/settings/git/git.vm.luau): o formulário de conexão é da…
 - gitsync_form.test.luau — Settings → Git sync: a conta traz os repositórios, o repositório escolhido traz as branches, e nada…
@@ -1244,6 +1273,7 @@
 - job_env_panel.test.luau — Os botões do painel de envs do job (job_env_panel.vm.luau): cada comando chega ao job_env_core.
 - maintenance.test.luau — Settings → Manutenção pelo ViewModel (views/home/settings/maintenance/maintenance.vm.luau): o…
 - migration.test.luau — O formulário da aba Migrar (views/service/migrar/migrar.component.gv).
+- notifications.test.luau — A tela Notificações pelos ViewModels: a caixa de entrada, a lista de lembretes e o formulário…
 - project_databases.test.luau — A aba "Bancos compartilhados" do projeto pelo ViewModel…
 - remote_env_import.test.luau — O assistente "Importar de outro servidor" (remote_env_import.vm.luau), em quatro passos: De onde →…
 - runtime.test.luau — O formulário de execução da aba Avançado (views/service/runtime.vm.luau): réplicas, comando…
@@ -1454,6 +1484,22 @@
 - monitoring.component.gv — Seção `monitoring` (view = monitoring) das telas globais; importada por home.component.gv.
 - monitoring.vm.luau — a tela só lê o que o app publica no(s) store(s).
 
+### rustploy-gui/views/home/notifications/ → gui-views.md
+- notifications.component.gv — Notificações: a caixa de entrada do daemon e os lembretes com data.
+- notifications.vm.luau — as abas da tela Notificações.
+
+### rustploy-gui/views/home/notifications/notifications_inbox/ → gui-views.md
+- notifications_inbox.component.gv — A caixa de entrada: o que o daemon avisou, lido e não lido, com a situação de cada e-mail.
+- notifications_inbox.vm.luau — os botões da caixa de entrada; a lógica está em handlers/notifications/notifications.luau.
+
+### rustploy-gui/views/home/notifications/reminder_form/ → gui-views.md
+- reminder_form.component.gv — O formulário de um lembrete (`reminder_id = "new"` cria): vencimento, repetição, antecedências…
+- reminder_form.vm.luau — cria ou edita um lembrete.
+
+### rustploy-gui/views/home/notifications/reminders/ → gui-views.md
+- reminders.component.gv — Os lembretes cadastrados: o vencimento, o próximo aviso e "Resolvido".
+- reminders.vm.luau — os botões da lista de lembretes; a lógica está em handlers/notifications/notifications.luau.
+
 ### rustploy-gui/views/home/route_editor/ → gui-views.md
 - route_editor.component.gv — Editor de uma rota própria.
 - route_editor.vm.luau — o editor de uma rota (painel da tela Ingress): projeto, domínio, TLS, caminhos ou redirect e senha.
@@ -1505,6 +1551,18 @@
 ### rustploy-gui/views/home/settings/backups/ → gui-views.md
 - backups.component.gv — Settings → Backups: o destino S3 dos backups de dados dos serviços (plano em…
 - backups.vm.luau — Settings → Backups: o formulário do destino S3.
+
+### rustploy-gui/views/home/settings/email/ → gui-views.md
+- email.component.gv — Settings → E-mail: o servidor que envia os avisos, o teste automático, os destinatários e os…
+- email.vm.luau — Settings → E-mail: o servidor SMTP e o teste automático.
+
+### rustploy-gui/views/home/settings/email_recipients/ → gui-views.md
+- email_recipients.component.gv — Quem recebe os e-mails.
+- email_recipients.vm.luau — cadastro dos destinatários dos e-mails.
+
+### rustploy-gui/views/home/settings/email_templates/ → gui-views.md
+- email_templates.component.gv — Os modelos de e-mail, com a prévia montada pelo daemon.
+- email_templates.vm.luau — os modelos de e-mail: assunto e corpo em texto com `{{variavel}}`.
 
 ### rustploy-gui/views/home/settings/git/ → gui-views.md
 - git.component.gv — Git: contas conectadas + formulário de conexão
@@ -1591,6 +1649,7 @@
 - infra.component.gv — Janela individual do mini-app infra.
 - ingress.component.gv — Janela individual do mini-app ingress.
 - monitoring.component.gv — Janela individual do mini-app monitoring.
+- notifications.component.gv — Janela individual do mini-app notifications.
 - running.component.gv — Janela individual do mini-app running.
 - runtime.component.gv — Janela individual do mini-app runtime.
 - schedules.component.gv — Janela individual do mini-app schedules.
@@ -1608,6 +1667,7 @@
 - infra.screen.gv — Tela filha infra; carrega os recursos globais do app e o mini-app correto.
 - ingress.screen.gv — Tela filha ingress; carrega os recursos globais do app e o mini-app correto.
 - monitoring.screen.gv — Tela filha monitoring; carrega os recursos globais do app e o mini-app correto.
+- notifications.screen.gv — Tela filha notifications; carrega os recursos globais do app e o mini-app correto.
 - running.screen.gv — Tela filha running; carrega os recursos globais do app e o mini-app correto.
 - runtime.screen.gv — Tela filha runtime; carrega os recursos globais do app e o mini-app correto.
 - schedules.screen.gv — Tela filha schedules; carrega os recursos globais do app e o mini-app correto.
@@ -1664,7 +1724,7 @@
 - backup_destination.luau — o destino S3 dos backups de dados: o que se digita vira o `BackupDestination` do protocolo e as…
 - dependency_layout.luau — onde fica cada projeto no mapa de dependências, e por onde passam as linhas.
 - deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (resposta, nil) ou (nil, erro), sem store, toast…
-- desktop_notifications.luau — Notificações visíveis no desktop, persistidas localmente por servidor.
+- desktop_notifications.luau — As notificações do sininho.
 - git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao servidor: monta o comando a partir do formulário e fala…
 - healthcheck.luau — o healthcheck de um serviço: do spec para os campos do formulário (texto) e dos campos de volta…
 - infra_store.luau — o Model da tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o servidor…
@@ -1701,6 +1761,9 @@
 - network.luau — a rede entre servidores (docs/plano-rede-entre-servidores.md) nas telas: a aba Settings →…
 - remote_links.luau — "Conectar serviço remoto", na aba Avançado do serviço (docs/plano-rede-entre-servidores.md)…
 - remote_service.luau — o painel do serviço de outro servidor, aberto na pasta Rede do Explorador…
+
+### rustploy-gui/views/scripts/handlers/notifications/ → gui-handlers.md
+- notifications.luau — a tela Notificações: busca as listas no daemon, muda algo nele (com o erro ou a confirmação em…
 
 ### rustploy-gui/views/scripts/handlers/projects/ → gui-handlers.md
 - env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
@@ -1796,6 +1859,7 @@
 - grid_layout.luau — onde cada item fica numa grade de células (a pasta do Explorador e a área de trabalho).
 - infra_view.luau — o que a tela Infra lê dos stores, derivado do Model (domain/infra_store): cartões por categoria…
 - jobs.luau — formata Job/JobSummary/JobRun (tarefas one-shot via docker-compose) pra exibição: tela global…
+- notifications.luau — os textos das notificações e dos lembretes: datas, prazos, antecedências e a situação dos e-mails.
 - registry.luau — formata repositórios/tags do registry OCI embutido pra exibição na sub-aba Runtime > Registry.
 - registry_view.luau — a lista de tokens do registry no store `registry` (`registry_tokens`, `registry_tokens_count`).
 - remote_network.luau — os textos da rede entre servidores (docs/plano-rede-entre-servidores.md): a linha de um servidor na…

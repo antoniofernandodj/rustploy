@@ -235,7 +235,7 @@ fn render_luau(text: &str) -> String {
 }
 
 static JS_CONTAINER: LazyLock<Regex> = LazyLock::new(|| {
-    re(r#"^(\s*)(?:Alpine\.(store|data)\(\s*"(\w+)"|(?:export\s+)?class\s+(\w+))"#)
+    re(r#"^(\s*)(?:Alpine\.(store|data)\(\s*"(\w+)"\s*,|(?:export\s+)?class\s+(\w+))"#)
 });
 static JS_TOP_FN: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(?:export\s+)?(?:async\s+)?function\s*\*?\s*(\w+)\s*\(([^)]*)\)"));

@@ -101,6 +101,20 @@ local local_projects()
 function M.show_service(server_id, service_id) — - O painel do serviço remoto (ExplorerRemoteService): o que o último - ServiceList trouxe.
 function M.pick_local_project(project_id)
 
+## rustploy-gui/views/scripts/handlers/notifications/
+
+### notifications.luau — a tela Notificações: busca as listas no daemon, muda algo nele (com o erro ou a confirmação em…
+local notice_rows()
+local publish_inbox(rows)
+local load_page(before, limit) — `before` = o id da última linha: acrescenta a página seguinte.
+function M.load_inbox() — - A caixa de entrada, do começo, com tantas linhas quantas já estavam na - tela.
+function M.load_more()
+function M.filter_unread(unread_only)
+function M.load_reminders()
+function M.refresh() — - Refaz a lista que esta janela mostra.
+function M.mark_handled(id, due_at) — - "Resolvido": encerra o vencimento `due_at` do lembrete.
+function M.save_calendar(id) — - O lembrete como `.ics`, na pasta Downloads.
+
 ## rustploy-gui/views/scripts/handlers/projects/
 
 ### env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
