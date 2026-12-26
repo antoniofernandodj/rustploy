@@ -1,7 +1,9 @@
 # Plano: notificações, lembretes e e-mail
 
-> **Status (2026-12-26): proposta, nada implementado.** As decisões que dependem do dono estão na §11, cada uma com o
-> padrão que este plano assume.
+> **Status (2026-12-26): proposta.** Só a Fase 0 (o bug da validade do certificado) está escrita, na branch
+> `claude/wonderful-feynman-dzobjc` do `rustploy-daemon`, sem release. Revisado no mesmo dia com os pedidos do dono: várias
+> antecedências por lembrete, avisos pelo sistema de notificações que o app já tem, espelho dele na web UI e teste do e-mail
+> com intervalo configurável. As decisões ainda abertas estão na §11.
 
 ## 1. O problema
 
@@ -38,30 +40,42 @@ Rustploy.
 Título        Renovar a VPS
 Vence em      26/12/2027   às 09:00      [ +1 mês ] [ +11 meses ] [ +1 ano ]
 Repete        ( ) não   (•) todo ano   ( ) a cada [__] meses
-Avisar        [x] 30 dias antes   [x] 7 dias antes   [ ] 1 dia antes   [x] no dia   [+ outro]
+Avisar        [ 1 mês antes ✕ ] [ 7 dias antes ✕ ] [ 2 horas antes ✕ ] [ na hora ✕ ]
+              [+ antecedência]  [+ escolher data]
 Por e-mail    [x] para: Eu
 Modelo        Vencimento (padrão)
 Link          https://painel-do-provedor.exemplo
 Variáveis     provedor = …    valor = …
 
-Você será avisado em:  26/11/2027 09:00 · 19/12/2027 09:00 · 26/12/2027 09:00     [ Ver o e-mail ]
+Você será avisado em:  26/11/2027 09:00 · 19/12/2027 09:00 · 26/12/2027 07:00 · 26/12/2027 09:00
+                                                                                  [ Ver o e-mail ]
 ```
 
 A linha "Você será avisado em" é calculada pelo daemon, com a mesma função que dispara os avisos. É a conferência de que
 "daqui a 11 meses" caiu no dia certo.
 
+**Quantas antecedências quiser.** A lista é livre, de 1 a 20 por lembrete, e cada item é um número com unidade: horas, dias,
+semanas ou meses. Um lembrete novo já vem com 1 mês, 7 dias e na hora. Três detalhes:
+
+- **"1 mês antes" não é "30 dias antes".** Um mês antes de 26/12 é 26/11, o mesmo dia do mês. É o seu "daqui a 11 meses".
+- **"+ escolher data"** abre o calendário: você aponta 10/12/2027 e a tela guarda "16 dias antes". Assim a data escolhida
+  também vale nos anos seguintes, quando o lembrete repete.
+- Dois itens que caem no mesmo instante viram um aviso só, e a antecedência tem de ser menor que o intervalo de repetição
+  (não dá para avisar 2 meses antes de algo mensal).
+
 **Por que pedir o vencimento, e não a data do aviso?** Porque o que se sabe de cor é quando a VPS vence, e um aviso só é
-frágil: um e-mail perdido e acabou. Com o vencimento, o mesmo cadastro gera vários avisos e a mensagem sabe dizer "faltam
-30 dias". Quem quer **uma data exata e um aviso só** põe essa data em "Vence em" e marca apenas "no dia".
+frágil: um e-mail perdido e acabou. Com o vencimento, o mesmo cadastro gera todos os avisos e a mensagem sabe dizer "faltam
+30 dias". Quem quer **uma data exata e um aviso só** põe essa data em "Vence em" e deixa apenas "na hora".
 
 **No dia 26/11/2027, às 09:00:** o daemon registra a notificação e manda o e-mail. Com o app ou a web UI abertos, ela
-aparece em até uns 30 segundos. Sem ninguém conectado, fica guardada e aparece no próximo acesso.
+aparece em até uns 30 segundos; no desktop, como notificação nativa do sistema operacional, mesmo com o app recolhido na
+bandeja. Sem ninguém conectado, fica guardada e aparece no próximo acesso.
 
 A notificação tem dois botões:
 
 | Botão | O que faz |
 |---|---|
-| **Entendi** | tira do sininho. Os próximos avisos (7 dias, no dia) continuam |
+| **Entendi** | tira do sininho. Os próximos avisos (7 dias, 2 horas, na hora) continuam |
 | **Já renovei** | encerra este vencimento: cancela os avisos que faltavam. Se repete todo ano, passa a valer o de 2028 |
 
 ## 3. O que "consumir" quer dizer aqui
@@ -87,6 +101,7 @@ todo mora no SQLite (geraria um commit a cada evento).
 | "Já renovei até tal vencimento" | **`notifications.yml`**, no lembrete | é uma decisão da pessoa, rara; sem ela, um servidor recuperado cobraria o que já foi pago |
 | Notificações geradas e se foram lidas | **SQLite** | histórico, muda sozinho |
 | Fila de e-mails: tentativas, erros, próximo envio | **SQLite** | muda a cada tentativa |
+| Resultado do último teste do e-mail | **SQLite** | muda a cada teste |
 
 **Por que não no `settings.yml`, que já existe?** Por causa do caminho de volta. Um daemon antigo que leia um `settings.yml`
 com chave desconhecida a **descarta** na próxima gravação: um downgrade apagaria os lembretes em silêncio. Um arquivo que ele
@@ -108,6 +123,11 @@ email:
   from_name: Rustploy
   from_address: avisos@exemplo.com
   language: pt-BR               # idioma do modelo padrão e formato das datas
+  check:                        # o teste recorrente (§6)
+    enabled: true
+    every_days: 1               # de 1 a 30
+    at: "08:00-03:00"
+    send_message: false         # false = só conecta e faz login
 recipients:
 - { id: rcp_01…, name: Eu, address: eu@exemplo.com }
 templates:                      # só os criados ou alterados; o padrão vem no binário
@@ -125,7 +145,11 @@ reminders:
   description: Plano anual, pagar pelo painel do provedor.
   due_at: 2027-12-26T09:00:00-03:00
   every_months: 12              # ausente = não repete
-  advance_days: [30, 7, 0]      # 0 = no dia
+  advances:                     # de 1 a 20; 0 = na hora
+  - { amount: 1, unit: months }
+  - { amount: 7, unit: days }
+  - { amount: 2, unit: hours }
+  - { amount: 0, unit: hours }
   recipient_ids: [rcp_01…]      # vazio = só no app
   template_id: tpl_01…          # ausente = o padrão
   link: https://painel-do-provedor.exemplo
@@ -138,7 +162,7 @@ reminders:
 ```sql
 CREATE TABLE IF NOT EXISTS notification (
   id TEXT PRIMARY KEY,            -- ntf_…
-  dedupe_key TEXT NOT NULL UNIQUE,-- "reminder:<id>:<vencimento>:<antecedência>"
+  dedupe_key TEXT NOT NULL UNIQUE,-- "reminder:<id>:<vencimento>:<instante do aviso>"
   source TEXT NOT NULL,           -- reminder | certificate | email
   source_id TEXT,
   severity TEXT NOT NULL,         -- info | warning | critical
@@ -203,19 +227,39 @@ reconhecer a cópia.
 
 ## 6. Avisos que o sistema cria sozinho
 
-**Certificado TLS.** Ao fim da verificação que já roda a cada 12 horas, o daemon lê a validade **de dentro do certificado**:
+**Certificado TLS.** Ao fim da verificação que já roda a cada 12 horas, o daemon confere a validade:
 
-- a renovação falhou e faltam 20 dias ou menos → aviso, com o domínio e o motivo da falha;
+- a renovação falhou e resta menos de um quarto da validade (uns 22 dias num certificado de 90) → aviso, com o domínio e o
+  motivo da falha;
 - faltam 7 dias ou menos → aviso crítico;
 - renovou → o aviso pendente é marcado como lido.
 
-> **Achado no caminho.** Hoje o daemon decide se um certificado está velho pela **data de modificação do arquivo**, não pela
-> validade (`features/ingress/tls.rs::cert_file_expires_soon`). Se a pasta for restaurada ou copiada, a data vira "hoje" e um
-> certificado quase vencido passa por novo: não é renovado e expira. A Fase 4 troca isso pela validade real.
+> **O bug da validade (Fase 0).** O daemon decidia se um certificado estava velho pela **data de modificação do arquivo**.
+> Uma pasta restaurada ou copiada ganha a data de hoje: um certificado quase vencido passava por novo, não era renovado e
+> expirava com o site no ar. A correção lê a validade **de dentro do certificado** e renova quando resta um terço dela: os
+> mesmos 30 dias num certificado de 90, e proporcional em certificados mais curtos. Usa a `x509-parser`, que o binário já
+> trazia por outra dependência.
 
-**O próprio e-mail.** Este é o ponto fraco de um lembrete para daqui a 11 meses: a senha do e-mail pode ser trocada em março,
-e você só descobriria em novembro, quando o aviso não chegasse. Por isso, uma vez por semana, o daemon conecta e faz login no
-servidor de e-mail **sem enviar nada**. Se falhar, aparece um aviso no app, com meses de folga para consertar.
+**Teste recorrente do e-mail.** Este é o ponto fraco de um lembrete para daqui a 11 meses: a senha pode ser trocada em março,
+e você só descobriria em novembro, quando o aviso não chegasse. Em Settings → E-mail há um teste agendado, configurável:
+
+```
+Teste automático   [x] ligado    a cada [ 1 ] dia(s)    às [ 08:00 ]
+Como testar        (•) só entrar no servidor, sem enviar nada
+                   ( ) enviar um e-mail de teste para  [ Eu ]
+Último teste       hoje 08:00, deu certo · próximo amanhã 08:00          [ Testar agora ]
+```
+
+- **Intervalo:** de 1 a 30 dias. O padrão é **todo dia**, só com login: não enche a caixa de entrada e pega o caso da senha
+  trocada em até um dia.
+- **Enviar de verdade** prova também o que o login não prova (remetente bloqueado, destinatário recusado). Para quem quiser,
+  a cada 7 ou 15 dias é um bom ritmo.
+- **Quando falha,** aparece uma notificação no app e na web UI com o motivo. Por e-mail, claro, não daria. Senha recusada
+  avisa na primeira falha; servidor sem resposta é tentado de novo uma hora depois, e só então avisa.
+- **Sem repetição:** avisa quando o problema começa e quando o motivo muda, não a cada teste. Quando volta a funcionar, o
+  aviso é marcado como lido sozinho.
+- O teste começa ligado assim que o e-mail é configurado. Desligar é possível, e a tela lembra que nenhum erro será notado
+  antes do próximo aviso.
 
 **Fora do primeiro corte:** deploy que falhou, backup que falhou, disco cheio, e outros canais (Telegram, Discord, webhook).
 A tabela já nasce com `source` e a entrega já é separada da notificação, então eles entram depois sem refazer nada. É o
@@ -236,7 +280,8 @@ quanto o binário cresce.
 ### Teste de conexão que explica
 
 O botão **Enviar teste** diz onde parou: endereço não encontrado, porta sem resposta, TLS recusado, login recusado ou
-destinatário recusado. Duas dicas aparecem junto do erro, porque são as causas mais comuns:
+destinatário recusado. O teste automático (§6) usa a mesma rotina e as mesmas mensagens. Duas dicas aparecem junto do erro,
+porque são as causas mais comuns:
 
 - **porta sem resposta:** muitos provedores de VPS bloqueiam a saída de e-mail (a 25 quase sempre; às vezes 465 e 587).
   Tentar a 587, depois a 2525 se o serviço de e-mail oferecer, ou pedir o desbloqueio ao provedor;
@@ -254,7 +299,7 @@ não precisa mexer em HTML, que se comporta diferente em cada programa de e-mail
 |---|---|
 | `{{title}}` · `{{description}}` · `{{link}}` | o que foi cadastrado no lembrete |
 | `{{due_date}}` · `{{due_time}}` | `26/12/2027` · `09:00` |
-| `{{days_left}}` · `{{days_left_text}}` | `30` · `faltam 30 dias` / `vence hoje` / `venceu há 2 dias` |
+| `{{days_left}}` · `{{days_left_text}}` | `30` · `faltam 30 dias` / `faltam 2 horas` / `vence hoje` / `venceu há 2 dias` |
 | `{{server_name}}` | o domínio da API, ou o nome da máquina |
 | as suas (`{{provedor}}`, `{{valor}}`…) | o campo **Variáveis** do lembrete |
 
@@ -293,7 +338,7 @@ Assunto:  Renovar a VPS: faltam 30 dias
 | `ReminderCreate` · `ReminderUpdate` · `ReminderDelete` | Admin | |
 | `NotificationTemplateList` | Observer | |
 | `NotificationTemplateSave` · `NotificationTemplateDelete` | Admin | |
-| `EmailSettingsGet` | Observer | devolve `password_set`, nunca a senha |
+| `EmailSettingsGet` | Observer | devolve `password_set`, nunca a senha, e o resultado do último teste automático |
 | `EmailSettingsSet` · `EmailSettingsTest` · `EmailSettingsClear` | Admin, **proibido ao agente** | leva a senha |
 | `EmailRecipientSave` · `EmailRecipientDelete` | Admin, **proibido ao agente** | ver abaixo |
 
@@ -305,19 +350,80 @@ Assunto:  Renovar a VPS: faltam 30 dias
 - **Rede de servidores.** No `RemoteRpc` passam só `NotificationList` e `ReminderList`. A allowlist é exaustiva, então o
   compilador cobra a decisão de cada comando novo.
 
-## 9. Telas (os dois clientes)
+## 9. Telas: usar o que o desktop já tem, e espelhar na web UI
 
-| Peça | App desktop | Web UI |
-|---|---|---|
-| **Sininho** | já existe na barra; passa a juntar os avisos do daemon com os locais | novo, na barra do topo, com contador; também no celular |
-| **Aviso na hora** | notificação do sistema, inclusive recolhido na bandeja | toast. Notificação do navegador é opcional, atrás de um botão |
-| **Notificações** (tela nova) | mini-app, com abas **Caixa de entrada** e **Lembretes** | item no menu lateral, mesmas abas |
-| **Settings → E-mail** (aba nova) | servidor, destinatários e modelos | igual |
+### 9.1 Desktop: entra no sistema que já existe
 
-- **Sininho do desktop.** Os avisos atuais (deploy, git, versão nova) continuam locais nesta entrega. Os do daemon entram na
-  mesma lista, e "Entendi" neles chama o daemon em vez do `storage`.
-- **Caixa de entrada.** Mostra também a situação do e-mail: "enviado", "tentando de novo às 10:15" ou "falhou: login
-  recusado", com **Reenviar**.
+O app já tem uma central completa, em `views/scripts/domain/desktop_notifications.luau`. Hoje ela avisa de deploy, problema no
+git, repositório inacessível e versão nova:
+
+```
+stream.luau (SSE) ──► Notifications.track_*/alert ──► notify{…}   notificação nativa do sistema operacional
+                                                 └──► storage ──► sininho da barra de tarefas
+```
+
+Os avisos do daemon entram **pela mesma porta**, com uma função nova, `track_server`, chamada em `apply_snapshot` ao lado de
+`track_repo_problems`. Nada de sininho novo nem de outro caminho para a notificação nativa.
+
+A diferença é **quem é o dono do dado**. Os avisos de hoje nascem no app, e o app guarda se foram lidos. Os do daemon nascem
+no daemon, e é lá que se sabe se foram lidos. Se o app os copiasse para o `storage`, haveria duas verdades: leu na web UI e o
+desktop continuaria mostrando. Então o app guarda só **o id do que já exibiu**:
+
+| Passo | O que acontece |
+|---|---|
+| **Chegar** | a seção `notifications` do snapshot traz as não lidas: ao conectar e a cada mudança |
+| **Exibir** | id que este app ainda não mostrou → `notify{…}` e entra na lista de exibidos, gravada no `storage` por servidor |
+| **Listar** | o sininho soma as locais não lidas e as do snapshot, da mais nova para a mais antiga |
+| **Consumir** | clicar chama `NotificationMarkRead` no daemon e abre a tela **Notificações** naquele item |
+| **Sumir** | na próxima mudança do snapshot ela já não vem, neste app e em todos os outros |
+| **Esquecer** | um id que saiu do snapshot sai também da lista de exibidos, que assim não cresce |
+
+O que a leitura do código mostrou, e o plano respeita:
+
+- **Não usar o `add` atual para elas.** Ele guarda só as 100 mais recentes e descobre repetição olhando essa lista. Um aviso
+  empurrado para fora dela, e ainda não lido no daemon, voltaria a apitar a cada snapshot. É o motivo da lista de exibidos.
+- **Só a janela principal avisa** (`MiniApps.is_mini_app()`). Os mini-apps recebem o mesmo snapshot; sem essa guarda, cada
+  janela aberta mostraria uma cópia.
+- **Entrar depois de muito tempo:** com mais de três avisos novos de uma vez, sai uma notificação nativa só ("Você tem 5
+  avisos"), e o sininho lista todos.
+- **Clicar no balão do sistema operacional não abre o app.** O `notify` do glacier-ui só emite, não devolve o clique. A ação
+  fica no sininho. Mudar isso é trabalho no glacier-ui, fora daqui.
+- **App recolhido na bandeja avisa; app encerrado, não.** Encerrado, o aviso espera a próxima abertura. É para esse caso que
+  existe o e-mail.
+- **Daemon antigo** não manda a seção: a função não faz nada e as notificações locais seguem iguais.
+
+### 9.2 Web UI: o espelho
+
+A web UI hoje só tem toasts, que somem em 4 segundos. Ela ganha um `webui/notifications.js` com **as mesmas funções e regras**
+do módulo do desktop, e com nomes equivalentes em camelCase, como manda a convenção:
+
+| Desktop | Web UI |
+|---|---|
+| `notify{…}` (sistema operacional) | notificação do navegador, se a pessoa permitiu, **e** toast |
+| `storage`, por servidor | `localStorage`, que já é por endereço |
+| sininho na barra de tarefas | sininho na barra do topo, com contador, também no celular |
+| `track_server`, `notify_deploy`, `track_git_problem`, `track_repo_problems`, `track_update` | `trackServer`, `notifyDeploy`, `trackGitProblem`, `trackRepoProblems`, `trackUpdate` |
+
+Assim a web UI ganha de uma vez os avisos novos **e** os que só o desktop tinha.
+
+- **Permissão:** o navegador só mostra notificação nativa se a pessoa aceitar. O pedido sai de um botão no sininho ("Ativar
+  avisos do navegador"), nunca ao abrir a página. Sem permissão, ficam o toast e o sininho.
+- **Exige HTTPS** (ou `localhost`), regra dos navegadores. Num painel aberto por `http://ip:porta`, o botão explica isso.
+- Usa o service worker que a web UI já tem (`sw.js`), que é a forma aceita no Android e permite que o clique traga a aba para
+  a frente.
+- **Só com a página aberta**, ainda que em segundo plano. Avisar com o navegador fechado pediria Web Push, que passa pelos
+  servidores do Google, da Mozilla ou da Apple: fora desta entrega.
+- **Duas abas abertas** dividem a lista de exibidos: a primeira a gravar o id avisa, a outra só atualiza o contador.
+
+### 9.3 Telas novas, nos dois clientes
+
+| Tela | O que tem |
+|---|---|
+| **Notificações → Caixa de entrada** | as do daemon, lidas e não lidas, com "Entendi" e "Já renovei" e a situação do e-mail: "enviado", "tentando de novo às 10:15" ou "falhou: login recusado", com **Reenviar** |
+| **Notificações → Lembretes** | a lista, com o próximo aviso de cada um, e o formulário da §2 |
+| **Settings → E-mail** | servidor, teste automático, destinatários e modelos |
+
+- No desktop, Notificações é um mini-app; na web UI, um item do menu lateral.
 - **Sem e-mail configurado,** o lembrete pode ser criado do mesmo jeito, só com aviso no app, e a tela diz isso.
 - Convenções de sempre: textos em `en` e `pt-BR`, `data-label` nas tabelas da web UI, 79 colunas em `.gv` e `.luau`, tipos
   gerados por `make luau-types`.
@@ -326,21 +432,26 @@ Assunto:  Renovar a VPS: faltam 30 dias
 
 Cada fase é útil sozinha e termina com o critério provado.
 
-**Fase 1, lembrete com aviso no app.** `notifications.yml`, tabelas, agendador, comandos, seção do snapshot, sininho e aba
-Lembretes nos dois clientes.
-*Pronto quando:* um lembrete para daqui a 2 minutos aparece nos dois clientes abertos; um que vence com tudo fechado aparece
-ao entrar; ler num deles some do outro.
+**Fase 0, o bug da validade do certificado.** Escrita, com testes, na branch do daemon. Não depende do resto e pode sair numa
+release própria.
+*Pronto quando:* estiver na `main` do daemon e numa versão publicada.
 
-**Fase 2, e-mail.** `lettre`, Settings → E-mail, destinatários, modelo padrão, fila com novas tentativas e teste explicado.
+**Fase 1, lembrete com aviso no app.** `notifications.yml`, tabelas, agendador com várias antecedências, comandos, seção do
+snapshot, `track_server` no desktop, `notifications.js` com o sininho na web UI e a tela Notificações nos dois.
+*Pronto quando:* um lembrete com três antecedências, a primeira daqui a 2 minutos, gera a notificação nativa no desktop
+(inclusive na bandeja) e aparece na web UI; um que vence com tudo fechado aparece ao entrar; ler num deles some do outro;
+reabrir o app não apita de novo.
+
+**Fase 2, e-mail.** `lettre`, Settings → E-mail, destinatários, modelo padrão, fila com novas tentativas, teste explicado e
+**teste automático** com intervalo configurável.
 *Pronto quando:* o e-mail chega a uma caixa real; com o servidor SMTP desligado na hora do aviso e religado depois, chega um
-e só um.
+e só um; trocar a senha no servidor de e-mail gera um aviso no teste seguinte, e só um.
 
 **Fase 3, modelos e variáveis.** Editor com prévia ao lado e campo Variáveis no lembrete.
 *Pronto quando:* o que a prévia mostra é byte a byte o que é enviado.
 
-**Fase 4, avisos do sistema.** Certificados (com a correção da validade) e a conferência semanal do e-mail.
-*Pronto quando:* um certificado de teste perto de vencer gera aviso, e uma pasta com data adulterada não engana mais a
-renovação.
+**Fase 4, aviso de certificado.** O daemon avisa quando a renovação falha ou o prazo aperta.
+*Pronto quando:* um certificado de teste perto de vencer, com a renovação falhando, gera um aviso que some depois de renovado.
 
 **Fase 5, acabamento.** Botão "Adicionar ao calendário" (arquivo `.ics`), manual do agente, página nas docs (pt e en).
 
@@ -365,13 +476,20 @@ calendário do celular não depende do servidor, e custa um arquivo de dez linha
 | `features/state_git/` | `restore_if_virgin` considera limpo um servidor sem projetos: passar a olhar os lembretes também, para o git não sobrescrevê-los |
 | `bootstrap/workers.rs` | ligar o agendador e o carteiro |
 | `api/handlers/notifications/`, `api/agent/`, `features/remote_network/allowlist.rs`, `api/http/snapshot.rs` | comandos, permissões, snapshot |
-| `webui/`, `rustploy-gui/views/` | §9 |
+| `rustploy-gui/views/scripts/domain/desktop_notifications.luau` | `track_server`; `refresh` soma as do daemon; `mark_read` consome no daemon quando a origem é ele |
+| `rustploy-gui/views/scripts/handlers/shell/stream.luau` | chamar `track_server` em `apply_snapshot` |
+| `webui/notifications.js` (novo), `webui/app.js`, `webui/sw.js` | o espelho da §9.2; o arquivo novo entra no `APP_SHELL` do `sw.js` |
+| as demais telas dos dois clientes | §9.3 |
 
 ### Testes
 
 - **Datas, sem esperar 11 meses:** o cálculo recebe `now`, então o teste "anda" no tempo. Casos: o exemplo da VPS, dia 31,
-  29 de fevereiro, daemon desligado na hora, três avisos atrasados, cadastro com antecedência já passada, "Já renovei" antes
+  29 de fevereiro, daemon desligado na hora, três avisos atrasados, antecedências em unidades
+  diferentes que caem no mesmo instante, "1 mês antes" de 31/03, cadastro com antecedência já passada, "Já renovei" antes
   do vencimento, edição da data.
+- **Clientes:** o mesmo roteiro nos dois (`tests/handlers/desktop_notifications.test.luau` e o Chrome headless da web UI):
+  avisa uma vez por id, não avisa de novo ao reabrir, some quando outro cliente leu, resume quando chegam muitas, ignora
+  daemon antigo.
 - **E-mail:** um servidor SMTP falso no próprio teste (aceita, recusa login, cai no meio, rejeita o destinatário) e uma
   rodada manual com o Mailpit em container, para ver o HTML.
 - **Atualização:** um servidor com dados não ganha `notifications.yml` nem diff no git até alguém cadastrar algo.
@@ -380,7 +498,11 @@ calendário do celular não depende do servidor, e custa um arquivo de dez linha
 
 ## 11. Decisões do dono
 
+**Já tomadas (2026-12-26):** cadastrar o vencimento com várias antecedências; avisar no desktop pelo sistema nativo que já
+existe; espelhar esse sistema na web UI; teste do e-mail recorrente, com intervalo configurável; corrigir o bug da validade.
+
+**Ainda abertas:**
+
 1. **Só e-mail na primeira entrega?** O plano assume que sim. Telegram, Discord e webhook ficam para depois.
-2. **Pedir o vencimento e a antecedência**, em vez da data do aviso? O plano assume que sim, pelo motivo da §2.
-3. **O e-mail repete até alguém clicar em "Já renovei"?** O plano assume que não: saem só os avisos marcados. Insistir todo
-   dia treina a pessoa a ignorar.
+2. **O e-mail repete até alguém clicar em "Já renovei"?** O plano assume que não: saem só os avisos das antecedências
+   marcadas. Com a lista livre, quem quiser insistência cadastra mais antecedências.

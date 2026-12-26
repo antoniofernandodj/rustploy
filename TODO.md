@@ -13,10 +13,12 @@ Os planos concluídos foram para `docs/arquivo/`; o que eles ainda tinham por fa
 Em `docs/` ficaram só os guias de referência e os planos que ainda não terminaram.
 
 - [ ] **Notificações, lembretes e e-mail** (`docs/plano-notificacoes-e-lembretes.md`): plano escrito em 2026-12-26, nada
-  implementado; falta o dono responder às três decisões da §11.
-- [ ] **O certificado TLS é julgado velho pela data do arquivo, não pela validade** (`features/ingress/tls.rs`,
-  `cert_file_expires_soon`): uma pasta de certificados copiada ou restaurada parece nova, não é renovada e expira. Entra na
-  Fase 4 do plano de notificações, mas pode sair antes, sozinho.
+  implementado além da Fase 0; restam duas decisões do dono na §11.
+- [ ] **Levar para a `main` e publicar a correção da validade do certificado TLS** (o daemon julgava pela data do arquivo):
+  pronta na branch `claude/wonderful-feynman-dzobjc` do `rustploy-daemon`, com testes; falta o merge e a release.
+- [ ] **O instalador pergunta o domínio na primeira instalação**: pronto na branch `claude/wonderful-feynman-dzobjc` deste
+  repositório. Falta provar numa VPS limpa com um domínio real (o certificado do Let's Encrypt só sai lá), atualizar a
+  página "Instalação rápida" do site (pt e en) e só então levar para a `main`, de onde o `curl | sh` baixa.
 - [ ] **Atualização do próprio rustploy por ID** (`docs/plano-referencia-de-repo-por-id.md`, etapa 4): o updater e os
   instaladores ainda procuram a release pelo nome do repositório. Até lá, **não renomear o repositório `rustploy`**.
 - [ ] **Provar a consulta de repositório por ID num Gitea de verdade** (`docs/plano-referencia-de-repo-por-id.md`):
