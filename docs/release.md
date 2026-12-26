@@ -2996,3 +2996,7 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Não verificado:** e-mail chegando a uma caixa real por um provedor com senha; notificação nativa num desktop de verdade e a
   do navegador; renovação falhando no Let's Encrypt.
 - **Ficou de fora:** o `install.sh` que pergunta o domínio, até ser provado numa VPS limpa (ver `TODO.md`).
+- **Conferido depois de publicar:** CI verde sem tag e com tag; checksums e as quatro assinaturas; `install.sh` (daemon e `gui`) em
+  `debian:12`; `install.ps1` até o SHA-256; docs no ar em pt e en. O `install.ps1` compara a versão do sistema, e um Linux com
+  kernel menor que 10 é recusado: no teste em contêiner, só essa checagem foi afrouxada.
+- **Atualização por comando do agente:** recusada para o daemon e para o app (`allow_agent_apply` desligado), como previsto.
