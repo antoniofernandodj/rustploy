@@ -923,6 +923,7 @@
 - infra-as-code.mdx
 - infra.mdx
 - jobs.mdx
+- lembretes-e-notificacoes.mdx
 - limpeza-docker.mdx
 - migrar-banco.mdx
 - pre-deploy.mdx
@@ -1000,6 +1001,7 @@
 - infra-as-code.mdx
 - infra.mdx
 - jobs.mdx
+- lembretes-e-notificacoes.mdx
 - limpeza-docker.mdx
 - migrar-banco.mdx
 - pre-deploy.mdx

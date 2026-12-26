@@ -12,14 +12,15 @@ servidores provaram na prática desde então (Chiquitos, Itemize e Itemize dev r
 Os planos concluídos foram para `docs/arquivo/`; o que eles ainda tinham por fazer e fazia sentido entrou aqui.
 Em `docs/` ficaram só os guias de referência e os planos que ainda não terminaram.
 
-- [ ] **Notificações, lembretes e e-mail** (`docs/plano-notificacoes-e-lembretes.md`): implementado na branch
-  `claude/notificacoes-e-lembretes` do daemon, da GUI e deste repositório. Falta: merge e release (daemon e GUI juntos);
-  provar um e-mail num provedor de verdade e o aviso nativo num desktop de verdade; a página nas docs (pt e en).
-- [ ] **Levar para a `main` e publicar a correção da validade do certificado TLS** (o daemon julgava pela data do arquivo):
-  pronta e com testes, sozinha em `claude/wonderful-feynman-dzobjc` do `rustploy-daemon` e também dentro da branch acima.
+- [ ] **Notificações: ver num ambiente de verdade** (publicado na v0.1.155, `docs/plano-notificacoes-e-lembretes.md` §10): um
+  e-mail com senha e TLS chegando a uma caixa real; a notificação nativa do desktop com o app na bandeja; a do navegador com
+  a permissão aceita.
 - [ ] **O instalador pergunta o domínio na primeira instalação**: pronto na branch `claude/wonderful-feynman-dzobjc` deste
   repositório. Falta provar numa VPS limpa com um domínio real (o certificado do Let's Encrypt só sai lá), atualizar a
-  página "Instalação rápida" do site (pt e en) e só então levar para a `main`, de onde o `curl | sh` baixa.
+  página "Instalação rápida" do site (pt e en) e só então levar para a `main`, de onde o `curl | sh` baixa. O commit já passou
+  pela `main` e foi revertido na v0.1.155: para trazê-lo, **reverta a reversão** (um merge da branch não traz nada).
+- [ ] **glacier-ui: `select` com texto sobreposto ao trocar de valor sozinho.** Com desenho por software (`tiny-skia`), o valor
+  antigo fica por baixo do novo até o mouse passar. Visto em Configurações → E-mail → Segurança; o valor gravado está certo.
 - [ ] **Atualização do próprio rustploy por ID** (`docs/plano-referencia-de-repo-por-id.md`, etapa 4): o updater e os
   instaladores ainda procuram a release pelo nome do repositório. Até lá, **não renomear o repositório `rustploy`**.
 - [ ] **Provar a consulta de repositório por ID num Gitea de verdade** (`docs/plano-referencia-de-repo-por-id.md`):

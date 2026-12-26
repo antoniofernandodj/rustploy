@@ -1,8 +1,7 @@
 # Plano: notificações, lembretes e e-mail
 
-> **Status (2026-12-26): implementado, falta publicar.** As fases 0 a 5 estão na branch `claude/notificacoes-e-lembretes`
-> dos três repositórios (`rustploy-daemon`, `rustploy-gui` e este), sem merge nem release. O que ainda falta provar ou fazer
-> está no fim da §10. As decisões tomadas e as duas abertas estão na §11.
+> **Status (2026-12-26): publicado na v0.1.155** (daemon 0.1.117, app 0.2.14), com as fases 0 a 5. O que ainda falta ver
+> num ambiente de verdade está no fim da §10; atualizar um servidor com dados, na §12. As decisões estão na §11.
 
 ## 1. O problema
 
@@ -471,52 +470,18 @@ um servidor SMTP local, com o modelo e as variáveis; teste automático; a web U
 servidor com dados da 0.1.116 não ganha `notifications.yml` até alguém cadastrar algo, e o daemon antigo, ao voltar, não
 apaga os lembretes.
 
+**Provado na entrega (2026-12-26):** STARTTLS (587) e TLS (465) contra um servidor SMTP público, até a recusa do login de uma
+conta fictícia, com a explicação certa na tela; um certificado perto de vencer gera o aviso, um com prazo folgado não, e o
+aviso some depois da renovação; as telas dos dois clientes, em português e inglês, com dados de exemplo.
+
 **Falta:**
 
-- um e-mail por um provedor de verdade (com senha e TLS), até uma caixa de verdade;
-- a notificação nativa num desktop de verdade, inclusive com o app na bandeja (o ambiente de teste não tinha o serviço do
-  sistema que as mostra; o app tentou emitir), e a do navegador com a permissão aceita;
-- um certificado de verdade perto de vencer com a renovação falhando (hoje só coberto por teste automático);
-- a página nas docs (pt e en), o merge e a release do daemon e da GUI, juntos.
+- um e-mail com senha e TLS chegando a uma caixa de verdade (o envio completo só foi visto num SMTP local, sem TLS);
+- a notificação nativa num desktop de verdade, inclusive com o app na bandeja, e a do navegador com a permissão aceita;
+- a renovação de um certificado do Let's Encrypt falhando num servidor de verdade.
 
-### Por que o `.ics` está na lista
-
-O lembrete mora no servidor cujo vencimento ele avisa. Se a VPS sair do ar por outro motivo, o aviso não sai. Uma cópia no
-calendário do celular não depende do servidor, e custa um arquivo de dez linhas.
-
-### Onde mexe
-
-| Lugar | O quê |
-|---|---|
-| `domain/notification.rs` | tipos e o **cálculo das datas**, função pura que recebe `now` |
-| `store/infra/model.rs` | `notifications.yml`: ler, gravar, validar, `is_state_file` |
-| `store/infra/repo.rs` | `apply_files` apaga o arquivo que sumiu do git (hoje só `projects/` e `remotes.yml`) |
-| `store/infra/audit.rs` | acusar `password_enc` em claro |
-| `store/notifications.rs`, `store/mod.rs` | as duas tabelas |
-| `features/notifications/` | `scheduler`, `delivery`, `template`, `certificates`, `context` |
-| `platform/smtp.rs` | o envio com `lettre` e a tradução dos erros |
-| `features/state_git/` | `restore_if_virgin` considera limpo um servidor sem projetos: passar a olhar os lembretes também, para o git não sobrescrevê-los |
-| `bootstrap/workers.rs` | ligar o agendador e o carteiro |
-| `api/handlers/notifications/`, `api/agent/`, `features/remote_network/allowlist.rs`, `api/http/snapshot.rs` | comandos, permissões, snapshot |
-| `rustploy-gui/views/scripts/domain/desktop_notifications.luau` | `track_server`; `refresh` soma as do daemon; `mark_read` consome no daemon quando a origem é ele |
-| `rustploy-gui/views/scripts/handlers/shell/stream.luau` | chamar `track_server` em `apply_snapshot` |
-| `webui/notifications.js` (novo), `webui/app.js`, `webui/sw.js` | o espelho da §9.2; o arquivo novo entra no `APP_SHELL` do `sw.js` |
-| as demais telas dos dois clientes | §9.3 |
-
-### Testes
-
-- **Datas, sem esperar 11 meses:** o cálculo recebe `now`, então o teste "anda" no tempo. Casos: o exemplo da VPS, dia 31,
-  29 de fevereiro, daemon desligado na hora, três avisos atrasados, antecedências em unidades
-  diferentes que caem no mesmo instante, "1 mês antes" de 31/03, cadastro com antecedência já passada, "Resolvido" antes
-  do vencimento, edição da data.
-- **Clientes:** o mesmo roteiro nos dois (`tests/handlers/desktop_notifications.test.luau` e o Chrome headless da web UI):
-  avisa uma vez por id, não avisa de novo ao reabrir, some quando outro cliente leu, resume quando chegam muitas, ignora
-  daemon antigo.
-- **E-mail:** um servidor SMTP falso no próprio teste (aceita, recusa login, cai no meio, rejeita o destinatário) e uma
-  rodada manual com o Mailpit em container, para ver o HTML.
-- **Atualização:** um servidor com dados não ganha `notifications.yml` nem diff no git até alguém cadastrar algo.
-- **Volta à versão anterior:** o daemon antigo abre o mesmo estado e não apaga o arquivo, com a sincronização git ligada.
-- **Recuperação:** servidor novo restaurado do git tem os lembretes, abre a senha e não repete avisos velhos.
+**Limites conhecidos:** o certificado do servidor SMTP precisa ser de uma autoridade pública (autoassinado é recusado), e as
+mensagens de erro do SMTP saem sempre em português.
 
 ## 11. Decisões do dono
 
@@ -531,3 +496,32 @@ encerra um vencimento se chama "Resolvido", e não "Já renovei".
 1. **Só e-mail na primeira entrega?** Está assim. Telegram, Discord e webhook ficam para depois.
 2. **O e-mail repete até alguém clicar em "Resolvido"?** Está que não: saem só os avisos das antecedências
    marcadas. Com a lista livre, quem quiser insistência cadastra mais antecedências.
+
+**Tomadas na entrega, no lugar do dono (2026-12-26):**
+
+1. **O instalador que pergunta o domínio ficou fora da `main`.** Ele estava nesta branch, mas o `TODO.md` pede prova numa VPS
+   limpa com domínio real antes, e o `curl | sh` baixa da `main`. O commit `81a478d` foi desfeito aqui e continua em
+   `claude/wonderful-feynman-dzobjc`. Para trazê-lo, **reverta a reversão**: um merge comum da branch não traria nada.
+2. **Rota só com caminho conta como domínio no aviso de certificado.** Um serviço publicado em `app.com/api` não casava com o
+   certificado de `app.com`, e o aviso não sairia. Esse caso existe em produção.
+
+## 12. Atualizar um servidor em produção
+
+**O que muda para quem já tem dados: nada, até alguém cadastrar um lembrete ou o e-mail.** Entram duas tabelas novas no SQLite
+(`notification` e `notification_delivery`). O `notifications.yml` só nasce no primeiro cadastro. Nenhum campo gravado, nome de
+stack, rede, volume, domínio ou opção do `config.toml` mudou.
+
+**O que pode aparecer sozinho:** um aviso no sininho quando um certificado dos seus domínios passar do prazo de renovação. E a
+renovação passa a olhar o prazo real, dentro do certificado, e não a data do arquivo: um certificado copiado ou restaurado de
+backup pode ser renovado logo depois da atualização, que é o conserto desejado.
+
+**Conferido nos servidores, só leitura (2026-12-26):** quatro servidores, nas versões 0.1.115 e 0.1.116, com serviços no ar,
+filas vazias, vários domínios com TLS e portas TCP com TLS. Nada do que eles usam muda de comportamento.
+
+**Teste de atualização com dados (0.1.116 do `.deb` publicado para a 0.1.117):** projeto com secret, serviço com volume e
+domínio HTTPS, stack Compose com volume e domínio HTTPS, job e sincronização com Git. Depois de atualizar: mesmos dados e
+domínios, redeploy mantém o dado, nenhum arquivo nem commit novo no Git. Com a feature em uso, um lembrete gerou um aviso e um
+só e-mail.
+
+**Voltar de versão:** a 0.1.116 sobe no mesmo estado, serve os dados e grava no Git sem apagar os lembretes; só não os
+dispara. Ao voltar para a 0.1.117 eles continuam lá, e nada é enviado duas vezes.

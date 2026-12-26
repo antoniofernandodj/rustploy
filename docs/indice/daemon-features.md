@@ -442,9 +442,10 @@ fn fold_line(out, line) — Linhas de até 75 bytes: o resto continua na seguint
 
 ### certificates.rs — Aviso de certificado TLS que não se renovou.
 fn severity(not_before, not_after, renewal_failed, now) -> Option<NotificationSeverity> — `None`: está tudo bem, ou ainda há folga para as próximas tentativas.
+fn hosts(routes) -> HashSet<String> — Os nomes que podem ter certificado.
 fn report(ctx, certificates, failures, now) -> Result<()> — `certificates`: `(domínio, início, fim)` dos que estão em uso.
 const DAY
-(1 testes)
+(2 testes)
 
 ### context.rs — O que as notificações precisam do resto do daemon.
 struct NotificationsContext { db, secrets, server_name }

@@ -2978,3 +2978,21 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   celular em português.
 - **Tabela nova na web UI:** ponha `data-label` nas células, ou o cartão do celular sai sem o nome da coluna.
 - **Atualização por comando do agente:** recusada (`allow_agent_apply` desligado), como previsto.
+
+## v0.1.155 (2026-12-26): lembretes, e-mail e notificações do servidor (daemon 0.1.117, app 0.2.14)
+
+- **Lembretes com data**, guardados no servidor: vencimento, repetição em meses e quantas antecedências quiser. Na hora, o daemon
+  cria um aviso no sininho do app e da web UI e manda o e-mail, mesmo sem ninguém conectado.
+- **E-mail** em Configurações → E-mail: SMTP, destinatários, modelos com variáveis e prévia, teste que explica o erro e teste
+  automático. Se o servidor de e-mail cair, o envio é repetido por 3 dias. O agente de IA não mexe em SMTP nem em destinatários.
+- **Certificados TLS:** a renovação passa a olhar o prazo de dentro do certificado, e não a data do arquivo; se ela falhar e o
+  prazo apertar, sai um aviso, inclusive para rotas como `app.com/api`.
+- Plano: `docs/plano-notificacoes-e-lembretes.md`. Página nova nas docs: "Lembretes, e-mail e notificações" (pt e en).
+- **Atualizar com dados:** seguro, e sem ação manual. Nada muda até alguém cadastrar algo. Teste da 0.1.116 publicada para a
+  0.1.117 com volumes, Compose, HTTPS, secret, job e Git: mesmos dados e domínios, redeploy funciona. Voltar para a 0.1.116
+  mantém os lembretes gravados, mas não os dispara (detalhes na §12 do plano).
+- **Verificado:** 1028 testes do daemon; no app, 53 de Rust, 804 Luau e 12 de layout; clippy e fmt limpos. Telas dos dois
+  clientes com um daemon de teste. STARTTLS e TLS contra um SMTP público, até a recusa do login.
+- **Não verificado:** e-mail chegando a uma caixa real por um provedor com senha; notificação nativa num desktop de verdade e a
+  do navegador; renovação falhando no Let's Encrypt.
+- **Ficou de fora:** o `install.sh` que pergunta o domínio, até ser provado numa VPS limpa (ver `TODO.md`).
