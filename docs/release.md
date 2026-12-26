@@ -3010,3 +3010,17 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Atualizar com dados:** só os cabeçalhos repassados mudaram: nenhum comando, campo gravado, rede, volume ou configuração.
 - **Verificado:** só pelo CI, sem compilação local; um teste conecta de outro endereço com cabeçalhos forjados.
 - **Ficou para depois:** `make index` (as assinaturas de funções do `proxy.rs` mudaram).
+
+## v0.1.157 (2026-12-26): o domínio não fica mudo depois do deploy (daemon 0.1.119)
+
+- **Em servidores com Podman**, o domínio podia ficar cerca de 40 s sem responder logo depois de um deploy. O container novo era
+  reconectado à rede com o mesmo IP e outro MAC, e o host seguia mandando os pedidos para o endereço antigo. Agora o MAC também é
+  mantido. Se o engine recusar, vale o comportamento anterior.
+- Plano, causa e medições: `docs/plano-mac-fixo-na-troca.md`.
+- **Atualizar com dados:** seguro, e sem ação manual. Nada gravado muda; o efeito vem no próximo deploy de cada serviço.
+- **Verificado:** numa bancada com o netavark 1.4 do Ubuntu 24.04 e a bridge com MAC fixo, a 0.1.117 publicada parou pedidos em 8
+  de 8 trocas, e o código novo em 0 de 17. O teste de integração falha quando a correção é retirada. Atualização com volume,
+  Compose, HTTPS, secret e job, ida e volta. Essas medições foram feitas antes de juntar a mudança do IP real (0.1.118).
+- **Não verificado:** o ganho em produção, e a versão do netavark do servidor onde o problema foi medido. Uma troca extra na
+  bancada, logo depois de o daemon subir, teve os 75 pedidos recusados na hora; não se repetiu, e a causa não foi encontrada.
+- **Ficou de fora:** com várias réplicas, um pedido ainda pode cair na réplica que está saindo (ver `TODO.md`).

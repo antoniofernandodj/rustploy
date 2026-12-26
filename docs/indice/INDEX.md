@@ -115,6 +115,7 @@
 - plano-infra-novo-item-project-id.md — Correção: criar item de Infra falhava na web UI
 - plano-ingress-tcp-nodelay.md — Plano: respostas sem o atraso de ~50 ms no ingress (`TCP_NODELAY`)
 - plano-jobs-como-servicos.md — Plano: jobs com a mesma interface dos serviços
+- plano-mac-fixo-na-troca.md — Plano: o domínio não fica mudo depois de um deploy (mesmo MAC na troca)
 - plano-mvvm-por-area.md — Plano: completar o MVVM da GUI, por área (começando por jobs)
 - plano-notificacoes-e-lembretes.md — Plano: notificações, lembretes e e-mail
 - plano-porta-tcp-com-https.md — Plano: HTTPS numa porta TCP do host (sem domínio próprio)

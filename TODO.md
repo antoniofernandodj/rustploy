@@ -15,6 +15,11 @@ Em `docs/` ficaram só os guias de referência e os planos que ainda não termin
 - [ ] **Notificações: ver num ambiente de verdade** (publicado na v0.1.155, `docs/plano-notificacoes-e-lembretes.md` §10): um
   e-mail com senha e TLS chegando a uma caixa real; a notificação nativa do desktop com o app na bandeja; a do navegador com
   a permissão aceita.
+- [ ] **Várias réplicas: tirar a antiga do proxy antes de parar o container.** Em `rustploy-daemon`,
+  `executor/staging.rs` para e remove a réplica antiga e só depois atualiza o ingress; um pedido nesse intervalo falha ou
+  espera. A troca de uma réplica só (`promote.rs`) já faz na ordem certa. Visto em `docs/plano-mac-fixo-na-troca.md`.
+- [ ] **Ver em produção a troca sem o domínio mudo** (daemon 0.1.119, `docs/plano-mac-fixo-na-troca.md`): atualizar o servidor
+  onde foi medido, repetir a medição de um pedido por segundo durante um deploy do site e anotar a versão do netavark.
 - [ ] **O instalador pergunta o domínio na primeira instalação**: pronto na branch `claude/wonderful-feynman-dzobjc` deste
   repositório. Falta provar numa VPS limpa com um domínio real (o certificado do Let's Encrypt só sai lá), atualizar a
   página "Instalação rápida" do site (pt e en) e só então levar para a `main`, de onde o `curl | sh` baixa. O commit já passou

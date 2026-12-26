@@ -116,7 +116,7 @@ fn get_container_logs(docker, container_id, tail) -> Vec<String> — Returns the
 
 ### lifecycle.rs — Ciclo de vida de um container: criar o staging, start, stop, rename, remover e alias de rede.
 fn attach_network_alias(docker, container_id, network, alias) -> Result<()> — Dá ao container o alias `alias` na rede `network`, reconectando-o (`disconnect` + `connect`): o…
-fn endpoint_with_alias(alias, ipv4) -> EndpointSettings — Endpoint de rede com o alias e, se houver, o IPv4 fixo.
+fn endpoint_with_alias(alias, ipv4, mac) -> EndpointSettings — Endpoint de rede com o alias e, se houver, o IPv4 e o MAC fixos.
 fn create_staging(docker, spec, image, service_id, deployment_id, network_id, resolved_env, container_name, replica) -> Result<String> — Cria o container de staging de uma réplica já na rede do projeto (`network_mode` e…
 fn start(docker, container_id) -> Result<()>
 fn is_not_found(e) -> bool — Retorna `true` se o erro do bollard for um 404 (container inexistente).
@@ -203,18 +203,18 @@ const LISTENING, IMAGE, COMPOSE, PRODUCT
 type ProxyBody = BoxBody<Bytes, hyper::Error>
 fn disable_nagle(stream) — Desliga o algoritmo de Nagle no socket.
 fn start_proxy(routes, http_port, https_port, tls) — Inicia o proxy de ingress.
-fn serve_http_connection(stream, routes, challenges, redirect_https)
-fn handle_http(req, routes, challenges, redirect_https)
+fn serve_http_connection(stream, routes, challenges, redirect_https, client_ip)
+fn handle_http(req, routes, challenges, redirect_https, client_ip)
 fn start_https_listener(routes, acceptor, addr)
-fn serve_https_connection(stream, routes)
-fn handle(req, routes, is_tls)
-fn forward(req, backend_addr, is_tls)
+fn serve_https_connection(stream, routes, client_ip)
+fn handle(req, routes, is_tls, client_ip)
+fn forward(req, backend_addr, is_tls, client_ip)
 fn serve_port_proxy(port, backend, tls) — Listener TCP dedicado para uma porta específica de serviço.
 fn serve_port_connection(port, inbound, backend, tls)
 fn empty_body() -> ProxyBody
 fn text_body(s) -> ProxyBody
 fn status_response(status) -> Response<ProxyBody>
-(5 testes)
+(6 testes)
 
 ### router.rs — Tabela de rotas do ingress (domínio → backends, porta → backends) com round-robin, lida sem lock…
 struct RouteEntry { domain, backends, cursor, service_id }
