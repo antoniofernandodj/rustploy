@@ -3000,3 +3000,13 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   `debian:12`; `install.ps1` até o SHA-256; docs no ar em pt e en. O `install.ps1` compara a versão do sistema, e um Linux com
   kernel menor que 10 é recusado: no teste em contêiner, só essa checagem foi afrouxada.
 - **Atualização por comando do agente:** recusada para o daemon e para o app (`allow_agent_apply` desligado), como previsto.
+
+## v0.1.156 (2026-12-26): o proxy manda o IP real do cliente (daemon 0.1.118)
+
+- **`X-Real-IP` e `X-Forwarded-For`** levam o IP de quem abriu a conexão, em HTTP e HTTPS, no lugar do que o cliente enviar. Antes,
+  a aplicação recebia o que ele mandasse (S-6 de `docs/estudo-seguranca-e-desempenho.md`).
+- **Muda para quem tem outro proxy na frente do servidor:** a aplicação passa a ver o IP desse proxy, porque o `X-Forwarded-For`
+  recebido não é mais repassado.
+- **Atualizar com dados:** só os cabeçalhos repassados mudaram: nenhum comando, campo gravado, rede, volume ou configuração.
+- **Verificado:** só pelo CI, sem compilação local; um teste conecta de outro endereço com cabeçalhos forjados.
+- **Ficou para depois:** `make index` (as assinaturas de funções do `proxy.rs` mudaram).
