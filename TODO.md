@@ -12,6 +12,11 @@ servidores provaram na prática desde então (Chiquitos, Itemize e Itemize dev r
 Os planos concluídos foram para `docs/arquivo/`; o que eles ainda tinham por fazer e fazia sentido entrou aqui.
 Em `docs/` ficaram só os guias de referência e os planos que ainda não terminaram.
 
+- [ ] **Notificações, lembretes e e-mail** (`docs/plano-notificacoes-e-lembretes.md`): plano escrito em 2026-12-26, nada
+  implementado; falta o dono responder às três decisões da §11.
+- [ ] **O certificado TLS é julgado velho pela data do arquivo, não pela validade** (`features/ingress/tls.rs`,
+  `cert_file_expires_soon`): uma pasta de certificados copiada ou restaurada parece nova, não é renovada e expira. Entra na
+  Fase 4 do plano de notificações, mas pode sair antes, sozinho.
 - [ ] **Atualização do próprio rustploy por ID** (`docs/plano-referencia-de-repo-por-id.md`, etapa 4): o updater e os
   instaladores ainda procuram a release pelo nome do repositório. Até lá, **não renomear o repositório `rustploy`**.
 - [ ] **Provar a consulta de repositório por ID num Gitea de verdade** (`docs/plano-referencia-de-repo-por-id.md`):
