@@ -10,6 +10,11 @@
 #                       pelo `make install-rustploy`); não baixa nem instala pacote do rustploy
 #   --remote            (daemon) a API aceita conexões de fora da VPS (bind 0.0.0.0, com token).
 #                       Sem isso, ela escuta só em 127.0.0.1 (use um túnel SSH ou rode de novo com --remote).
+#   --domain DOMINIO    (daemon) o domínio deste servidor (ex.: rustploy.exemplo.com), só na primeira
+#                       instalação. Liga o HTTPS da API (Let's Encrypt), abre a API para fora (como
+#                       --remote) e faz o token de conexão sair com o domínio. Sem a opção, PERGUNTA
+#                       (se houver terminal); Enter segue sem domínio.
+#   --email EMAIL       (daemon) o e-mail da conta no Let's Encrypt, usado com --domain
 #   --engine docker|podman  o motor de containers. Sem a opção, PERGUNTA (se houver terminal) e o padrão é o
 #                       motor que o rustploy já usa (ou docker, numa instalação nova). Em ambos o
 #                       instalador instala o motor se faltar: docker = Docker Engine pelo repositório
@@ -23,7 +28,8 @@
 #   --dry-run           só mostra o que baixaria e instalaria
 #   -h | --help         esta ajuda
 #
-# Variáveis: RUSTPLOY_VERSION (igual a --version), RUSTPLOY_ENGINE (igual a --engine), RUSTPLOY_YES=1, RUSTPLOY_DRY_RUN=1,
+# Variáveis: RUSTPLOY_VERSION (igual a --version), RUSTPLOY_ENGINE (igual a --engine), RUSTPLOY_DOMAIN,
+#            RUSTPLOY_EMAIL, RUSTPLOY_YES=1, RUSTPLOY_DRY_RUN=1,
 #            RUSTPLOY_REPO (padrão antoniofernandodj/rustploy), RUSTPLOY_API_URL (só para testes).
 #
 # Windows: veja install.ps1 (irm .../install.ps1 | iex).
@@ -40,6 +46,8 @@ WHAT="daemon"
 VERSION="${RUSTPLOY_VERSION:-}"
 DRY="${RUSTPLOY_DRY_RUN:-0}"
 REMOTE=0
+DOMAIN="${RUSTPLOY_DOMAIN:-}"
+EMAIL="${RUSTPLOY_EMAIL:-}"
 ENGINE="${RUSTPLOY_ENGINE:-}"
 YES="${RUSTPLOY_YES:-0}"
 SWITCH=0
@@ -48,7 +56,7 @@ REDEPLOY_FILE=""
 LOCAL_DEB=""
 PODMAN_SOCKET="/run/podman/podman.sock"
 ENGINE_CHOICE="/etc/rustploy/engine"
-CONFIG="/etc/rustploy/config.toml"
+CONFIG="${RUSTPLOY_INSTALL_CONFIG:-/etc/rustploy/config.toml}"   # a variável é só para testes
 
 say() { printf '==> %s\n' "$*"; }
 warn() { printf 'aviso: %s\n' "$*" >&2; }
@@ -229,16 +237,118 @@ confirm_switch() {
     case "$ANSWER" in s|S|sim|Sim|y|Y|yes) ;; *) die "troca cancelada; nada foi alterado." ;; esac
 }
 
+# ── Domínio do servidor (só na primeira instalação) ───────────────────────────
+
+# Primeira instalação = o config.toml ainda não tem [api] (é este script que o escreve).
+is_first_install() { [ ! -f "$CONFIG" ] || ! grep -q '^\[api\]' "$CONFIG"; }
+
+# Aceita o que se costuma colar (https://Rustploy.Exemplo.com/) e devolve só o nome.
+clean_domain() {
+    printf '%s' "$1" | tr -d ' \t\r' | tr '[:upper:]' '[:lower:]' | sed -e 's|^https\{0,1\}://||' -e 's|/.*$||' -e 's|\.$||'
+}
+
+# Um nome de domínio completo. Recusa IP (o Let's Encrypt daqui não emite para IP), porta e nome sem ponto.
+valid_domain() {
+    [ "${#1}" -le 253 ] || return 1
+    printf '%s\n' "$1" | grep -Eq '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])$'
+}
+
+valid_email() { printf '%s\n' "$1" | grep -Eq '^[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$'; }
+
+# Preenche DOMAIN e EMAIL (vazios = seguir sem domínio). Pergunta antes de baixar qualquer coisa.
+choose_domain() {
+    if ! is_first_install; then
+        [ -z "$DOMAIN" ] || warn "este servidor já está configurado; ignorei o domínio. Para trocá-lo, edite domain em [api] de $CONFIG e rode: systemctl restart rustployd"
+        DOMAIN=""; EMAIL=""
+        return 0
+    fi
+    if [ -n "$DOMAIN" ]; then
+        DOMAIN="$(clean_domain "$DOMAIN")"
+        valid_domain "$DOMAIN" || die "domínio inválido: '$DOMAIN' (use só o nome, ex.: rustploy.exemplo.com)"
+    elif [ "$YES" != "1" ] && [ "$DRY" != "1" ] && can_prompt; then
+        cat > /dev/tty <<'ASK'
+
+Qual é o domínio deste servidor? (ex.: rustploy.exemplo.com)
+  Com ele, a API e a web UI ficam em HTTPS e abertas para fora (com token), e o token de conexão já
+  sai com o endereço certo. Antes, o DNS do domínio precisa apontar para esta máquina, e as portas
+  80 e 9797 precisam estar liberadas no firewall.
+  Ainda não tem? Aperte Enter para seguir sem domínio.
+ASK
+        while :; do
+            ask "Domínio:" "" || { warn "não consegui ler a resposta do terminal; seguindo sem domínio."; return 0; }
+            [ -n "$ANSWER" ] || return 0
+            DOMAIN="$(clean_domain "$ANSWER")"
+            valid_domain "$DOMAIN" && break
+            printf 'Isso não parece um domínio. Digite só o nome, sem porta (ex.: rustploy.exemplo.com).\n' > /dev/tty
+            DOMAIN=""
+        done
+    else
+        return 0
+    fi
+
+    if [ -n "$EMAIL" ]; then
+        valid_email "$EMAIL" || die "e-mail inválido: '$EMAIL'"
+    elif [ "$YES" != "1" ] && can_prompt; then
+        while :; do
+            ask "Seu e-mail (para a conta no Let's Encrypt, que emite o certificado HTTPS):" "" \
+                || die "não consegui ler o e-mail do terminal. Rode de novo com --domain $DOMAIN --email VOCE@EXEMPLO.COM"
+            valid_email "$ANSWER" && break
+            printf 'Preciso de um e-mail válido para pedir o certificado.\n' > /dev/tty
+        done
+        EMAIL="$ANSWER"
+    else
+        die "--domain precisa de --email (a conta no Let's Encrypt, que emite o certificado HTTPS)"
+    fi
+
+    REMOTE=1
+    # Só um aviso: o DNS pode estar propagando, e atrás de NAT o IP público não é o da máquina.
+    RESOLVED="$(getent ahosts "$DOMAIN" 2>/dev/null | awk '{print $1}' | sort -u | tr '\n' ' ' || true)"
+    if [ -z "$RESOLVED" ]; then
+        warn "$DOMAIN ainda não resolve no DNS. O certificado HTTPS só sai depois que ele apontar para esta máquina."
+    else
+        say "Domínio: $DOMAIN (o DNS aponta para: ${RESOLVED% })"
+    fi
+}
+
+# Liga o ACME no [ingress.acme] do config.toml, sem mexer no resto do arquivo.
+enable_acme() {
+    awk -v email="$EMAIL" '
+        function flush() { if (s && !e) print "enabled   = true"; if (s && !m) print "email     = \"" email "\""; s=0 }
+        /^\[/ { flush(); if ($0 ~ /^\[ingress\.acme\]/) { s=1; seen=1; e=0; m=0 } }
+        s && /^enabled[ \t]*=/ { print "enabled   = true"; e=1; next }
+        s && /^email[ \t]*=/ { print "email     = \"" email "\""; m=1; next }
+        { print }
+        END {
+            flush()
+            if (!seen) print "\n[ingress.acme]\nenabled   = true\nemail     = \"" email "\"\ndirectory = \"https://acme-v02.api.letsencrypt.org/directory\""
+        }' "$CONFIG" > "$CONFIG.tmp" && cat "$CONFIG.tmp" > "$CONFIG"
+    rm -f "$CONFIG.tmp"
+}
+
+# Espera o HTTPS responder em $DOMAIN (de dentro da máquina: não prova o firewall do provedor).
+wait_https() {
+    say "Esperando o certificado HTTPS de $DOMAIN (até 90 s)..."
+    i=0
+    while [ "$i" -lt 30 ]; do
+        curl -fsS --max-time 3 --resolve "$DOMAIN:9797:127.0.0.1" "https://$DOMAIN:9797/api/health" >/dev/null 2>&1 && return 0
+        i=$((i + 1)); sleep 3
+    done
+    return 1
+}
+
 usage() {
     cat <<'HELP'
 Instalador do Rustploy (Debian, Ubuntu e derivados), a partir da última release do GitHub.
 
-Uso: sudo sh install.sh [daemon|gui|engine] [--remote] [--yes] [--engine docker|podman] [--version vX.Y.Z] [--dry-run]
+Uso: sudo sh install.sh [daemon|gui|engine] [--domain D --email E] [--remote] [--yes] [--engine docker|podman] [--version vX.Y.Z] [--dry-run]
 
   daemon            instala o rustployd na VPS (padrão)
   gui               instala o app desktop (amd64)
   --remote          (daemon) a API aceita conexões de fora da VPS (bind 0.0.0.0, com token);
                     sem isso, escuta só em 127.0.0.1
+  --domain DOMINIO  (daemon, primeira instalação) o domínio do servidor: liga o HTTPS, abre a API
+                    para fora e põe o domínio no token de conexão. Sem a opção, pergunta.
+  --email EMAIL     o e-mail da conta no Let's Encrypt, usado com --domain
   engine            só escolhe/troca o motor de um rustployd já instalado (sem baixar pacote)
   --engine docker   motor de containers = Docker; instala o Docker Engine se faltar
   --engine podman   motor de containers = Podman; instala e configura tudo. Numa VPS que já roda
@@ -259,6 +369,10 @@ while [ $# -gt 0 ]; do
         --dry-run) DRY=1 ;;
         --yes|-y) YES=1 ;;
         --remote) REMOTE=1 ;;
+        --domain) shift; [ $# -gt 0 ] || die "--domain precisa de um valor (ex.: rustploy.exemplo.com)"; DOMAIN="$1" ;;
+        --domain=*) DOMAIN="${1#--domain=}" ;;
+        --email) shift; [ $# -gt 0 ] || die "--email precisa de um valor"; EMAIL="$1" ;;
+        --email=*) EMAIL="${1#--email=}" ;;
         --no-verify) NO_VERIFY=1 ;;
         --deb) shift; [ $# -gt 0 ] || die "--deb precisa de um arquivo"; LOCAL_DEB="$1" ;;
         --deb=*) LOCAL_DEB="${1#--deb=}" ;;
@@ -295,6 +409,7 @@ fi
 
 # Daemon/engine: decide o motor (pergunta, se preciso) ANTES de baixar qualquer coisa.
 [ "$WHAT" = "gui" ] || choose_engine
+[ "$WHAT" = "daemon" ] && choose_domain
 [ "$DRY" = "1" ] && [ "$WHAT" = "engine" ] && exit 0
 
 # O .deb do daemon exige glibc >= 2.34 e o do app >= 2.35 (Debian 12+, Ubuntu 22.04+ nos dois casos).
@@ -382,6 +497,7 @@ if [ "$DRY" = "1" ]; then
     [ -n "$SUMS_URL" ] && say "--dry-run: conferiria o SHA-256 em $SUMS_URL"
     [ "$WHAT" = "daemon" ] && [ "$ENGINE" = "docker" ] && ! command -v docker >/dev/null 2>&1 && say "--dry-run: instalaria o Docker Engine pelo repositório oficial (download.docker.com)"
     [ "$ENGINE" = "podman" ] && say "--dry-run: instalaria o Podman (+ provider do compose), ligaria o podman.socket e apontaria o config.toml para $PODMAN_SOCKET"
+    [ -n "$DOMAIN" ] && say "--dry-run: gravaria o domínio $DOMAIN no config.toml e ligaria o HTTPS da API"
     say "--dry-run: e instalaria com: apt-get install -y ./$DEB"
     exit 0
 fi
@@ -900,8 +1016,13 @@ bind_address = "$BIND"
 port         = 9797
 token        = "$TOKEN"
 CFG
+    if [ -n "$DOMAIN" ]; then
+        printf 'domain       = "%s"\n' "$DOMAIN" >> "$CONFIG"
+        enable_acme
+    fi
     say "Token da API gerado e gravado em $CONFIG (API em $BIND:9797)."
 }
+HTTPS_OK=0
 setup_api
 if [ "$ENGINE" = "podman" ]; then
     if [ "$SWITCH" = "1" ]; then migrate_to_podman; else configure_podman; fi
@@ -919,6 +1040,7 @@ if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
     done
     if systemctl is-active --quiet rustployd; then
         say "rustployd está ativo."
+        if [ -n "$DOMAIN" ]; then wait_https && HTTPS_OK=1; fi
         [ "$SWITCH" = "1" ] && finish_switch
     else
         warn "rustployd não subiu. Veja: journalctl -u rustployd -n 50 --no-pager"
@@ -930,7 +1052,26 @@ fi
 say "Token de conexão (cole na GUI, na web UI ou no MCP):"
 rustployd access-key || warn "não consegui ler o token. Rode: sudo rustployd access-key"
 
-if [ "$REMOTE" = "1" ]; then
+if [ -n "$DOMAIN" ] && [ "$HTTPS_OK" = "1" ]; then
+    cat <<END
+
+HTTPS no ar. Próximos passos:
+  1. Libere as portas 9797, 80 e 443 no firewall da VPS (e no do provedor, se houver).
+  2. Abra https://$DOMAIN:9797 no navegador e cole o token acima.
+     Guia completo: $DOCS/instalar-daemon/
+END
+elif [ -n "$DOMAIN" ]; then
+    cat <<END
+
+O token acima já está certo, mas o HTTPS de $DOMAIN ainda não respondeu. Sem o certificado, a web UI
+e o app não conectam. Confira:
+  1. o DNS de $DOMAIN aponta para o IP público desta máquina;
+  2. as portas 80 (que o Let's Encrypt usa para conferir o domínio) e 9797 estão liberadas no firewall;
+  3. o motivo, no log:  journalctl -u rustployd | grep -i -e tls -e acme
+Depois de corrigir, peça o certificado de novo:  sudo systemctl restart rustployd
+E abra https://$DOMAIN:9797 no navegador. Guia completo: $DOCS/instalar-daemon/
+END
+elif [ "$REMOTE" = "1" ]; then
     cat <<END
 
 Próximos passos:
