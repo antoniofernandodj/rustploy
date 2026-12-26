@@ -65,6 +65,9 @@ síncrono (`std::fs`) — conferir se está dentro de `spawn_blocking`. *Correç
 abortar acima de um teto (ex.: 2 GiB / 100 mil entradas); rejeitar entradas com `unix_mode` de symlink.
 
 **S-6 · Ingress: cabeçalhos de proxy incompletos — Média · P**
+> Feito em parte na v0.1.156 (daemon 0.1.118): `X-Real-IP` e `X-Forwarded-For` levam sempre o IP da conexão. Faltam os
+> hop-by-hop e a validação do `Host` no redirect. À parte: em HTTPS, o `X-Forwarded-Proto` ainda sai como `http`.
+
 `forward` sobrescreve `X-Forwarded-Proto` (certo) mas **não trata `X-Forwarded-For`/`X-Real-IP`**: o
 cliente forja o IP que o app atrás do proxy enxerga, e o app nunca vê o IP real. Também não remove
 cabeçalhos hop-by-hop (`Connection`, `Keep-Alive`, `TE`, `Upgrade`…). O redirect HTTP→HTTPS monta
