@@ -100,3 +100,21 @@ jobs:
           chmod +x "$RUNNER_TEMP/luau-lsp/luau-lsp"
           echo "$RUNNER_TEMP/luau-lsp" >> "$GITHUB_PATH"
       - run: ../tools/check-gui.sh
+
+  # O índice do código (docs/indice/), pronto para baixar e commitar sem compilar nada na máquina.
+  index:
+    name: índice (docs/indice)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/indexer
+      - run: make index
+      - uses: actions/upload-artifact@v4
+        with:
+          name: indice
+          path: docs/indice

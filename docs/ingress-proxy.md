@@ -217,6 +217,12 @@ porque os conectores do claude.ai só aceitam a 443. Ordem de decisão: rota pr�
 Os outros caminhos da API não saem por aqui. Sem a chave fica desligado (servidor atualizado não passa a
 expor nada); o `install.sh` a liga nas instalações novas.
 
+### A armadilha para robôs
+
+Com `[honeypot] enabled = true` (desligada por padrão), endereços varridos por atacantes (`/.env`, `/login`…) que o site **não** atende
+respondem uma isca que leva a um jogo de horas e a uma chave falsa. O site responde sempre primeiro, menos em `/.env`, `/.git` e
+similares. Regras e limites: `docs/plano-honeypot.md`.
+
 ---
 
 ## Por que não usar port binding direto?
