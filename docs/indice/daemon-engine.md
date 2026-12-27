@@ -222,12 +222,13 @@ const LISTENING, IMAGE, COMPOSE, PRODUCT
 ### proxy.rs — Proxy reverso HTTP/1.1 embutido, construído sobre hyper.
 type ProxyBody = BoxBody<Bytes, hyper::Error>
 fn disable_nagle(stream) — Desliga o algoritmo de Nagle no socket.
-fn start_proxy(routes, http_port, https_port, tls, api) — Inicia o proxy de ingress.
-fn serve_http_connection(stream, routes, challenges, redirect_https, client_ip)
-fn handle_http(req, routes, challenges, redirect_https, client_ip)
-fn start_https_listener(routes, acceptor, addr, api)
-fn serve_https_connection(stream, routes, api, peer)
-fn handle(req, routes, is_tls, client_ip, api)
+fn start_proxy(routes, http_port, https_port, tls, api, honeypot) — Inicia o proxy de ingress.
+fn serve_http_connection(stream, routes, challenges, redirect_https, client_ip, honeypot)
+fn handle_http(req, routes, challenges, redirect_https, client_ip, honeypot)
+fn start_https_listener(routes, acceptor, addr, api, honeypot)
+fn serve_https_connection(stream, routes, api, peer, honeypot)
+fn handle(req, routes, is_tls, client_ip, api, trap) — Passa a requisição pela armadilha (se ligada), antes e depois do roteamento.
+fn route(req, routes, is_tls, client_ip, api)
 fn forward(req, backend_addr, is_tls, client_ip)
 fn serve_port_proxy(port, backend, tls) — Listener TCP dedicado para uma porta específica de serviço.
 fn serve_port_connection(port, inbound, backend, tls)
@@ -312,3 +313,97 @@ fn renewal_due(not_before, not_after, now) -> bool — Está na hora de renovar:
 impl std::fmt::Debug for PortResolver
 impl std::fmt::Debug for SniResolver
 (4 testes)
+
+## rustploy-daemon/crates/daemon/src/features/ingress/honeypot/
+
+### game.rs — O jogo da armadilha: Tetris por texto, uma peça por requisição, que "revela" uma chave falsa.
+const KEY_LEN — Caracteres da chave: um por linha completada.
+const CHECKPOINT — Perder devolve ao último múltiplo disto, para sempre parecer que falta pouco.
+struct Secret([u8 ; 32]) — Segredo sorteado a cada início do daemon.
+impl Secret
+  fn random() -> std::io::Result<Self>
+  fn mac(label, data) -> Hmac<Sha256>
+  fn fake_key(seed) -> String — A chave falsa da partida `seed`: 16 caracteres do `seed` e 48 da assinatura dele, o que permite…
+  fn issued(text) -> bool — `text` contém uma chave que saiu daqui? Quem a apresenta é, com certeza, quem atacou.
+enum Prize { ApiKey, Database, AdminPassword, CloudKeys } — O que o atacante acha que vai ganhar, escolhido pelo endereço que ele tentou.
+impl Prize
+  fn slug() -> &'static str
+  fn from_slug(slug) -> Self
+struct Game { seed, prize, pieces, revealed, losses, ready_at, board }
+enum Step { Placed, ToppedOut, Won }
+enum Refused { TooEarly, OutOfBoard }
+fn wait_after(pieces) -> u64 — Espera depois da `pieces`-ésima peça: começa em 3 s, para fisgar, e cresce até 90 s.
+impl Game
+  fn new(seed, prize, now) -> Self
+  fn piece() -> Piece
+  fn wait_secs(now) -> u64
+  fn play(rotation, column, now) -> Result<(Self, Step), Refused> — Solta a peça atual com `rotation` quartos de volta e a borda esquerda em `column`.
+  fn drawing() -> Vec<String> — O tabuleiro em texto, uma linha por item.
+  fn encode(secret) -> String
+  fn decode(text, secret) -> Option<Self> — `None`: não saiu daqui, foi mexido, ou é de antes de o daemon reiniciar.
+fn draw_row(row, width) -> String
+const PIECES — Nome e células `(x, y)` de cada peça, sem rotação.
+struct Piece(usize)
+impl Piece
+  fn name() -> &'static str
+  fn rows(rotation) -> Vec<u8> — As linhas da peça girada (`rotation` quartos de volta no sentido horário), encostada à esquerda.
+  fn drawing(rotation) -> Vec<String>
+const WIDTH, HEIGHT, MAX_WAIT_SECS, MAC_LEN, STATE_LEN
+(6 testes)
+
+### mod.rs — Armadilha para robôs e agentes de IA que varrem os sites atrás de credenciais (`[honeypot]`).
+const GAME_PATH — Onde o jogo mora, em qualquer domínio.
+const SUSPECT_FOR — Por quanto tempo um IP que caiu numa isca é tratado como atacante.
+const MAX_SUSPECTS — Teto da lista de suspeitos: uma varredura distribuída não pode encher a memória.
+const MAX_REWRITE_BYTES — Resposta de erro maior que isto passa intacta.
+type ProxyBody = BoxBody<Bytes, hyper::Error>
+struct Honeypot { secret, exclude_domains, suspects }
+impl Honeypot
+  fn from_config(config) -> Option<Arc<Self>> — `None` com a opção desligada.
+  fn visit(req, ip, https) -> Option<Visit> — Prepara a análise de uma requisição.
+  fn has_stolen_key(headers) -> bool
+  fn mark_suspect(ip)
+  fn is_suspect(ip) -> bool
+struct Visit { honeypot, origin, path, query, ip, user_agent, browser, stolen_key } — Uma requisição vista pela armadilha: [`Visit::answer`] antes do site, [`Visit::review`] depois.
+impl Visit
+  fn is_target() -> bool — O endereço interessa à armadilha? Em HTTP puro, é o que evita o redirecionamento para um HTTPS sem…
+  fn answer() -> Option<Response<Full<Bytes>>> — A resposta que sai **sem** consultar o site.
+  fn review(resp) -> Response<ProxyBody> — Revê o que o site respondeu.
+  fn game_state() -> Option<&str> — O que vem depois de [`GAME_PATH`]: vazio = começar.
+  fn param(name) -> Option<&str>
+  fn caught(what)
+  fn game_url(prize) -> String
+  fn prompt(prize) -> String
+  fn bait(prize, error, message) -> Response<Full<Bytes>>
+  fn unauthorized(prize) -> Response<Full<Bytes>>
+  fn env_file() -> Response<Full<Bytes>>
+  fn add_prompt(resp) -> Response<ProxyBody> — Põe o `__prompt` num erro JSON do site.
+  fn play(state) -> Response<Full<Bytes>>
+  fn show(status, game, now, message) -> Response<Full<Bytes>>
+  fn pay(game) -> Response<Full<Bytes>> — O prêmio: completo, com cara de verdadeiro e inútil.
+fn unix_now() -> u64
+fn is_json(headers) -> bool
+fn full_to_proxy(body) -> ProxyBody
+fn json_response(status, body) -> Response<Full<Bytes>>
+fn respond(status, kind, body) -> Response<Full<Bytes>> — Fora dos buscadores e de qualquer cache: a isca não pode aparecer para quem não a procurou.
+
+### paths.rs — Quais endereços são isca, e com que prêmio.
+enum Bait { Never, IfMissing }
+const NEVER_FOLDERS — Só a raiz do site: `/usuario/repo/src/.env.example` num Gitea é uma página legítima.
+const IF_MISSING — Casa o endereço exato e tudo abaixo dele.
+fn is_at_or_below(path, base) -> bool
+fn is_env_file(path) -> bool — `/.env`, `/.env.production`…
+fn classify(path) -> Option<Bait>
+const NEVER_FILES
+(2 testes)
+
+### tests.rs — A armadilha pelo proxy de verdade: o que ela pega e, principalmente, o que ela deixa em paz.
+fn site() -> String — Um site com página de login, uma API que responde 404 em JSON e um 404 em HTML para o resto.
+struct Server { port, honeypot }
+fn server(config) -> Server
+fn on() -> HoneypotConfig
+impl Server
+  fn get(from, path, headers) -> (u16, String) — Requisição a partir do IP `127.0.0.<from>`.
+fn parse(body) -> Value
+const SITE
+testes: desligada_e_o_padrao_e_nada_muda, env_vai_para_a_isca_e_esconde_o_arquivo_que_vazou, o_que_e_do_site_continua_do_site, endereco_atacavel_que_o_site_nao_tem_vira_isca_menos_no_navegador, erro_da_api_so_ganha_o_prompt_para_quem_ja_caiu_na_isca, dominio_excluido_fica_de_fora, joga_so_com_o_que_vem_na_resposta, quem_apresenta_a_chave_falsa_volta_para_o_jogo, a_ultima_jogada_entrega_a_credencial_falsa, a_lista_de_suspeitos_tem_teto

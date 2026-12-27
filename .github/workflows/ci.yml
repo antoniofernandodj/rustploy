@@ -100,3 +100,50 @@ jobs:
           chmod +x "$RUNNER_TEMP/luau-lsp/luau-lsp"
           echo "$RUNNER_TEMP/luau-lsp" >> "$GITHUB_PATH"
       - run: ../tools/check-gui.sh
+
+  # O índice do código (docs/indice/), pronto para baixar e commitar sem compilar nada na máquina.
+  index:
+    name: índice (docs/indice)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/indexer
+      - run: make index
+      - uses: actions/upload-artifact@v4
+        with:
+          name: indice
+          path: docs/indice
+
+  # O site de documentação montado e com os links conferidos: baixe `site` e publique com `wrangler deploy`.
+  docs:
+    name: docs (build, links)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rustploy-docs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: rustploy-docs/.nvmrc
+          cache: npm
+          cache-dependency-path: rustploy-docs/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/check-links.mjs
+      # Páginas geradas que ficaram diferentes das commitadas: aplique com `git apply`.
+      - run: git diff > dist.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: |
+            rustploy-docs/dist
+            rustploy-docs/dist.patch
+          include-hidden-files: true

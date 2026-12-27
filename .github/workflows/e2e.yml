@@ -88,6 +88,27 @@ jobs:
           sudo grep -x 'mcp_on_https = true' /etc/rustploy/config.toml
           systemctl is-active rustployd
 
+  honeypot:
+    name: Armadilha para robôs (honeypot)
+    needs: deb
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rustployd-deb
+          path: dist
+      - run: sudo python3 tools/e2e/honeypot.py dist/rustployd_*.deb
+      - if: failure()
+        run: sudo journalctl -u rustployd --no-pager | tail -200
+      # O que um agente de IA lê, jogada a jogada.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: honeypot-partida
+          path: honeypot-partida.txt
+
   gui-preview:
     name: Telas do app (PNG)
     runs-on: ubuntu-24.04

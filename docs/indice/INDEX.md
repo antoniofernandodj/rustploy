@@ -111,6 +111,7 @@
 - plano-glacier-0.173.md — glacier-ui 0.173: a tela principal em arquivo e o `style { }`
 - plano-glacier-0.174.md — App no glacier-ui 0.174: `key` nas listas, `match` nas telas, `computed` no Git
 - plano-glacier-0.194.md — glacier-ui 0.194: ver um componente sem abrir o app
+- plano-honeypot.md — Plano: armadilha para robôs e agentes de IA (honeypot)
 - plano-importar-env-e-secrets-entre-servidores.md — Importar variáveis e secrets de outro servidor
 - plano-infra-gerenciada.md — Plano: infra gerenciada pelo próprio Rustploy (bancos, brokers e armazenamento)
 - plano-infra-novo-item-project-id.md — Correção: criar item de Infra falhava na web UI
@@ -558,6 +559,12 @@
 - router.rs — Tabela de rotas do ingress (domínio → backends, porta → backends) com round-robin, lida sem lock…
 - routes.rs — Rotas próprias (`domain::Route`): gravar no estado de infra, apagar, listar sem a senha e compilar…
 - tls.rs — Certificados TLS: resolução por SNI, emissão e renovação ACME (Let's Encrypt) e os desafios HTTP-01.
+
+### rustploy-daemon/crates/daemon/src/features/ingress/honeypot/ → daemon-engine.md
+- game.rs — O jogo da armadilha: Tetris por texto, uma peça por requisição, que "revela" uma chave falsa.
+- mod.rs — Armadilha para robôs e agentes de IA que varrem os sites atrás de credenciais (`[honeypot]`).
+- paths.rs — Quais endereços são isca, e com que prêmio.
+- tests.rs — A armadilha pelo proxy de verdade: o que ela pega e, principalmente, o que ela deixa em paz.
 
 ### rustploy-daemon/crates/daemon/src/features/jobs/ → daemon-features.md
 - context.rs — O que os jobs (runner, agendador, aquecimento) precisam do resto do daemon.
@@ -2209,6 +2216,8 @@
 - sign-release.sh
 
 ### tools/e2e/
+- honeypot.py
+- server.py
 - upgrade.py
 
 ### tools/indexer/
