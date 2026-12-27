@@ -1,6 +1,7 @@
 # Plano: armadilha para robôs e agentes de IA (honeypot)
 
-> **Estado:** em teste no branch `honeypot` (daemon 0.1.122), 2026-12-27. Não publicado. Nasce **desligado**.
+> **Estado:** em teste no branch `honeypot` (daemon 0.1.122), 2026-12-27. Não publicado. **Ligada** em instalações novas,
+> **desligada** em quem atualiza (decisão do dono, 2026-12-27).
 
 ## O problema
 
@@ -56,9 +57,11 @@ ligado pelo `/mcp`, e os agentes dos clientes dos sites leriam a isca e poderiam
 | Resposta de sucesso (200) | Nunca é alterada, nem para suspeito: um IP pode ser dividido por muita gente (rede de celular) |
 | API do rustploy na porta 9797 e o `/mcp` | Ficam de fora |
 
-## Ligar
+## Ligar e desligar
 
-No `/etc/rustploy/config.toml`, e reiniciar o daemon:
+Instalação nova já vem ligada: o `install.sh` grava a seção abaixo. Quem atualiza (pelo botão, pelo `.deb` ou rodando o `install.sh` de
+novo) continua sem ela, porque atualizar não pode mudar o que os sites já no ar respondem. Para ligar, ponha isto no
+`/etc/rustploy/config.toml` e reinicie o daemon; para desligar, `enabled = false`:
 
 ```toml
 [honeypot]

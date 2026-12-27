@@ -60,6 +60,7 @@ print(sh(f"sh /tmp/install-old.sh --version {OLD} --engine podman --remote --yes
 old_version = sh("dpkg-query -W -f '${Version}' rustployd")
 # Da v0.1.159 em diante a instalação nova já vem com o /mcp na 443; o caso testado aqui é o de quem atualizou.
 sh(f"sed -i /^mcp_on_https/d {CONFIG}")
+sh(f"sed -i '/^\\[honeypot\\]/,/^enabled/d' {CONFIG}")
 sh(f"""sed -i '/^\\[api\\]/a domain = "{API}"' {CONFIG}""")
 for domain in (API, APP):
     seed_cert(domain)
@@ -91,6 +92,7 @@ new_version = sh("dpkg-query -W -f '${Version}' rustployd")
 until("o domínio", lambda: https(APP, 443, "/dado.txt", auth=False)[0] == 200)
 data_is_intact(f"atualizado ({new_version})")
 check("atualizado: a 443 CONTINUA sem o /mcp", mcp()[0], 404)
+check("atualizado: a armadilha para robôs CONTINUA desligada", https(APP, 443, "/.env", auth=False)[0], 404)
 check("atualizado: sem endereço nas telas", rpc("GetDaemonSettings")["DaemonSettings"]["mcp_https_url"], None)
 check("atualizado: container com DNS (ufw inativo)", container_dns(), True)
 

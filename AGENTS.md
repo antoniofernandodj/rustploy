@@ -993,7 +993,7 @@ e `:443`, registry desligado na porta `5100`, portas externas na faixa
 `api.token` configurado. Com `api.domain` definido, a própria porta da API
 termina TLS com certificado ACME.
 
-**`[honeypot]`** (opcional, desligada): armadilha no ingress para robôs e agentes de IA que varrem os sites. Ver
+**`[honeypot]`** (sem a seção, desligada; o `install.sh` a liga nas instalações novas): armadilha no ingress para robôs e agentes de IA que varrem os sites. Ver
 `docs/plano-honeypot.md`.
 
 

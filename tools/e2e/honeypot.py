@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""A armadilha ([honeypot]) num servidor de verdade: desligada nada muda; ligada, pega o robô e deixa o site em paz.
+"""A armadilha ([honeypot]) num servidor de verdade: a instalação nova vem com ela, quem atualiza não; desligada nada muda;
+ligada, pega o robô e deixa o site em paz.
 
 SÓ para uma máquina descartável (o runner do GitHub). Uso: sudo python3 tools/e2e/honeypot.py NOVO.deb
 Grava em honeypot-partida.txt o que um agente de IA lê, jogada a jogada.
@@ -50,7 +51,8 @@ def choose(state):
     return best[1], best[2]
 
 
-print(sh(f"sh install.sh --deb {os.path.abspath(sys.argv[1])} --engine docker --remote --yes")[-400:], flush=True)
+INSTALL = f"sh install.sh --deb {os.path.abspath(sys.argv[1])} --engine docker --remote --yes"
+print(sh(INSTALL)[-400:], flush=True)
 sh(f"""sed -i '/^\\[api\\]/a domain = "{API}"' {CONFIG}""")
 for domain in (API, APP):
     seed_cert(domain)
@@ -67,7 +69,15 @@ container = sh("docker ps -q --filter ancestor=nginx:alpine | head -1")
 sh(f"docker exec {container} sh -c 'printf login-do-site > /usr/share/nginx/html/login; printf SENHA=vazou > /usr/share/nginx/html/.env'")
 until("o site", lambda: site("/")[0] == 200)
 
-# ── Desligada (o padrão): tudo como sempre ──────────────────────────────────────────────────────────
+# ── Instalação nova: já vem ligada ──────────────────────────────────────────────────────────────────
+check("instalação nova: a armadilha já vem ligada", GAME in site("/.env")[1], True)
+
+# ── Sem a seção (quem atualizou): tudo como sempre, e rodar o instalador de novo não liga ───────────
+sh(f"sed -i '/^\\[honeypot\\]/,/^enabled/d' {CONFIG}")
+sh(INSTALL)
+check("instalador de novo num servidor que já existe: não liga", "[honeypot]" in open(CONFIG).read(), False)
+restart()
+until("o site", lambda: site("/")[0] == 200)
 check("desligada: /.env é o do site", site("/.env"), (200, "SENHA=vazou"))
 check("desligada: /admin é o 404 do site", site("/admin")[0], 404)
 check("desligada: o jogo não existe", site(GAME)[0], 404)

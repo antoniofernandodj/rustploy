@@ -219,7 +219,7 @@ expor nada); o `install.sh` a liga nas instalações novas.
 
 ### A armadilha para robôs
 
-Com `[honeypot] enabled = true` (desligada por padrão), endereços varridos por atacantes (`/.env`, `/login`…) que o site **não** atende
+Com `[honeypot] enabled = true` (o `install.sh` liga nas instalações novas; quem atualiza fica sem), endereços varridos por atacantes (`/.env`, `/login`…) que o site **não** atende
 respondem uma isca que leva a um jogo de horas e a uma chave falsa. O site responde sempre primeiro, menos em `/.env`, `/.git` e
 similares. Regras e limites: `docs/plano-honeypot.md`.
 

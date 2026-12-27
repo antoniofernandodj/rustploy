@@ -902,6 +902,14 @@ token        = "$TOKEN"
 # Com `domain` e bind público, publica o MCP em https://<domain>/mcp (conector do Claude no celular e na web).
 mcp_on_https = true
 CFG
+    # Seção repetida invalida o arquivo inteiro.
+    grep -q '^\[honeypot\]' "$CONFIG" || cat >> "$CONFIG" <<CFG
+
+# Armadilha para robôs que procuram senhas (/.env, /login...): só responde o que o site não atende.
+# \`exclude_domains = ["app.exemplo.com"]\` deixa um domínio de fora.
+[honeypot]
+enabled = true
+CFG
     say "Token da API gerado e gravado em $CONFIG (API em $BIND:9797)."
 }
 setup_api
