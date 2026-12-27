@@ -3043,3 +3043,10 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Atualizar com dados:** seguro, e sem ação manual. Só mudam HTML e JavaScript embutidos no daemon, por isso o teste de
   atualização com dados não se aplica. Voltar para a 0.1.119 não perde nada.
 - **Verificado:** um teste para cada caso, no Chrome sem janela; os dois falham no código da 0.1.119.
+  No mesmo commit, 1031 testes do daemon, clippy e fmt limpos no CI.
+- **Conferido depois de publicar:** CI verde sem tag e com tag; checksums e as quatro assinaturas pela URL pública; `install.sh` (daemon
+  e `gui`) em `debian:12`; `install.ps1` num PowerShell no Linux até o SHA-256, com a checagem da versão do Windows afrouxada só na cópia de teste.
+- **Atualização por comando do agente:** recusada (`allow_agent_apply` desligado), como previsto; fica para uma pessoa, em
+  Configurações → Atualizações.
+- **Armadilha:** `gh workflow run release.yml` numa branch com `/` no nome falha no zip do Windows, porque o nome da branch entra no
+  nome do arquivo. Rode pela `main`.
