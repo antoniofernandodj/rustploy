@@ -3087,3 +3087,9 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - Plano e limites: `docs/plano-honeypot.md`. Tela na GUI e na webui ficou para depois.
 - **CI:** novos jobs que geram o índice (`indice`) e montam o site das docs (`site`) como artefatos, para publicar sem compilar na máquina.
 
+- **Verificado, tudo no GitHub Actions:** CI; E2E com site de verdade (19 conferências da armadilha, com um robô jogando pela 443 só com o que a
+  resposta diz; instalação nova já ligada; instalador repetido não liga); atualização da 0.1.121 para a 0.1.122 e volta, com os mesmos dados
+  e a armadilha desligada. Um teste joga partidas inteiras com um robô e confere o mínimo de duas horas (relógio simulado).
+- **Conferido depois de publicar:** comando de uma linha (daemon e `gui`) no Debian 12; `install.ps1` no Windows Server 2022 e 2025; crates.io;
+  páginas do site no ar.
+- **Não verificado:** um agente de IA atacante de verdade mordendo a isca, e uma partida de horas em tempo real.
