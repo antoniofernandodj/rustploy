@@ -1026,7 +1026,7 @@ termina TLS com certificado ACME.
 | `rustploy-update-core` | — | Atualização comum ao daemon e ao app: comparação de versões, assinatura minisign, instalador do `.deb` |
 | `daemon` | `rustployd` | Servidor: API, banco, Docker, ingress, motor de deploy, registry |
 | `rustploy-gui` | `rustploy-gui` | Cliente desktop glacier-ui (XML→iced). Toda a rede e lógica de negócio vive em **Luau** (`views/scripts/`), falando com o daemon pela API HTTP/JSON + SSE |
-| `fw-helper` | `rustployd-fw` | Helper privilegiado de firewall (root, socket activation em `/run/rustploy/fw.sock`). O daemon pede allow/deny de portas externas (`daemon/src/firewall.rs`); o helper só aceita portas dentro da faixa `[external_ports]` e só fala com o ufw. **Sem dependência de `domain`/`protocol`, de propósito.** Ver `docs/arquivo/relatorio-porta-externa-automatica.md` |
+| `fw-helper` | `rustployd-fw` | Helper privilegiado de firewall (root, socket activation em `/run/rustploy/fw.sock`). O daemon pede allow/deny de portas externas e, no Podman, as regras de DNS e saída dos containers (`sync_containers`: no boot, antes do deploy e a cada 5 min) (`features/ingress/firewall.rs`); o helper só aceita portas dentro da faixa `[external_ports]` e só fala com o ufw. **Sem dependência de `domain`/`protocol`, de propósito.** Ver `docs/arquivo/relatorio-porta-externa-automatica.md` |
 | `tools/indexer` | `indexer` | Gera `docs/indice/` (`make index`): o mapa de arquivos e símbolos da seção "Achar código" da Parte 2. Não é publicado nem empacotado |
 
 Repos: `rustploy-update-core` é do repo `rustploy-shared`, `rustploy-gui` é o repo `rustploy-gui`;
