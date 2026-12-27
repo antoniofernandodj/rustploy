@@ -200,7 +200,7 @@ token da tela e usar o rustploy no Claude do celular **sem abrir o terminal de n
 - **Webui na 443.** Seria uma decisão de exposição à parte.
 - **Login por OAuth no conector.** O token por chave de API já atende.
 - **firewalld.** O auxiliar continua só com `ufw`.
-- **`X-Forwarded-Proto` errado.** Achado no caminho: `serve_https_connection` chama `handle(req, routes, false)`, então
+- **`X-Forwarded-Proto` errado.** (Corrigido depois, no daemon 0.1.123.) Achado no caminho: `serve_https_connection` chama `handle(req, routes, false)`, então
   todo app publicado em HTTPS recebe `X-Forwarded-Proto: http` (visto no log do container do proxy). Pode causar
   redirecionamento em laço e cookie sem `Secure`. Merece correção própria, porque muda o que todos os apps recebem.
 
