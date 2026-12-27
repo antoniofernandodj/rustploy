@@ -122,7 +122,14 @@ def rules():
     return int(sh("ufw status numbered | grep -c 'rustploy:' || true"))
 
 
+def all_running():
+    """Um restart do daemon religa os serviços em segundo plano (a stack passa por um `compose up`)."""
+    services = rpc({"ServiceList": {"project_id": project}})["Services"]
+    return all(s["status"] == "Running" for s in services) and sh("podman ps -q --filter ancestor=docker.io/library/busybox:1.36")
+
+
 def data_is_intact(moment):
+    until(f"os serviços no ar ({moment})", all_running, 90)
     check(f"{moment}: o domínio serve o arquivo do volume", https(APP, 443, "/dado.txt", auth=False), (200, "gravado antes"))
     stack = sh("podman ps -q --filter ancestor=docker.io/library/busybox:1.36 | head -1")
     check(f"{moment}: o volume da stack Compose", sh(f"podman exec {stack} cat /d/dado", check=False), "compose antes")
