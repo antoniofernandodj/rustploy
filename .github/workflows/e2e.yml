@@ -118,3 +118,20 @@ jobs:
         with:
           name: telas
           path: rustploy-gui/shots
+
+  # Só no disparo manual, depois de publicar: o comando da documentação, com a release e as assinaturas de verdade.
+  published:
+    name: Comando de uma linha (${{ matrix.what }}, Debian 12)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    container: debian:12
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [daemon, gui]
+    steps:
+      - run: |
+          apt-get update && apt-get install -y curl ca-certificates
+          curl -fsSL https://raw.githubusercontent.com/antoniofernandodj/rustploy/main/install.sh | sh -s -- ${{ matrix.what }}
+          dpkg-query -W rustployd rustploy-gui 2>/dev/null || true
+          dpkg -s ${{ matrix.what == 'gui' && 'rustploy-gui' || 'rustployd' }} | grep '^Status: install ok installed'
