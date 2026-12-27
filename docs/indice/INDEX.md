@@ -128,6 +128,7 @@
 - plano-tipagem-viewmodel-sintaxe.md — Plano: sintaxe estável, tipos de ponta a ponta e ViewModel na GUI
 - plano-viewmodel.md — Plano: ViewModel com escopo (glacier-ui + rustploy-gui)
 - plano-webui-celular.md — Web UI no celular
+- plano-webui-voltar-e-tags.md — Plano: "‹ projeto" leva ao projeto certo e o aviso de tags só sai quando alguém pede
 - release.md — Como publicar uma release
 - secrets.md — Secrets — Gerenciamento de Credenciais
 - services.md

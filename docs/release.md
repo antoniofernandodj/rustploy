@@ -3034,3 +3034,19 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   Configurações → Atualizações.
 - **Medido em produção depois de atualizar** (um pedido por segundo): antes, 40 de 170 pedidos presos num deploy, o pior por 68 s;
   com a 0.1.119, 0 de 200 em dois deploys seguidos, o pior em 0,13 s.
+
+## v0.1.158 (2026-12-27): "‹ projeto" certo e sem aviso de tags à toa na web UI (daemon 0.1.120)
+
+- **"‹ projeto" na tela do serviço** abre o projeto do serviço, e não o último visitado.
+- **"erro ao listar tags"** não aparece mais só por abrir um serviço de imagem; ao escolher um repositório, o erro continua avisado.
+- O app desktop não tinha nenhum dos dois problemas e não muda. Plano: `docs/plano-webui-voltar-e-tags.md`.
+- **Atualizar com dados:** seguro, e sem ação manual. Só mudam HTML e JavaScript embutidos no daemon, por isso o teste de
+  atualização com dados não se aplica. Voltar para a 0.1.119 não perde nada.
+- **Verificado:** um teste para cada caso, no Chrome sem janela; os dois falham no código da 0.1.119.
+  No mesmo commit, 1031 testes do daemon, clippy e fmt limpos no CI.
+- **Conferido depois de publicar:** CI verde sem tag e com tag; checksums e as quatro assinaturas pela URL pública; `install.sh` (daemon
+  e `gui`) em `debian:12`; `install.ps1` num PowerShell no Linux até o SHA-256, com a checagem da versão do Windows afrouxada só na cópia de teste.
+- **Atualização por comando do agente:** recusada (`allow_agent_apply` desligado), como previsto; fica para uma pessoa, em
+  Configurações → Atualizações.
+- **Armadilha:** `gh workflow run release.yml` numa branch com `/` no nome falha no zip do Windows, porque o nome da branch entra no
+  nome do arquivo. Rode pela `main`.

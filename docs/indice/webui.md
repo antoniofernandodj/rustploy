@@ -864,7 +864,7 @@ function maskWebhook(url) — `https://host/webhook/<id>/<token>` → `https://h
     initGeneralForm()
     registryPickerLoad(image) — Porta de registry_picker_load (GUI): separa `host/repo:tag`; o host é descartado.
     registryPickerRepoPick(repo)
-    registryPickerFetchTags()
+    registryPickerFetchTags({ quiet)
     syncTitleField()
     titleInput()
     titleBlur()
