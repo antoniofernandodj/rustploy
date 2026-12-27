@@ -899,6 +899,8 @@ setup_api() {
 bind_address = "$BIND"
 port         = 9797
 token        = "$TOKEN"
+# Com `domain` e bind público, publica o MCP em https://<domain>/mcp (conector do Claude no celular e na web).
+mcp_on_https = true
 CFG
     say "Token da API gerado e gravado em $CONFIG (API em $BIND:9797)."
 }

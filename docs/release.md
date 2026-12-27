@@ -3050,3 +3050,19 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   Configurações → Atualizações.
 - **Armadilha:** `gh workflow run release.yml` numa branch com `/` no nome falha no zip do Windows, porque o nome da branch entra no
   nome do arquivo. Rode pela `main`.
+
+## v0.1.159 (2026-12-27): MCP na porta 443 e firewall do Podman sem comando manual (daemon 0.1.121, app 0.2.15)
+
+- **MCP em `https://<domínio da API>/mcp`**, na 443: os conectores do claude.ai (web e celular) só aceitam essa porta, e antes era
+  preciso um container só para repassar. Só o caminho `/mcp` sai por ali; o painel e o resto da API continuam na 9797. Um serviço
+  publicado no mesmo domínio continua tendo prioridade.
+- **Desligado em quem atualiza:** para ligar, `mcp_on_https = true` em `[api]` e reiniciar o daemon (precisa também de `domain`, `token`
+  e `bind_address` público). Instalações novas já vêm com a opção. O `/mcp` dá controle do servidor a quem tem o token.
+- **GUI e web UI:** Settings → Web Server → "Claude no celular e na web", com a URL e o token da API para copiar.
+- **Podman com `ufw`:** o daemon confere as regras de DNS e saída dos containers ao iniciar, antes de cada deploy ou job e a cada 5
+  minutos. Ativar o `ufw` depois de instalar não deixa mais os containers sem DNS. Quem gere o `ufw` à mão: `RUSTPLOY_PODMAN_UFW=0`
+  em `/etc/rustploy/environment`, **antes** de atualizar.
+- **`[api] port` igual a uma porta do ingress** agora vira um erro no log que diz o que mudar.
+- Plano: `docs/plano-mcp-na-443-e-firewall-automatico.md`.
+- **Workflow `E2E` novo** (`.github/workflows/e2e.yml`): regras do `ufw`, atualização de um servidor com dados numa máquina com systemd e
+  Podman, instalação nova e capturas das telas. Roda nos PRs que mexem no daemon, no app ou no `install.sh`.

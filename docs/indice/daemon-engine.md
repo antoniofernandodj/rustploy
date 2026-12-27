@@ -162,6 +162,17 @@ fn find_compose_ingress_container(docker, project_name, ingress_service, want_po
 
 ## rustploy-daemon/crates/daemon/src/features/ingress/
 
+### api_route.rs — O `/mcp` da API na porta HTTPS do ingress.
+const MCP_PATH — O único caminho da API publicado no ingress.
+type ApiResponse = Response<BoxBody<Bytes, Infallible>>
+type ApiFuture = Pin<Box<dyn Future<Output = ApiResponse> + Send>>
+type ApiHandler = dyn Fn (Request<Incoming>, SocketAddr) ->…
+struct ApiRoute { domain, handler } — O domínio da API e quem responde por ele.
+impl ApiRoute
+  fn new(domain, handler) -> Self
+  fn matches(host, path) -> bool — `host` já sem a porta.
+  fn respond(req, peer) -> ApiResponse
+
 ### external_ports.rs — Alocação automática de portas externas (`ServiceSpec.tcp_ports`, e o `host_port` legado).
 const AUTO_PORT — Sentinela em `TcpPortRoute.host_port` (e no `host_port` legado) que pede alocação automática.
 fn resolve_host_port(db, spec, exclude_id) -> Result<(), String> — Resolve as portas TCP do spec antes de persistir: - move o `host_port` legado para `tcp_ports` (e…
@@ -175,15 +186,24 @@ fn allocate(used) -> Result<u16, String> — Varre a faixa configurada e devolve
 
 ### firewall.rs — Cliente do helper privilegiado de firewall (`rustployd-fw`).
 const TIMEOUT — `ufw` normalmente responde em milissegundos; o timeout largo cobre o primeiro start do helper via…
-struct FwResponse { ok, backend, error }
+const CONTAINERS_TIMEOUT — A primeira aplicação cria várias regras, uma chamada do `ufw` para cada.
+const CONTAINERS_INTERVAL — De quanto em quanto tempo as regras dos containers são conferidas.
+struct FwResponse { ok, backend, changed, error }
+enum ContainerRules { NotNeeded, Unchanged, Applied, Failed } — O que aconteceu com as regras dos containers do Podman.
+const LAST_CONTAINER_FAILURE — A última falha avisada, para a conferência periódica não repetir o mesmo aviso no log.
 fn socket_path() -> String
 fn ensure_allowed(port) -> Result<String, String> — Libera `port`/tcp no firewall do host.
 fn ensure_denied(port) -> Result<String, String> — Remove a liberação de `port`/tcp.
 fn ensure_allowed_bg(port) — Variante fire-and-forget para handlers de RPC: não atrasa a resposta ao cliente; o resultado vai…
 fn ensure_denied_bg(port)
+fn sync_containers() -> ContainerRules — Garante no ufw o DNS e a saída dos containers do Podman (no Docker não é preciso).
+fn sync_containers_at(socket) -> ContainerRules
+fn sync_containers_loop() — Confere as regras dos containers agora e a cada [`CONTAINERS_INTERVAL`].
 fn request(op, port) -> Result<String, String>
 fn do_request(op, port) -> Result<String, String>
+fn exchange(path, req) -> Result<FwResponse, String> — Uma linha de pedido, uma de resposta.
 const DEFAULT_SOCKET
+(2 testes)
 
 ### mod.rs — Ingress: proxy reverso HTTP/HTTPS embutido, tabela de rotas e TLS/ACME.
 
@@ -202,12 +222,12 @@ const LISTENING, IMAGE, COMPOSE, PRODUCT
 ### proxy.rs — Proxy reverso HTTP/1.1 embutido, construído sobre hyper.
 type ProxyBody = BoxBody<Bytes, hyper::Error>
 fn disable_nagle(stream) — Desliga o algoritmo de Nagle no socket.
-fn start_proxy(routes, http_port, https_port, tls) — Inicia o proxy de ingress.
+fn start_proxy(routes, http_port, https_port, tls, api) — Inicia o proxy de ingress.
 fn serve_http_connection(stream, routes, challenges, redirect_https, client_ip)
 fn handle_http(req, routes, challenges, redirect_https, client_ip)
-fn start_https_listener(routes, acceptor, addr)
-fn serve_https_connection(stream, routes, client_ip)
-fn handle(req, routes, is_tls, client_ip)
+fn start_https_listener(routes, acceptor, addr, api)
+fn serve_https_connection(stream, routes, api, peer)
+fn handle(req, routes, is_tls, client_ip, api)
 fn forward(req, backend_addr, is_tls, client_ip)
 fn serve_port_proxy(port, backend, tls) — Listener TCP dedicado para uma porta específica de serviço.
 fn serve_port_connection(port, inbound, backend, tls)

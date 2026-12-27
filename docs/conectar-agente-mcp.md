@@ -152,6 +152,21 @@ ambiente:
 }
 ```
 
+## Claude no celular e na web
+
+Os conectores do claude.ai só aceitam a porta **443**. Com `mcp_on_https = true` em `[api]`, além de `domain`,
+`token` e `bind_address` público, o daemon publica o MCP também em `https://SEU_DOMINIO/mcp`, sem a porta 9797. Instalações
+novas já vêm com a opção; num servidor que existia antes do daemon 0.1.121, acrescente a linha ao `config.toml` e reinicie o daemon.
+
+1. Na GUI ou na webui, vá em **Settings → Web Server → Claude no celular e na web** e copie a URL e o token da API.
+2. Em claude.ai, abra **Configurações → Conectores** e adicione um conector personalizado com essa URL.
+3. Método de login: **Chave de API**. Enviar como: **Authorization: Bearer**. Cole o token da API (não o token de conexão).
+4. No app do celular, com a mesma conta, ative o conector na conversa.
+
+Só o caminho `/mcp` sai pela 443; a webui e o resto da API continuam na porta da API. O `/mcp` dá controle do servidor a
+quem tem o token: se você restringe a 9797 por IP, deixe a opção desligada. Um serviço
+publicado no mesmo domínio da API tem prioridade sobre o MCP.
+
 ## Problemas comuns
 
 | Sintoma | Causa provável |
