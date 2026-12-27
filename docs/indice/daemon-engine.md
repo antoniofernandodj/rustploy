@@ -227,7 +227,7 @@ fn serve_http_connection(stream, routes, challenges, redirect_https, client_ip, 
 fn handle_http(req, routes, challenges, redirect_https, client_ip, honeypot)
 fn start_https_listener(routes, acceptor, addr, api, honeypot)
 fn serve_https_connection(stream, routes, api, peer, honeypot)
-fn handle(req, routes, is_tls, client_ip, api, trap) — Passa a requisição pela armadilha (se ligada), antes e depois do roteamento.
+fn handle(req, routes, is_tls, client_ip, api, honeypot) — Passa a requisição pela armadilha (se ligada), antes e depois do roteamento.
 fn route(req, routes, is_tls, client_ip, api)
 fn forward(req, backend_addr, is_tls, client_ip)
 fn serve_port_proxy(port, backend, tls) — Listener TCP dedicado para uma porta específica de serviço.
@@ -235,7 +235,7 @@ fn serve_port_connection(port, inbound, backend, tls)
 fn empty_body() -> ProxyBody
 fn text_body(s) -> ProxyBody
 fn status_response(status) -> Response<ProxyBody>
-(6 testes)
+(7 testes)
 
 ### router.rs — Tabela de rotas do ingress (domínio → backends, porta → backends) com round-robin, lida sem lock…
 struct RouteEntry { domain, backends, cursor, service_id }
