@@ -42,10 +42,11 @@ Bancada: Podman 5.7 com o netavark 1.4.0 do Ubuntu 24.04, daemon de verdade, HTT
 | Versão | Trocas | Trocas com pedidos parados |
 |---|---|---|
 | 0.1.117 publicada | 8 | 8 |
-| nova | 17 | 0 |
+| código novo, antes de juntar a 0.1.118 | 17 | 0 |
+| 0.1.119, `.deb` do CI | 9 | 0 |
 
 - Na 0.1.117, o cache do host tinha o MAC antigo marcado como `REACHABLE` enquanto o container já usava outro.
-- Uma 18ª troca na versão nova, logo depois de o daemon subir, teve os 75 pedidos recusados na hora. O log do daemon não
+- Uma 18ª troca com o código novo, logo depois de o daemon subir, teve os 75 pedidos recusados na hora. O log do daemon não
   tem nenhuma falha nesse intervalo, e a mesma sequência repetida quatro vezes não falhou. **Causa não encontrada.**
 - Atualização com dados (Application com domínio, Compose com volume, secret e job): 0.1.117 → nova → 0.1.117, com os
   mesmos containers, dados e segredos, e redeploy funcionando nas duas direções.

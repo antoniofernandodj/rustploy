@@ -3023,7 +3023,8 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Atualizar com dados:** seguro, e sem ação manual. Nada gravado muda; o efeito vem no próximo deploy de cada serviço.
 - **Verificado:** numa bancada com o netavark 1.4 do Ubuntu 24.04 e a bridge com MAC fixo, a 0.1.117 publicada parou pedidos em 8
   de 8 trocas, e o código novo em 0 de 17. O teste de integração falha quando a correção é retirada. Atualização com volume,
-  Compose, HTTPS, secret e job, ida e volta. Essas medições foram feitas antes de juntar a mudança do IP real (0.1.118).
+  Compose, HTTPS, secret e job, ida e volta. Repetido com o `.deb` compilado no CI (0.1.117 → 0.1.119 → 0.1.117): 0 de 9
+  trocas com pedidos parados, mesmos dados. 1029 testes do daemon; clippy e fmt limpos.
 - **Não verificado:** o ganho em produção, e a versão do netavark do servidor onde o problema foi medido. Uma troca extra na
   bancada, logo depois de o daemon subir, teve os 75 pedidos recusados na hora; não se repetiu, e a causa não foi encontrada.
 - **Ficou de fora:** com várias réplicas, um pedido ainda pode cair na réplica que está saindo (ver `TODO.md`).
