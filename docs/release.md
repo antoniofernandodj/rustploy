@@ -3072,4 +3072,5 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   dados ao voltar para a 0.1.120. Capturas das telas do app.
 - **Conferido depois de publicar:** comando de uma linha (daemon e `gui`) no Debian 12 com as assinaturas de verdade; `install.ps1` instalando e
   abrindo o app no Windows Server 2022 e 2025 (workflow `Windows smoke`); crates.io; páginas do site no ar.
-- **Não verificado:** o conector do claude.ai contra o `/mcp` nativo.
+- **Conferido num servidor real (2026-12-27):** com `mcp_on_https = true`, removido o proxy que repassava o `/mcp`, o conector do
+  claude.ai continuou respondendo pelo `/mcp` nativo na mesma URL; sem token 401, os outros caminhos 404.
