@@ -3066,3 +3066,10 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - Plano: `docs/plano-mcp-na-443-e-firewall-automatico.md`.
 - **Workflow `E2E` novo** (`.github/workflows/e2e.yml`): regras do `ufw`, atualização de um servidor com dados numa máquina com systemd e
   Podman, instalação nova e capturas das telas. Roda nos PRs que mexem no daemon, no app ou no `install.sh`.
+- **Verificado, tudo no GitHub Actions:** CI (testes do daemon e do app, clippy, fmt); E2E da 0.1.120 para a 0.1.121 numa máquina com systemd,
+  Podman e `ufw`, com domínio HTTPS, volume, stack Compose, secret e job: mesmos dados depois de atualizar, 443 ainda fechada para o
+  `/mcp`, DNS e internet de volta sem comando manual com o `ufw` ativado depois, só o `/mcp` na 443 com a opção ligada, e os mesmos
+  dados ao voltar para a 0.1.120. Capturas das telas do app.
+- **Conferido depois de publicar:** comando de uma linha (daemon e `gui`) no Debian 12 com as assinaturas de verdade; `install.ps1` instalando e
+  abrindo o app no Windows Server 2022 e 2025 (workflow `Windows smoke`); crates.io; páginas do site no ar.
+- **Não verificado:** o conector do claude.ai contra o `/mcp` nativo.
