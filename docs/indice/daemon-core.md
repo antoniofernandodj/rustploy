@@ -182,7 +182,8 @@ const ENC_PREFIX
 const CONFIG — Process-wide configuration singleton.
 struct EnvBackupConfig { dir, interval_secs }
 fn default_env_backup_interval() -> u64
-struct RustployConfig { daemon, ingress, docker, deploy, metrics, secrets, api, env_backup, external_ports, registry, update, state_git, logs }
+struct RustployConfig { daemon, ingress, docker, deploy, metrics, secrets, api, env_backup, external_ports, registry, update, state_git, logs, honeypot }
+struct HoneypotConfig { enabled, exclude_domains } — `[honeypot]`: armadilha no ingress para robôs e agentes de IA que varrem os sites atrás de…
 struct LogsConfig { enabled, retention_days, max_bytes_per_service } — `[logs]`: persistência do log de runtime dos containers (`platform::log_store`).
 fn default_logs_enabled() -> bool
 fn default_logs_retention_days() -> u32
