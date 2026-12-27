@@ -70,8 +70,9 @@ jobs:
         run: |
           [ -n "$FROM" ] || FROM="$(gh release view -R antoniofernandodj/rustploy --json tagName --jq .tagName)"
           sudo python3 tools/e2e/upgrade.py "$FROM" dist/rustployd_*.deb
+      # Quem ocupa a 80 e a 443: na v0.1.161 a porta já estava tomada na máquina do GitHub, antes do daemon.
       - if: failure()
-        run: sudo journalctl -u rustployd -u rustployd-fw --no-pager | tail -300
+        run: sudo ss -ltnp '( sport = :80 or sport = :443 )'; sudo journalctl -u rustployd -u rustployd-fw --no-pager | tail -300
 
   fresh-install:
     name: Instalação nova já vem com o MCP na 443

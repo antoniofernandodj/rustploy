@@ -3101,3 +3101,10 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Agora** vai o protocolo que o visitante usou; o que ele mandar no cabeçalho é descartado, como já era com o IP.
 - **Atualizar:** não há migração nem ação manual, mas **os sites em HTTPS passam a receber `https`**. Um app que lê o cabeçalho pode começar a
   marcar cookies como `Secure` e a montar links `https://`, que é o esperado. Voltar de versão devolve o valor antigo.
+- **Verificado, tudo no GitHub Actions:** CI; teste por HTTP e HTTPS com o cabeçalho forjado; atualização da 0.1.122 para a 0.1.123 e volta, com
+  os mesmos dados, e o mesmo site recebendo `http` antes e `https` depois.
+- **Conferido depois de publicar:** comando de uma linha (daemon e `gui`) no Debian 12; `install.ps1` no Windows Server 2022 e 2025; crates.io;
+  página de domínios no ar.
+- **A primeira rodada pós-publicação falhou e a repetição passou, sem mudar nada:** o GitHub limitou as consultas do `install.sh` (HTTP 403), e
+  a 443 da máquina de teste já estava ocupada antes do primeiro início do daemon, ainda com a 0.1.122. O log não dizia por quem; agora o E2E mostra.
+- **Não verificado:** o efeito em cada app que lê o cabeçalho.
