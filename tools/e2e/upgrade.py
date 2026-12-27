@@ -23,6 +23,14 @@ def web():
     return sh("podman ps -q --filter ancestor=docker.io/library/nginx:alpine | head -1")
 
 
+def forwarded_proto():
+    """O protocolo que o site recebe do proxy quando o visitante entra por HTTPS."""
+    conf = "server { listen 80; root /usr/share/nginx/html; location = /proto { return 200 $http_x_forwarded_proto; } }"
+    sh(f"podman exec {web()} sh -c 'echo \"$1\" > /etc/nginx/conf.d/default.conf && nginx -s reload' _ '{conf}'")
+    until("o nginx com a configuração nova", lambda: https(APP, 443, "/proto", auth=False)[0] == 200, 30)
+    return https(APP, 443, "/proto", auth=False)[1]
+
+
 def container_dns():
     return "Address" in sh(f"podman exec {web()} timeout 8 nslookup -type=a github.com 2>&1 | tail -n +3", check=False)
 
@@ -85,6 +93,8 @@ sh("podman exec $(podman ps -q --filter ancestor=docker.io/library/busybox:1.36 
 data_is_intact(f"antes ({old_version})")
 check("antes: a 443 não tem o /mcp", mcp()[0], 404)
 
+print("antes: X-Forwarded-Proto de um site em HTTPS:", forwarded_proto(), flush=True)
+
 # ── 2. Atualiza por cima ────────────────────────────────────────────────────────────────────────────
 print(sh(f"DEBIAN_FRONTEND=noninteractive dpkg -i --force-confold {NEW_DEB}")[-400:], flush=True)
 until("a API nova", lambda: rpc("ProjectList"))
@@ -93,6 +103,7 @@ until("o domínio", lambda: https(APP, 443, "/dado.txt", auth=False)[0] == 200)
 data_is_intact(f"atualizado ({new_version})")
 check("atualizado: a 443 CONTINUA sem o /mcp", mcp()[0], 404)
 check("atualizado: a armadilha para robôs CONTINUA desligada", https(APP, 443, "/.env", auth=False)[0], 404)
+check("atualizado: o site em HTTPS recebe X-Forwarded-Proto: https", forwarded_proto(), "https")
 check("atualizado: sem endereço nas telas", rpc("GetDaemonSettings")["DaemonSettings"]["mcp_https_url"], None)
 check("atualizado: container com DNS (ufw inativo)", container_dns(), True)
 

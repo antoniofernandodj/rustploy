@@ -66,7 +66,8 @@ abortar acima de um teto (ex.: 2 GiB / 100 mil entradas); rejeitar entradas com 
 
 **S-6 · Ingress: cabeçalhos de proxy incompletos — Média · P**
 > Feito em parte na v0.1.156 (daemon 0.1.118): `X-Real-IP` e `X-Forwarded-For` levam sempre o IP da conexão. Faltam os
-> hop-by-hop e a validação do `Host` no redirect. À parte: em HTTPS, o `X-Forwarded-Proto` ainda sai como `http`.
+> hop-by-hop e a validação do `Host` no redirect. O `X-Forwarded-Proto` saía como `http`
+> também em HTTPS; corrigido no daemon 0.1.123.
 
 `forward` sobrescreve `X-Forwarded-Proto` (certo) mas **não trata `X-Forwarded-For`/`X-Real-IP`**: o
 cliente forja o IP que o app atrás do proxy enxerga, e o app nunca vê o IP real. Também não remove
