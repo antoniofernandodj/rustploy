@@ -3010,6 +3010,9 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Atualizar com dados:** só os cabeçalhos repassados mudaram: nenhum comando, campo gravado, rede, volume ou configuração.
 - **Verificado:** só pelo CI, sem compilação local; um teste conecta de outro endereço com cabeçalhos forjados.
 - **Ficou para depois:** `make index` (as assinaturas de funções do `proxy.rs` mudaram).
+- **Conferido depois de publicar:** CI verde sem tag e com tag; checksums e as quatro assinaturas; `install.sh` (daemon e `gui`) em
+  `debian:12`; docs no ar em pt e en (seção nova em "Domínios e TLS"). Crate enviado com `--no-verify`, depois do CI.
+- **Não verificado:** o `install.ps1`, que não mudou, e o cabeçalho num servidor de verdade.
 
 ## v0.1.157 (2026-12-26): o domínio não fica mudo depois do deploy (daemon 0.1.119)
 
