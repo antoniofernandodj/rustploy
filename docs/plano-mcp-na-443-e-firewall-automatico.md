@@ -1,7 +1,7 @@
 # Plano: MCP na porta 443 e firewall do Podman sem comando manual
 
-> **Estado:** etapas 1 a 3 implementadas (2026-12-24), sem release. Falta a etapa 4 (aposentar o proxy no servidor),
-> que depende da versão publicada. Ver "O que entrou" no fim.
+> **Estado:** etapas 1 a 3 na v0.1.159 (daemon 0.1.121, app 0.2.15), 2026-12-27. Falta a etapa 4 (aposentar o proxy no
+> servidor). Ver "O que entrou" no fim.
 
 ## O que aconteceu
 
@@ -18,7 +18,7 @@ funcionar sozinhas exigiram trabalho manual:
 ## Como deve ficar
 
 - Com `[api] domain` configurado e a API exposta, `https://<domínio da API>/mcp` funciona. Sem container, sem
-  DNS novo, sem opção para ligar.
+  DNS novo. (Numa instalação nova já vem ligado; num servidor que já existia, liga-se com `mcp_on_https = true`.)
 - Nenhum servidor com Podman e `ufw` precisa de comando manual, **inclusive se o `ufw` for ativado depois** de
   instalar o rustploy.
 
@@ -66,11 +66,11 @@ A API fica **por último** de propósito:
 
 - `[api] enabled`, `domain` preenchido e `token` configurado;
 - `bind_address` fora do loopback (`is_public_bind()`). API só local continua só local;
-- `[api] mcp_on_https` diferente de `false`. Campo novo, padrão `true`.
+- `[api] mcp_on_https = true`. Campo novo: **sem a chave, desligado**. O `install.sh` grava `true` nas instalações novas.
 
-> **Atenção:** o `/mcp` dá controle do servidor a quem tem o token. Quem hoje protege a 9797 limitando IPs no
-> firewall passa a ter o `/mcp` aberto na 443, protegido só pelo token. Isso precisa estar em destaque no
-> CHANGELOG, com o `mcp_on_https = false` ao lado.
+**Por que desligado em quem atualiza** (decidido em 2026-12-27, antes de publicar; o desenho original era ligado): o `/mcp`
+dá controle do servidor a quem tem o token. Quem protege a 9797 limitando IPs no firewall ganharia uma porta aberta só por
+atualizar, sem perceber.
 
 ### Telas (GUI e webui)
 
@@ -163,10 +163,11 @@ Cada parte pode sair numa versão própria. **A Parte 2 vem primeiro**: afeta to
 - [x] "Claude no celular e na web" na GUI e na webui
 - [x] `docs/conectar-agente-mcp.md`, `docs/ingress-proxy.md` e manual do agente
 - [x] `seguranca-do-servidor.mdx` (pt e en): o comando manual vira solução de problema, não passo de instalação
-- [ ] CHANGELOG/notas da release com o aviso de exposição do `/mcp` (texto pronto no fim)
+- [x] Notas da release (`docs/release.md`, v0.1.159)
 
 ### Etapa 4: aposentar o proxy
-1. Atualizar o servidor. O container continua atendendo, porque a rota de serviço vem antes da API.
+1. Atualizar o servidor, pôr `mcp_on_https = true` em `[api]` e reiniciar o daemon. O container continua atendendo, porque a
+   rota de serviço vem antes da API.
 2. Apagar o projeto do proxy. O `/mcp` nativo assume no mesmo endereço.
 3. Conferir o conector no celular. URL e token não mudam.
 
@@ -217,14 +218,18 @@ Onde: `bin/rustployd-fw.rs`, `features/ingress/{firewall,api_route,proxy}.rs`, `
 `bootstrap/listeners.rs`, `platform/config.rs`. Testes: `api/http/mcp_route_tests.rs` (TLS e API reais) e
 `tests/e2e-podman-ufw`.
 
-### Texto para as notas da release
+## Atualizar um servidor em produção
 
-> **Atenção ao atualizar:** com `[api]` com domínio, token e bind público, o MCP passa a responder também em
-> `https://<domínio>/mcp` (porta 443), protegido pelo token. Se você restringe a 9797 por IP e não quer isso, defina
-> `mcp_on_https = false` em `[api]` **antes** de atualizar.
->
-> **Podman com `ufw`:** o daemon passa a conferir as regras dos containers sozinho. Se você gere o `ufw` à mão ou usa outra
-> faixa, ponha `RUSTPLOY_PODMAN_UFW=0` ou `RUSTPLOY_PODMAN_SUBNET=…` em `/etc/rustploy/environment` antes de atualizar.
+Seguro, sem ação manual e sem exposição nova:
+
+- **443:** sem `mcp_on_https` no `config.toml` nada muda, e o domínio da API continua respondendo 404 na 443.
+- **Firewall:** só com Podman e `ufw` ativo. As regras são as mesmas que o pacote já aplicava ao atualizar; a novidade é o daemon
+  conferi-las sozinho. Quem gere o `ufw` à mão põe `RUSTPLOY_PODMAN_UFW=0` (ou `RUSTPLOY_PODMAN_SUBNET=…`) em
+  `/etc/rustploy/environment` **antes** de atualizar.
+- **Voltar de versão:** nada gravado muda; a versão anterior ignora a chave nova do `config.toml`.
+
+O workflow `E2E` (`.github/workflows/e2e.yml`, `tools/e2e/upgrade.py`) prova isso numa máquina com systemd, Podman e `ufw`: instala a
+release anterior com domínio, volume, stack Compose, secret e job, atualiza, ativa o `ufw` depois, liga a opção e volta de versão.
 
 ### Verificado (2026-12-24)
 
@@ -232,5 +237,4 @@ Onde: `bin/rustployd-fw.rs`, `features/ingress/{firewall,api_route,proxy}.rs`, `
 - `tests/e2e-podman-ufw` com `ufw` real, com os casos novos (`ufw` ativado depois, rede fora da faixa, desligado).
 - `rustployd-fw` dentro da unit real do systemd (contêiner Ubuntu 26.04, `ProtectSystem=strict`): `ufw` ativado depois,
   rede nova, repetição, porta fora da faixa e `RUSTPLOY_PODMAN_UFW=0` lido de `/etc/rustploy/environment`.
-- **Não verificado:** as telas novas a olho (só por teste), o daemon completo numa VPS com Podman e o conector do claude.ai
-  contra o `/mcp` nativo. Ficam para a etapa 4.
+- **Não verificado:** o conector do claude.ai contra o `/mcp` nativo. Fica para a etapa 4.

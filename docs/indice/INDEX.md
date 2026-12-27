@@ -66,6 +66,7 @@
 
 ### .github/workflows/
 - ci.yml
+- e2e.yml
 - release.yml
 - windows-smoke.yml
 
@@ -116,6 +117,7 @@
 - plano-ingress-tcp-nodelay.md — Plano: respostas sem o atraso de ~50 ms no ingress (`TCP_NODELAY`)
 - plano-jobs-como-servicos.md — Plano: jobs com a mesma interface dos serviços
 - plano-mac-fixo-na-troca.md — Plano: o domínio não fica mudo depois de um deploy (mesmo MAC na troca)
+- plano-mcp-na-443-e-firewall-automatico.md — Plano: MCP na porta 443 e firewall do Podman sem comando manual
 - plano-mvvm-por-area.md — Plano: completar o MVVM da GUI, por área (começando por jobs)
 - plano-notificacoes-e-lembretes.md — Plano: notificações, lembretes e e-mail
 - plano-porta-tcp-com-https.md — Plano: HTTPS numa porta TCP do host (sem domínio próprio)
@@ -393,6 +395,7 @@
 
 ### rustploy-daemon/crates/daemon/src/api/http/ → daemon-api.md
 - dashboard.rs — O painel "Em execução" (`dashboard` no snapshot): só os projetos que têm serviço rodando e, dentro…
+- mcp_route_tests.rs — O `/mcp` pela porta HTTPS do ingress, com TLS e API de verdade (sem Docker).
 - mod.rs — HTTP/JSON + SSE control API — the daemon's remote administrative channel.
 - public_routes.rs — Rotas HTTP **públicas** (sem Bearer): o webhook de deploy e o callback OAuth do Gitea.
 - snapshot.rs — O snapshot do painel (o `kind:"snapshot"` do SSE `/api/events` e o `Command::Snapshot`): calculado…
@@ -546,6 +549,7 @@
 - service_import.rs — `Command::ServiceImport`: cria UM serviço novo a partir de um…
 
 ### rustploy-daemon/crates/daemon/src/features/ingress/ → daemon-engine.md
+- api_route.rs — O `/mcp` da API na porta HTTPS do ingress.
 - external_ports.rs — Alocação automática de portas externas (`ServiceSpec.tcp_ports`, e o `host_port` legado).
 - firewall.rs — Cliente do helper privilegiado de firewall (`rustployd-fw`).
 - mod.rs — Ingress: proxy reverso HTTP/HTTPS embutido, tabela de rotas e TLS/ACME.
@@ -1230,6 +1234,7 @@
 - service_deploy_timer.test.luau — O cronômetro de deploy na tela do serviço vale para qualquer deploy dele, também o que outra pessoa…
 - service_description.test.luau — Descrição do serviço no cabeçalho (handlers/services/service_description.luau): grava sozinha…
 - service_detail.test.luau — Abrir um serviço no Explorador: o detalhe inteiro é publicado nos stores.
+- settings_claude_connector.test.luau — Settings → Web Server → "Claude no celular e na web": a URL vem do daemon (`mcp_https_url`) e o…
 - settings_save.test.luau — Settings → Web Server → Salvar (`handlers/settings/settings.save`).
 - start_menu.test.luau — A busca do menu Iniciar e o filtro do Explorador.
 - state_git_clear.test.luau — Settings → Sincronização → "Limpar configuração" (`state_git_clear`) e o projeto editado no lugar…
@@ -2202,6 +2207,9 @@
 - glacier-check.baseline
 - luau-any.baseline
 - sign-release.sh
+
+### tools/e2e/
+- upgrade.py
 
 ### tools/indexer/
 - Cargo.lock

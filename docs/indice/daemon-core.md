@@ -58,7 +58,9 @@ const DEFAULT_CONFIG, USAGE
 
 ### rustployd-fw.rs — `rustployd-fw` — helper privilegiado de firewall do rustploy.
 struct Request { op, port }
-struct Response { ok, backend, error }
+const CONTAINERS_SCRIPT — Libera DNS e saída dos containers do Podman no ufw (idempotente).
+const CONTAINERS_UNCHANGED — O que o script diz na última linha quando as regras já estavam certas.
+struct Response { ok, backend, changed, error }
 impl Response
   fn ok(backend) -> Self
   fn err(msg) -> Self
@@ -70,9 +72,12 @@ fn listener() -> UnixListener — Socket herdado do systemd (LISTEN_FDS, fd 3) o
 fn main()
 fn handle_conn(stream, range)
 fn handle_request(req, range) -> Response
+fn sync_containers() -> Response — Regras dos containers do Podman (DNS e saída).
+fn run_containers_script(script) -> Response
 fn ufw_active() -> Option<bool> — `Some(true)` = ufw instalado e ativo; `Some(false)` = instalado e inativo; `None` = não instalado.
 fn apply_ufw(port, allow) -> Response
 impl Default for PortRange
+(3 testes)
 
 ## rustploy-daemon/crates/daemon/src/bin/rustploy_cli/
 
@@ -129,7 +134,9 @@ fn can_write_dir(dir) -> bool — Returns true only when `dir` (or its path) is 
 ### listeners.rs — Listeners do daemon: registry OCI embutido (storage e rota), proxy de ingress e API HTTP.
 fn prepare_registry_storage(config, db_path) -> Option<Arc<RegistryStorage>> — Storage do registry OCI embutido, criado ANTES do `AppState`: o listener HTTP do registry, o…
 fn publish_registry_route(config, db, ingress, tls) — Domínio público do registry — banco tem precedência sobre o config (mesmo padrão do e-mail ACME).
+fn api_port_conflict(config) -> Option<String> — A API configurada numa porta do ingress: as duas disputam a porta e a que perde fica desligada, só…
 fn spawn(config, state, ingress, tls, registry_storage) — Sobe o proxy de ingress, a API HTTP/JSON + SSE e o listener do registry.
+(1 testes)
 
 ### mod.rs — Montagem do `rustployd`: config e diretórios, banco, Docker, ingress, `AppState`, recuperação de…
 fn run() -> Result<()> — Sobe o daemon inteiro e segura o processo até o SIGTERM/SIGINT.
@@ -192,13 +199,15 @@ fn default_external_range_start() -> u16
 fn default_external_range_end() -> u16
 impl ExternalPortsConfig
   fn contains(port) -> bool
-struct ApiConfig { enabled, bind_address, port, token, master_token, visitor_level, domain, max_connections } — Configuration for the HTTP/JSON + SSE control API — o canal administrativo remoto.
+struct ApiConfig { enabled, bind_address, port, token, master_token, visitor_level, domain, mcp_on_https, max_connections } — Configuration for the HTTP/JSON + SSE control API — o canal administrativo remoto.
 fn default_api_enabled() -> bool
 fn default_api_bind() -> String
 fn default_api_port() -> u16
 fn default_api_max_connections() -> usize
 impl ApiConfig
   fn is_public_bind() -> bool — True when the configured bind address is not a loopback address.
+  fn mcp_https_domain() -> Option<&str> — O domínio em que o ingress publica o `/mcp`, ou `None` se alguma condição falta: API ligada…
+  fn mcp_https_url(https_port) -> Option<String> — O endereço do MCP pelo ingress, para mostrar nas telas.
   fn public_base_url(fallback_host) -> String — URL pública desta API, sem barra final — a base das URLs de webhook…
 struct RegistryConfig { enabled, port, domain, storage_dir } — Registry Docker OCI (Distribution API v2) embutido no daemon.
 fn default_registry_port() -> u16

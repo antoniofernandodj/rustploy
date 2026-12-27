@@ -962,11 +962,11 @@ comandos: copy_value, update_check_now, update_app_cancel, update_app_apply, upd
 <component>
 imports: WebServerForm
 usa: WebServerForm
-handlers: copy_access_key, copy_value
+handlers: copy_access_key, copy_api_token, copy_value
 
 ### web.vm.luau — os botões da tela; a lógica está nos handlers.
 local copy()
-comandos: copy_value, copy_access_key
+comandos: copy_value, copy_access_key, copy_api_token
 
 ## rustploy-gui/views/home/settings/web_form/
 

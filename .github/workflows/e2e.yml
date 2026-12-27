@@ -1,0 +1,120 @@
+# Testes em máquina de verdade: o firewall do Podman, a atualização de um servidor com dados, a instalação nova e as telas.
+name: E2E
+
+on:
+  pull_request:
+    paths: ['rustploy-daemon', 'rustploy-gui', 'install.sh', 'tools/e2e/**', '.github/workflows/e2e.yml']
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'Versão publicada de onde atualizar (vazio = a última release)'
+
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    name: Build .deb
+    runs-on: ubuntu-24.04
+    container: ubuntu:22.04
+    steps:
+      - run: |
+          apt-get update
+          apt-get install -y curl build-essential pkg-config libssl-dev git dpkg-dev ca-certificates
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: |
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rustploy-daemon/target
+          key: daemon-deb-amd64-${{ hashFiles('rustploy-daemon/Cargo.lock') }}
+          restore-keys: daemon-deb-amd64-
+      - run: cargo install cargo-deb --locked
+      - run: cargo build --release --locked -p rustploy
+        working-directory: rustploy-daemon
+      - run: cargo deb --manifest-path rustploy-daemon/crates/daemon/Cargo.toml --no-build -o dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rustployd-deb
+          path: dist/rustployd_*.deb
+
+  podman-ufw:
+    name: Regras do ufw para o Podman
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: sudo rustploy-daemon/crates/daemon/tests/e2e-podman-ufw/run.sh
+
+  upgrade:
+    name: Atualização com dados (Podman, ufw, systemd)
+    needs: deb
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rustployd-deb
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          FROM: ${{ inputs.from }}
+        run: |
+          [ -n "$FROM" ] || FROM="$(gh release view -R antoniofernandodj/rustploy --json tagName --jq .tagName)"
+          sudo python3 tools/e2e/upgrade.py "$FROM" dist/rustployd_*.deb
+      - if: failure()
+        run: sudo journalctl -u rustployd -u rustployd-fw --no-pager | tail -300
+
+  fresh-install:
+    name: Instalação nova já vem com o MCP na 443
+    needs: deb
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rustployd-deb
+          path: dist
+      - run: |
+          sudo sh install.sh --deb dist/rustployd_*.deb --engine docker --remote --yes
+          sudo grep -x 'mcp_on_https = true' /etc/rustploy/config.toml
+          systemctl is-active rustployd
+
+  gui-preview:
+    name: Telas do app (PNG)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libgtk-3-dev libayatana-appindicator3-dev libxdo-dev libfontconfig1-dev
+      - uses: dtolnay/rust-toolchain@stable
+      # A mesma chave do ci.yml: ao subir a versão, mude lá também.
+      - uses: actions/cache@v4
+        id: glacier-cli
+        with:
+          path: ~/.cargo/bin/glacier
+          key: glacier-cli-0.43.1-${{ runner.os }}
+      - if: steps.glacier-cli.outputs.cache-hit != 'true'
+        run: cargo install glacier-cli --locked --force --version 0.43.1
+      - working-directory: rustploy-gui
+        run: |
+          mkdir -p shots
+          glacier preview views/home/settings/web/web.component.gv -o shots/web-sem-mcp.png --size 1100x1500
+          glacier preview views/home/settings/web/web.component.gv -o shots/web-com-mcp.png --size 1100x1500 \
+            --state server_mcp_https_url=https://rp.exemplo.test/mcp
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas
+          path: rustploy-gui/shots

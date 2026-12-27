@@ -880,6 +880,11 @@ function test_descricao__fetch_nao_atropela_rascunho() — - um fetch durante o 
 ### service_detail.test.luau — Abrir um serviço no Explorador: o detalhe inteiro é publicado nos stores.
 function test_service_detail__carrega_ate_o_fim() — - o detalhe carrega até o fim e publica o nome, o projeto e a porta
 
+### settings_claude_connector.test.luau — Settings → Web Server → "Claude no celular e na web": a URL vem do daemon (`mcp_https_url`) e o…
+local nova(url)
+function test_settings_claude_connector__mostra_a_url_do_daemon()
+function test_settings_claude_connector__sem_publicacao_fica_vazio() — - Daemon antigo (sem o campo) ou MCP não publicado: fica vazio e a tela - explica o que falta.
+
 ### settings_save.test.luau — Settings → Web Server → Salvar (`handlers/settings/settings.save`).
 local nova()
 local salvar(tela, email) — O botão Salvar do formulário do servidor web: digita o e-mail e dispara o comando do ViewModel.

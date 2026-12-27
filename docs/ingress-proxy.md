@@ -212,9 +212,10 @@ O roteamento é feito pelo header `Host` da requisição.
 
 ### O domínio da API
 
-Na porta HTTPS, `https://<[api] domain>/mcp` é atendido pela própria API, dentro do processo (`features/ingress/api_route.rs`),
+Com `[api] mcp_on_https = true`, `https://<[api] domain>/mcp` na porta HTTPS é atendido pela própria API, dentro do processo (`features/ingress/api_route.rs`),
 porque os conectores do claude.ai só aceitam a 443. Ordem de decisão: rota própria → rota de serviço → `/mcp` da API → 404.
-Os outros caminhos da API não saem por aqui. Desligar: `[api] mcp_on_https = false`.
+Os outros caminhos da API não saem por aqui. Sem a chave fica desligado (servidor atualizado não passa a
+expor nada); o `install.sh` a liga nas instalações novas.
 
 ---
 
