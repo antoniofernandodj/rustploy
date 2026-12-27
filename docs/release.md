@@ -3093,3 +3093,11 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Conferido depois de publicar:** comando de uma linha (daemon e `gui`) no Debian 12; `install.ps1` no Windows Server 2022 e 2025; crates.io;
   páginas do site no ar.
 - **Não verificado:** um agente de IA atacante de verdade mordendo a isca, e uma partida de horas em tempo real.
+
+## v0.1.161 (2026-12-27): `X-Forwarded-Proto` certo em HTTPS (daemon 0.1.123; app continua na 0.2.15)
+
+- **O defeito:** desde a primeira versão, o proxy mandava `X-Forwarded-Proto: http` aos sites mesmo quando o visitante entrava por HTTPS. Um
+  app que confia no cabeçalho montava links `http://`, criava cookies sem `Secure` ou redirecionava em laço.
+- **Agora** vai o protocolo que o visitante usou; o que ele mandar no cabeçalho é descartado, como já era com o IP.
+- **Atualizar:** não há migração nem ação manual, mas **os sites em HTTPS passam a receber `https`**. Um app que lê o cabeçalho pode começar a
+  marcar cookies como `Secure` e a montar links `https://`, que é o esperado. Voltar de versão devolve o valor antigo.
