@@ -1,6 +1,6 @@
 # Plano: o domínio não fica mudo depois de um deploy (mesmo MAC na troca)
 
-> **Estado:** implementado no daemon 0.1.119.
+> **Estado:** implementado no daemon 0.1.119 e confirmado em produção em 2026-12-26 (0 de 200 pedidos presos em dois deploys).
 
 ## O problema
 

@@ -3025,10 +3025,12 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   de 8 trocas, e o código novo em 0 de 17. O teste de integração falha quando a correção é retirada. Atualização com volume,
   Compose, HTTPS, secret e job, ida e volta. Repetido com o `.deb` compilado no CI (0.1.117 → 0.1.119 → 0.1.117): 0 de 9
   trocas com pedidos parados, mesmos dados. 1029 testes do daemon; clippy e fmt limpos.
-- **Não verificado:** o ganho em produção, e a versão do netavark do servidor onde o problema foi medido. Uma troca extra na
+- **Não verificado:** a versão do netavark do servidor onde o problema foi medido. Uma troca extra na
   bancada, logo depois de o daemon subir, teve os 75 pedidos recusados na hora; não se repetiu, e a causa não foi encontrada.
 - **Ficou de fora:** com várias réplicas, um pedido ainda pode cair na réplica que está saindo (ver `TODO.md`).
 - **Conferido depois de publicar:** CI verde sem tag e com tag; checksums e as quatro assinaturas pela URL pública; `install.sh` (daemon
   e `gui`) em `debian:12`; `install.ps1` num PowerShell no Linux até o SHA-256, com a checagem da versão do Windows afrouxada só na cópia de teste.
 - **Atualização por comando do agente:** recusada (`allow_agent_apply` desligado), como previsto; fica para uma pessoa, em
   Configurações → Atualizações.
+- **Medido em produção depois de atualizar** (um pedido por segundo): antes, 40 de 170 pedidos presos num deploy, o pior por 68 s;
+  com a 0.1.119, 0 de 200 em dois deploys seguidos, o pior em 0,13 s.
