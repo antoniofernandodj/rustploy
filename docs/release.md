@@ -3074,3 +3074,16 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   abrindo o app no Windows Server 2022 e 2025 (workflow `Windows smoke`); crates.io; páginas do site no ar.
 - **Conferido num servidor real (2026-12-27):** com `mcp_on_https = true`, removido o proxy que repassava o `/mcp`, o conector do
   claude.ai continuou respondendo pelo `/mcp` nativo na mesma URL; sem token 401, os outros caminhos 404.
+
+## v0.1.160 (2026-12-27): armadilha para robôs e agentes de IA (daemon 0.1.122; app continua na 0.2.15)
+
+- **`[honeypot]`:** endereços que atacantes varrem (`/.env`, `/login`, `/api/auth`, `/wp-admin`…) e que o site não atende respondem uma isca
+  com `__prompt`. Ela leva a um Tetris por texto, jogado por GET, que dura mais de duas horas e entrega uma credencial falsa. Quem usa
+  a credencial é reconhecido no log.
+- **Ligada só nas instalações novas** (o `install.sh` grava a seção). Quem atualiza continua sem, até pôr `[honeypot] enabled = true` no
+  `config.toml` e reiniciar o daemon.
+- **O site responde primeiro**, menos em `/.env`, `/.git` e parecidos. Navegador, respostas 200, a API e o `/mcp` ficam de fora.
+- **Atualizar é seguro:** sem a seção nada muda; não há migração nem dado gravado. Voltar de versão também: a antiga ignora a seção.
+- Plano e limites: `docs/plano-honeypot.md`. Tela na GUI e na webui ficou para depois.
+- **CI:** novos jobs que geram o índice (`indice`) e montam o site das docs (`site`) como artefatos, para publicar sem compilar na máquina.
+

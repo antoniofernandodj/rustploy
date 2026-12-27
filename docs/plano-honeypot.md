@@ -1,6 +1,6 @@
 # Plano: armadilha para robôs e agentes de IA (honeypot)
 
-> **Estado:** em teste no branch `honeypot` (daemon 0.1.122), 2026-12-27. Não publicado. **Ligada** em instalações novas,
+> **Estado:** na v0.1.160 (daemon 0.1.122), 2026-12-27. **Ligada** em instalações novas,
 > **desligada** em quem atualiza (decisão do dono, 2026-12-27).
 
 ## O problema
@@ -88,7 +88,6 @@ gravado nem migração.
 ## Fica para depois
 
 - Tela na GUI e na webui para ligar, desligar e ver quem caiu.
-- Página no site de documentação, junto com a publicação.
 
 ## Onde mora
 
