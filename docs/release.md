@@ -3028,3 +3028,7 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Não verificado:** o ganho em produção, e a versão do netavark do servidor onde o problema foi medido. Uma troca extra na
   bancada, logo depois de o daemon subir, teve os 75 pedidos recusados na hora; não se repetiu, e a causa não foi encontrada.
 - **Ficou de fora:** com várias réplicas, um pedido ainda pode cair na réplica que está saindo (ver `TODO.md`).
+- **Conferido depois de publicar:** CI verde sem tag e com tag; checksums e as quatro assinaturas pela URL pública; `install.sh` (daemon
+  e `gui`) em `debian:12`; `install.ps1` num PowerShell no Linux até o SHA-256, com a checagem da versão do Windows afrouxada só na cópia de teste.
+- **Atualização por comando do agente:** recusada (`allow_agent_apply` desligado), como previsto; fica para uma pessoa, em
+  Configurações → Atualizações.
