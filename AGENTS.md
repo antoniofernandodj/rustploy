@@ -572,7 +572,8 @@ depois de baixar).
   `rpc_checked` devolvem a resposta crua (`any`) e ficam só para o código ainda não migrado.
 - Todo ViewModel anota `vm: <Caminho>Vm` (gerado no `ctx.d.luau` por `glacier check --tipos`). Lista de stores de
   tipos diferentes é `Stores.of(A, B)`, não tabela literal. `app_store` devolve `Store<T>`.
-- Toda prop tem `type =`. Com `object`/`list` o ViewModel recebe tabela, mas na primeira passada (antes de o store
+- Toda prop tem tipo, na forma enxuta do glacier-ui 0.196: `nome: string = ""`, e não `prop(name = …)`. Lista
+  percorrida na tela tem `type` com os campos (`dominios: {Domain}`). Com objeto ou lista o ViewModel recebe tabela, mas na primeira passada (antes de o store
   chegar) recebe "": trate num lugar só (`ServiceSpec.from_prop`, ou um `saved(vm)` que devolve o `Form` do domínio
   ou `nil`).
 - Dado cru (prop, `json.decode`) entra como `unknown` e é estreitado; `any` novo faz o `check-gui` falhar.

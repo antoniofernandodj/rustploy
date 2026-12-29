@@ -329,6 +329,10 @@ static GVB_SCREEN_TITLE: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?m)^\s*screen\([^)]*\btitle = "?([^",)]+)"#));
 static GVB_SCREEN_NAME: LazyLock<Regex> = LazyLock::new(|| re(r"\bscreen\([^)]*\bname = (\w+)"));
 static GVB_PROP: LazyLock<Regex> = LazyLock::new(|| re(r"\bprop\([^)]*?\bname = (\w+)"));
+/// O bloco `props { … }`: a forma enxuta (`nome: tipo = padrão`) só vale dentro dele.
+static GVB_PROPS_BLOCK: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?ms)^\s*props \{\n(.*?)^\s*\}[ \t]*$"));
+static GVB_PROP_TYPED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*(\w+): "));
 static GVB_IMPORT: LazyLock<Regex> =
     LazyLock::new(|| re(r"\blink\([^)]*\brel = import[^)]*\bas = ([\w-]+)"));
 static GVB_SCRIPT: LazyLock<Regex> =
@@ -578,9 +582,17 @@ fn render_gvb(text: &str) -> String {
         }
         v
     };
+    // As duas formas convivem: `prop(name = x)` e, em `props { … }`, `x: tipo`.
+    let props_in = |source: &str| -> Vec<String> {
+        let mut names = list_in(&GVB_PROP, false, source);
+        for block in GVB_PROPS_BLOCK.captures_iter(source) {
+            names.extend(list_in(&GVB_PROP_TYPED, false, &block[1]));
+        }
+        names
+    };
     let handlers = split_handlers(&code);
     for (label, items) in [
-        ("props", list_in(&GVB_PROP, false, &code)),
+        ("props", props_in(&code)),
         ("imports", list_in(&GVB_IMPORT, true, &code)),
         ("usa", list_in(&GVB_USES, true, &code)),
         ("script", list_in(&GVB_SCRIPT, false, &text)),
@@ -691,6 +703,12 @@ component {
   props {
     prop(name = id)
     prop(name = description_short, default = "")
+    compacto: bool = false
+    linhas: { [string]: any } = {}
+    ao_abrir: action
+  }
+  state {
+    filtro: string = ""
   }
 
   if @filler == "1" {
@@ -721,7 +739,7 @@ component {
         );
         let r = render("views/components/project_card.component.gv", src);
         assert!(r.starts_with("<component>\n"), "{r}");
-        assert!(r.contains("props: id, description_short\n"), "{r}");
+        assert!(r.contains("props: id, description_short, compacto, linhas, ao_abrir\n"), "{r}");
         assert!(r.contains("usa: ProjectCard, TabButton, rp-badge\n"), "{r}");
         // `handler:arg` vira só o handler, uma vez.
         assert!(r.contains("handlers: delete_project, open_project, project_tab\n"), "{r}");
