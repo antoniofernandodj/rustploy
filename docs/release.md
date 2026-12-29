@@ -3108,3 +3108,14 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **A primeira rodada pós-publicação falhou e a repetição passou, sem mudar nada:** o GitHub limitou as consultas do `install.sh` (HTTP 403), e
   a 443 da máquina de teste já estava ocupada antes do primeiro início do daemon, ainda com a 0.1.122. O log não dizia por quem; agora o E2E mostra.
 - **Não verificado:** o efeito em cada app que lê o cabeçalho.
+
+## v0.1.162 (2026-12-29): listas longas mais leves no app e ingress que espera a porta (daemon 0.1.124, app 0.2.16, glacier-ui 0.199.1)
+
+- **Daemon: porta 80 ou 443 ocupada na subida.** Antes, o daemon avisava no log e desistia, e os sites ficavam fora do ar até alguém
+  reiniciar o serviço. Agora tenta de novo a cada 2 segundos e assume a porta quando ela é liberada.
+- **App: listas longas** (árvore do Explorador, dependências, templates, execuções guardadas, importação) montam só as linhas visíveis.
+- **App: leituras com erro e "Tentar de novo"** em destinatários, modelos de e-mail, tags do registry, URL interna da conexão e
+  "Importar de outro servidor".
+- **App: assistente "Novo serviço"** com o título e a busca fixos no topo; cada passo rola por dentro.
+- **App: telas compiladas no build** e nome para o leitor de tela em 110 controles.
+- **Atualizar:** não há migração nem ação manual, nos dois.
