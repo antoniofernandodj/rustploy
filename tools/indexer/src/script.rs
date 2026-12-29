@@ -329,6 +329,10 @@ static GVB_SCREEN_TITLE: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?m)^\s*screen\([^)]*\btitle = "?([^",)]+)"#));
 static GVB_SCREEN_NAME: LazyLock<Regex> = LazyLock::new(|| re(r"\bscreen\([^)]*\bname = (\w+)"));
 static GVB_PROP: LazyLock<Regex> = LazyLock::new(|| re(r"\bprop\([^)]*?\bname = (\w+)"));
+/// O bloco `props { … }`: a forma enxuta (`nome: tipo = padrão`) só vale dentro dele.
+static GVB_PROPS_BLOCK: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?ms)^\s*props \{\n(.*?)^\s*\}[ \t]*$"));
+static GVB_PROP_TYPED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*(\w+): "));
 static GVB_IMPORT: LazyLock<Regex> =
     LazyLock::new(|| re(r"\blink\([^)]*\brel = import[^)]*\bas = ([\w-]+)"));
 static GVB_SCRIPT: LazyLock<Regex> =
@@ -360,7 +364,8 @@ const ACOES_DO_MOTOR: &[&str] = &[
 
 fn e_acao_do_motor(nome: &str) -> bool {
     let prefixo = nome.split(['.', ':']).next().unwrap_or(nome);
-    ACOES_DO_MOTOR.contains(&prefixo)
+    // `tags.reload()` refaz a consulta `tags` do ViewModel (`queries`).
+    ACOES_DO_MOTOR.contains(&prefixo) || nome.ends_with(".reload")
 }
 
 /// Tira os comentários (`//` e `/* */`) de um `.gvb` sem tocar no que está dentro
@@ -578,9 +583,17 @@ fn render_gvb(text: &str) -> String {
         }
         v
     };
+    // As duas formas convivem: `prop(name = x)` e, em `props { … }`, `x: tipo`.
+    let props_in = |source: &str| -> Vec<String> {
+        let mut names = list_in(&GVB_PROP, false, source);
+        for block in GVB_PROPS_BLOCK.captures_iter(source) {
+            names.extend(list_in(&GVB_PROP_TYPED, false, &block[1]));
+        }
+        names
+    };
     let handlers = split_handlers(&code);
     for (label, items) in [
-        ("props", list_in(&GVB_PROP, false, &code)),
+        ("props", props_in(&code)),
         ("imports", list_in(&GVB_IMPORT, true, &code)),
         ("usa", list_in(&GVB_USES, true, &code)),
         ("script", list_in(&GVB_SCRIPT, false, &text)),
@@ -691,6 +704,12 @@ component {
   props {
     prop(name = id)
     prop(name = description_short, default = "")
+    compacto: bool = false
+    linhas: { [string]: any } = {}
+    ao_abrir: action
+  }
+  state {
+    filtro: string = ""
   }
 
   if @filler == "1" {
@@ -707,6 +726,7 @@ component {
       button(t("common.remove"), on_click = delete_project(@id))
       text("on_click = dentro_de_string_nao_conta")
       button(:action = t("common.copy"), on_click = window.close())
+      button("x", on_click = tags.reload())
       item(on_click = tray.open())
       TabButton(action = project_tab:env)
       TabButton(action = project_tab:jobs)
@@ -721,13 +741,13 @@ component {
         );
         let r = render("views/components/project_card.component.gv", src);
         assert!(r.starts_with("<component>\n"), "{r}");
-        assert!(r.contains("props: id, description_short\n"), "{r}");
+        assert!(r.contains("props: id, description_short, compacto, linhas, ao_abrir\n"), "{r}");
         assert!(r.contains("usa: ProjectCard, TabButton, rp-badge\n"), "{r}");
         // `handler:arg` vira só o handler, uma vez.
         assert!(r.contains("handlers: delete_project, open_project, project_tab\n"), "{r}");
         // `:action` é ligação de rótulo; ações do motor vão para `motor`.
         assert!(
-            r.contains("motor: app:drawer::toggle:menu, open, tray.open, window.close\n"),
+            r.contains("motor: app:drawer::toggle:menu, open, tags.reload, tray.open, window.close\n"),
             "{r}"
         );
         assert!(!r.contains(", t,") && !r.contains(" t\n"), "{r}");

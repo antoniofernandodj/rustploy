@@ -77,7 +77,8 @@ trap 'rm -f "$found"' EXIT
 # Um `paddingg:` digitado errado passava batido aqui. Vem desde a glacier-ui
 # 0.187.1 com os cinco avisos de `@media`, que chegam pelo motor do app, não pela
 # CLI (o `glacier check` é um `cargo run` do projeto).
-norm() { sed -n "s#^.*/rustploy-gui/\(views/[^:]*\):[0-9]*: #\1: #p"; }
+# `dica:` (ex.: `virtualize`) é sugestão: não reprova no `--strict`, nem aqui.
+norm() { sed -n "/: dica: /d; s#^.*/rustploy-gui/\(views/[^:]*\):[0-9]*: #\1: #p"; }
 {
     glacier check --sem-ctx 2>&1 | norm
     glacier check --strict 2>&1 | norm

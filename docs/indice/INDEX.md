@@ -27,7 +27,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.194.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.194.0/`:
+`glacier-ui` 0.199.1 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.199.1/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -1084,6 +1084,7 @@
 - Cargo.lock
 - Cargo.toml — Rustploy — desktop client (glacier-ui) for the Rustploy PaaS daemon
 - README.md — rustploy-gui por dentro
+- TODO.md — TODO: adotar o que a glacier-ui 0.196–0.199 trouxe
 - build.rs — Build script: logos dos blueprints para o release, `.desktop` no `cargo install` e recursos do…
 - glacier.jsonc
 - rust-toolchain.toml
@@ -1291,6 +1292,7 @@
 - migration.test.luau — O formulário da aba Migrar (views/service/migrar/migrar.component.gv).
 - notifications.test.luau — A tela Notificações pelos ViewModels: a caixa de entrada, a lista de lembretes e o formulário…
 - project_databases.test.luau — A aba "Bancos compartilhados" do projeto pelo ViewModel…
+- queries.test.luau — As leituras em `queries`: carregando, erro com "tentar de novo" e o dado na tela, sem rede.
 - remote_env_import.test.luau — O assistente "Importar de outro servidor" (remote_env_import.vm.luau), em quatro passos: De onde →…
 - runtime.test.luau — O formulário de execução da aba Avançado (views/service/runtime.vm.luau): réplicas, comando…
 - volume_attach.test.luau — O formulário "montar volume" da aba Data (views/service/volume_attach.vm.luau).
@@ -1895,7 +1897,9 @@
 - hour_minute.luau — "HH:MM" ↔ hora e minuto, saturando na faixa válida.
 
 ### rustploy-gui/views/scripts/types/ → gui-scripts.md
+- kinds.luau — os valores fixos que as telas e os scripts dividem.
 - protocol.luau — GERADO pelo daemon (src/protocol/luau_types.rs) a partir do esquema de `Command`, `Response` e…
+- rows.luau — as linhas de lista que mais de uma tela mostra: opções de select e o histórico de execuções.
 - snapshot.luau — o snapshot do painel (`Command::Snapshot` e o SSE), com os tipos gerados do daemon…
 
 ### rustploy-gui/views/service/ → gui-views.md
