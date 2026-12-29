@@ -1150,6 +1150,8 @@ function test_janela_novo_job_passos_e_recorrencias() — - janela Novo job, em 
 function test_janela_de_logs_renderiza() — - janela de logs ao vivo
 local wizard(dados)
 function test_janela_novo_servico_passos() — - wizard Novo serviço, em cada passo
+local rolagens_em_volta(no, texto) — Quantas áreas de rolagem há em volta de um texto; `nil` se ele não aparece.
+function test_janela_novo_servico_lista_tem_uma_rolagem_so() — - a lista de templates rola sozinha: dentro de outra rolagem, ela para nos - primeiros itens
 function test_janela_novo_servico_valor_da_variavel_chega_ao_create() — - o que se digita numa variável do template chega ao WizardCreate, na ordem - declarada (o valor…
 function test_janela_novo_servico_relatorio_de_importacao() — - passo Importar, na tela do relatório (todas as listas e ramos preenchidos)
 function test_janela_exportar_servico_renderiza() — - janela Exportar serviço: renderiza com o plano semeado
