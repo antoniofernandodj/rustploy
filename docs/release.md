@@ -3119,3 +3119,15 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **App: assistente "Novo serviço"** com o título e a busca fixos no topo; cada passo rola por dentro.
 - **App: telas compiladas no build** e nome para o leitor de tela em 110 controles.
 - **Atualizar:** não há migração nem ação manual, nos dois.
+- **Verificado antes da tag:** CI; suíte do daemon (o teste novo falha com o comportamento antigo); 812 testes da GUI nos modos normal e
+  compilado, 12 de layout; ensaio da release com o app abrindo no Windows. O catálogo de templates foi rolado até o fim no app.
+- **Conferido depois de publicar:** atualização da 0.1.123 para a 0.1.124 e volta, com os mesmos dados (domínio, volume, stack Compose,
+  secret e job); armadilha; instalação nova; comando de uma linha (daemon e `gui`) no Debian 12; `install.ps1` no Windows Server 2022 e
+  2025; crates.io; página de domínios no ar. O comando do daemon falhou na primeira rodada (HTTP 403, limite de consultas do GitHub) e
+  passou na repetição.
+- **Assinatura:** com o `minisign.pass`, autorizada pelo dono neste pedido; shim só para `-S`, `--dry-run` antes, shim apagado.
+- **Não verificado:** os servidores de produção não foram consultados; a porta ocupada numa máquina com systemd, só no teste automático.
+- **Porta 443 ocupada nas máquinas do GitHub:** aconteceu nas duas rodadas do PR #58 e não nas seguintes. Ainda não se sabe por quem; a
+  checagem da armadilha agora também mostra.
+- **Fica para a próxima:** `serde_derive` 1.0.229 foi retirada do crates.io (ir para a 1.0.230); a tela de login mostra o botão "Esquecer"
+  mesmo sem servidor salvo; o glacier-ui avisa à toa sobre props com padrão `{}`.
