@@ -102,7 +102,7 @@ jobs:
           path: dist
       - run: sudo python3 tools/e2e/honeypot.py dist/rustployd_*.deb
       - if: failure()
-        run: sudo journalctl -u rustployd --no-pager | tail -200
+        run: sudo ss -ltnp '( sport = :80 or sport = :443 )'; sudo journalctl -u rustployd --no-pager | tail -200
       # O que um agente de IA lê, jogada a jogada.
       - uses: actions/upload-artifact@v4
         if: always()

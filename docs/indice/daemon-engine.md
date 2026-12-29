@@ -222,6 +222,8 @@ const LISTENING, IMAGE, COMPOSE, PRODUCT
 ### proxy.rs — Proxy reverso HTTP/1.1 embutido, construído sobre hyper.
 type ProxyBody = BoxBody<Bytes, hyper::Error>
 fn disable_nagle(stream) — Desliga o algoritmo de Nagle no socket.
+const BIND_RETRY — De quanto em quanto tempo tentar de novo uma porta ocupada.
+fn bind_when_free(addr, protocol) -> Option<TcpListener> — Abre a porta do ingress e, se ela estiver ocupada, tenta de novo até conseguir: desistir deixaria…
 fn start_proxy(routes, http_port, https_port, tls, api, honeypot) — Inicia o proxy de ingress.
 fn serve_http_connection(stream, routes, challenges, redirect_https, client_ip, honeypot)
 fn handle_http(req, routes, challenges, redirect_https, client_ip, honeypot)
@@ -235,7 +237,7 @@ fn serve_port_connection(port, inbound, backend, tls)
 fn empty_body() -> ProxyBody
 fn text_body(s) -> ProxyBody
 fn status_response(status) -> Response<ProxyBody>
-(7 testes)
+(8 testes)
 
 ### router.rs — Tabela de rotas do ingress (domínio → backends, porta → backends) com round-robin, lida sem lock…
 struct RouteEntry { domain, backends, cursor, service_id }
