@@ -169,6 +169,7 @@ const VERSION, CREATE_NO_WINDOW, LOG
 fn boot() -> GlacierUI — Boots the engine the way `main.rs` does, but from the workspace root so the workspace-relative…
 fn cd_ws_root() — Cd's to the workspace root (idempotent — safe alongside `boot`).
 fn comments_outside(src) -> String — Remove os comentários (`//` e `/* … */`) para que "a primeira tag" seja a primeira tag de verdade…
+fn after_file_types(source) -> &str — O que vem depois das declarações `type X = …`/`type X from …` do topo do arquivo.
 fn gv_files(dir, out)
 testes: explorer_list_with_every_menu_builds_iced_elements, every_screen_builds_iced_elements, only_the_active_screen_is_evaluated, windows_declare_title_and_size, app_declares_fonts_and_daemon_settings, every_template_starts_with_a_header, context_menus_belong_to_a_view_model, explorer_menu_actions_exist, on_submit_is_only_used_on_forms, mini_apps_import_the_shared_components_they_use, child_windows_declare_a_minimum_size, child_windows_can_be_resized
 
@@ -1356,6 +1357,14 @@ function test_salvar_a_edicao_envia_so_o_que_a_linha_tem()
 function test_mostrar_a_url_e_remover_confirma_antes()
 function test_trocar_de_projeto_limpa_o_que_foi_digitado()
 
+### queries.test.luau — As leituras em `queries`: carregando, erro com "tentar de novo" e o dado na tela, sem rede.
+local abre(sementes, api)
+local textos(tela)
+function test_destinatarios() — - a falha aparece com o botão, e tentar de novo traz a lista
+function test_modelos() — - editar um modelo lê a linha da consulta
+function test_tags_do_registry() — - abrir um repositório busca as tags dele; voltar limpa a lista
+function test_url_interna() — - a URL interna é a do daemon; a de outro serviço não vale, e na falha fica a - calculada do spec
+
 ### remote_env_import.test.luau — O assistente "Importar de outro servidor" (remote_env_import.vm.luau), em quatro passos: De onde →…
 local nova(seed)
 local ultimo(tela)
@@ -1371,6 +1380,7 @@ function test_substituir_confirmado_manda_Replace()
 function test_das_propriedades_a_origem_vem_dada_e_pula_o_de_onde()
 function test_das_propriedades_o_que_estava_marcado_vem_marcado()
 function test_reabrir_recomeca_do_passo_um() — Abrir de novo (outra sessão) recomeça do "De onde", sem o resumo antigo.
+function test_os_projetos_seguem_o_servidor_escolhido() — Trocar de servidor busca os projetos dele; a falha aparece e dá para tentar de novo.
 
 ### runtime.test.luau — O formulário de execução da aba Avançado (views/service/runtime.vm.luau): réplicas, comando…
 local tela_runtime()

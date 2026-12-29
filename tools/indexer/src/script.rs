@@ -364,7 +364,8 @@ const ACOES_DO_MOTOR: &[&str] = &[
 
 fn e_acao_do_motor(nome: &str) -> bool {
     let prefixo = nome.split(['.', ':']).next().unwrap_or(nome);
-    ACOES_DO_MOTOR.contains(&prefixo)
+    // `tags.reload()` refaz a consulta `tags` do ViewModel (`queries`).
+    ACOES_DO_MOTOR.contains(&prefixo) || nome.ends_with(".reload")
 }
 
 /// Tira os comentários (`//` e `/* */`) de um `.gvb` sem tocar no que está dentro
@@ -725,6 +726,7 @@ component {
       button(t("common.remove"), on_click = delete_project(@id))
       text("on_click = dentro_de_string_nao_conta")
       button(:action = t("common.copy"), on_click = window.close())
+      button("x", on_click = tags.reload())
       item(on_click = tray.open())
       TabButton(action = project_tab:env)
       TabButton(action = project_tab:jobs)
@@ -745,7 +747,7 @@ component {
         assert!(r.contains("handlers: delete_project, open_project, project_tab\n"), "{r}");
         // `:action` é ligação de rótulo; ações do motor vão para `motor`.
         assert!(
-            r.contains("motor: app:drawer::toggle:menu, open, tray.open, window.close\n"),
+            r.contains("motor: app:drawer::toggle:menu, open, tags.reload, tray.open, window.close\n"),
             "{r}"
         );
         assert!(!r.contains(", t,") && !r.contains(" t\n"), "{r}");

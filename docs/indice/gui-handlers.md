@@ -7,7 +7,6 @@
 ## rustploy-gui/views/scripts/handlers/
 
 ### env_owner.luau — Quem guarda as variáveis e os secrets de cada escopo (projeto, serviço, job).
-function M.add_secret(scope, name, value)
 function M.import_text(scope, text)
 function M.cancel_text(scope)
 
@@ -118,7 +117,6 @@ function M.save_calendar(id) — - O lembrete como `.ics`, na pasta Downloads.
 ## rustploy-gui/views/scripts/handlers/projects/
 
 ### env_rows.luau — a linha de variável editável no lugar, na aba Variáveis do projeto…
-local publish_lists(scope, rows, options) — A lista que o ForEach de cada escopo lê, e a de secrets do select.
 function M.is_secret_row(row)
 function M.saved_state(row) — O que está gravado, na forma do rascunho (o formulário da linha).
 local raw_rows(scope) — As linhas cruas do escopo (as de format.env_json_with_comments), decodificadas.
@@ -324,6 +322,7 @@ function M.service_row(service) — - A linha de um serviço na tela, a partir d
 function M.apply(info)
 function M.load() — - Lê em que ponto a recuperação está e, enquanto roda, repolla.
 function M.kit_message(kit) — - O anúncio do kit lido.
+types: ServiceRow
 
 ### recovery_key.luau — Settings → Chave de recuperação (docs/arquivo/plano-chave-de-recuperacao.md).
 function M.set_defaults()

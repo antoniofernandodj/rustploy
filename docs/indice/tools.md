@@ -75,6 +75,7 @@ fn with_doc(out, body, doc)
 fn param_names(params) -> String — `a: string, b: number?` → `a, b`; `kind = "info"` → `kind`.
 fn render_luau(text) -> String
 fn render_js(text) -> String
+const GVB_PROPS_BLOCK — O bloco `props { … }`: a forma enxuta (`nome: tipo = padrão`) só vale dentro dele.
 const GVB_USES — Componente instanciado: `ProjectCard(…)`/`Sidebar {` (PascalCase) ou um builtin com hífen…
 const GVB_HANDLER — `on_click = salvar(@id)` / `action = nav_a`.
 const ACOES_DO_MOTOR — As ações que o motor resolve em Rust, sem handler Luau: cópia de `EMBUTIDAS` em…
@@ -89,5 +90,5 @@ fn gv_viewmodel(text) -> Option<String> — O `src` do `viewmodel(src = "…")` 
 fn luau_globals(text) -> Vec<String> — Funções globais de um `.luau` (as que um `.gv` pode chamar pelo nome): `function nome(` e `nome =…
 fn render_gvb(text) -> String
 fn render_html(text) -> String
-const EXTENSIONS, LUAU_FN, LUAU_ASSIGN_FN, LUAU_TYPE, JS_CONTAINER, JS_TOP_FN, JS_TOP_ARROW, JS_METHOD, JS_GETTER, JS_KEYWORDS, GVB_ROOT, GVB_SCREEN_TITLE, GVB_SCREEN_NAME, GVB_PROP, GVB_IMPORT, GVB_SCRIPT, GVB_VIEW, GVB_TAB, HTML_SECTION, HTML_XDATA, HTML_EVENT, CALL
+const EXTENSIONS, LUAU_FN, LUAU_ASSIGN_FN, LUAU_TYPE, JS_CONTAINER, JS_TOP_FN, JS_TOP_ARROW, JS_METHOD, JS_GETTER, JS_KEYWORDS, GVB_ROOT, GVB_SCREEN_TITLE, GVB_SCREEN_NAME, GVB_PROP, GVB_PROP_TYPED, GVB_IMPORT, GVB_SCRIPT, GVB_VIEW, GVB_TAB, HTML_SECTION, HTML_XDATA, HTML_EVENT, CALL
 (6 testes)

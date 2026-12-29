@@ -161,7 +161,7 @@ handlers: create, delete_env, save
 ### job_form.vm.luau
 function H.create(form)
 function H.save(config)
-function H.as_list(value)
+function H.provider_rows(value)
 function H.load(form, job) — Preenche o formulário com um job existente.
 function H.source_picked(form, kind)
 function H.provider_picked(form, provider_id)
@@ -255,7 +255,7 @@ comandos: submit, copy_login
 ### remote_env_import.component.gv — "Importar de outro servidor": o assistente, em quatro passos (De onde → Para onde → O quê →…
 <component>
 props: session
-handlers: back, choose_all, choose_none, close_wizard, import, load_plan, pick_destination_project, pick_server, pick_source_project, to_destination, toggle_secret, toggle_variable
+handlers: back, choose_all, choose_none, close_wizard, import, load_plan, pick_destination_project, pick_server, pick_source_project, retry_load, to_destination, toggle_secret, toggle_variable
 
 ### remote_env_import.vm.luau — o assistente "Importar de outro servidor" (docs/plano-importar-env-e-secrets-entre-servidores.md).
 local read_seed()
@@ -265,10 +265,9 @@ local service_or_nil(id)
 local local_projects() — Projeto e serviços daqui, do snapshot (o hospedeiro da Infra já não vem).
 local local_services(project_id)
 local reset(vm)
-local load_servers(vm)
 local refresh_screens(vm) — A tela de onde o assistente foi aberto volta a ler o que mudou.
 local start(vm)
-comandos: open_wizard, close_wizard, to_destination, pick_server, pick_source_project, pick_destination_project, load_plan, toggle_variable, toggle_secret, choose_all, choose_none, back, import
+comandos: open_wizard, retry_load, close_wizard, to_destination, pick_server, pick_source_project, pick_destination_project, load_plan, toggle_variable, toggle_secret, choose_all, choose_none, back, import
 
 ## rustploy-gui/views/components/running_card/
 
@@ -693,14 +692,13 @@ comandos: runtime_prune_networks, runtime_remove_network
 imports: LoadingRow, RetentionForm
 usa: RetentionForm
 handlers: registry_close_repo, registry_gc, registry_open_repo, registry_open_token_window, registry_remove_repo, registry_remove_tag, registry_remove_token
+motor: tags.reload
 
 ### registry.vm.luau — Runtime > Registry: navega repositório → tags (buscadas sob demanda, não vêm no snapshot), remove…
 local api()
 local registry_api()
 local stream()
 local format()
-local open_repo(vm, name)
-local close_repo(vm)
 comandos: registry_open_repo, registry_close_repo, registry_remove_tag, registry_remove_repo, registry_gc, registry_open_token_window, registry_remove_token
 
 ## rustploy-gui/views/home/runtime/retention_form/
@@ -788,9 +786,9 @@ comandos: pick_security, save, try_connection, check_now, clear
 <component>
 props: server_ready
 handlers: add, remove, send_test
+motor: recipients.reload
 
 ### email_recipients.vm.luau — cadastro dos destinatários dos e-mails.
-function H.load(vm)
 comandos: add, send_test, remove
 
 ## rustploy-gui/views/home/settings/email_templates/
@@ -798,9 +796,9 @@ comandos: add, send_test, remove
 ### email_templates.component.gv — Os modelos de e-mail, com a prévia montada pelo daemon.
 <component>
 handlers: cancel, create, edit, preview, remove, save
+motor: templates.reload
 
 ### email_templates.vm.luau — os modelos de e-mail: assunto e corpo em texto com `{{variavel}}`.
-function H.load(vm)
 function H.draft(vm)
 comandos: create, edit, cancel, preview, save, remove
 
@@ -1420,7 +1418,8 @@ local spec_of(vm) — O spec chega como prop (JSON, do store `shell`).
 local primary_route(spec) — Rota primária: a primeira de `domains`, senão o `domain` legado.
 local merged_env(spec) — Env do projeto + do serviço (o serviço primeiro: o primeiro match por chave vale).
 local external_url(vm)
-local load_internal_url(vm) — A URL interna vem pronta do daemon (host real, usuário/senha/database); sem resposta, o fallback…
+local fallback_url(vm) — A URL calculada do spec, para quando o daemon não responde.
+local internal_url(vm) — A URL interna vem pronta do daemon (host real, usuário/senha/database).
 function H.shared_enable()
 function H.shared_disable()
 comandos: copy_value, shared_enable, shared_disable
