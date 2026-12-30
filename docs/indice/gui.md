@@ -528,6 +528,7 @@ function test_campo_do_token__digitar_uma_chave_valida_mostra_o_servidor_e() —
 function test_campo_do_token__uma_chave_invalida_nao_mostra_servidor_nenhum() — - uma chave inválida não mostra servidor nenhum
 function test_campo_do_token__escolher_um_servidor_salvo_preenche_o_campo_do() — - escolher um servidor salvo preenche o campo do mesmo jeito
 function test_campo_do_token__a_lista_de_servidores_salvos_e_um_array_json() — - a lista de servidores salvos é um array JSON
+function test_servidores_salvos__so_aparecem_quando_ha_algum() — - sem servidor salvo, nem o rótulo nem o botão "Esquecer" aparecem
 function test_connect_so_o_que_falha_antes_da_rede__sem_token_pede_para_colar() — - sem token pede para colar
 function test_connect_so_o_que_falha_antes_da_rede__o_token_da_api_no_lugar() — - o token da API no lugar do de conexão é explicado
 function test_connect_so_o_que_falha_antes_da_rede__chave_corrompida_avisa_e() — - chave corrompida avisa e não muda de tela
