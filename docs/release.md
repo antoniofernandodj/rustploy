@@ -3142,3 +3142,10 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
 - **Atualizar:** não há migração nem ação manual.
 - **Verificado antes da tag:** 1.065 testes do daemon; na GUI, 53 em Rust, 813 em Luau (também com `--layout`) e o `check-gui`, contra a
   glacier-ui 0.200.0 publicada; CI da glacier-ui no commit publicado.
+- **Conferido depois de publicar:** comando de uma linha (daemon e `gui`) no Debian 12; `install.ps1` e a abertura do app no Windows Server
+  2022 e 2025; atualização da 0.1.123 para a 0.1.124 e volta, com os mesmos dados; armadilha; instalação nova; crates.io. O comando do
+  daemon falhou de novo na primeira rodada do E2E (HTTP 403, limite de consultas do GitHub) e passou na repetição.
+- **`install.sh`:** a instalação do daemon imprimia `domain: not found`, por crases sem escape num comentário do `config.toml`. Corrigido na
+  `main` depois da release; nada a fazer em quem já instalou.
+- **Assinatura:** com o `minisign.pass`, autorizada pelo dono neste pedido; shim só para `-S`, `--dry-run` antes, shim apagado.
+- **Não verificado:** os servidores de produção não foram consultados; a tela de login sem servidor salvo, só no teste automático.
