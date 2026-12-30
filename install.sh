@@ -899,7 +899,7 @@ setup_api() {
 bind_address = "$BIND"
 port         = 9797
 token        = "$TOKEN"
-# Com `domain` e bind público, publica o MCP em https://<domain>/mcp (conector do Claude no celular e na web).
+# Com \`domain\` e bind público, publica o MCP em https://<domain>/mcp (conector do Claude no celular e na web).
 mcp_on_https = true
 CFG
     # Seção repetida invalida o arquivo inteiro.
