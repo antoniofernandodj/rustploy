@@ -3131,3 +3131,14 @@ Esta máquina não foi atualizada (`allow_agent_apply` desligado).
   checagem da armadilha agora também mostra.
 - **Fica para a próxima:** `serde_derive` 1.0.229 foi retirada do crates.io (ir para a 1.0.230); a tela de login mostra o botão "Esquecer"
   mesmo sem servidor salvo; o glacier-ui avisa à toa sobre props com padrão `{}`.
+
+## v0.1.163 (2026-12-29): login sem servidor salvo no app (daemon 0.1.124, app 0.2.17, glacier-ui 0.200.0)
+
+- **App: tela de login.** Sem servidor salvo, o rótulo "Servidores salvos" e o botão "Esquecer" não aparecem mais.
+- **App: glacier-ui 0.200.0.** Uma prop com padrão `{}` recebe o objeto vazio, e o build não avisa mais "expressão vazia". O `open_dialog`
+  passou a devolver também os campos do diálogo; o app só usa a escolha, então nada muda nele.
+- **Daemon: a mesma versão (0.1.124).** Só o `Cargo.lock` mudou (`serde` 1.0.230, porque a `serde_derive` 1.0.229 foi retirada do
+  crates.io). Quem já está na 0.1.124 não recebe oferta de atualização.
+- **Atualizar:** não há migração nem ação manual.
+- **Verificado antes da tag:** 1.065 testes do daemon; na GUI, 53 em Rust, 813 em Luau (também com `--layout`) e o `check-gui`, contra a
+  glacier-ui 0.200.0 publicada; CI da glacier-ui no commit publicado.
