@@ -27,7 +27,7 @@
 
 ## Documentação de dependências (fora do repo)
 
-`glacier-ui` 0.200.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.200.0/`:
+`glacier-ui` 0.201.0 (fixada em `rustploy-gui/Cargo.toml`), em `~/.cargo/registry/src/*/glacier-ui-0.201.0/`:
 - README.md — tabela de primitivas e atributos de cada uma (`grep -n '^| `nome`'`)
 - docs/LINGUAGEM.md — sintaxe do `.gv`: ligações `:attr`, props, expressões, `if`/`each`
 - docs/GSS_MODERNO.md — o `.gss`: propriedades, estados (`:hover`, `:focus`), variáveis
@@ -111,6 +111,7 @@
 - plano-glacier-0.173.md — glacier-ui 0.173: a tela principal em arquivo e o `style { }`
 - plano-glacier-0.174.md — App no glacier-ui 0.174: `key` nas listas, `match` nas telas, `computed` no Git
 - plano-glacier-0.194.md — glacier-ui 0.194: ver um componente sem abrir o app
+- plano-glacier-0.201.md — glacier-ui 0.201: só a versão nova do motor
 - plano-honeypot.md — Plano: armadilha para robôs e agentes de IA (honeypot)
 - plano-importar-env-e-secrets-entre-servidores.md — Importar variáveis e secrets de outro servidor
 - plano-infra-gerenciada.md — Plano: infra gerenciada pelo próprio Rustploy (bancos, brokers e armazenamento)
